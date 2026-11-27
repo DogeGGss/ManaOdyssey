@@ -1,0 +1,672 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Explosion, Demolition path: blasting for the colony.
+
+    Novice   Firework        MO_Explosion_Firework
+    Novice   Blow Out        MO_Explosion_BlowOut
+    Adept    Quarry Charge   MO_Explosion_QuarryCharge
+    Expert   Breach          MO_Explosion_Breach (aimed)
+    Saint    Demolition      MO_Explosion_Demolition
+
+  Sizes are for potency 1 at spell level 1. The game plays an effect larger
+  through its scale (potency, and 20% per spell level); <perLevel> on an
+  emitter throws that much more per level, and a layer with <fromLevel> only
+  exists from that level up.
+
+  Explosion is Fire made specific: fire RELEASED all at once. Every spell has
+  a body made for it (VfxForge/elements/explosion_works.mjs), drawn with
+  Fire's moves (toon ramp, dithered fringe, deep glow) in Explosion's colours
+  (white, gold, scarlet, crimson, char), and they share a kit
+  (elements/explosion.mjs): the shock first (Explosion_Ring), the fire
+  (Explosion_Burst), smoke as lit balls (Explosion_Smoke), the shock dome and
+  the mushroom of the great ones, and a crater. Big blasts are telegraphed by
+  the world (the air drawn in, the light going), never by a mark on the
+  ground, and nothing here draws the edge of a zone.
+
+  Reading a layer:
+    <mode>   Lit  = alpha, darkened by night        (smoke, craters, stone)
+             Post = alpha, always full bright       (the fire; the default)
+             Add  = additive light                  (glows, flashes, sparks)
+             The game draws every Lit layer, then every Post, then every Add.
+    <plane>  Ground is under pawns and buildings, Overhead (default) above.
+    <along>  on a beam (PlaySpan), where on the line from caster to target a
+             layer sits (0 to 1), or how far a span layer reaches.
+
+  First written by AManaOdyssey-Dev/VfxForge/tools/scaffold_explosion.py, then
+  edited by hand. This file is the source of truth, not the script.
+-->
+<Defs>
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+       Firework: a rocket of light climbs from the target spot and bursts six cells
+       up in a crimson flower (Explosion_Firework, tinted per layer); a gold one
+       follows, and from level 3 a third. For joy, not for war: nothing lands.
+       ══════════════════════════════════════════════════════════════════════ -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Explosion_Firework</defName>
+    <label>firework</label>
+    <duration>4.5</duration>
+    <layers>
+      <li>
+        <name>rocket path</name>
+        <smoothPath>true</smoothPath>
+        <position>0:(0,0) outQuad, 0.85:(0.15,6)</position>
+      </li>
+      <li>
+        <name>rocket</name>
+        <element>Explosion_Spark</element>
+        <mode>Add</mode>
+        <time>0~0.85</time>
+        <parent>rocket path</parent>
+        <upright>true</upright>
+        <scale>0.8</scale>
+        <color>#ffe0b0</color>
+      </li>
+      <li>
+        <name>rocket trail</name>
+        <element>Explosion_Ember</element>
+        <mode>Add</mode>
+        <parent>rocket path</parent>
+        <upright>true</upright>
+        <emitter>
+          <rate>60</rate>
+          <emitTime>0~0.8</emitTime>
+          <shape>circle(0.04)</shape>
+          <angle>170~190</angle>
+          <speed>0.3~1</speed>
+          <accel>(0,-2)</accel>
+          <life>0.3~0.6</life>
+          <size>0.06~0.14</size>
+          <opacityOverLife>0:1, 1:0</opacityOverLife>
+          <colorOverLife>0:#ffffff, 1:#ffbd5a</colorOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>launch</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>0~0.12</time>
+        <scale>0:0.25 outExpo, 0.072:1</scale>
+        <opacity>0:1 outQuad, 0.12:0</opacity>
+        <color>#fff0dc</color>
+      </li>
+      <li>
+        <name>crimson flower</name>
+        <element>Explosion_Firework</element>
+        <mode>Add</mode>
+        <time>0.85~3.05</time>
+        <upright>true</upright>
+        <position>(0.15,6)</position>
+        <scale>1.6</scale>
+        <color>#ff4a64</color>
+        <glow>1</glow>
+      </li>
+      <li>
+        <name>gold flower</name>
+        <element>Explosion_Firework</element>
+        <mode>Add</mode>
+        <time>1.2~3.25</time>
+        <upright>true</upright>
+        <position>(-1.4,5.2)</position>
+        <scale>1.1</scale>
+        <rotation>20</rotation>
+        <color>#ffcf6a</color>
+        <glow>1</glow>
+      </li>
+      <li>
+        <name>pale flower</name>
+        <element>Explosion_Firework</element>
+        <mode>Add</mode>
+        <time>1.45~3.45</time>
+        <fromLevel>3</fromLevel>
+        <upright>true</upright>
+        <position>(1.5,5.4)</position>
+        <scale>1</scale>
+        <rotation>-15</rotation>
+        <color>#ffe9f0</color>
+        <glow>1</glow>
+      </li>
+      <li>
+        <name>burst</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>0.85~1.05</time>
+        <position>(0.15,6)</position>
+        <scale>0.85:0.75 outExpo, 0.97:3</scale>
+        <opacity>0.85:1 outQuad, 1.05:0</opacity>
+        <color>#ffd0d8</color>
+      </li>
+      <li>
+        <name>twinkle</name>
+        <element>Explosion_Ember</element>
+        <mode>Add</mode>
+        <upright>true</upright>
+        <position>(0,5.6)</position>
+        <emitter>
+          <rate>30</rate>
+          <emitTime>1.45~3.05</emitTime>
+          <shape>circle(2.6)</shape>
+          <accel>(0,-0.6)</accel>
+          <life>0.15~0.3</life>
+          <size>0.06~0.14</size>
+          <opacityOverLife>0:0, 0.3:1, 1:0</opacityOverLife>
+          <colorOverLife>0:#ffffff, 1:#ffbd5a</colorOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>ambient</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <position>(0,5)</position>
+        <scale>0.85:2 outExpo, 1.15:6, 3.35:6</scale>
+        <opacity>0.85:0, 0.9:0.26 outQuad, 1.45:0.13, 3.45:0</opacity>
+        <color>#ff6a8a</color>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+       Blow Out: a sharp blast with no fire in it, like a candle blown out: a
+       white front of air races over six cells (Explosion_Clap), combing the dust
+       flat, and it puts out every fire it crosses. Steam and smoke where they were.
+       ══════════════════════════════════════════════════════════════════════ -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Explosion_BlowOut</defName>
+    <label>blow out</label>
+    <duration>2.6</duration>
+    <shake>0:0.05</shake>
+    <layers>
+      <li>
+        <name>flash</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>0~0.12</time>
+        <scale>0:0.5 outExpo, 0.072:2</scale>
+        <opacity>0:1 outQuad, 0.12:0</opacity>
+        <color>#ffffff</color>
+      </li>
+      <li>
+        <name>air</name>
+        <element>Explosion_Clap</element>
+        <plane>Ground</plane>
+        <time>0~0.6</time>
+        <scale>0:0.3 outExpo, 0.6:1.6</scale>
+        <opacity>0:1, 0.2:0.8 inQuad, 0.6:0</opacity>
+      </li>
+      <li>
+        <name>dust wave</name>
+        <element>Dust_Wave</element>
+        <mode>Lit</mode>
+        <plane>Ground</plane>
+        <time>0.02~0.92</time>
+        <scale>0.02:1.12 outQuad, 0.92:1.82</scale>
+        <rotation>135</rotation>
+        <opacity>0.85</opacity>
+      </li>
+      <li>
+        <name>snuffed</name>
+        <element>Steam_Puff</element>
+        <mode>Lit</mode>
+        <upright>true</upright>
+        <emitter>
+          <burst>12</burst>
+          <emitTime>0.2~0.5</emitTime>
+          <shape>circle(2.6)</shape>
+          <angle>-20~20</angle>
+          <speed>0.2~0.6</speed>
+          <accel>(0,0.6)</accel>
+          <life>1~1.6</life>
+          <size>0.6~1.1</size>
+          <rotation>0~360</rotation>
+        </emitter>
+      </li>
+      <li>
+        <name>ambient</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <scale>0:0.6 outExpo, 0.2:3, 1.2:3.4</scale>
+        <opacity>0:0.195 outQuad, 1.2:0</opacity>
+        <color>#ffd8d8</color>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+       Quarry Charge: a charge set into rock. Seams of crimson light run through
+       the stone (Explosion_Quarry), then at 0.3 s the blocks heave apart and
+       settle a little further out, ready to haul, with grey dust in the gaps.
+       ══════════════════════════════════════════════════════════════════════ -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Explosion_QuarryCharge</defName>
+    <label>quarry charge</label>
+    <duration>5</duration>
+    <shake>0.3:0.1</shake>
+    <layers>
+      <li>
+        <name>rock</name>
+        <element>Explosion_Quarry</element>
+        <mode>Lit</mode>
+        <plane>Ground</plane>
+        <time>0~4.6</time>
+        <scale>1.1</scale>
+        <opacity>0:1, 3.8:1 inQuad, 4.6:0</opacity>
+        <glow>0:1, 0.4:0.8, 0.6:0</glow>
+        <frame>0:0, 1.1:0.999</frame>
+      </li>
+      <li>
+        <name>blast</name>
+        <element>Explosion_Burst</element>
+        <time>0.3~1.255</time>
+        <scale>0.3:0.248 outExpo, 0.65:0.632</scale>
+        <rotation>0</rotation>
+        <glow>0.3:1.1, 0.8:0.7 outQuad, 1.3:0</glow>
+      </li>
+      <li>
+        <name>chunks thrown</name>
+        <element>Rock_Chunk</element>
+        <mode>Lit</mode>
+        <emitter>
+          <burst>10</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>0.3~0.33</emitTime>
+          <shape>circle(0.8)</shape>
+          <radial>true</radial>
+          <angle>-20~20</angle>
+          <speed>2~5</speed>
+          <drag>3</drag>
+          <life>2.6~3.6</life>
+          <size>0.3~0.5</size>
+          <rotation>0~360</rotation>
+          <spin>-200~200</spin>
+          <opacityOverLife>0:1, 0.88:1, 1:0</opacityOverLife>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>stone dust</name>
+        <element>Earth_Dust</element>
+        <mode>Lit</mode>
+        <upright>true</upright>
+        <emitter>
+          <burst>14</burst>
+          <emitTime>0.32~0.4</emitTime>
+          <shape>circle(1)</shape>
+          <angle>-60~60</angle>
+          <speed>0.5~1.5</speed>
+          <drag>1.5</drag>
+          <accel>(0,0.4)</accel>
+          <life>1.2~2</life>
+          <size>0.8~1.4</size>
+          <rotation>0~360</rotation>
+          <opacityOverLife>0:0, 0.15:0.6, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>sparks</name>
+        <element>Explosion_Spark</element>
+        <mode>Add</mode>
+        <emitter>
+          <burst>10</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>0.3~0.31</emitTime>
+          <shape>ring(0.2)</shape>
+          <radial>true</radial>
+          <angle>-8~8</angle>
+          <speed>2~6</speed>
+          <drag>4.5</drag>
+          <life>0.25~0.55</life>
+          <size>0.5~1.0</size>
+          <align>true</align>
+          <stretch>0.12</stretch>
+          <opacityOverLife>0:1, 0.6:1, 1:0</opacityOverLife>
+          <colorOverLife>0:#ffffff, 0.4:#ffbd5a, 1:#d3113d</colorOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>flash</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>0.3~0.44</time>
+        <scale>0.3:0.5 outExpo, 0.384:2</scale>
+        <opacity>0.3:1 outQuad, 0.44:0</opacity>
+        <color>#fff0dc</color>
+      </li>
+      <li>
+        <name>ambient</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <scale>0:0.6 outQuad, 0.3:1.2 outExpo, 0.45:3, 2:3</scale>
+        <opacity>0:0, 0.25:0.13, 0.3:0.325 outQuad, 2:0</opacity>
+        <color>#ff2448</color>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+       Breach: a shaped charge set against a wall or a door: not a ball of fire but
+       a JET (Explosion_Breach), punched straight through, forward (+y, aimed),
+       with a collar of smoke thrown sideways at its root. Stone flies on through
+       the hole. From level 3 an impact frame.
+       ══════════════════════════════════════════════════════════════════════ -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Explosion_Breach</defName>
+    <label>breach</label>
+    <duration>3</duration>
+    <shake>0:0.12</shake>
+    <layers>
+      <li>
+        <name>jet</name>
+        <element>Explosion_Breach</element>
+        <time>0~1.2</time>
+        <scale>1.2</scale>
+        <glow>1</glow>
+      </li>
+      <li>
+        <name>at its root</name>
+        <element>Explosion_Burst</element>
+        <time>0~0.94</time>
+        <scale>0:0.18 outExpo, 0.35:0.46</scale>
+        <rotation>0</rotation>
+        <glow>0:1.1, 0.5:0.7 outQuad, 1:0</glow>
+      </li>
+      <li>
+        <name>stone through the hole</name>
+        <element>Rock_Debris</element>
+        <mode>Lit</mode>
+        <emitter>
+          <burst>12</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>0.02~0.05</emitTime>
+          <shape>circle(0.2)</shape>
+          <angle>-14~14</angle>
+          <speed>7~14</speed>
+          <drag>2.6</drag>
+          <life>2.4~3</life>
+          <size>0.2~0.45</size>
+          <rotation>0~360</rotation>
+          <spin>-400~400</spin>
+          <opacityOverLife>0:1, 0.88:1, 1:0</opacityOverLife>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>sparks forward</name>
+        <element>Explosion_Spark</element>
+        <mode>Add</mode>
+        <emitter>
+          <burst>20</burst>
+          <emitTime>0~0.02</emitTime>
+          <shape>circle(0.1)</shape>
+          <angle>-12~12</angle>
+          <speed>9~18</speed>
+          <drag>3</drag>
+          <life>0.25~0.45</life>
+          <size>0.5~1</size>
+          <align>true</align>
+          <stretch>0.12</stretch>
+          <opacityOverLife>0:1, 1:0</opacityOverLife>
+          <colorOverLife>0:#ffffff, 0.4:#ffbd5a, 1:#d3113d</colorOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>smoke</name>
+        <element>Explosion_Smoke</element>
+        <mode>Lit</mode>
+        <upright>true</upright>
+        <emitter>
+          <burst>5</burst>
+          <perLevel>0.2</perLevel>
+          <emitTime>0.09~0.13</emitTime>
+          <shape>circle(0.3)</shape>
+          <radial>true</radial>
+          <angle>-50~50</angle>
+          <speed>0.6~1.8</speed>
+          <drag>1.4</drag>
+          <accel>(0,0.9)</accel>
+          <life>1.6~2.6</life>
+          <size>0.7~1.1</size>
+          <rotation>0~360</rotation>
+          <spin>-30~30</spin>
+          <frame>fit</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>flash</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>0~0.14</time>
+        <scale>0:0.55 outExpo, 0.084:2.2</scale>
+        <opacity>0:1 outQuad, 0.14:0</opacity>
+        <color>#fff0dc</color>
+      </li>
+      <li>
+        <name>frame ink</name>
+        <fromLevel>3</fromLevel>
+        <mode>Ink</mode>
+        <time>0~0.16</time>
+        <color>0:#140608 hold, 0.05:#ffffff hold, 0.1:#140608</color>
+      </li>
+      <li>
+        <name>frame paper</name>
+        <fromLevel>3</fromLevel>
+        <mode>Paper</mode>
+        <time>0~0.16</time>
+        <color>0:#ffffff hold, 0.05:#140608 hold, 0.1:#e0163c</color>
+      </li>
+      <li>
+        <name>frame tone</name>
+        <fromLevel>3</fromLevel>
+        <element>Ink_Halftone</element>
+        <mode>Over</mode>
+        <time>0~0.16</time>
+        <rotation>20</rotation>
+        <color>0:#140608 hold, 0.05:#ffffff hold, 0.1:#140608</color>
+        <scale>0:0.88 outExpo, 0.16:1.2</scale>
+      </li>
+      <li>
+        <name>frame lines</name>
+        <fromLevel>3</fromLevel>
+        <element>Ink_Wedge</element>
+        <mode>Over</mode>
+        <color>0:#140608 hold, 0.05:#ffffff hold, 0.1:#140608</color>
+        <emitter>
+          <burst>44</burst>
+          <emitTime>0~0.005</emitTime>
+          <shape>ring(8)</shape>
+          <radial>true</radial>
+          <angle>177~183</angle>
+          <speed>1~3</speed>
+          <life>0.16~0.16</life>
+          <size>0.107~0.258</size>
+          <align>true</align>
+          <stretch>1.219</stretch>
+        </emitter>
+      </li>
+      <li>
+        <name>frame burst</name>
+        <fromLevel>3</fromLevel>
+        <element>Ink_Wedge</element>
+        <mode>Over</mode>
+        <color>0:#140608 hold, 0.05:#ffffff hold, 0.1:#140608</color>
+        <emitter>
+          <burst>30</burst>
+          <emitTime>0~0.005</emitTime>
+          <shape>ring(0.12)</shape>
+          <radial>true</radial>
+          <angle>-4~4</angle>
+          <speed>1~5</speed>
+          <drag>3</drag>
+          <life>0.16~0.16</life>
+          <size>0.143~0.358</size>
+          <align>true</align>
+          <stretch>0.135</stretch>
+        </emitter>
+      </li>
+
+      <li>
+        <name>ambient</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <position>(0,1)</position>
+        <scale>0:0.6 outExpo, 0.15:2.6, 1.6:2.6</scale>
+        <opacity>0:0.39 outQuad, 1.6:0</opacity>
+        <color>#ff2448</color>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+       Demolition: charges at a building's corners go off one after another, and
+       it comes down into a rolling cloud of dust (Explosion_DustCloud) that runs
+       out over the ground and settles.
+       ══════════════════════════════════════════════════════════════════════ -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Explosion_Demolition</defName>
+    <label>demolition</label>
+    <duration>6.5</duration>
+    <shake>0:0.05:0.4, 0.5:0.12:1.2</shake>
+    <layers>
+      <li>
+        <name>charge 1</name>
+        <element>Explosion_Burst</element>
+        <time>0~0.945</time>
+        <position>(-0.9,0.6)</position>
+        <scale>0:0.203 outExpo, 0.35:0.517</scale>
+        <rotation>0</rotation>
+        <glow>0:1.1, 0.5:0.7 outQuad, 1:0</glow>
+      </li>
+      <li>
+        <name>charge 1 flash</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>0~0.12</time>
+        <position>(-0.9,0.6)</position>
+        <scale>0:0.4 outExpo, 0.072:1.6</scale>
+        <opacity>0:1 outQuad, 0.12:0</opacity>
+        <color>#fff0dc</color>
+      </li>
+      <li>
+        <name>charge 2</name>
+        <element>Explosion_Burst</element>
+        <time>0.12~1.065</time>
+        <position>(0.9,0.6)</position>
+        <scale>0.12:0.203 outExpo, 0.47:0.517</scale>
+        <rotation>80</rotation>
+        <glow>0.12:1.1, 0.62:0.7 outQuad, 1.12:0</glow>
+      </li>
+      <li>
+        <name>charge 2 flash</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>0.12~0.24</time>
+        <position>(0.9,0.6)</position>
+        <scale>0.12:0.4 outExpo, 0.192:1.6</scale>
+        <opacity>0.12:1 outQuad, 0.24:0</opacity>
+        <color>#fff0dc</color>
+      </li>
+      <li>
+        <name>charge 3</name>
+        <element>Explosion_Burst</element>
+        <time>0.24~1.185</time>
+        <position>(-0.9,-0.6)</position>
+        <scale>0.24:0.203 outExpo, 0.59:0.517</scale>
+        <rotation>160</rotation>
+        <glow>0.24:1.1, 0.74:0.7 outQuad, 1.24:0</glow>
+      </li>
+      <li>
+        <name>charge 3 flash</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>0.24~0.36</time>
+        <position>(-0.9,-0.6)</position>
+        <scale>0.24:0.4 outExpo, 0.312:1.6</scale>
+        <opacity>0.24:1 outQuad, 0.36:0</opacity>
+        <color>#fff0dc</color>
+      </li>
+      <li>
+        <name>charge 4</name>
+        <element>Explosion_Burst</element>
+        <time>0.36~1.305</time>
+        <position>(0.9,-0.6)</position>
+        <scale>0.36:0.203 outExpo, 0.71:0.517</scale>
+        <rotation>240</rotation>
+        <glow>0.36:1.1, 0.86:0.7 outQuad, 1.36:0</glow>
+      </li>
+      <li>
+        <name>charge 4 flash</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>0.36~0.48</time>
+        <position>(0.9,-0.6)</position>
+        <scale>0.36:0.4 outExpo, 0.432:1.6</scale>
+        <opacity>0.36:1 outQuad, 0.48:0</opacity>
+        <color>#fff0dc</color>
+      </li>
+      <li>
+        <name>it comes down</name>
+        <element>Explosion_DustCloud</element>
+        <time>0.45~6</time>
+        <scale>1.6</scale>
+      </li>
+      <li>
+        <name>rubble</name>
+        <element>Rock_Chunk</element>
+        <mode>Lit</mode>
+        <emitter>
+          <burst>16</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>0.5~0.7</emitTime>
+          <shape>circle(1.2)</shape>
+          <radial>true</radial>
+          <angle>-30~30</angle>
+          <speed>1~3.5</speed>
+          <drag>3</drag>
+          <life>3~4.5</life>
+          <size>0.3~0.55</size>
+          <rotation>0~360</rotation>
+          <spin>-200~200</spin>
+          <opacityOverLife>0:1, 0.9:1, 1:0</opacityOverLife>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>dust wave</name>
+        <element>Dust_Wave</element>
+        <mode>Lit</mode>
+        <plane>Ground</plane>
+        <time>0.5~2.3</time>
+        <scale>0.5:2.08 outQuad, 2.3:3.38</scale>
+        <rotation>252</rotation>
+        <opacity>0.85</opacity>
+      </li>
+      <li>
+        <name>dust on the ground</name>
+        <element>Earth_Dust</element>
+        <mode>Lit</mode>
+        <plane>Ground</plane>
+        <emitter>
+          <burst>20</burst>
+          <emitTime>0.5~0.8</emitTime>
+          <shape>circle(1.5)</shape>
+          <radial>true</radial>
+          <angle>-20~20</angle>
+          <speed>1~3</speed>
+          <drag>1.5</drag>
+          <life>2~3</life>
+          <size>1.2~2.2</size>
+          <rotation>0~360</rotation>
+          <opacityOverLife>0:0, 0.15:0.6, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>ambient</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <scale>0:1 outExpo, 0.4:3, 3:3.5</scale>
+        <opacity>0:0.26, 0.4:0.195 outQuad, 3:0</opacity>
+        <color>#ff2448</color>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+</Defs>

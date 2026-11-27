@@ -1,0 +1,154 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+  <!-- The WOOD affinity tree, AUTHORED (first written by AManaOdyssey-Dev/UI/gen_tree_wood.py). A node opens
+       when it is linked to a learned node BELOW it; the two lowest (Quicken, Wood Stake) are linked to the
+       core. x, y in pixels of the tree (y down, the core at 0, 336). Every number of every passive is a
+       PLACEHOLDER. Design notes: the head of gen_tree_wood.py. -->
+
+  <ManaOdyssey.MagicTreeDef>
+    <defName>MO_Tree_Wood</defName>
+    <affinity>Wood</affinity>
+    <tierHeight>560</tierHeight>
+    <core>0,336</core>
+    <nav>
+      <li>Grove</li>
+      <li>Dryad</li>
+      <li>Thorn</li>
+      <li>Thicket</li>
+    </nav>
+    <nodes>
+      <li><id>quicken</id><spell>MO_Spell_Wood_Quicken</spell><pos>-225,-98</pos></li>
+      <li><id>stake</id><spell>MO_Spell_Wood_WoodStake</spell><pos>225,-98</pos></li>
+      <li><id>snare</id><spell>MO_Spell_Wood_RootSnare</spell><pos>0,-322</pos></li>
+      <li><id>harvest</id><spell>MO_Spell_Wood_TimberHarvest</spell><pos>-495,-448</pos></li>
+      <li><id>rootfist</id><spell>MO_Spell_Wood_RootFist</spell><pos>360,-448</pos></li>
+      <li><id>healingsap</id><spell>MO_Spell_Wood_HealingSap</spell><pos>-405,-714</pos></li>
+      <li><id>regrowth</id><spell>MO_Spell_Wood_Regrowth</spell><pos>-150,-784</pos></li>
+      <li><id>seedpod</id><spell>MO_Spell_Wood_SeedPod</spell><pos>150,-714</pos></li>
+      <li><id>livinglodge</id><spell>MO_Spell_Wood_LivingLodge</spell><pos>-615,-1302</pos></li>
+      <li><id>timberlance</id><spell>MO_Spell_Wood_TimberLance</spell><pos>90,-1316</pos></li>
+      <li><id>timberwall</id><spell>MO_Spell_Wood_TimberWall</spell><pos>570,-1288</pos></li>
+      <li><id>raisegrove</id><spell>MO_Spell_Wood_RaiseGrove</spell><pos>-810,-1848</pos></li>
+      <li><id>dryad</id><spell>MO_Spell_Wood_Dryad</spell><pos>-420,-1862</pos></li>
+      <li><id>thornbloom</id><spell>MO_Spell_Wood_Thornbloom</spell><pos>0,-1848</pos></li>
+      <li><id>slumber</id><spell>MO_Spell_Wood_SlumberBloom</spell><pos>600,-1862</pos></li>
+      <li><id>heartforest</id><spell>MO_Spell_Wood_HeartOfTheForest</spell><pos>-510,-2422</pos></li>
+      <li><id>wooddragon</id><spell>MO_Spell_Wood_WoodDragon</spell><pos>0,-2380</pos></li>
+      <li><id>deepforest</id><spell>MO_Spell_Wood_DeepForest</spell><pos>540,-2408</pos></li>
+      <li><id>maneater</id><spell>MO_Spell_Wood_Maneater</spell><pos>-60,-2968</pos></li>
+      <li><id>worldtree</id><spell>MO_Spell_Wood_WorldTree</spell><pos>0,-3486</pos></li>
+      <li><id>greenthumb</id><passive>Notable</passive><label>green thumb</label><path>Grove</path><pos>-420,-224</pos><effects><li><stat>Duration</stat><value>10</value></li><li><stat>Cost</stat><value>-10</value><path>Grove</path></li></effects></li>
+      <li><id>sapwood</id><passive>Notable</passive><label>sapwood</label><path>Dryad</path><pos>-270,-1008</pos><effects><li><stat>Healing</stat><value>15</value></li><li><stat>Duration</stat><value>10</value><path>Dryad</path></li></effects></li>
+      <li><id>thornwood</id><passive>Notable</passive><label>thornwood</label><path>Thorn</path><pos>255,-1008</pos><effects><li><stat>Potency</stat><value>8</value><path>Thorn</path></li><li><stat>Stun</stat><value>10</value></li></effects></li>
+      <li><id>heartwood</id><passive>Notable</passive><label>heartwood</label><path>Dryad</path><pos>-360,-1540</pos><effects><li><stat>Healing</stat><value>20</value></li><li><stat>Regen</stat><value>10</value></li></effects></li>
+      <li><id>splinter</id><passive>Notable</passive><label>splinter</label><path>Thorn</path><pos>45,-1582</pos><effects><li><stat>Potency</stat><value>12</value><path>Thorn</path></li><li><stat>Area</stat><value>10</value><path>Thorn</path></li></effects></li>
+      <li><id>ironbark</id><passive>Notable</passive><label>ironbark</label><path>Thicket</path><pos>480,-1568</pos><effects><li><stat>Ward</stat><value>20</value></li><li><stat>Duration</stat><value>15</value><path>Thicket</path></li></effects></li>
+      <li><id>canopy</id><passive>Notable</passive><label>canopy</label><path>Dryad</path><pos>-255,-2674</pos><effects><li><stat>Healing</stat><value>15</value></li><li><stat>Ward</stat><value>10</value></li></effects></li>
+      <li><id>wildwood</id><passive>Notable</passive><label>wildwood</label><path>Thicket</path><pos>330,-2688</pos><effects><li><stat>Area</stat><value>15</value><path>Thicket</path></li><li><stat>Duration</stat><value>15</value><path>Thicket</path></li></effects></li>
+      <li><id>deeproots</id><passive>Notable</passive><label>deep roots</label><path>Thorn</path><pos>-240,-3178</pos><effects><li><stat>Potency</stat><value>10</value></li><li><stat>MaxMana</stat><value>10</value></li></effects></li>
+      <li><id>firstseed</id><passive>Notable</passive><label>first seed</label><path>Thicket</path><pos>240,-3178</pos><effects><li><stat>Kept</stat><value>1</value></li><li><stat>Regen</stat><value>10</value></li></effects></li>
+      <li><id>oldgrowth</id><passive>Keystone</passive><label>old growth</label><path>Grove</path><pos>-615,-2100</pos><effects><li><stat>Duration</stat><value>40</value></li><li><stat>CastTime</stat><value>30</value></li></effects></li>
+      <li><id>thornedheart</id><passive>Keystone</passive><label>thorned heart</label><path>Thorn</path><pos>-210,-2114</pos><effects><li><stat>Potency</stat><value>25</value></li><li><stat>Healing</stat><value>-30</value></li></effects></li>
+      <li><id>evergreen</id><passive>Keystone</passive><label>evergreen</label><path>Thicket</path><pos>300,-2100</pos><effects><li><stat>Healing</stat><value>30</value></li><li><stat>Cooldown</stat><value>30</value></li></effects></li>
+      <li><id>p_harvest_healingsap_1</id><passive>Small</passive><path>Grove</path><pos>-444,-600</pos><effects><li><stat>Cost</stat><value>-8</value><path>Grove</path></li></effects></li>
+      <li><id>p_greenthumb_regrowth_1</id><passive>Small</passive><path>Dryad</path><pos>-304,-465</pos><effects><li><stat>Healing</stat><value>8</value></li></effects></li>
+      <li><id>p_stake_seedpod_1</id><passive>Small</passive><path>Thorn</path><pos>188,-406</pos><effects><li><stat>Potency</stat><value>4</value><path>Thorn</path></li></effects></li>
+      <li><id>p_snare_seedpod_1</id><passive>Small</passive><path>Thorn</path><pos>54,-463</pos><effects><li><stat>Range</stat><value>6</value><path>Thorn</path></li></effects></li>
+      <li><id>p_rootfist_thornwood_1</id><passive>Small</passive><path>Thicket</path><pos>308,-728</pos><effects><li><stat>Stun</stat><value>8</value></li></effects></li>
+      <li><id>p_sapwood_livinglodge_1</id><passive>Small</passive><path>Grove</path><pos>-442,-1155</pos><effects><li><stat>Duration</stat><value>10</value><path>Grove</path></li></effects></li>
+      <li><id>p_thornwood_timberwall_1</id><passive>Small</passive><path>Thicket</path><pos>424,-1158</pos><effects><li><stat>Ward</stat><value>8</value></li></effects></li>
+      <li><id>p_thornwood_timberlance_1</id><passive>Small</passive><path>Thorn</path><pos>172,-1162</pos><effects><li><stat>Stun</stat><value>6</value></li></effects></li>
+      <li><id>p_seedpod_timberlance_1</id><passive>Small</passive><path>Thorn</path><pos>120,-1015</pos><effects><li><stat>Potency</stat><value>4</value><path>Thorn</path></li></effects></li>
+      <li><id>p_sapwood_heartwood_1</id><passive>Small</passive><path>Dryad</path><pos>-315,-1274</pos><effects><li><stat>Duration</stat><value>10</value><path>Dryad</path></li></effects></li>
+      <li><id>p_heartwood_raisegrove_1</id><passive>Small</passive><path>Grove</path><pos>-616,-1716</pos><effects><li><stat>CastTime</stat><value>-6</value><path>Grove</path></li></effects></li>
+      <li><id>p_livinglodge_raisegrove_1</id><passive>Small</passive><path>Grove</path><pos>-680,-1484</pos><effects><li><stat>Cost</stat><value>-8</value><path>Grove</path></li></effects></li>
+      <li><id>p_livinglodge_raisegrove_2</id><passive>Small</passive><path>Grove</path><pos>-765,-1723</pos><effects><li><stat>Duration</stat><value>10</value><path>Grove</path></li></effects></li>
+      <li><id>p_ironbark_slumber_1</id><passive>Small</passive><path>Thicket</path><pos>544,-1725</pos><effects><li><stat>Duration</stat><value>8</value><path>Thicket</path></li></effects></li>
+      <li><id>p_splinter_slumber_1</id><passive>Small</passive><path>Thorn</path><pos>322,-1722</pos><effects><li><stat>Range</stat><value>6</value><path>Thorn</path></li></effects></li>
+      <li><id>p_dryad_heartforest_1</id><passive>Small</passive><path>Dryad</path><pos>-465,-2142</pos><effects><li><stat>Regen</stat><value>6</value></li></effects></li>
+      <li><id>p_thornbloom_wooddragon_1</id><passive>Small</passive><path>Thorn</path><pos>0,-2114</pos><effects><li><stat>Stun</stat><value>6</value></li></effects></li>
+      <li><id>p_slumber_deepforest_1</id><passive>Small</passive><path>Thicket</path><pos>570,-2135</pos><effects><li><stat>Stun</stat><value>8</value></li></effects></li>
+      <li><id>p_heartforest_canopy_1</id><passive>Small</passive><path>Dryad</path><pos>-382,-2548</pos><effects><li><stat>Healing</stat><value>8</value></li></effects></li>
+      <li><id>p_canopy_maneater_1</id><passive>Small</passive><path>Thorn</path><pos>-144,-2842</pos><effects><li><stat>Potency</stat><value>4</value><path>Thorn</path></li></effects></li>
+      <li><id>p_wildwood_firstseed_1</id><passive>Small</passive><path>Thicket</path><pos>285,-2933</pos><effects><li><stat>Ward</stat><value>8</value></li></effects></li>
+      <li><id>p_wooddragon_firstseed_1</id><passive>Small</passive><path>Thorn</path><pos>80,-2646</pos><effects><li><stat>Range</stat><value>6</value><path>Thorn</path></li></effects></li>
+      <li><id>p_wooddragon_firstseed_2</id><passive>Small</passive><path>Thorn</path><pos>160,-2912</pos><effects><li><stat>Stun</stat><value>6</value></li></effects></li>
+      <li><id>greatstag</id><spell>MO_Spell_Wood_Greatstag</spell><pos>-480,-3486</pos></li>
+    </nodes>
+    <links>
+      <li>core quicken</li>
+      <li>core stake</li>
+      <li>quicken snare</li>
+      <li>stake snare</li>
+      <li>quicken greenthumb</li>
+      <li>greenthumb harvest</li>
+      <li>snare rootfist</li>
+      <li>harvest p_harvest_healingsap_1</li>
+      <li>p_harvest_healingsap_1 healingsap</li>
+      <li>greenthumb p_greenthumb_regrowth_1</li>
+      <li>p_greenthumb_regrowth_1 regrowth</li>
+      <li>stake p_stake_seedpod_1</li>
+      <li>p_stake_seedpod_1 seedpod</li>
+      <li>snare p_snare_seedpod_1</li>
+      <li>p_snare_seedpod_1 seedpod</li>
+      <li>healingsap sapwood</li>
+      <li>regrowth sapwood</li>
+      <li>seedpod thornwood</li>
+      <li>rootfist p_rootfist_thornwood_1</li>
+      <li>p_rootfist_thornwood_1 thornwood</li>
+      <li>sapwood p_sapwood_livinglodge_1</li>
+      <li>p_sapwood_livinglodge_1 livinglodge</li>
+      <li>thornwood p_thornwood_timberwall_1</li>
+      <li>p_thornwood_timberwall_1 timberwall</li>
+      <li>thornwood p_thornwood_timberlance_1</li>
+      <li>p_thornwood_timberlance_1 timberlance</li>
+      <li>seedpod p_seedpod_timberlance_1</li>
+      <li>p_seedpod_timberlance_1 timberlance</li>
+      <li>sapwood p_sapwood_heartwood_1</li>
+      <li>p_sapwood_heartwood_1 heartwood</li>
+      <li>livinglodge heartwood</li>
+      <li>timberwall ironbark</li>
+      <li>timberlance splinter</li>
+      <li>heartwood p_heartwood_raisegrove_1</li>
+      <li>p_heartwood_raisegrove_1 raisegrove</li>
+      <li>livinglodge p_livinglodge_raisegrove_1</li>
+      <li>p_livinglodge_raisegrove_1 p_livinglodge_raisegrove_2</li>
+      <li>p_livinglodge_raisegrove_2 raisegrove</li>
+      <li>heartwood dryad</li>
+      <li>splinter thornbloom</li>
+      <li>ironbark p_ironbark_slumber_1</li>
+      <li>p_ironbark_slumber_1 slumber</li>
+      <li>splinter p_splinter_slumber_1</li>
+      <li>p_splinter_slumber_1 slumber</li>
+      <li>raisegrove oldgrowth</li>
+      <li>dryad oldgrowth</li>
+      <li>dryad thornedheart</li>
+      <li>thornbloom thornedheart</li>
+      <li>thornbloom evergreen</li>
+      <li>slumber evergreen</li>
+      <li>dryad p_dryad_heartforest_1</li>
+      <li>p_dryad_heartforest_1 heartforest</li>
+      <li>thornbloom p_thornbloom_wooddragon_1</li>
+      <li>p_thornbloom_wooddragon_1 wooddragon</li>
+      <li>slumber p_slumber_deepforest_1</li>
+      <li>p_slumber_deepforest_1 deepforest</li>
+      <li>heartforest p_heartforest_canopy_1</li>
+      <li>p_heartforest_canopy_1 canopy</li>
+      <li>wooddragon canopy</li>
+      <li>deepforest wildwood</li>
+      <li>canopy p_canopy_maneater_1</li>
+      <li>p_canopy_maneater_1 maneater</li>
+      <li>maneater deeproots</li>
+      <li>wildwood p_wildwood_firstseed_1</li>
+      <li>p_wildwood_firstseed_1 firstseed</li>
+      <li>wooddragon p_wooddragon_firstseed_1</li>
+      <li>p_wooddragon_firstseed_1 p_wooddragon_firstseed_2</li>
+      <li>p_wooddragon_firstseed_2 firstseed</li>
+      <li>deeproots worldtree</li>
+      <li>firstseed worldtree</li>
+      <li>maneater greatstag</li>
+    </links>
+  </ManaOdyssey.MagicTreeDef>
+
+</Defs>

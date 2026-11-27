@@ -1,0 +1,611 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+
+  <!-- Mod settings window -->
+  <MO_SettingsCategory>Mana Odyssey</MO_SettingsCategory>
+
+  <!-- Tiers of magic -->
+  <MO_Tier_Novice>Novice</MO_Tier_Novice>
+  <MO_Tier_Adept>Adept</MO_Tier_Adept>
+  <MO_Tier_Expert>Expert</MO_Tier_Expert>
+  <MO_Tier_Saint>Saint</MO_Tier_Saint>
+  <MO_Tier_King>King</MO_Tier_King>
+  <MO_Tier_Emperor>Emperor</MO_Tier_Emperor>
+  <MO_Tier_God>God</MO_Tier_God>
+
+  <!-- Dev tool: the Magic tab on a colonist (dev mode only) -->
+  <MO_TabMagic>Magic</MO_TabMagic>
+  <MO_Magic_Title>Magic (dev)</MO_Magic_Title>
+  <MO_Magic_DevNote>Development tool. Tick a spell to put its cast button on this pawn. Fire spells are cast for real (Mana Cast): they hurt, burn and cost nothing yet. The others only play their effects.</MO_Magic_DevNote>
+  <MO_Magic_Level>Spell level</MO_Magic_Level>
+  <MO_Magic_LevelScale>drawn at {SCALE}x</MO_Magic_LevelScale>
+  <MO_Magic_Potency>Potency</MO_Magic_Potency>
+  <MO_Magic_PotencyValue>{POTENCY}: {SIZE}x as wide, {POTENCY}x as strong</MO_Magic_PotencyValue>
+  <MO_Magic_EquipAll>Equip all</MO_Magic_EquipAll>
+  <MO_Magic_EquipNone>Unequip all</MO_Magic_EquipNone>
+  <MO_DevSpell_GizmoDesc>{SPELL}: {TIER} tier, cast at spell level {LEVEL}.\n\n{DESCRIPTION}\n\nDevelopment tool: this plays the effects only.</MO_DevSpell_GizmoDesc>
+
+  <!-- Mana Cast: casting a spell -->
+  <MO_Auto_Chip>AUTO</MO_Auto_Chip>
+  <MO_Auto_DescOff>Right-click: turn auto-cast on. This mage then casts it by themselves while drafted, or in a fight when undrafted.</MO_Auto_DescOff>
+  <MO_Auto_DescOn>Auto-cast ON: this mage casts it by themselves while drafted (attacks only with fire at will on), or in a fight when undrafted. Right-click to turn it off.</MO_Auto_DescOn>
+  <MO_Auto_DescNever>This spell can't be auto-cast.</MO_Auto_DescNever>
+  <MO_Auto_Cannot>{SPELL} can't be auto-cast.</MO_Auto_Cannot>
+  <MO_Spell_GizmoDesc>{SPELL}: {TIER} tier, spell level {LEVEL}. Cast time {CAST} s. Mana {COST}.
+
+{DESCRIPTION}</MO_Spell_GizmoDesc>
+  <MO_Cast_CannotNow>Cannot cast now.</MO_Cast_CannotNow>
+  <MO_Cast_Downed>{PAWN} is down.</MO_Cast_Downed>
+  <MO_Cast_NoViolence>{PAWN} is incapable of violence.</MO_Cast_NoViolence>
+  <MO_Cast_Cooldown>Not ready: {TIME} left.</MO_Cast_Cooldown>
+  <MO_Cast_NoMana>Not enough mana: {COST} needed, {HAVE} left.</MO_Cast_NoMana>
+  <MO_Cast_Silenced>{PAWN}'s magic is locked by a counterspell.</MO_Cast_Silenced>
+  <MO_Cast_Stop>Stop {SPELL}</MO_Cast_Stop>
+  <MO_Cast_NoBed>There is no free bed for {PAWN}.</MO_Cast_NoBed>
+  <MO_Cast_StopDesc>Let go of the spell being held. Giving any other order does the same.</MO_Cast_StopDesc>
+  <MO_Job_Casting>casting {SPELL}.</MO_Job_Casting>
+  <!-- The casting speech: what a mage calls over their head as they cast (the affinity, then the spell). -->
+  <MO_Speech_Call>{AFFINITY} Magic:</MO_Speech_Call>
+  <MO_Speech_Name>{SPELL}!</MO_Speech_Name>
+  <MO_Speech_RawMana>Mana</MO_Speech_RawMana>
+  <MO_Job_Holding>holding {SPELL}.</MO_Job_Holding>
+
+  <!-- Mana Cast: aiming -->
+  <MO_Aim_TooFar>Out of range</MO_Aim_TooFar>
+  <MO_Aim_NeedsSky>Needs open sky</MO_Aim_NeedsSky>
+  <MO_Aim_NoSight>No line of sight</MO_Aim_NoSight>
+  <MO_Aim_NoPath>Cannot get there</MO_Aim_NoPath>
+  <MO_Aim_NoFooting>Nowhere to stand there</MO_Aim_NoFooting>
+  <MO_Aim_NotMech>Only on a mech</MO_Aim_NotMech>
+  <MO_Cast_Needs_Melee>Needs a melee weapon in hand.</MO_Cast_Needs_Melee>
+  <MO_Cast_Needs_Slashing>Needs a blade in hand: a melee weapon that cuts (a sword, a knife, an axe).</MO_Cast_Needs_Slashing>
+  <MO_Cast_Needs_Piercing>Needs a point in hand: a melee weapon that stabs (a spear, a sword, a knife).</MO_Cast_Needs_Piercing>
+  <MO_Rebirth_Rose>{PAWN} has risen from their embers.</MO_Rebirth_Rose>
+  <MO_Spirit_TimeLeft>Leaves in {TIME}</MO_Spirit_TimeLeft>
+  <MO_Aim_LineStart>{SPELL}: pick the start</MO_Aim_LineStart>
+  <MO_Aim_LineEnd>{SPELL}: pick the end</MO_Aim_LineEnd>
+
+  <!-- Mana bar -->
+  <MO_Mana_Label>Mana</MO_Mana_Label>
+  <MO_Mana_Tip>Mana: {MANA} / {MAX}
+Regen: {REGEN}/s.
+
+Dev mode: click or drag on the bar to set it.</MO_Mana_Tip>
+
+  <!-- Mana tab -->
+  <MO_TabMana>Mana</MO_TabMana>
+  <MO_Mana_Title>Mana Core</MO_Mana_Title>
+  <MO_Mana_DevReroll>Roll</MO_Mana_DevReroll>
+  <MO_Mana_DevTip>Dev: move the core down or up a stage, or roll its sensitivity, affinity and traits again.</MO_Mana_DevTip>
+  <MO_Core_Tip>The mana core. It is refined by meditating, and grows stronger in colour as it is: black, red, orange, yellow, silver, then white, each in three phases (dark, solid, light).
+
+To meditate: give the mage Meditate hours in the Schedule tab. No psylink is needed. The first {HOURS} hours of a day count in full, the rest for a quarter. Meditating also gives mana back {REGEN} times as fast.</MO_Core_Tip>
+  <MO_Core_Title>{STAGE} Core</MO_Core_Title>
+  <MO_Core_StageLabel>{PHASE} {BAND}</MO_Core_StageLabel>
+  <MO_Core_Band_Black>Black</MO_Core_Band_Black>
+  <MO_Core_Band_Red>Red</MO_Core_Band_Red>
+  <MO_Core_Band_Orange>Orange</MO_Core_Band_Orange>
+  <MO_Core_Band_Yellow>Yellow</MO_Core_Band_Yellow>
+  <MO_Core_Band_Silver>Silver</MO_Core_Band_Silver>
+  <MO_Core_Band_White>White</MO_Core_Band_White>
+  <MO_Core_Phase_Dark>Dark</MO_Core_Phase_Dark>
+  <MO_Core_Phase_Solid>Solid</MO_Core_Phase_Solid>
+  <MO_Core_Phase_Light>Light</MO_Core_Phase_Light>
+  <MO_Core_Refinement>Refinement</MO_Core_Refinement>
+  <MO_Core_StageOf>Stage {N} / {COUNT}  ·  {PCT}</MO_Core_StageOf>
+  <MO_Core_Peak>Peak</MO_Core_Peak>
+  <MO_Core_Meditated>{HOURS} h of refinement.</MO_Core_Meditated>
+  <MO_Core_MeditatingNow>Meditating: refining at x{RATE}.</MO_Core_MeditatingNow>
+  <MO_Core_Next>Next stage in {HOURS} h of meditation.</MO_Core_Next>
+  <MO_Core_Refined>{PAWN}'s mana core has been refined: {STAGE}.</MO_Core_Refined>
+  <MO_Core_Breakthrough>Breakthrough! {PAWN}'s mana core has become {STAGE}.</MO_Core_Breakthrough>
+  <MO_Mana_Attunement>Overview</MO_Mana_Attunement>
+  <MO_Mana_Casting>Casting</MO_Mana_Casting>
+  <MO_Mana_RowMana>Mana</MO_Mana_RowMana>
+  <MO_Mana_RowManaTip>The mana held now and the most the core can hold. A purer core holds more.</MO_Mana_RowManaTip>
+  <MO_Mana_RowSensitivity>Mana sensitivity</MO_Mana_RowSensitivity>
+  <MO_Mana_RowSensitivityTip>How keenly this person feels mana. It is the same stat as on their info card: the game's traits, genes and gear count, and a mage's own gift multiplies it. It sizes their spells and speeds the refinement of their core. 1 is an ordinary person; at 0 they cannot cast.</MO_Mana_RowSensitivityTip>
+  <MO_Mana_RowAffinity>Affinity</MO_Mana_RowAffinity>
+  <MO_Mana_RowAffinityTip>The element (or concept) this person's mana leans toward. The rarer an affinity, the stronger: primary affinities (three stars) are common, secondary ones (four) rarer, primordial ones (five) very rare, and a divergent affinity is one star rarer than the one it diverges from.</MO_Mana_RowAffinityTip>
+  <MO_Mana_RowRecovery>Recovery</MO_Mana_RowRecovery>
+  <MO_Mana_RowRecoveryTip>How fast spent mana comes back. A purer core recovers faster.</MO_Mana_RowRecoveryTip>
+  <MO_Mana_RowSummons>Summons</MO_Mana_RowSummons>
+  <MO_Mana_RowSummonsTip>Active, and the most that can be active at once. Each summon spell has its own limit: casting it past the limit sends its oldest summon away. Potency and "summons or soldiers kept" bonuses raise it.</MO_Mana_RowSummonsTip>
+  <MO_Mana_RowSoldiers>Soldiers (Arise)</MO_Mana_RowSoldiers>
+  <MO_Mana_PerSecond>{N} / s</MO_Mana_PerSecond>
+  <MO_Mana_Traits>Traits</MO_Mana_Traits>
+  <MO_Mana_NoTraits>None</MO_Mana_NoTraits>
+  <MO_Mana_AffinityTree>Affinity Tree</MO_Mana_AffinityTree>
+  <MO_Mana_MagicTree>Magic Tree</MO_Mana_MagicTree>
+  <MO_Mana_TreeSoon>{TREE}: not built yet.</MO_Mana_TreeSoon>
+  <MO_Sensitivity_Faint>Faint</MO_Sensitivity_Faint>
+  <MO_Sensitivity_Modest>Modest</MO_Sensitivity_Modest>
+  <MO_Sensitivity_Average>Average</MO_Sensitivity_Average>
+  <MO_Sensitivity_Keen>Keen</MO_Sensitivity_Keen>
+  <MO_Sensitivity_Gifted>Gifted</MO_Sensitivity_Gifted>
+  <MO_Sensitivity_Prodigious>Prodigious</MO_Sensitivity_Prodigious>
+  <MO_AffinityKind_Primary>Primary</MO_AffinityKind_Primary>
+  <MO_AffinityKind_Secondary>Secondary</MO_AffinityKind_Secondary>
+  <MO_AffinityKind_Primordial>Primordial</MO_AffinityKind_Primordial>
+  <MO_AffinityKind_Divergent>Divergent</MO_AffinityKind_Divergent>
+  <MO_AffinityKind_DivergentOf>Divergent of {PARENT}</MO_AffinityKind_DivergentOf>
+  <MO_BlackFlash>Black flash</MO_BlackFlash>
+  <MO_Affinity_Fire>Fire</MO_Affinity_Fire>
+  <MO_Affinity_Water>Water</MO_Affinity_Water>
+  <MO_Affinity_Earth>Earth</MO_Affinity_Earth>
+  <MO_Affinity_Wind>Wind</MO_Affinity_Wind>
+  <MO_Affinity_Wood>Wood</MO_Affinity_Wood>
+  <MO_Affinity_Lightning>Lightning</MO_Affinity_Lightning>
+  <MO_Affinity_Cloud>Cloud</MO_Affinity_Cloud>
+  <MO_Affinity_Explosion>Explosion</MO_Affinity_Explosion>
+  <MO_Affinity_Metal>Metal</MO_Affinity_Metal>
+  <MO_Affinity_Ice>Ice</MO_Affinity_Ice>
+  <MO_Affinity_Blood>Blood</MO_Affinity_Blood>
+  <MO_Affinity_Light>Light</MO_Affinity_Light>
+  <MO_Affinity_Dark>Dark</MO_Affinity_Dark>
+  <MO_Affinity_Star>Star</MO_Affinity_Star>
+  <MO_Affinity_Time>Time</MO_Affinity_Time>
+  <MO_Affinity_Death>Death</MO_Affinity_Death>
+  <MO_Affinity_AntiMagic>Anti-Magic</MO_Affinity_AntiMagic>
+
+  <!-- Shown over an Arcane Servant that has found nothing to do where it was called. -->
+  <MO_Affinity_Taken>{CASTER} tore {AFFINITY} out of {PAWN}: it is sealed in them until a dawn gives it back.</MO_Affinity_Taken>
+  <MO_Affinity_GivenBack>{PAWN}'s {AFFINITY} came back.</MO_Affinity_GivenBack>
+  <MO_Cast_Taken>{AFFINITY} was torn out of this mage.</MO_Cast_Taken>
+  <MO_StatPart_Stage>Mana core ({STAGE}): {VALUE}</MO_StatPart_Stage>
+  <MO_StatPart_Sensitivity>Mana sensitivity: {VALUE}</MO_StatPart_Sensitivity>
+  <MO_StatPart_Innate>A mage's own gift</MO_StatPart_Innate>
+  <MO_StatPart_InnateRolled>rolled {ROLLED}</MO_StatPart_InnateRolled>
+  <MO_Sensitivity_StatNote>For a mage, it also sizes their spells and speeds the refinement of their mana core, and at 0 they cannot cast.</MO_Sensitivity_StatNote>
+  <MO_Link_Awakened>{PAWN}'s mana link has woken a mana core: {PAWN} is a mage now, of raw mana.</MO_Link_Awakened>
+  <MO_FoilHelmetNote>It dulls a mage's magic as well: worn, their spells shrink to almost nothing.</MO_FoilHelmetNote>
+  <MO_Lore_CatalystDesc>A consumable archotech device charged with condensed mana. Pressed over the eyes, it forms a mana link in the user's mind, or widens the one they have, and then crumbles to ash. A user who was no mage wakes with a mana core, and every level of the link pushes their core a stage on.</MO_Lore_CatalystDesc>
+  <MO_Lore_ImprinterDesc>A one-use archotech imprinter that writes a single mana art into the user's mind through the orbit of the eye. They must have a mana link of the art's level to use it.\n\n{ART}\n\n{ARTDESC}</MO_Lore_ImprinterDesc>
+  <MO_Cast_NoSensitivity>{PAWN} cannot feel mana at all.</MO_Cast_NoSensitivity>
+  <MO_StatPart_Passives>Magic tree passives: {VALUE}</MO_StatPart_Passives>
+  <MO_StatPart_Settings>Mod settings: {VALUE}</MO_StatPart_Settings>
+  <MO_Cast_NotMage>{PAWN} is not a mage.</MO_Cast_NotMage>
+  <MO_MageValue>Mage ({AFFINITY}, {STAGE}): +{VALUE}</MO_MageValue>
+  <MO_MageValue_RawMana>raw mana</MO_MageValue_RawMana>
+  <MO_MageValue_Core>    mage and core: +{VALUE}</MO_MageValue_Core>
+  <MO_MageValue_Tier>    knows {TIER} spells: +{VALUE}</MO_MageValue_Tier>
+  <MO_MageValue_Affinity>    affinity of {STARS} stars: +{VALUE}</MO_MageValue_Affinity>
+  <MO_Mana_NoAffinity>None: raw mana only</MO_Mana_NoAffinity>
+  <MO_Resurrect_Whom>Who rises?</MO_Resurrect_Whom>
+  <MO_Resurrect_NoneLost>No one of the colony lies lost: the dawn finds no one to raise.</MO_Resurrect_NoneLost>
+  <MO_Servant_Idle>nothing to tidy here</MO_Servant_Idle>
+
+  <!-- The Magic Tree (Window_MagicTree): the screen spells are learned on. -->
+  <MO_Mana_TreeOpen>Open the Magic Tree (raw mana spells).</MO_Mana_TreeOpen>
+  <MO_Tree_Sub>{PAWN}  ·  raw mana</MO_Tree_Sub>
+  <MO_Tree_Core>Mana core</MO_Tree_Core>
+  <MO_Tree_Points>spell points</MO_Tree_Points>
+  <MO_Tree_PointsTipNoCasting>Earn spell points by meditating and by reaching a new core stage.</MO_Tree_PointsTipNoCasting>
+  <MO_Tree_PointsTip>Earn spell points by meditating, by reaching a new core stage, and by casting spells in battle. {PAWN} has cast {CAST} spells in battle; the next point comes at {NEXT}.</MO_Tree_PointsTip>
+  <MO_Tree_Hint>drag to move  ·  scroll to zoom  ·  click a spell</MO_Tree_Hint>
+  <MO_Tree_All>All paths</MO_Tree_All>
+  <MO_Tree_Learned>{GOT} / {OF} learned</MO_Tree_Learned>
+  <MO_Path_Force>Force</MO_Path_Force>
+  <MO_Path_Motion>Motion</MO_Path_Motion>
+  <MO_Path_Ward>Ward</MO_Path_Ward>
+  <MO_Path_Mind>Mind</MO_Path_Mind>
+  <MO_Path_Weave>Weave</MO_Path_Weave>
+  <MO_Path_Body>Body</MO_Path_Body>
+  <MO_PathNote_Force>Force: ranged attacks</MO_PathNote_Force>
+  <MO_PathNote_Motion>Motion: movement</MO_PathNote_Motion>
+  <MO_PathNote_Ward>Ward: protection</MO_PathNote_Ward>
+  <MO_PathNote_Mind>Mind: control and vision</MO_PathNote_Mind>
+  <MO_PathNote_Weave>Weave: mana utility</MO_PathNote_Weave>
+  <MO_PathNote_Body>Body: body buffs</MO_PathNote_Body>
+  <MO_Tree_LevelOf>level {N}/{MAX}</MO_Tree_LevelOf>
+  <MO_Tree_NotReach>locked</MO_Tree_NotReach>
+  <MO_Tree_NotLearned>not learned</MO_Tree_NotLearned>
+  <MO_Tree_TabSpell>Spell</MO_Tree_TabSpell>
+  <MO_Tree_TabLevels>Levels</MO_Tree_TabLevels>
+  <MO_Tree_Mana>mana</MO_Tree_Mana>
+  <MO_Tree_Held>channel cost</MO_Tree_Held>
+  <MO_Tree_ASecond>{N}/s</MO_Tree_ASecond>
+  <MO_Tree_CastTime>cast time</MO_Tree_CastTime>
+  <MO_Tree_Cooldown>cooldown</MO_Tree_Cooldown>
+  <MO_Tree_Seconds>{N} s</MO_Tree_Seconds>
+  <MO_Tree_Aimed>target</MO_Tree_Aimed>
+  <MO_Tree_Aim_Self>Self</MO_Tree_Aim_Self>
+  <MO_Tree_Aim_Thing>Single target</MO_Tree_Aim_Thing>
+  <MO_Tree_Aim_Point>Ground</MO_Tree_Aim_Point>
+  <MO_Tree_Aim_Direction>Direction</MO_Tree_Aim_Direction>
+  <MO_Tree_Aim_Line>Line</MO_Tree_Aim_Line>
+  <MO_Tree_Cells>{AIM}  ·  {N} cells</MO_Tree_Cells>
+  <MO_Tree_LevelRow>level {N}</MO_Tree_LevelRow>
+  <MO_Tree_LevelEffect>size and power ×{X}</MO_Tree_LevelEffect>
+  <!-- What each level of a spell adds (SpellLevels): the Magic Tree's "Its levels" tab and its banner. -->
+  <MO_Tree_LevelsLine>Each level: +{PCT}% size and power, plus the bonus below.</MO_Tree_LevelsLine>
+  <MO_Tree_LevelBase>base</MO_Tree_LevelBase>
+  <MO_Tree_LevelMastery>mastery: {NAME}</MO_Tree_LevelMastery>
+  <MO_Tree_ToastLevelWhat>level {N} · {WHAT}</MO_Tree_ToastLevelWhat>
+  <MO_Tree_ToastMastered>mastery · {NAME}</MO_Tree_ToastMastered>
+  <MO_Level_Damage>{AMOUNT} damage</MO_Level_Damage>
+  <MO_Level_Healing>{AMOUNT} healing</MO_Level_Healing>
+  <MO_Level_Ward>{AMOUNT} shield strength</MO_Level_Ward>
+  <MO_Level_Duration>{AMOUNT} duration</MO_Level_Duration>
+  <MO_Level_Area>{AMOUNT} area</MO_Level_Area>
+  <MO_Level_Range>{AMOUNT} range</MO_Level_Range>
+  <MO_Level_Potency>{AMOUNT} potency</MO_Level_Potency>
+  <MO_Level_Cost>{AMOUNT} mana cost</MO_Level_Cost>
+  <MO_Level_CastTime>{AMOUNT} cast time</MO_Level_CastTime>
+  <MO_Level_Cooldown>{AMOUNT} cooldown</MO_Level_Cooldown>
+  <MO_Level_HeldCost>{AMOUNT} channel cost</MO_Level_HeldCost>
+  <MO_Level_Stun>{AMOUNT} stun time</MO_Level_Stun>
+  <MO_Level_Knockback>{AMOUNT} knockback</MO_Level_Knockback>
+  <MO_Level_IgniteChance>{AMOUNT} ignite chance</MO_Level_IgniteChance>
+  <MO_Level_Leech>{AMOUNT} life steal</MO_Level_Leech>
+  <MO_Level_GroundFire>{AMOUNT} ground fire</MO_Level_GroundFire>
+  <MO_Level_Kept>{AMOUNT} summon or soldier</MO_Level_Kept>
+  <MO_Level_Count_Strike>{AMOUNT} hit</MO_Level_Count_Strike>
+  <MO_Level_Count_Jump>{AMOUNT} chain</MO_Level_Count_Jump>
+  <MO_Level_Count_Mark>{AMOUNT} mark</MO_Level_Count_Mark>
+  <MO_Level_Pierce>{AMOUNT} pierce</MO_Level_Pierce>
+  <MO_Mastery_HeldCost>Unwavering</MO_Mastery_HeldCost>
+  <MO_MasteryLine_HeldCost>Mastery: channeling costs {N}% less mana.</MO_MasteryLine_HeldCost>
+  <MO_Mastery_CastTime>Swift</MO_Mastery_CastTime>
+  <MO_MasteryLine_CastTime>Mastery: casts {N}% faster.</MO_MasteryLine_CastTime>
+  <MO_Mastery_Kept>Company</MO_Mastery_Kept>
+  <MO_MasteryLine_Kept>Mastery: {N} more summon or soldier can be active.</MO_MasteryLine_Kept>
+  <MO_MasteryLine_KeptForGood>Mastery: {N} more can be active, and they stay until you cast this spell on them.</MO_MasteryLine_KeptForGood>
+  <MO_Mastery_Pierce>Piercing</MO_Mastery_Pierce>
+  <MO_MasteryLine_Pierce>Mastery: passes through {N} enemies before stopping.</MO_MasteryLine_Pierce>
+  <MO_Mastery_Echo>Echo</MO_Mastery_Echo>
+  <MO_MasteryLine_Echo>Mastery: casts again 1 second later at {N}% power, for free.</MO_MasteryLine_Echo>
+  <MO_Mastery_Shared>Shared</MO_Mastery_Shared>
+  <MO_MasteryLine_Shared>Mastery: allies within {N} cells of the target get it too.</MO_MasteryLine_Shared>
+  <MO_Mastery_Spread>Spreading</MO_Mastery_Spread>
+  <MO_MasteryLine_Spread>Mastery: enemies within {N} cells of the target get it too.</MO_MasteryLine_Spread>
+  <MO_Mastery_Duration>Lasting</MO_Mastery_Duration>
+  <MO_MasteryLine_Duration>Mastery: lasts {N}% longer.</MO_MasteryLine_Duration>
+  <MO_Mastery_Cost>Effortless</MO_Mastery_Cost>
+  <MO_MasteryLine_Cost>Mastery: costs {N}% less mana.</MO_MasteryLine_Cost>
+  <MO_MasteryLine_Any>Mastery: {WHAT}.</MO_MasteryLine_Any>
+  <MO_Tree_Needs>Requires {SPELLS}</MO_Tree_Needs>
+  <MO_Tree_Or> or </MO_Tree_Or>
+  <MO_Tree_And> and </MO_Tree_And>
+  <MO_Tree_NeedsCrown>Requires {SPELLS} and {N} of {OF} paths completed ({HAVE} done)</MO_Tree_NeedsCrown>
+  <MO_Tree_NeedsCore>Requires a {STAGE} core (now {NOW})</MO_Tree_NeedsCore>
+  <MO_Tree_NeedsPoints>Not enough spell points: {HAVE}/{COST}</MO_Tree_NeedsPoints>
+  <MO_Tree_Learn>Learn</MO_Tree_Learn>
+  <MO_Tree_Raise>Upgrade</MO_Tree_Raise>
+  <MO_Tree_Mastered>Max level</MO_Tree_Mastered>
+  <MO_Tree_ToastLearned>spell learned</MO_Tree_ToastLearned>
+  <MO_Tree_ToastLevel>level {N}</MO_Tree_ToastLevel>
+  <!-- Where spell points come from. -->
+  <MO_Points_Meditation>{PAWN} grasped something while meditating: +{N} spell point ({TOTAL} to spend).</MO_Points_Meditation>
+  <MO_Points_Casting>{PAWN} has learned from casting: +{N} spell point ({TOTAL} to spend).</MO_Points_Casting>
+  <MO_Points_Stage>+{N} spell points.</MO_Points_Stage>
+  <!-- The Grimoire (Window_Grimoire): every affinity a mage can be born with, by rarity, and the way to each one's tree. -->
+  <MO_Mana_GrimoireOpen>Open the Grimoire (all affinities and their trees).</MO_Mana_GrimoireOpen>
+  <MO_Mana_AffinityTreeOpen>Open the {0} tree. Its Grimoire button shows every affinity.</MO_Mana_AffinityTreeOpen>
+  <MO_Grimoire_Title>Grimoire</MO_Grimoire_Title>
+  <MO_Grimoire_Sub>{PAWN}  ·  all affinities</MO_Grimoire_Sub>
+  <MO_Grimoire_RawMana>raw mana</MO_Grimoire_RawMana>
+  <MO_Grimoire_ManaLine>every mage has it  ·  {N} spells</MO_Grimoire_ManaLine>
+  <MO_Grimoire_AlwaysAttuned>always unlocked</MO_Grimoire_AlwaysAttuned>
+  <MO_Grimoire_AttunedOne>affinity unlocked</MO_Grimoire_AttunedOne>
+  <MO_Grimoire_AttunedMany>affinities unlocked</MO_Grimoire_AttunedMany>
+  <MO_Grimoire_Note_Primary>the four elements</MO_Grimoire_Note_Primary>
+  <MO_Grimoire_Note_Secondary>rarer elements</MO_Grimoire_Note_Secondary>
+  <MO_Grimoire_Note_Primordial>concepts</MO_Grimoire_Note_Primordial>
+  <MO_Grimoire_KeyLabel>rarity</MO_Grimoire_KeyLabel>
+  <MO_Grimoire_Key3>primary</MO_Grimoire_Key3>
+  <MO_Grimoire_Key4>secondary</MO_Grimoire_Key4>
+  <MO_Grimoire_Key4Small>and primary divergents</MO_Grimoire_Key4Small>
+  <MO_Grimoire_Key5>primordial</MO_Grimoire_Key5>
+  <MO_Grimoire_Key5Small>and secondary divergents</MO_Grimoire_Key5Small>
+  <MO_Grimoire_Key6>primordial divergents</MO_Grimoire_Key6>
+  <MO_Grimoire_Hint>click an affinity  ·  divergents are rarer variants  ·  esc to go back</MO_Grimoire_Hint>
+  <MO_Grimoire_EveryMage>every mage</MO_Grimoire_EveryMage>
+  <MO_Grimoire_NotRolled>not random</MO_Grimoire_NotRolled>
+  <MO_Grimoire_Of>of {PARENT}</MO_Grimoire_Of>
+  <MO_Grimoire_EveryMageHasIt>every mage has it</MO_Grimoire_EveryMageHasIt>
+  <MO_Grimoire_Odds>1 mage in {N}</MO_Grimoire_Odds>
+  <MO_Grimoire_Role>role</MO_Grimoire_Role>
+  <MO_Grimoire_Spells>spells</MO_Grimoire_Spells>
+  <MO_Grimoire_SpellsIn>{N} in {PATHS} paths</MO_Grimoire_SpellsIn>
+  <MO_Grimoire_KinOf>related</MO_Grimoire_KinOf>
+  <MO_Grimoire_KinDivergents>divergents (rarer)</MO_Grimoire_KinDivergents>
+  <MO_Grimoire_StateEvery>Every mage has it</MO_Grimoire_StateEvery>
+  <MO_Grimoire_StateAttuned>{PAWN} has unlocked it</MO_Grimoire_StateAttuned>
+  <MO_Grimoire_StateFree>Locked: {PAWN} has a free slot, but it is rolled at random. Click the slots at the top to roll it</MO_Grimoire_StateFree>
+  <MO_Grimoire_RollTip>Roll a random affinity for {PAWN}'s free slot</MO_Grimoire_RollTip>
+  <MO_Grimoire_ToastRolled>affinity rolled</MO_Grimoire_ToastRolled>
+  <MO_Grimoire_StateSealed>Locked: {PAWN} hasn't unlocked it. You can view its tree but not learn from it</MO_Grimoire_StateSealed>
+  <MO_Grimoire_Attune>Unlock</MO_Grimoire_Attune>
+  <MO_Grimoire_OpenTree>Open tree</MO_Grimoire_OpenTree>
+  <MO_Grimoire_ReadTree>View tree</MO_Grimoire_ReadTree>
+  <MO_Grimoire_BackToTree>Back to tree</MO_Grimoire_BackToTree>
+  <MO_Grimoire_ToastAttuned>affinity unlocked</MO_Grimoire_ToastAttuned>
+  <!-- What an affinity is for (the user's, 2026-10-12, for Water, Cloud, Metal, Wood, Fire, Blood, Lightning, Star; the rest mine), and a line on it. A divergent affinity has its parent's role and its own description. -->
+  <MO_Grimoire_Role_Fire>close combat</MO_Grimoire_Role_Fire>
+  <MO_Grimoire_Role_Water>healing</MO_Grimoire_Role_Water>
+  <MO_Grimoire_Role_Earth>protection</MO_Grimoire_Role_Earth>
+  <MO_Grimoire_Role_Wind>marksman</MO_Grimoire_Role_Wind>
+  <MO_Grimoire_Role_Wood>support, building</MO_Grimoire_Role_Wood>
+  <MO_Grimoire_Role_Lightning>movement</MO_Grimoire_Role_Lightning>
+  <MO_Grimoire_Role_Cloud>healing</MO_Grimoire_Role_Cloud>
+  <MO_Grimoire_Role_Explosion>pure damage</MO_Grimoire_Role_Explosion>
+  <MO_Grimoire_Role_Metal>support, building</MO_Grimoire_Role_Metal>
+  <MO_Grimoire_Role_Ice>control</MO_Grimoire_Role_Ice>
+  <MO_Grimoire_Role_Blood>close combat</MO_Grimoire_Role_Blood>
+  <MO_Grimoire_Role_Light>protection</MO_Grimoire_Role_Light>
+  <MO_Grimoire_Role_Dark>curses</MO_Grimoire_Role_Dark>
+  <MO_Grimoire_Role_Star>area damage</MO_Grimoire_Role_Star>
+  <MO_Grimoire_Role_Time>control</MO_Grimoire_Role_Time>
+  <MO_Grimoire_Line_Mana>the magic every mage has: mana itself, thrown, shaped, worn and sent</MO_Grimoire_Line_Mana>
+  <MO_Grimoire_Line_Fire>one of the four elements, fiercest up close</MO_Grimoire_Line_Fire>
+  <MO_Grimoire_Line_Water>one of the four elements: it mends, and it drowns</MO_Grimoire_Line_Water>
+  <MO_Grimoire_Line_Earth>one of the four elements: stone that shields and stone that crushes</MO_Grimoire_Line_Earth>
+  <MO_Grimoire_Line_Wind>one of the four elements: the quickest, and the one that reaches farthest</MO_Grimoire_Line_Wind>
+  <MO_Grimoire_Line_Wood>living timber: it builds, it binds and it shelters</MO_Grimoire_Line_Wood>
+  <MO_Grimoire_Line_Lightning>the fastest magic: it carries its mage as much as it strikes</MO_Grimoire_Line_Lightning>
+  <MO_Grimoire_Line_Cloud>between water and wind: soft, healing, and now and then a storm</MO_Grimoire_Line_Cloud>
+  <MO_Grimoire_Line_Explosion>grown out of fire: nothing but the blast</MO_Grimoire_Line_Explosion>
+  <MO_Grimoire_Line_Metal>grown out of earth: blades, walls and machines</MO_Grimoire_Line_Metal>
+  <MO_Grimoire_Line_Ice>water that has stopped: it holds whatever it touches</MO_Grimoire_Line_Ice>
+  <MO_Grimoire_Line_Blood>drawn from fire and water: a liquid that takes, up close</MO_Grimoire_Line_Blood>
+  <MO_Grimoire_Line_Light>a concept, not an element: it shields people, and it judges</MO_Grimoire_Line_Light>
+  <MO_Grimoire_Line_Dark>light's opposite, and as strong: a fire that takes</MO_Grimoire_Line_Dark>
+  <MO_Grimoire_Line_Star>the night sky made a weapon: constellations whose shape is their reach</MO_Grimoire_Line_Star>
+  <MO_Grimoire_Line_Time>the rarest: it slows, stops and rewinds, and ages whoever borrows from it</MO_Grimoire_Line_Time>
+  <!-- The Magic Tree, for an affinity's tree and the way to the Grimoire. -->
+  <MO_Tree_Grimoire>grimoire</MO_Tree_Grimoire>
+  <MO_Tree_GrimoireTip>Grimoire: all affinities and their trees</MO_Tree_GrimoireTip>
+  <MO_Summon_CastDesc>{SUMMON} casts {SPELL} at a target you choose, up to {CELLS} cells away and in sight.</MO_Summon_CastDesc>
+  <MO_Summon_AutoOn>Auto-cast ON: it casts this by itself whenever it sees a target, drafted or not. Right-click to turn it off.</MO_Summon_AutoOn>
+  <MO_Summon_AutoOff>Auto-cast OFF: it casts this only when you order it. Right-click to turn auto-cast on.</MO_Summon_AutoOff>
+  <MO_Summon_Recovering>Ready in {TIME}</MO_Summon_Recovering>
+  <MO_Hoard_Close>Close</MO_Hoard_Close>
+  <MO_Hoard_CloseDesc>Shut the door. What is on it goes with {0} and comes out on the next door they open.</MO_Hoard_CloseDesc>
+  <MO_Hoard_OpenedBy>Opened by {0}</MO_Hoard_OpenedBy>
+  <MO_Tree_ButtonRow>Button</MO_Tree_ButtonRow>
+  <MO_Tree_ButtonShown>Shown</MO_Tree_ButtonShown>
+  <MO_Tree_ButtonHidden>Hidden</MO_Tree_ButtonHidden>
+  <MO_Tree_ButtonHideTip>Click to hide this spell's button from {PAWN}'s commands (the spell stays learned and is not auto-cast)</MO_Tree_ButtonHideTip>
+  <MO_Tree_ButtonShowTip>Click to show this spell's button again</MO_Tree_ButtonShowTip>
+  <MO_Tree_SwitchTip>Open the {AFFINITY} tree</MO_Tree_SwitchTip>
+  <MO_Tree_SealedTag>locked  ·  view only</MO_Tree_SealedTag>
+  <MO_Tree_SealedTip>{PAWN} hasn't unlocked this affinity: you can view its tree but not learn from it. Unlock it in the Grimoire with a free slot</MO_Tree_SealedTip>
+  <MO_Tree_Sealed>Locked: {PAWN} hasn't unlocked {AFFINITY}. View only</MO_Tree_Sealed>
+  <MO_Tree_SealedAct>Locked</MO_Tree_SealedAct>
+  <MO_Tree_SubAffinity>{PAWN}  ·  {AFFINITY}, {KIND}</MO_Tree_SubAffinity>
+  <MO_Tree_CoreAffinity>{AFFINITY} affinity</MO_Tree_CoreAffinity>
+  <!-- Authored trees (2026-10-24): passives, round, beside the spells; what they raise. -->
+  <MO_Tree_Passive>passive</MO_Tree_Passive>
+  <MO_Tree_Notable>notable</MO_Tree_Notable>
+  <MO_Tree_Keystone>keystone</MO_Tree_Keystone>
+  <MO_Tree_PassiveName>Passive</MO_Tree_PassiveName>
+  <MO_Tree_PassiveLearned>learned</MO_Tree_PassiveLearned>
+  <MO_Tree_PassiveLearnedAct>Learned</MO_Tree_PassiveLearnedAct>
+  <MO_Tree_KeystoneLine>A keystone: a big bonus with a drawback.</MO_Tree_KeystoneLine>
+  <MO_Tree_PassiveUnder>the passive below</MO_Tree_PassiveUnder>
+  <MO_Tree_ScopeBut>all except {PATH}</MO_Tree_ScopeBut>
+  <MO_Tree_ToastPassive>passive learned</MO_Tree_ToastPassive>
+  <MO_Tree_ToastKeystone>keystone learned</MO_Tree_ToastKeystone>
+  <MO_Stat_MaxMana>maximum mana</MO_Stat_MaxMana>
+  <MO_Stat_Regen>mana recovery</MO_Stat_Regen>
+  <MO_Stat_Cost>mana cost</MO_Stat_Cost>
+  <MO_Stat_CastTime>cast time</MO_Stat_CastTime>
+  <MO_Stat_Cooldown>cooldown</MO_Stat_Cooldown>
+  <MO_Stat_Potency>potency</MO_Stat_Potency>
+  <MO_Stat_Range>range</MO_Stat_Range>
+  <MO_Stat_HeldCost>channel cost</MO_Stat_HeldCost>
+  <MO_Stat_Duration>duration</MO_Stat_Duration>
+  <MO_Stat_IgniteChance>ignite chance</MO_Stat_IgniteChance>
+  <MO_Stat_GroundFire>ground fire</MO_Stat_GroundFire>
+  <MO_Stat_Stun>stun duration</MO_Stat_Stun>
+  <MO_Stat_Kept>summons or soldiers kept</MO_Stat_Kept>
+  <MO_Stat_Bandwidth>mech bandwidth (mechanitor)</MO_Stat_Bandwidth>
+  <MO_Stat_ControlGroups>mech control groups (mechanitor)</MO_Stat_ControlGroups>
+  <MO_Stat_Area>area size</MO_Stat_Area>
+  <MO_Stat_Knockback>knockback</MO_Stat_Knockback>
+  <MO_Stat_Leech>life steal</MO_Stat_Leech>
+  <MO_Stat_Healing>healing</MO_Stat_Healing>
+  <MO_Stat_Ward>shield strength</MO_Stat_Ward>
+  <MO_Stat_Years>years</MO_Stat_Years>
+  <MO_Stat_Damage>damage</MO_Stat_Damage>
+  <MO_Stat_Count>extra hits</MO_Stat_Count>
+  <MO_Stat_Pierce>pierce</MO_Stat_Pierce>
+  <MO_Stat_Echo>echo</MO_Stat_Echo>
+  <MO_Stat_Shared>share radius</MO_Stat_Shared>
+  <MO_Stat_Spread>spread radius</MO_Stat_Spread>
+  <MO_Path_Sear>Sear</MO_Path_Sear>
+  <MO_Path_Blaze>Blaze</MO_Path_Blaze>
+  <MO_Path_Cinder>Cinder</MO_Path_Cinder>
+  <MO_Path_Phoenix>Phoenix</MO_Path_Phoenix>
+  <MO_Path_Hearth>Hearth</MO_Path_Hearth>
+  <MO_PathNote_Sear>Sear: melee</MO_PathNote_Sear>
+  <MO_PathNote_Blaze>Blaze: ranged attacks</MO_PathNote_Blaze>
+  <MO_PathNote_Cinder>Cinder: area damage</MO_PathNote_Cinder>
+  <MO_PathNote_Phoenix>Phoenix: buffs and summons</MO_PathNote_Phoenix>
+  <MO_PathNote_Hearth>Hearth: utility</MO_PathNote_Hearth>
+  <MO_Path_Spring>Spring</MO_Path_Spring>
+  <MO_Path_Undine>Undine</MO_Path_Undine>
+  <MO_Path_Torrent>Torrent</MO_Path_Torrent>
+  <MO_Path_Tide>Tide</MO_Path_Tide>
+  <MO_PathNote_Spring>Spring: healing and utility</MO_PathNote_Spring>
+  <MO_PathNote_Undine>Undine: ally buffs</MO_PathNote_Undine>
+  <MO_PathNote_Torrent>Torrent: ranged attacks</MO_PathNote_Torrent>
+  <MO_PathNote_Tide>Tide: control</MO_PathNote_Tide>
+  <MO_Path_Bastion>Bastion</MO_Path_Bastion>
+  <MO_Path_Golem>Golem</MO_Path_Golem>
+  <MO_Path_Quake>Quake</MO_Path_Quake>
+  <MO_Path_Loam>Loam</MO_Path_Loam>
+  <MO_Path_Gale>Gale</MO_Path_Gale>
+  <MO_Path_Zephyr>Zephyr</MO_Path_Zephyr>
+  <MO_Path_Sylph>Sylph</MO_Path_Sylph>
+  <MO_Path_Breeze>Breeze</MO_Path_Breeze>
+  <MO_Path_Raiju>Raiju</MO_Path_Raiju>
+  <MO_Path_Thunder>Thunder</MO_Path_Thunder>
+  <MO_Path_Static>Static</MO_Path_Static>
+  <MO_Path_Dynamo>Dynamo</MO_Path_Dynamo>
+  <MO_Path_Grove>Grove</MO_Path_Grove>
+  <MO_Path_Dryad>Dryad</MO_Path_Dryad>
+  <MO_Path_Thorn>Thorn</MO_Path_Thorn>
+  <MO_Path_Thicket>Thicket</MO_Path_Thicket>
+  <MO_Path_Nimbus>Nimbus</MO_Path_Nimbus>
+  <MO_Path_Cirrus>Cirrus</MO_Path_Cirrus>
+  <MO_Path_Cumulus>Cumulus</MO_Path_Cumulus>
+  <MO_Path_Stratus>Stratus</MO_Path_Stratus>
+  <MO_Path_Detonation>Detonation</MO_Path_Detonation>
+  <MO_Path_Charges>Charges</MO_Path_Charges>
+  <MO_Path_Nova>Nova</MO_Path_Nova>
+  <MO_Path_Demolition>Demolition</MO_Path_Demolition>
+  <MO_Path_Forge>Forge</MO_Path_Forge>
+  <MO_Path_Bulwark>Bulwark</MO_Path_Bulwark>
+  <MO_Path_Blade>Blade</MO_Path_Blade>
+  <MO_Path_Magnet>Magnet</MO_Path_Magnet>
+  <MO_Path_Rime>Rime</MO_Path_Rime>
+  <MO_Path_Glacier>Glacier</MO_Path_Glacier>
+  <MO_Path_Floe>Floe</MO_Path_Floe>
+  <MO_Path_Frost>Frost</MO_Path_Frost>
+  <MO_Path_Vein>Vein</MO_Path_Vein>
+  <MO_Path_Hemorrhage>Hemorrhage</MO_Path_Hemorrhage>
+  <MO_Path_Covenant>Covenant</MO_Path_Covenant>
+  <MO_Path_Transfusion>Transfusion</MO_Path_Transfusion>
+  <MO_Path_Halo>Halo</MO_Path_Halo>
+  <MO_Path_Grace>Grace</MO_Path_Grace>
+  <MO_Path_Seraph>Seraph</MO_Path_Seraph>
+  <MO_Path_Radiance>Radiance</MO_Path_Radiance>
+  <MO_Path_Grasp>Grasp</MO_Path_Grasp>
+  <MO_Path_Hollow>Hollow</MO_Path_Hollow>
+  <MO_Path_Abyss>Abyss</MO_Path_Abyss>
+  <MO_Path_Shade>Shade</MO_Path_Shade>
+  <MO_Path_Constellation>Constellation</MO_Path_Constellation>
+  <MO_Path_Starmark>Starmark</MO_Path_Starmark>
+  <MO_Path_Stellar>Stellar</MO_Path_Stellar>
+  <MO_Path_Firmament>Firmament</MO_Path_Firmament>
+  <MO_Path_Tempo>Tempo</MO_Path_Tempo>
+  <MO_Path_Rewind>Rewind</MO_Path_Rewind>
+  <MO_Path_Echo>Echo</MO_Path_Echo>
+  <MO_Path_Ages>Ages</MO_Path_Ages>
+  <MO_Path_Borrowed>Borrowed</MO_Path_Borrowed>
+  <MO_PathNote_Bastion>Bastion: walls and terrain</MO_PathNote_Bastion>
+  <MO_PathNote_Golem>Golem: armor and summons</MO_PathNote_Golem>
+  <MO_PathNote_Quake>Quake: ranged attacks</MO_PathNote_Quake>
+  <MO_PathNote_Loam>Loam: building and farming</MO_PathNote_Loam>
+  <MO_PathNote_Gale>Gale: ranged attacks</MO_PathNote_Gale>
+  <MO_PathNote_Zephyr>Zephyr: control</MO_PathNote_Zephyr>
+  <MO_PathNote_Sylph>Sylph: buffs and summons</MO_PathNote_Sylph>
+  <MO_PathNote_Breeze>Breeze: utility</MO_PathNote_Breeze>
+  <MO_PathNote_Raiju>Raiju: movement</MO_PathNote_Raiju>
+  <MO_PathNote_Thunder>Thunder: ranged attacks</MO_PathNote_Thunder>
+  <MO_PathNote_Static>Static: area control</MO_PathNote_Static>
+  <MO_PathNote_Dynamo>Dynamo: utility</MO_PathNote_Dynamo>
+  <MO_PathNote_Grove>Grove: building and farming</MO_PathNote_Grove>
+  <MO_PathNote_Dryad>Dryad: healing</MO_PathNote_Dryad>
+  <MO_PathNote_Thorn>Thorn: ranged attacks</MO_PathNote_Thorn>
+  <MO_PathNote_Thicket>Thicket: control</MO_PathNote_Thicket>
+  <MO_PathNote_Nimbus>Nimbus: healing</MO_PathNote_Nimbus>
+  <MO_PathNote_Cirrus>Cirrus: ally buffs</MO_PathNote_Cirrus>
+  <MO_PathNote_Cumulus>Cumulus: ranged attacks</MO_PathNote_Cumulus>
+  <MO_PathNote_Stratus>Stratus: blinding and hiding</MO_PathNote_Stratus>
+  <MO_PathNote_Detonation>Detonation: thrown blasts</MO_PathNote_Detonation>
+  <MO_PathNote_Charges>Charges: mines and traps</MO_PathNote_Charges>
+  <MO_PathNote_Nova>Nova: blasts around the caster</MO_PathNote_Nova>
+  <MO_PathNote_Demolition>Demolition: utility</MO_PathNote_Demolition>
+  <MO_PathNote_Forge>Forge: crafting and repair</MO_PathNote_Forge>
+  <MO_PathNote_Bulwark>Bulwark: armor</MO_PathNote_Bulwark>
+  <MO_PathNote_Blade>Blade: ranged attacks</MO_PathNote_Blade>
+  <MO_PathNote_Magnet>Magnet: pull and push</MO_PathNote_Magnet>
+  <MO_PathNote_Rime>Rime: control</MO_PathNote_Rime>
+  <MO_PathNote_Glacier>Glacier: ranged attacks</MO_PathNote_Glacier>
+  <MO_PathNote_Floe>Floe: armor and summons</MO_PathNote_Floe>
+  <MO_PathNote_Frost>Frost: cooling and preserving</MO_PathNote_Frost>
+  <MO_PathNote_Vein>Vein: drain and bind</MO_PathNote_Vein>
+  <MO_PathNote_Hemorrhage>Hemorrhage: blood attacks</MO_PathNote_Hemorrhage>
+  <MO_PathNote_Covenant>Covenant: self buffs</MO_PathNote_Covenant>
+  <MO_PathNote_Transfusion>Transfusion: healing</MO_PathNote_Transfusion>
+  <MO_PathNote_Halo>Halo: protection</MO_PathNote_Halo>
+  <MO_PathNote_Grace>Grace: healing</MO_PathNote_Grace>
+  <MO_PathNote_Seraph>Seraph: buffs</MO_PathNote_Seraph>
+  <MO_PathNote_Radiance>Radiance: ranged attacks</MO_PathNote_Radiance>
+  <MO_PathNote_Grasp>Grasp: control</MO_PathNote_Grasp>
+  <MO_PathNote_Hollow>Hollow: stealing and draining</MO_PathNote_Hollow>
+  <MO_PathNote_Abyss>Abyss: dark fire attacks</MO_PathNote_Abyss>
+  <MO_PathNote_Shade>Shade: stealth and movement</MO_PathNote_Shade>
+  <MO_PathNote_Constellation>Constellation: shaped area attacks</MO_PathNote_Constellation>
+  <MO_PathNote_Starmark>Starmark: marks and links</MO_PathNote_Starmark>
+  <MO_PathNote_Stellar>Stellar: star attacks</MO_PathNote_Stellar>
+  <MO_PathNote_Firmament>Firmament: sky and utility</MO_PathNote_Firmament>
+  <MO_PathNote_Tempo>Tempo: slow and stop</MO_PathNote_Tempo>
+  <MO_PathNote_Rewind>Rewind: undo</MO_PathNote_Rewind>
+  <MO_PathNote_Echo>Echo: repeat</MO_PathNote_Echo>
+  <MO_PathNote_Ages>Ages: aging and decay</MO_PathNote_Ages>
+  <MO_PathNote_Borrowed>Borrowed: power paid in years</MO_PathNote_Borrowed>
+
+  <!-- Legendary mages: a mage who has learned a god spell comes onto the map (MapComponent_LegendaryMages) -->
+  <MO_Legend_NoFaction>no faction</MO_Legend_NoFaction>
+  <MO_Legend_Line>{NAME} ({FACTION}), {AFFINITY}, {CORE} core, knows {SPELLS}.</MO_Legend_Line>
+  <MO_Legend_Hostile_Label>Legendary mage: hostile</MO_Legend_Hostile_Label>
+  <MO_Legend_Hostile_Text>A hostile legendary mage has come onto the map. A legendary mage has learned a god spell, and a single cast can kill a crowd of people and bring down a building.\n\n{MAGES}\n\nA god spell takes seconds to cast. A mage who is stunned loses the cast, Counterspell breaks it off, and a mana dome takes the blow for whoever stands under it. Keep your people spread out, so that one spell cannot catch them all.</MO_Legend_Hostile_Text>
+  <MO_Legend_Hostile_Many_Label>Legendary mages: hostile</MO_Legend_Hostile_Many_Label>
+  <MO_Legend_Hostile_Many_Text>Hostile legendary mages have come onto the map. A legendary mage has learned a god spell, and a single cast can kill a crowd of people and bring down a building.\n\n{MAGES}\n\nA god spell takes seconds to cast. A mage who is stunned loses the cast, Counterspell breaks it off, and a mana dome takes the blow for whoever stands under it. Keep your people spread out, so that one spell cannot catch them all.</MO_Legend_Hostile_Many_Text>
+  <MO_Legend_Neutral_Label>Legendary mage</MO_Legend_Neutral_Label>
+  <MO_Legend_Neutral_Text>A legendary mage has come onto the map. They are not hostile. A legendary mage has learned a god spell, and if they turn on you, a single cast can kill a crowd of people and bring down a building.\n\n{MAGES}\n\nGive them no reason to.</MO_Legend_Neutral_Text>
+  <MO_Legend_Neutral_Many_Label>Legendary mages</MO_Legend_Neutral_Many_Label>
+  <MO_Legend_Neutral_Many_Text>Legendary mages have come onto the map. They are not hostile. A legendary mage has learned a god spell, and if they turn on you, a single cast can kill a crowd of people and bring down a building.\n\n{MAGES}\n\nGive them no reason to.</MO_Legend_Neutral_Many_Text>
+  <MO_Legend_Ally_Label>Legendary mage: ally</MO_Legend_Ally_Label>
+  <MO_Legend_Ally_Text>A legendary mage of an allied faction has come onto the map. A legendary mage has learned a god spell, and in a fight at your side a single cast can turn it.\n\n{MAGES}</MO_Legend_Ally_Text>
+  <MO_Legend_Ally_Many_Label>Legendary mages: allies</MO_Legend_Ally_Many_Label>
+  <MO_Legend_Ally_Many_Text>Legendary mages of an allied faction have come onto the map. A legendary mage has learned a god spell, and in a fight at your side a single cast can turn it.\n\n{MAGES}</MO_Legend_Ally_Many_Text>
+
+  <!-- Mana crafting (Crafting/ManaCrafting.cs) -->
+  <MO_Crucible_NotMageOf>Only a mage of {AFFINITY} can attune this crystal.</MO_Crucible_NotMageOf>
+  <MO_Draught_Restores>Mana restored</MO_Draught_Restores>
+  <MO_Draught_RestoresDesc>The share of the drinker's mana reserve this draught gives back at once.</MO_Draught_RestoresDesc>
+  <MO_Potion_Mana>Mana restored</MO_Potion_Mana>
+  <MO_Potion_ManaDesc>The share of the drinker's mana reserve a normal potion of this size gives back at once. A better potion gives back more.</MO_Potion_ManaDesc>
+  <MO_Potion_Heal>Wounds healed</MO_Potion_Heal>
+  <MO_Potion_HealDesc>How much damage a normal potion of this size heals at once, the worst wounds first. A better potion heals more. Scars and lost body parts are not healed.</MO_Potion_HealDesc>
+  <MO_Potion_Lasts>Duration</MO_Potion_Lasts>
+  <MO_Potion_LastsDesc>How long the effect lasts. Larger bottles last longer.</MO_Potion_LastsDesc>
+  <MO_Potion_Strength>Strength</MO_Potion_Strength>
+  <MO_Potion_StrengthDesc>How strong this size is. Quality multiplies it: awful x0.6, poor x0.8, normal x1, good x1.15, excellent x1.3, masterwork x1.5, legendary x1.75.</MO_Potion_StrengthDesc>
+
+  <!-- Elemental reactions (ManaCast/Reactions.cs): natures, reactions and what each does -->
+  <MO_Nature_Heat>heat</MO_Nature_Heat>
+  <MO_Nature_Cold>cold</MO_Nature_Cold>
+  <MO_Nature_Wet>wet</MO_Nature_Wet>
+  <MO_Nature_Shock>shock</MO_Nature_Shock>
+  <MO_Nature_Air>air</MO_Nature_Air>
+  <MO_Nature_Stone>stone</MO_Nature_Stone>
+  <MO_Nature_Life>life</MO_Nature_Life>
+  <MO_Nature_Light>light</MO_Nature_Light>
+  <MO_Nature_Dark>dark</MO_Nature_Dark>
+  <MO_Nature_Time>time</MO_Nature_Time>
+  <MO_Nature_Mana>mana</MO_Nature_Mana>
+  <MO_ReactionName_Melt>Melt</MO_ReactionName_Melt>
+  <MO_ReactionName_Vaporize>Vaporize</MO_ReactionName_Vaporize>
+  <MO_ReactionName_Conduct>Conduct</MO_ReactionName_Conduct>
+  <MO_ReactionName_Overload>Overload</MO_ReactionName_Overload>
+  <MO_ReactionName_Superconduct>Superconduct</MO_ReactionName_Superconduct>
+  <MO_ReactionName_Freeze>Freeze</MO_ReactionName_Freeze>
+  <MO_ReactionName_Swirl>Swirl</MO_ReactionName_Swirl>
+  <MO_ReactionName_Crystallize>Crystallize</MO_ReactionName_Crystallize>
+  <MO_ReactionName_Wildfire>Wildfire</MO_ReactionName_Wildfire>
+  <MO_ReactionName_Bloom>Bloom</MO_ReactionName_Bloom>
+  <MO_ReactionName_Eclipse>Eclipse</MO_ReactionName_Eclipse>
+  <MO_ReactionName_Echo>Echo</MO_ReactionName_Echo>
+  <MO_ReactionName_Resonance>Resonance</MO_ReactionName_Resonance>
+  <MO_ReactionWhat_Melt>the blow strikes half again as hard</MO_ReactionWhat_Melt>
+  <MO_ReactionWhat_Vaporize>half again as hard, and a cloud of blinding steam</MO_ReactionWhat_Vaporize>
+  <MO_ReactionWhat_Conduct>stuns them and everyone wet near them</MO_ReactionWhat_Conduct>
+  <MO_ReactionWhat_Overload>a second blast that throws them back</MO_ReactionWhat_Overload>
+  <MO_ReactionWhat_Superconduct>their armour gives for eight seconds</MO_ReactionWhat_Superconduct>
+  <MO_ReactionWhat_Freeze>frozen for three seconds</MO_ReactionWhat_Freeze>
+  <MO_ReactionWhat_Swirl>carried to everyone around them</MO_ReactionWhat_Swirl>
+  <MO_ReactionWhat_Crystallize>a ward of crystal on the mage</MO_ReactionWhat_Crystallize>
+  <MO_ReactionWhat_Wildfire>the ground round them catches fire</MO_ReactionWhat_Wildfire>
+  <MO_ReactionWhat_Bloom>seeds that burst a moment later</MO_ReactionWhat_Bloom>
+  <MO_ReactionWhat_Eclipse>twice as hard, and blinded</MO_ReactionWhat_Eclipse>
+  <MO_ReactionWhat_Echo>the blow lands again a second later</MO_ReactionWhat_Echo>
+  <MO_ReactionWhat_Resonance>the blow strikes a quarter harder</MO_ReactionWhat_Resonance>
+  <MO_Mark_ReactsWith>A spell that harms them now sets it off:</MO_Mark_ReactsWith>
+  <MO_Mark_ReactsLine>{NATURE}: {REACTION}, {WHAT}</MO_Mark_ReactsLine>
+</LanguageData>

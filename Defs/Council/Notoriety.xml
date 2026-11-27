@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+  <!-- The Magic Council's stars (Council/Notoriety.cs): a letter that never leaves the bottom of the letter column while the
+       colony has a star, drawn as six stars. Pauses only for a player who pauses on every letter. -->
+  <LetterDef>
+    <defName>MO_CouncilStars</defName>
+    <letterClass>ManaOdyssey.Council.Letter_Notoriety</letterClass>
+    <color>(0.93, 0.76, 0.34)</color>
+    <flashColor>(0.93, 0.76, 0.34)</flashColor>
+    <flashInterval>0</flashInterval>
+    <arriveSound>LetterArrive_BadUrgentSmall</arriveSound>
+  </LetterDef>
+
+  <!-- The census's and the fine's letter (Council/CouncilEvents.cs): pay or refuse within a day. -->
+  <LetterDef>
+    <defName>MO_CouncilDemand</defName>
+    <letterClass>ManaOdyssey.Council.ChoiceLetter_CouncilDemand</letterClass>
+    <color>(0.93, 0.76, 0.34)</color>
+    <flashColor>(0.93, 0.76, 0.34)</flashColor>
+    <flashInterval>90</flashInterval>
+    <arriveSound>LetterArrive_BadUrgentSmall</arriveSound>
+  </LetterDef>
+
+  <!-- Under five stars the Council takes and does not kill: a colonist it hurt cannot die for a day after its last blow. -->
+  <HediffDef>
+    <defName>MO_CouncilSpared</defName>
+    <label>spared by the Council</label>
+    <description>The Magic Council's wardens strike to take, not to kill: for a day after their last blow, the wounds they gave cannot kill. From five stars, they kill.</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(0.93, 0.76, 0.34)</defaultLabelColor>
+    <preventsDeath>true</preventsDeath>
+    <isBad>false</isBad>
+    <comps>
+      <li Class="HediffCompProperties_Disappears">
+        <disappearsAfterTicks>60000~60000</disappearsAfterTicks>
+        <showRemainingTime>true</showRemainingTime>
+      </li>
+    </comps>
+  </HediffDef>
+
+</Defs>

@@ -1,0 +1,1248 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+  <!-- POTIONS (2026-11-14), WRITTEN by AManaOdyssey-Dev/Crafting/make_potions.py: change the script and run it again.
+       The user: "a potion crafting system, with potions, potion quality, multiple type of potions and size, proper recipes".
+       Six types in three sizes, brewed at the mana crucible; strength = size x quality (Crafting/Potions.cs). Every number is mine. -->
+
+  <ThingCategoryDef>
+    <defName>MO_Potions</defName>
+    <label>potions</label>
+    <parent>MO_ManaGoods</parent>
+  </ThingCategoryDef>
+
+  <ResearchProjectDef>
+    <defName>MO_ManaAlchemy</defName>
+    <label>mana alchemy</label>
+    <description>Grow five herbs (heartmoss, windreed, ironfern, emberroot and starlily) and brew them with manabloom at a mana crucible into potions: mana, healing, swiftness, stoneskin, vigor and arcane, in three sizes. A brewer's intellectual skill sets how good a potion comes out, and a better potion is stronger.</description>
+    <baseCost>1000</baseCost>
+    <techLevel>Medieval</techLevel>
+    <prerequisites>
+      <li>MO_ManaBotany</li>
+    </prerequisites>
+    <researchViewX>1.00</researchViewX>
+    <researchViewY>8.40</researchViewY>
+  </ResearchProjectDef>
+
+  <ThingDef Name="MO_PotionBase" Abstract="True">
+    <thingClass>ThingWithComps</thingClass>
+    <category>Item</category>
+    <drawerType>MapMeshOnly</drawerType>
+    <useHitPoints>true</useHitPoints>
+    <healthAffectsPrice>false</healthAffectsPrice>
+    <selectable>true</selectable>
+    <stackLimit>25</stackLimit>
+    <alwaysHaulable>true</alwaysHaulable>
+    <pathCost>14</pathCost>
+    <drawGUIOverlay>true</drawGUIOverlay>
+    <altitudeLayer>Item</altitudeLayer>
+    <resourceReadoutPriority>Last</resourceReadoutPriority>
+    <tradeability>All</tradeability>
+    <statBases>
+      <MaxHitPoints>50</MaxHitPoints>
+      <DeteriorationRate>2</DeteriorationRate>
+      <Flammability>0.5</Flammability>
+      <Nutrition>0.05</Nutrition>
+    </statBases>
+    <thingCategories>
+      <li>MO_Potions</li>
+    </thingCategories>
+    <comps>
+      <li Class="CompProperties_Forbiddable" />
+      <li>
+        <compClass>CompQuality</compClass>
+      </li>
+      <li Class="CompProperties_Drug">
+        <listOrder>2000</listOrder>
+      </li>
+    </comps>
+    <ingestible>
+      <foodType>Fluid</foodType>
+      <preferability>NeverForNutrition</preferability>
+      <drugCategory>Medical</drugCategory>
+      <canAutoSelectAsFoodForCaravan>false</canAutoSelectAsFoodForCaravan>
+      <maxNumToIngestAtOnce>1</maxNumToIngestAtOnce>
+      <defaultNumToIngestAtOnce>1</defaultNumToIngestAtOnce>
+      <baseIngestTicks>90</baseIngestTicks>
+      <ingestSound>Ingest_Drink</ingestSound>
+      <ingestCommandString>Drink {0}</ingestCommandString>
+      <ingestReportString>Drinking {0}.</ingestReportString>
+      <useEatingSpeedStat>false</useEatingSpeedStat>
+      <chairSearchRadius>0</chairSearchRadius>
+    </ingestible>
+  </ThingDef>
+
+  <ThingDef ParentName="PlantBase">
+    <defName>MO_Plant_Heartmoss</defName>
+    <thingClass>ManaOdyssey.Crafting.Plant_Staged</thingClass>
+    <label>heartmoss</label>
+    <description>A cushion of deep green moss studded with crimson berries. Its berries close wounds; brewed with manabloom they make healing potions.</description>
+    <statBases>
+      <MaxHitPoints>60</MaxHitPoints>
+      <Nutrition>0.15</Nutrition>
+      <BeautyOutdoors>1</BeautyOutdoors>
+    </statBases>
+    <graphicData>
+      <texPath>Things/Plant/MO_Heartmoss</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+    <selectable>true</selectable>
+    <pathCost>14</pathCost>
+    <ingestible />
+    <plant>
+      <immatureGraphicPath>Things/Plant/MO_Heartmoss_Stage3</immatureGraphicPath>
+      <growDays>6</growDays>
+      <dieIfLeafless>true</dieIfLeafless>
+      <harvestTag>Standard</harvestTag>
+      <harvestedThingDef>MO_Heartmoss</harvestedThingDef>
+      <harvestYield>8</harvestYield>
+      <sowMinSkill>4</sowMinSkill>
+      <sowWork>300</sowWork>
+      <harvestWork>300</harvestWork>
+      <sowTags>
+        <li>Ground</li>
+        <li>Hydroponic</li>
+      </sowTags>
+      <sowResearchPrerequisites>
+        <li>MO_ManaAlchemy</li>
+      </sowResearchPrerequisites>
+      <topWindExposure>0.1</topWindExposure>
+      <visualSizeRange>0.4~1.0</visualSizeRange>
+      <purpose>Misc</purpose>
+      <wildOrder>2</wildOrder>
+    </plant>
+    <modExtensions>
+      <li Class="ManaOdyssey.Crafting.PlantStages">
+        <stages>
+          <li><from>0</from><texPath>Things/Plant/MO_Heartmoss_Stage1</texPath></li>
+          <li><from>0.2</from><texPath>Things/Plant/MO_Heartmoss_Stage2</texPath></li>
+          <li><from>0.42</from><texPath>Things/Plant/MO_Heartmoss_Stage3</texPath></li>
+        </stages>
+      </li>
+    </modExtensions>
+  </ThingDef>
+
+  <ThingDef ParentName="RoughPlantBase">
+    <defName>MO_Heartmoss</defName>
+    <label>heartmoss</label>
+    <description>Heartmoss cut with its crimson berries. Brewed with manabloom at a mana crucible into healing potions.</description>
+    <graphicData>
+      <texPath>Things/Item/Resource/ManaCrafting/MO_Heartmoss</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+    <stackLimit>75</stackLimit>
+    <statBases>
+      <MarketValue>4</MarketValue>
+      <Mass>0.03</Mass>
+    </statBases>
+    <thingCategories>
+      <li>PlantMatter</li>
+    </thingCategories>
+  </ThingDef>
+
+  <ThingDef ParentName="PlantBase">
+    <defName>MO_Plant_Windreed</defName>
+    <thingClass>ManaOdyssey.Crafting.Plant_Staged</thingClass>
+    <label>windreed</label>
+    <description>Tall pale reeds that lean as if the wind never stops. Brewed with manabloom they make swiftness potions.</description>
+    <statBases>
+      <MaxHitPoints>60</MaxHitPoints>
+      <Nutrition>0.15</Nutrition>
+      <BeautyOutdoors>1</BeautyOutdoors>
+    </statBases>
+    <graphicData>
+      <texPath>Things/Plant/MO_Windreed</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+    <selectable>true</selectable>
+    <pathCost>14</pathCost>
+    <ingestible />
+    <plant>
+      <immatureGraphicPath>Things/Plant/MO_Windreed_Stage3</immatureGraphicPath>
+      <growDays>5</growDays>
+      <dieIfLeafless>true</dieIfLeafless>
+      <harvestTag>Standard</harvestTag>
+      <harvestedThingDef>MO_Windreed</harvestedThingDef>
+      <harvestYield>8</harvestYield>
+      <sowMinSkill>4</sowMinSkill>
+      <sowWork>300</sowWork>
+      <harvestWork>300</harvestWork>
+      <sowTags>
+        <li>Ground</li>
+        <li>Hydroponic</li>
+      </sowTags>
+      <sowResearchPrerequisites>
+        <li>MO_ManaAlchemy</li>
+      </sowResearchPrerequisites>
+      <topWindExposure>0.1</topWindExposure>
+      <visualSizeRange>0.4~1.0</visualSizeRange>
+      <purpose>Misc</purpose>
+      <wildOrder>2</wildOrder>
+    </plant>
+    <modExtensions>
+      <li Class="ManaOdyssey.Crafting.PlantStages">
+        <stages>
+          <li><from>0</from><texPath>Things/Plant/MO_Windreed_Stage1</texPath></li>
+          <li><from>0.2</from><texPath>Things/Plant/MO_Windreed_Stage2</texPath></li>
+          <li><from>0.42</from><texPath>Things/Plant/MO_Windreed_Stage3</texPath></li>
+        </stages>
+      </li>
+    </modExtensions>
+  </ThingDef>
+
+  <ThingDef ParentName="RoughPlantBase">
+    <defName>MO_Windreed</defName>
+    <label>windreed</label>
+    <description>A sheaf of windreed with its feathery tips. Brewed with manabloom at a mana crucible into swiftness potions.</description>
+    <graphicData>
+      <texPath>Things/Item/Resource/ManaCrafting/MO_Windreed</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+    <stackLimit>75</stackLimit>
+    <statBases>
+      <MarketValue>4</MarketValue>
+      <Mass>0.03</Mass>
+    </statBases>
+    <thingCategories>
+      <li>PlantMatter</li>
+    </thingCategories>
+  </ThingDef>
+
+  <ThingDef ParentName="PlantBase">
+    <defName>MO_Plant_Ironfern</defName>
+    <thingClass>ManaOdyssey.Crafting.Plant_Staged</thingClass>
+    <label>ironfern</label>
+    <description>A stiff fern the colour of iron, slow to grow. Brewed with manabloom it makes stoneskin potions.</description>
+    <statBases>
+      <MaxHitPoints>60</MaxHitPoints>
+      <Nutrition>0.15</Nutrition>
+      <BeautyOutdoors>1</BeautyOutdoors>
+    </statBases>
+    <graphicData>
+      <texPath>Things/Plant/MO_Ironfern</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+    <selectable>true</selectable>
+    <pathCost>14</pathCost>
+    <ingestible />
+    <plant>
+      <immatureGraphicPath>Things/Plant/MO_Ironfern_Stage3</immatureGraphicPath>
+      <growDays>9</growDays>
+      <dieIfLeafless>true</dieIfLeafless>
+      <harvestTag>Standard</harvestTag>
+      <harvestedThingDef>MO_Ironfern</harvestedThingDef>
+      <harvestYield>8</harvestYield>
+      <sowMinSkill>4</sowMinSkill>
+      <sowWork>300</sowWork>
+      <harvestWork>300</harvestWork>
+      <sowTags>
+        <li>Ground</li>
+        <li>Hydroponic</li>
+      </sowTags>
+      <sowResearchPrerequisites>
+        <li>MO_ManaAlchemy</li>
+      </sowResearchPrerequisites>
+      <topWindExposure>0.1</topWindExposure>
+      <visualSizeRange>0.4~1.0</visualSizeRange>
+      <purpose>Misc</purpose>
+      <wildOrder>2</wildOrder>
+    </plant>
+    <modExtensions>
+      <li Class="ManaOdyssey.Crafting.PlantStages">
+        <stages>
+          <li><from>0</from><texPath>Things/Plant/MO_Ironfern_Stage1</texPath></li>
+          <li><from>0.2</from><texPath>Things/Plant/MO_Ironfern_Stage2</texPath></li>
+          <li><from>0.42</from><texPath>Things/Plant/MO_Ironfern_Stage3</texPath></li>
+        </stages>
+      </li>
+    </modExtensions>
+  </ThingDef>
+
+  <ThingDef ParentName="RoughPlantBase">
+    <defName>MO_Ironfern</defName>
+    <label>ironfern</label>
+    <description>Cut fronds of ironfern, hard as leather. Brewed with manabloom at a mana crucible into stoneskin potions.</description>
+    <graphicData>
+      <texPath>Things/Item/Resource/ManaCrafting/MO_Ironfern</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+    <stackLimit>75</stackLimit>
+    <statBases>
+      <MarketValue>4</MarketValue>
+      <Mass>0.03</Mass>
+    </statBases>
+    <thingCategories>
+      <li>PlantMatter</li>
+    </thingCategories>
+  </ThingDef>
+
+  <ThingDef ParentName="PlantBase">
+    <defName>MO_Plant_Emberroot</defName>
+    <thingClass>ManaOdyssey.Crafting.Plant_Staged</thingClass>
+    <label>emberroot</label>
+    <description>A bushy plant whose orange pods are warm to the touch. Brewed with manabloom they make vigor potions.</description>
+    <statBases>
+      <MaxHitPoints>60</MaxHitPoints>
+      <Nutrition>0.15</Nutrition>
+      <BeautyOutdoors>1</BeautyOutdoors>
+    </statBases>
+    <graphicData>
+      <texPath>Things/Plant/MO_Emberroot</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+    <selectable>true</selectable>
+    <pathCost>14</pathCost>
+    <ingestible />
+    <plant>
+      <immatureGraphicPath>Things/Plant/MO_Emberroot_Stage3</immatureGraphicPath>
+      <growDays>7</growDays>
+      <dieIfLeafless>true</dieIfLeafless>
+      <harvestTag>Standard</harvestTag>
+      <harvestedThingDef>MO_Emberroot</harvestedThingDef>
+      <harvestYield>8</harvestYield>
+      <sowMinSkill>4</sowMinSkill>
+      <sowWork>300</sowWork>
+      <harvestWork>300</harvestWork>
+      <sowTags>
+        <li>Ground</li>
+        <li>Hydroponic</li>
+      </sowTags>
+      <sowResearchPrerequisites>
+        <li>MO_ManaAlchemy</li>
+      </sowResearchPrerequisites>
+      <topWindExposure>0.1</topWindExposure>
+      <visualSizeRange>0.4~1.0</visualSizeRange>
+      <purpose>Misc</purpose>
+      <wildOrder>2</wildOrder>
+    </plant>
+    <modExtensions>
+      <li Class="ManaOdyssey.Crafting.PlantStages">
+        <stages>
+          <li><from>0</from><texPath>Things/Plant/MO_Emberroot_Stage1</texPath></li>
+          <li><from>0.2</from><texPath>Things/Plant/MO_Emberroot_Stage2</texPath></li>
+          <li><from>0.42</from><texPath>Things/Plant/MO_Emberroot_Stage3</texPath></li>
+        </stages>
+      </li>
+    </modExtensions>
+  </ThingDef>
+
+  <ThingDef ParentName="RoughPlantBase">
+    <defName>MO_Emberroot</defName>
+    <label>emberroot</label>
+    <description>Emberroot stems with their warm orange pods. Brewed with manabloom at a mana crucible into vigor potions.</description>
+    <graphicData>
+      <texPath>Things/Item/Resource/ManaCrafting/MO_Emberroot</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+    <stackLimit>75</stackLimit>
+    <statBases>
+      <MarketValue>4</MarketValue>
+      <Mass>0.03</Mass>
+    </statBases>
+    <thingCategories>
+      <li>PlantMatter</li>
+    </thingCategories>
+  </ThingDef>
+
+  <ThingDef ParentName="PlantBase">
+    <defName>MO_Plant_Starlily</defName>
+    <thingClass>ManaOdyssey.Crafting.Plant_Staged</thingClass>
+    <label>starlily</label>
+    <description>A slender lily with violet star-shaped flowers that open at night. Brewed with manabloom they make arcane potions.</description>
+    <statBases>
+      <MaxHitPoints>60</MaxHitPoints>
+      <Nutrition>0.15</Nutrition>
+      <BeautyOutdoors>1</BeautyOutdoors>
+    </statBases>
+    <graphicData>
+      <texPath>Things/Plant/MO_Starlily</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+    <selectable>true</selectable>
+    <pathCost>14</pathCost>
+    <ingestible />
+    <plant>
+      <immatureGraphicPath>Things/Plant/MO_Starlily_Stage3</immatureGraphicPath>
+      <growDays>8</growDays>
+      <dieIfLeafless>true</dieIfLeafless>
+      <harvestTag>Standard</harvestTag>
+      <harvestedThingDef>MO_Starlily</harvestedThingDef>
+      <harvestYield>8</harvestYield>
+      <sowMinSkill>4</sowMinSkill>
+      <sowWork>300</sowWork>
+      <harvestWork>300</harvestWork>
+      <sowTags>
+        <li>Ground</li>
+        <li>Hydroponic</li>
+      </sowTags>
+      <sowResearchPrerequisites>
+        <li>MO_ManaAlchemy</li>
+      </sowResearchPrerequisites>
+      <topWindExposure>0.1</topWindExposure>
+      <visualSizeRange>0.4~1.0</visualSizeRange>
+      <purpose>Misc</purpose>
+      <wildOrder>2</wildOrder>
+    </plant>
+    <modExtensions>
+      <li Class="ManaOdyssey.Crafting.PlantStages">
+        <stages>
+          <li><from>0</from><texPath>Things/Plant/MO_Starlily_Stage1</texPath></li>
+          <li><from>0.2</from><texPath>Things/Plant/MO_Starlily_Stage2</texPath></li>
+          <li><from>0.42</from><texPath>Things/Plant/MO_Starlily_Stage3</texPath></li>
+        </stages>
+      </li>
+    </modExtensions>
+  </ThingDef>
+
+  <ThingDef ParentName="RoughPlantBase">
+    <defName>MO_Starlily</defName>
+    <label>starlily</label>
+    <description>Cut starlilies. Brewed with manabloom at a mana crucible into arcane potions.</description>
+    <graphicData>
+      <texPath>Things/Item/Resource/ManaCrafting/MO_Starlily</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+    <stackLimit>75</stackLimit>
+    <statBases>
+      <MarketValue>4</MarketValue>
+      <Mass>0.03</Mass>
+    </statBases>
+    <thingCategories>
+      <li>PlantMatter</li>
+    </thingCategories>
+  </ThingDef>
+
+  <ThingDef ParentName="MO_PotionBase">
+    <defName>MO_Potion_Mana_Small</defName>
+    <label>small mana potion</label>
+    <description>Steeped manabloom, bright blue. A mage who drinks it gets back a share of their mana reserve at once. A small bottle; how well it was brewed makes it stronger or weaker.</description>
+    <graphicData>
+      <texPath>Things/Item/Resource/ManaCrafting/Potions/MO_Potion_Mana_Small</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>0.85</drawSize>
+    </graphicData>
+    <statBases>
+      <MarketValue>25</MarketValue>
+      <WorkToMake>600</WorkToMake>
+      <Mass>0.2</Mass>
+    </statBases>
+    <costList>
+      <MO_Manabloom>4</MO_Manabloom>
+    </costList>
+    <recipeMaker>
+      <researchPrerequisite>MO_ManaAlchemy</researchPrerequisite>
+      <workSpeedStat>DrugSynthesisSpeed</workSpeedStat>
+      <workSkill>Intellectual</workSkill>
+      <effectWorking>Cook</effectWorking>
+      <soundWorking>Recipe_Drug</soundWorking>
+      <recipeUsers>
+        <li>MO_ManaCrucible</li>
+      </recipeUsers>
+      <displayPriority>1000</displayPriority>
+    </recipeMaker>
+    <ingestible>
+      <outcomeDoers>
+        <li Class="ManaOdyssey.Crafting.IngestionOutcomeDoer_Potion">
+          <size>1</size>
+          <mana>0.25</mana>
+        </li>
+      </outcomeDoers>
+    </ingestible>
+  </ThingDef>
+
+  <ThingDef ParentName="MO_PotionBase">
+    <defName>MO_Potion_Mana_Medium</defName>
+    <label>medium mana potion</label>
+    <description>Steeped manabloom, bright blue. A mage who drinks it gets back a share of their mana reserve at once. A medium bottle; how well it was brewed makes it stronger or weaker.</description>
+    <graphicData>
+      <texPath>Things/Item/Resource/ManaCrafting/Potions/MO_Potion_Mana_Medium</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>0.85</drawSize>
+    </graphicData>
+    <statBases>
+      <MarketValue>40</MarketValue>
+      <WorkToMake>900</WorkToMake>
+      <Mass>0.35</Mass>
+    </statBases>
+    <costList>
+      <MO_Manabloom>7</MO_Manabloom>
+    </costList>
+    <recipeMaker>
+      <researchPrerequisite>MO_ManaAlchemy</researchPrerequisite>
+      <workSpeedStat>DrugSynthesisSpeed</workSpeedStat>
+      <workSkill>Intellectual</workSkill>
+      <effectWorking>Cook</effectWorking>
+      <soundWorking>Recipe_Drug</soundWorking>
+      <recipeUsers>
+        <li>MO_ManaCrucible</li>
+      </recipeUsers>
+      <displayPriority>1001</displayPriority>
+      <skillRequirements>
+        <Intellectual>4</Intellectual>
+      </skillRequirements>
+    </recipeMaker>
+    <ingestible>
+      <outcomeDoers>
+        <li Class="ManaOdyssey.Crafting.IngestionOutcomeDoer_Potion">
+          <size>1.5</size>
+          <mana>0.25</mana>
+        </li>
+      </outcomeDoers>
+    </ingestible>
+  </ThingDef>
+
+  <ThingDef ParentName="MO_PotionBase">
+    <defName>MO_Potion_Mana_Large</defName>
+    <label>large mana potion</label>
+    <description>Steeped manabloom, bright blue. A mage who drinks it gets back a share of their mana reserve at once. A large bottle; how well it was brewed makes it stronger or weaker.</description>
+    <graphicData>
+      <texPath>Things/Item/Resource/ManaCrafting/Potions/MO_Potion_Mana_Large</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>0.85</drawSize>
+    </graphicData>
+    <statBases>
+      <MarketValue>55</MarketValue>
+      <WorkToMake>1200</WorkToMake>
+      <Mass>0.5</Mass>
+    </statBases>
+    <costList>
+      <MO_Manabloom>10</MO_Manabloom>
+    </costList>
+    <recipeMaker>
+      <researchPrerequisite>MO_ManaAlchemy</researchPrerequisite>
+      <workSpeedStat>DrugSynthesisSpeed</workSpeedStat>
+      <workSkill>Intellectual</workSkill>
+      <effectWorking>Cook</effectWorking>
+      <soundWorking>Recipe_Drug</soundWorking>
+      <recipeUsers>
+        <li>MO_ManaCrucible</li>
+      </recipeUsers>
+      <displayPriority>1002</displayPriority>
+      <skillRequirements>
+        <Intellectual>7</Intellectual>
+      </skillRequirements>
+    </recipeMaker>
+    <ingestible>
+      <outcomeDoers>
+        <li Class="ManaOdyssey.Crafting.IngestionOutcomeDoer_Potion">
+          <size>2</size>
+          <mana>0.25</mana>
+        </li>
+      </outcomeDoers>
+    </ingestible>
+  </ThingDef>
+
+  <ThingDef ParentName="MO_PotionBase">
+    <defName>MO_Potion_Healing_Small</defName>
+    <label>small healing potion</label>
+    <description>Manabloom steeped with heartmoss. It closes wounds as it is drunk, the worst first; it does not take away scars or grow back what was lost. A small bottle; how well it was brewed makes it stronger or weaker.</description>
+    <graphicData>
+      <texPath>Things/Item/Resource/ManaCrafting/Potions/MO_Potion_Healing_Small</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>0.85</drawSize>
+    </graphicData>
+    <statBases>
+      <MarketValue>30</MarketValue>
+      <WorkToMake>600</WorkToMake>
+      <Mass>0.2</Mass>
+    </statBases>
+    <costList>
+      <MO_Manabloom>2</MO_Manabloom>
+      <MO_Heartmoss>3</MO_Heartmoss>
+    </costList>
+    <recipeMaker>
+      <researchPrerequisite>MO_ManaAlchemy</researchPrerequisite>
+      <workSpeedStat>DrugSynthesisSpeed</workSpeedStat>
+      <workSkill>Intellectual</workSkill>
+      <effectWorking>Cook</effectWorking>
+      <soundWorking>Recipe_Drug</soundWorking>
+      <recipeUsers>
+        <li>MO_ManaCrucible</li>
+      </recipeUsers>
+      <displayPriority>1010</displayPriority>
+    </recipeMaker>
+    <ingestible>
+      <outcomeDoers>
+        <li Class="ManaOdyssey.Crafting.IngestionOutcomeDoer_Potion">
+          <size>1</size>
+          <heal>15</heal>
+        </li>
+      </outcomeDoers>
+    </ingestible>
+  </ThingDef>
+
+  <ThingDef ParentName="MO_PotionBase">
+    <defName>MO_Potion_Healing_Medium</defName>
+    <label>medium healing potion</label>
+    <description>Manabloom steeped with heartmoss. It closes wounds as it is drunk, the worst first; it does not take away scars or grow back what was lost. A medium bottle; how well it was brewed makes it stronger or weaker.</description>
+    <graphicData>
+      <texPath>Things/Item/Resource/ManaCrafting/Potions/MO_Potion_Healing_Medium</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>0.85</drawSize>
+    </graphicData>
+    <statBases>
+      <MarketValue>50</MarketValue>
+      <WorkToMake>900</WorkToMake>
+      <Mass>0.35</Mass>
+    </statBases>
+    <costList>
+      <MO_Manabloom>4</MO_Manabloom>
+      <MO_Heartmoss>5</MO_Heartmoss>
+    </costList>
+    <recipeMaker>
+      <researchPrerequisite>MO_ManaAlchemy</researchPrerequisite>
+      <workSpeedStat>DrugSynthesisSpeed</workSpeedStat>
+      <workSkill>Intellectual</workSkill>
+      <effectWorking>Cook</effectWorking>
+      <soundWorking>Recipe_Drug</soundWorking>
+      <recipeUsers>
+        <li>MO_ManaCrucible</li>
+      </recipeUsers>
+      <displayPriority>1011</displayPriority>
+      <skillRequirements>
+        <Intellectual>4</Intellectual>
+      </skillRequirements>
+    </recipeMaker>
+    <ingestible>
+      <outcomeDoers>
+        <li Class="ManaOdyssey.Crafting.IngestionOutcomeDoer_Potion">
+          <size>1.5</size>
+          <heal>15</heal>
+        </li>
+      </outcomeDoers>
+    </ingestible>
+  </ThingDef>
+
+  <ThingDef ParentName="MO_PotionBase">
+    <defName>MO_Potion_Healing_Large</defName>
+    <label>large healing potion</label>
+    <description>Manabloom steeped with heartmoss. It closes wounds as it is drunk, the worst first; it does not take away scars or grow back what was lost. A large bottle; how well it was brewed makes it stronger or weaker.</description>
+    <graphicData>
+      <texPath>Things/Item/Resource/ManaCrafting/Potions/MO_Potion_Healing_Large</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>0.85</drawSize>
+    </graphicData>
+    <statBases>
+      <MarketValue>70</MarketValue>
+      <WorkToMake>1200</WorkToMake>
+      <Mass>0.5</Mass>
+    </statBases>
+    <costList>
+      <MO_Manabloom>6</MO_Manabloom>
+      <MO_Heartmoss>8</MO_Heartmoss>
+    </costList>
+    <recipeMaker>
+      <researchPrerequisite>MO_ManaAlchemy</researchPrerequisite>
+      <workSpeedStat>DrugSynthesisSpeed</workSpeedStat>
+      <workSkill>Intellectual</workSkill>
+      <effectWorking>Cook</effectWorking>
+      <soundWorking>Recipe_Drug</soundWorking>
+      <recipeUsers>
+        <li>MO_ManaCrucible</li>
+      </recipeUsers>
+      <displayPriority>1012</displayPriority>
+      <skillRequirements>
+        <Intellectual>7</Intellectual>
+      </skillRequirements>
+    </recipeMaker>
+    <ingestible>
+      <outcomeDoers>
+        <li Class="ManaOdyssey.Crafting.IngestionOutcomeDoer_Potion">
+          <size>2</size>
+          <heal>15</heal>
+        </li>
+      </outcomeDoers>
+    </ingestible>
+  </ThingDef>
+
+  <ThingDef ParentName="MO_PotionBase">
+    <defName>MO_Potion_Swiftness_Small</defName>
+    <label>small swiftness potion</label>
+    <description>Manabloom steeped with windreed. Its drinker moves faster for some hours. A small bottle; how well it was brewed makes it stronger or weaker.</description>
+    <graphicData>
+      <texPath>Things/Item/Resource/ManaCrafting/Potions/MO_Potion_Swiftness_Small</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>0.85</drawSize>
+    </graphicData>
+    <statBases>
+      <MarketValue>40</MarketValue>
+      <WorkToMake>600</WorkToMake>
+      <Mass>0.2</Mass>
+    </statBases>
+    <costList>
+      <MO_Manabloom>2</MO_Manabloom>
+      <MO_Windreed>3</MO_Windreed>
+    </costList>
+    <recipeMaker>
+      <researchPrerequisite>MO_ManaAlchemy</researchPrerequisite>
+      <workSpeedStat>DrugSynthesisSpeed</workSpeedStat>
+      <workSkill>Intellectual</workSkill>
+      <effectWorking>Cook</effectWorking>
+      <soundWorking>Recipe_Drug</soundWorking>
+      <recipeUsers>
+        <li>MO_ManaCrucible</li>
+      </recipeUsers>
+      <displayPriority>1020</displayPriority>
+    </recipeMaker>
+    <ingestible>
+      <outcomeDoers>
+        <li Class="ManaOdyssey.Crafting.IngestionOutcomeDoer_Potion">
+          <size>1</size>
+          <hours>4</hours>
+          <hediff>MO_Potion_Swiftness</hediff>
+        </li>
+      </outcomeDoers>
+    </ingestible>
+  </ThingDef>
+
+  <ThingDef ParentName="MO_PotionBase">
+    <defName>MO_Potion_Swiftness_Medium</defName>
+    <label>medium swiftness potion</label>
+    <description>Manabloom steeped with windreed. Its drinker moves faster for some hours. A medium bottle; how well it was brewed makes it stronger or weaker.</description>
+    <graphicData>
+      <texPath>Things/Item/Resource/ManaCrafting/Potions/MO_Potion_Swiftness_Medium</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>0.85</drawSize>
+    </graphicData>
+    <statBases>
+      <MarketValue>60</MarketValue>
+      <WorkToMake>900</WorkToMake>
+      <Mass>0.35</Mass>
+    </statBases>
+    <costList>
+      <MO_Manabloom>4</MO_Manabloom>
+      <MO_Windreed>5</MO_Windreed>
+    </costList>
+    <recipeMaker>
+      <researchPrerequisite>MO_ManaAlchemy</researchPrerequisite>
+      <workSpeedStat>DrugSynthesisSpeed</workSpeedStat>
+      <workSkill>Intellectual</workSkill>
+      <effectWorking>Cook</effectWorking>
+      <soundWorking>Recipe_Drug</soundWorking>
+      <recipeUsers>
+        <li>MO_ManaCrucible</li>
+      </recipeUsers>
+      <displayPriority>1021</displayPriority>
+      <skillRequirements>
+        <Intellectual>4</Intellectual>
+      </skillRequirements>
+    </recipeMaker>
+    <ingestible>
+      <outcomeDoers>
+        <li Class="ManaOdyssey.Crafting.IngestionOutcomeDoer_Potion">
+          <size>1.5</size>
+          <hours>4</hours>
+          <hediff>MO_Potion_Swiftness</hediff>
+        </li>
+      </outcomeDoers>
+    </ingestible>
+  </ThingDef>
+
+  <ThingDef ParentName="MO_PotionBase">
+    <defName>MO_Potion_Swiftness_Large</defName>
+    <label>large swiftness potion</label>
+    <description>Manabloom steeped with windreed. Its drinker moves faster for some hours. A large bottle; how well it was brewed makes it stronger or weaker.</description>
+    <graphicData>
+      <texPath>Things/Item/Resource/ManaCrafting/Potions/MO_Potion_Swiftness_Large</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>0.85</drawSize>
+    </graphicData>
+    <statBases>
+      <MarketValue>85</MarketValue>
+      <WorkToMake>1200</WorkToMake>
+      <Mass>0.5</Mass>
+    </statBases>
+    <costList>
+      <MO_Manabloom>6</MO_Manabloom>
+      <MO_Windreed>8</MO_Windreed>
+    </costList>
+    <recipeMaker>
+      <researchPrerequisite>MO_ManaAlchemy</researchPrerequisite>
+      <workSpeedStat>DrugSynthesisSpeed</workSpeedStat>
+      <workSkill>Intellectual</workSkill>
+      <effectWorking>Cook</effectWorking>
+      <soundWorking>Recipe_Drug</soundWorking>
+      <recipeUsers>
+        <li>MO_ManaCrucible</li>
+      </recipeUsers>
+      <displayPriority>1022</displayPriority>
+      <skillRequirements>
+        <Intellectual>7</Intellectual>
+      </skillRequirements>
+    </recipeMaker>
+    <ingestible>
+      <outcomeDoers>
+        <li Class="ManaOdyssey.Crafting.IngestionOutcomeDoer_Potion">
+          <size>2</size>
+          <hours>4</hours>
+          <hediff>MO_Potion_Swiftness</hediff>
+        </li>
+      </outcomeDoers>
+    </ingestible>
+  </ThingDef>
+
+  <ThingDef ParentName="MO_PotionBase">
+    <defName>MO_Potion_Stoneskin_Small</defName>
+    <label>small stoneskin potion</label>
+    <description>Manabloom steeped with ironfern. Its drinker's skin hardens for some hours, and every blow does less harm. A small bottle; how well it was brewed makes it stronger or weaker.</description>
+    <graphicData>
+      <texPath>Things/Item/Resource/ManaCrafting/Potions/MO_Potion_Stoneskin_Small</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>0.85</drawSize>
+    </graphicData>
+    <statBases>
+      <MarketValue>40</MarketValue>
+      <WorkToMake>600</WorkToMake>
+      <Mass>0.2</Mass>
+    </statBases>
+    <costList>
+      <MO_Manabloom>2</MO_Manabloom>
+      <MO_Ironfern>3</MO_Ironfern>
+    </costList>
+    <recipeMaker>
+      <researchPrerequisite>MO_ManaAlchemy</researchPrerequisite>
+      <workSpeedStat>DrugSynthesisSpeed</workSpeedStat>
+      <workSkill>Intellectual</workSkill>
+      <effectWorking>Cook</effectWorking>
+      <soundWorking>Recipe_Drug</soundWorking>
+      <recipeUsers>
+        <li>MO_ManaCrucible</li>
+      </recipeUsers>
+      <displayPriority>1030</displayPriority>
+    </recipeMaker>
+    <ingestible>
+      <outcomeDoers>
+        <li Class="ManaOdyssey.Crafting.IngestionOutcomeDoer_Potion">
+          <size>1</size>
+          <hours>4</hours>
+          <hediff>MO_Potion_Stoneskin</hediff>
+        </li>
+      </outcomeDoers>
+    </ingestible>
+  </ThingDef>
+
+  <ThingDef ParentName="MO_PotionBase">
+    <defName>MO_Potion_Stoneskin_Medium</defName>
+    <label>medium stoneskin potion</label>
+    <description>Manabloom steeped with ironfern. Its drinker's skin hardens for some hours, and every blow does less harm. A medium bottle; how well it was brewed makes it stronger or weaker.</description>
+    <graphicData>
+      <texPath>Things/Item/Resource/ManaCrafting/Potions/MO_Potion_Stoneskin_Medium</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>0.85</drawSize>
+    </graphicData>
+    <statBases>
+      <MarketValue>60</MarketValue>
+      <WorkToMake>900</WorkToMake>
+      <Mass>0.35</Mass>
+    </statBases>
+    <costList>
+      <MO_Manabloom>4</MO_Manabloom>
+      <MO_Ironfern>5</MO_Ironfern>
+    </costList>
+    <recipeMaker>
+      <researchPrerequisite>MO_ManaAlchemy</researchPrerequisite>
+      <workSpeedStat>DrugSynthesisSpeed</workSpeedStat>
+      <workSkill>Intellectual</workSkill>
+      <effectWorking>Cook</effectWorking>
+      <soundWorking>Recipe_Drug</soundWorking>
+      <recipeUsers>
+        <li>MO_ManaCrucible</li>
+      </recipeUsers>
+      <displayPriority>1031</displayPriority>
+      <skillRequirements>
+        <Intellectual>4</Intellectual>
+      </skillRequirements>
+    </recipeMaker>
+    <ingestible>
+      <outcomeDoers>
+        <li Class="ManaOdyssey.Crafting.IngestionOutcomeDoer_Potion">
+          <size>1.5</size>
+          <hours>4</hours>
+          <hediff>MO_Potion_Stoneskin</hediff>
+        </li>
+      </outcomeDoers>
+    </ingestible>
+  </ThingDef>
+
+  <ThingDef ParentName="MO_PotionBase">
+    <defName>MO_Potion_Stoneskin_Large</defName>
+    <label>large stoneskin potion</label>
+    <description>Manabloom steeped with ironfern. Its drinker's skin hardens for some hours, and every blow does less harm. A large bottle; how well it was brewed makes it stronger or weaker.</description>
+    <graphicData>
+      <texPath>Things/Item/Resource/ManaCrafting/Potions/MO_Potion_Stoneskin_Large</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>0.85</drawSize>
+    </graphicData>
+    <statBases>
+      <MarketValue>85</MarketValue>
+      <WorkToMake>1200</WorkToMake>
+      <Mass>0.5</Mass>
+    </statBases>
+    <costList>
+      <MO_Manabloom>6</MO_Manabloom>
+      <MO_Ironfern>8</MO_Ironfern>
+    </costList>
+    <recipeMaker>
+      <researchPrerequisite>MO_ManaAlchemy</researchPrerequisite>
+      <workSpeedStat>DrugSynthesisSpeed</workSpeedStat>
+      <workSkill>Intellectual</workSkill>
+      <effectWorking>Cook</effectWorking>
+      <soundWorking>Recipe_Drug</soundWorking>
+      <recipeUsers>
+        <li>MO_ManaCrucible</li>
+      </recipeUsers>
+      <displayPriority>1032</displayPriority>
+      <skillRequirements>
+        <Intellectual>7</Intellectual>
+      </skillRequirements>
+    </recipeMaker>
+    <ingestible>
+      <outcomeDoers>
+        <li Class="ManaOdyssey.Crafting.IngestionOutcomeDoer_Potion">
+          <size>2</size>
+          <hours>4</hours>
+          <hediff>MO_Potion_Stoneskin</hediff>
+        </li>
+      </outcomeDoers>
+    </ingestible>
+  </ThingDef>
+
+  <ThingDef ParentName="MO_PotionBase">
+    <defName>MO_Potion_Vigor_Small</defName>
+    <label>small vigor potion</label>
+    <description>Manabloom steeped with emberroot. Its drinker hits harder in melee for some hours. A small bottle; how well it was brewed makes it stronger or weaker.</description>
+    <graphicData>
+      <texPath>Things/Item/Resource/ManaCrafting/Potions/MO_Potion_Vigor_Small</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>0.85</drawSize>
+    </graphicData>
+    <statBases>
+      <MarketValue>40</MarketValue>
+      <WorkToMake>600</WorkToMake>
+      <Mass>0.2</Mass>
+    </statBases>
+    <costList>
+      <MO_Manabloom>2</MO_Manabloom>
+      <MO_Emberroot>3</MO_Emberroot>
+    </costList>
+    <recipeMaker>
+      <researchPrerequisite>MO_ManaAlchemy</researchPrerequisite>
+      <workSpeedStat>DrugSynthesisSpeed</workSpeedStat>
+      <workSkill>Intellectual</workSkill>
+      <effectWorking>Cook</effectWorking>
+      <soundWorking>Recipe_Drug</soundWorking>
+      <recipeUsers>
+        <li>MO_ManaCrucible</li>
+      </recipeUsers>
+      <displayPriority>1040</displayPriority>
+    </recipeMaker>
+    <ingestible>
+      <outcomeDoers>
+        <li Class="ManaOdyssey.Crafting.IngestionOutcomeDoer_Potion">
+          <size>1</size>
+          <hours>4</hours>
+          <forWho>Melee</forWho>
+          <hediff>MO_Potion_Vigor</hediff>
+        </li>
+      </outcomeDoers>
+    </ingestible>
+  </ThingDef>
+
+  <ThingDef ParentName="MO_PotionBase">
+    <defName>MO_Potion_Vigor_Medium</defName>
+    <label>medium vigor potion</label>
+    <description>Manabloom steeped with emberroot. Its drinker hits harder in melee for some hours. A medium bottle; how well it was brewed makes it stronger or weaker.</description>
+    <graphicData>
+      <texPath>Things/Item/Resource/ManaCrafting/Potions/MO_Potion_Vigor_Medium</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>0.85</drawSize>
+    </graphicData>
+    <statBases>
+      <MarketValue>60</MarketValue>
+      <WorkToMake>900</WorkToMake>
+      <Mass>0.35</Mass>
+    </statBases>
+    <costList>
+      <MO_Manabloom>4</MO_Manabloom>
+      <MO_Emberroot>5</MO_Emberroot>
+    </costList>
+    <recipeMaker>
+      <researchPrerequisite>MO_ManaAlchemy</researchPrerequisite>
+      <workSpeedStat>DrugSynthesisSpeed</workSpeedStat>
+      <workSkill>Intellectual</workSkill>
+      <effectWorking>Cook</effectWorking>
+      <soundWorking>Recipe_Drug</soundWorking>
+      <recipeUsers>
+        <li>MO_ManaCrucible</li>
+      </recipeUsers>
+      <displayPriority>1041</displayPriority>
+      <skillRequirements>
+        <Intellectual>4</Intellectual>
+      </skillRequirements>
+    </recipeMaker>
+    <ingestible>
+      <outcomeDoers>
+        <li Class="ManaOdyssey.Crafting.IngestionOutcomeDoer_Potion">
+          <size>1.5</size>
+          <hours>4</hours>
+          <forWho>Melee</forWho>
+          <hediff>MO_Potion_Vigor</hediff>
+        </li>
+      </outcomeDoers>
+    </ingestible>
+  </ThingDef>
+
+  <ThingDef ParentName="MO_PotionBase">
+    <defName>MO_Potion_Vigor_Large</defName>
+    <label>large vigor potion</label>
+    <description>Manabloom steeped with emberroot. Its drinker hits harder in melee for some hours. A large bottle; how well it was brewed makes it stronger or weaker.</description>
+    <graphicData>
+      <texPath>Things/Item/Resource/ManaCrafting/Potions/MO_Potion_Vigor_Large</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>0.85</drawSize>
+    </graphicData>
+    <statBases>
+      <MarketValue>85</MarketValue>
+      <WorkToMake>1200</WorkToMake>
+      <Mass>0.5</Mass>
+    </statBases>
+    <costList>
+      <MO_Manabloom>6</MO_Manabloom>
+      <MO_Emberroot>8</MO_Emberroot>
+    </costList>
+    <recipeMaker>
+      <researchPrerequisite>MO_ManaAlchemy</researchPrerequisite>
+      <workSpeedStat>DrugSynthesisSpeed</workSpeedStat>
+      <workSkill>Intellectual</workSkill>
+      <effectWorking>Cook</effectWorking>
+      <soundWorking>Recipe_Drug</soundWorking>
+      <recipeUsers>
+        <li>MO_ManaCrucible</li>
+      </recipeUsers>
+      <displayPriority>1042</displayPriority>
+      <skillRequirements>
+        <Intellectual>7</Intellectual>
+      </skillRequirements>
+    </recipeMaker>
+    <ingestible>
+      <outcomeDoers>
+        <li Class="ManaOdyssey.Crafting.IngestionOutcomeDoer_Potion">
+          <size>2</size>
+          <hours>4</hours>
+          <forWho>Melee</forWho>
+          <hediff>MO_Potion_Vigor</hediff>
+        </li>
+      </outcomeDoers>
+    </ingestible>
+  </ThingDef>
+
+  <ThingDef ParentName="MO_PotionBase">
+    <defName>MO_Potion_Arcana_Small</defName>
+    <label>small arcane potion</label>
+    <description>Manabloom steeped with starlily. Its drinker's spells strike harder and come out larger for some hours. A small bottle; how well it was brewed makes it stronger or weaker.</description>
+    <graphicData>
+      <texPath>Things/Item/Resource/ManaCrafting/Potions/MO_Potion_Arcana_Small</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>0.85</drawSize>
+    </graphicData>
+    <statBases>
+      <MarketValue>40</MarketValue>
+      <WorkToMake>600</WorkToMake>
+      <Mass>0.2</Mass>
+    </statBases>
+    <costList>
+      <MO_Manabloom>2</MO_Manabloom>
+      <MO_Starlily>3</MO_Starlily>
+    </costList>
+    <recipeMaker>
+      <researchPrerequisite>MO_ManaAlchemy</researchPrerequisite>
+      <workSpeedStat>DrugSynthesisSpeed</workSpeedStat>
+      <workSkill>Intellectual</workSkill>
+      <effectWorking>Cook</effectWorking>
+      <soundWorking>Recipe_Drug</soundWorking>
+      <recipeUsers>
+        <li>MO_ManaCrucible</li>
+      </recipeUsers>
+      <displayPriority>1050</displayPriority>
+    </recipeMaker>
+    <ingestible>
+      <outcomeDoers>
+        <li Class="ManaOdyssey.Crafting.IngestionOutcomeDoer_Potion">
+          <size>1</size>
+          <hours>4</hours>
+          <forWho>Mage</forWho>
+          <hediff>MO_Potion_Arcana</hediff>
+        </li>
+      </outcomeDoers>
+    </ingestible>
+  </ThingDef>
+
+  <ThingDef ParentName="MO_PotionBase">
+    <defName>MO_Potion_Arcana_Medium</defName>
+    <label>medium arcane potion</label>
+    <description>Manabloom steeped with starlily. Its drinker's spells strike harder and come out larger for some hours. A medium bottle; how well it was brewed makes it stronger or weaker.</description>
+    <graphicData>
+      <texPath>Things/Item/Resource/ManaCrafting/Potions/MO_Potion_Arcana_Medium</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>0.85</drawSize>
+    </graphicData>
+    <statBases>
+      <MarketValue>60</MarketValue>
+      <WorkToMake>900</WorkToMake>
+      <Mass>0.35</Mass>
+    </statBases>
+    <costList>
+      <MO_Manabloom>4</MO_Manabloom>
+      <MO_Starlily>5</MO_Starlily>
+    </costList>
+    <recipeMaker>
+      <researchPrerequisite>MO_ManaAlchemy</researchPrerequisite>
+      <workSpeedStat>DrugSynthesisSpeed</workSpeedStat>
+      <workSkill>Intellectual</workSkill>
+      <effectWorking>Cook</effectWorking>
+      <soundWorking>Recipe_Drug</soundWorking>
+      <recipeUsers>
+        <li>MO_ManaCrucible</li>
+      </recipeUsers>
+      <displayPriority>1051</displayPriority>
+      <skillRequirements>
+        <Intellectual>4</Intellectual>
+      </skillRequirements>
+    </recipeMaker>
+    <ingestible>
+      <outcomeDoers>
+        <li Class="ManaOdyssey.Crafting.IngestionOutcomeDoer_Potion">
+          <size>1.5</size>
+          <hours>4</hours>
+          <forWho>Mage</forWho>
+          <hediff>MO_Potion_Arcana</hediff>
+        </li>
+      </outcomeDoers>
+    </ingestible>
+  </ThingDef>
+
+  <ThingDef ParentName="MO_PotionBase">
+    <defName>MO_Potion_Arcana_Large</defName>
+    <label>large arcane potion</label>
+    <description>Manabloom steeped with starlily. Its drinker's spells strike harder and come out larger for some hours. A large bottle; how well it was brewed makes it stronger or weaker.</description>
+    <graphicData>
+      <texPath>Things/Item/Resource/ManaCrafting/Potions/MO_Potion_Arcana_Large</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>0.85</drawSize>
+    </graphicData>
+    <statBases>
+      <MarketValue>85</MarketValue>
+      <WorkToMake>1200</WorkToMake>
+      <Mass>0.5</Mass>
+    </statBases>
+    <costList>
+      <MO_Manabloom>6</MO_Manabloom>
+      <MO_Starlily>8</MO_Starlily>
+    </costList>
+    <recipeMaker>
+      <researchPrerequisite>MO_ManaAlchemy</researchPrerequisite>
+      <workSpeedStat>DrugSynthesisSpeed</workSpeedStat>
+      <workSkill>Intellectual</workSkill>
+      <effectWorking>Cook</effectWorking>
+      <soundWorking>Recipe_Drug</soundWorking>
+      <recipeUsers>
+        <li>MO_ManaCrucible</li>
+      </recipeUsers>
+      <displayPriority>1052</displayPriority>
+      <skillRequirements>
+        <Intellectual>7</Intellectual>
+      </skillRequirements>
+    </recipeMaker>
+    <ingestible>
+      <outcomeDoers>
+        <li Class="ManaOdyssey.Crafting.IngestionOutcomeDoer_Potion">
+          <size>2</size>
+          <hours>4</hours>
+          <forWho>Mage</forWho>
+          <hediff>MO_Potion_Arcana</hediff>
+        </li>
+      </outcomeDoers>
+    </ingestible>
+  </ThingDef>
+
+  <HediffDef>
+    <defName>MO_Potion_Swiftness</defName>
+    <hediffClass>ManaOdyssey.Crafting.Hediff_Potion</hediffClass>
+    <label>swift</label>
+    <description>Under a swiftness potion. How strong it is depends on the bottle and on how well it was brewed.</description>
+    <defaultLabelColor>(0.25, 0.83, 0.42)</defaultLabelColor>
+    <isBad>false</isBad>
+    <comps>
+      <li Class="HediffCompProperties_Disappears">
+        <disappearsAfterTicks>10000~10000</disappearsAfterTicks>
+        <showRemainingTime>true</showRemainingTime>
+      </li>
+    </comps>
+    <stages>
+      <li>
+        <statOffsets><MoveSpeed>0.5</MoveSpeed></statOffsets>
+      </li>
+    </stages>
+  </HediffDef>
+
+  <HediffDef>
+    <defName>MO_Potion_Stoneskin</defName>
+    <hediffClass>ManaOdyssey.Crafting.Hediff_Potion</hediffClass>
+    <label>stoneskin</label>
+    <description>Under a stoneskin potion. How strong it is depends on the bottle and on how well it was brewed.</description>
+    <defaultLabelColor>(0.71, 0.54, 0.32)</defaultLabelColor>
+    <isBad>false</isBad>
+    <comps>
+      <li Class="HediffCompProperties_Disappears">
+        <disappearsAfterTicks>10000~10000</disappearsAfterTicks>
+        <showRemainingTime>true</showRemainingTime>
+      </li>
+    </comps>
+    <stages>
+      <li>
+        <statFactors><IncomingDamageFactor>0.88</IncomingDamageFactor></statFactors>
+      </li>
+    </stages>
+  </HediffDef>
+
+  <HediffDef>
+    <defName>MO_Potion_Vigor</defName>
+    <hediffClass>ManaOdyssey.Crafting.Hediff_Potion</hediffClass>
+    <label>vigor</label>
+    <description>Under a vigor potion. How strong it is depends on the bottle and on how well it was brewed.</description>
+    <defaultLabelColor>(1.00, 0.54, 0.12)</defaultLabelColor>
+    <isBad>false</isBad>
+    <comps>
+      <li Class="HediffCompProperties_Disappears">
+        <disappearsAfterTicks>10000~10000</disappearsAfterTicks>
+        <showRemainingTime>true</showRemainingTime>
+      </li>
+    </comps>
+    <stages>
+      <li>
+        <statFactors><MeleeDamageFactor>1.15</MeleeDamageFactor></statFactors>
+      </li>
+    </stages>
+  </HediffDef>
+
+  <HediffDef>
+    <defName>MO_Potion_Arcana</defName>
+    <hediffClass>ManaOdyssey.Crafting.Hediff_Potion</hediffClass>
+    <label>arcane focus</label>
+    <description>Under a arcane potion. How strong it is depends on the bottle and on how well it was brewed.</description>
+    <defaultLabelColor>(0.64, 0.36, 1.00)</defaultLabelColor>
+    <isBad>false</isBad>
+    <comps>
+      <li Class="HediffCompProperties_Disappears">
+        <disappearsAfterTicks>10000~10000</disappearsAfterTicks>
+        <showRemainingTime>true</showRemainingTime>
+      </li>
+    </comps>
+    <stages>
+      <li>
+        <statOffsets><MO_MagicDamage>0.1</MO_MagicDamage><MO_SpellPotency>0.1</MO_SpellPotency></statOffsets>
+      </li>
+    </stages>
+  </HediffDef>
+
+</Defs>

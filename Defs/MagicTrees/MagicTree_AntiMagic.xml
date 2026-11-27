@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+  <!-- The ANTI-MAGIC affinity tree, AUTHORED (first written by AManaOdyssey-Dev/UI/gen_tree_antimagic.py): the
+       NULL SIGN, a ring with a slash through it. A node opens when it is linked to a learned node BELOW it; the
+       two lowest (Null Palm, Null Touch) are linked to the core. x, y in pixels of the tree (y down, the core at
+       0, 336). Every number of every passive is a PLACEHOLDER. Design notes: the head of gen_tree_antimagic.py. -->
+
+  <ManaOdyssey.MagicTreeDef>
+    <defName>MO_Tree_AntiMagic</defName>
+    <affinity>AntiMagic</affinity>
+    <tierHeight>560</tierHeight>
+    <core>0,336</core>
+    <nav>
+      <li>Rend</li>
+      <li>Reversal</li>
+      <li>Nullity</li>
+      <li>Hollow</li>
+    </nav>
+    <nodes>
+      <li><id>palm</id><spell>MO_Spell_AntiMagic_NullPalm</spell><pos>-195,-308</pos></li>
+      <li><id>tear</id><spell>MO_Spell_AntiMagic_Tear</spell><pos>-626,-924</pos></li>
+      <li><id>unmake</id><spell>MO_Spell_AntiMagic_Unmake</spell><pos>-753,-1400</pos></li>
+      <li><id>riftrun</id><spell>MO_Spell_AntiMagic_RiftRun</spell><pos>-772,-1960</pos></li>
+      <li><id>hollowfall</id><spell>MO_Spell_AntiMagic_HollowFall</spell><pos>-658,-2520</pos></li>
+      <li><id>shred</id><spell>MO_Spell_AntiMagic_Shred</spell><pos>-300,-3080</pos></li>
+      <li><id>arm</id><spell>MO_Spell_AntiMagic_NullArm</spell><pos>300,-420</pos></li>
+      <li><id>skin</id><spell>MO_Spell_AntiMagic_NullSkin</spell><pos>746,-924</pos></li>
+      <li><id>hollowform</id><spell>MO_Spell_AntiMagic_HollowForm</spell><pos>873,-1400</pos></li>
+      <li><id>unseen</id><spell>MO_Spell_AntiMagic_UnseenStep</spell><pos>892,-1960</pos></li>
+      <li><id>pact</id><spell>MO_Spell_AntiMagic_PactOfNothing</spell><pos>779,-2520</pos></li>
+      <li><id>zero</id><spell>MO_Spell_AntiMagic_Zero</spell><pos>60,-3444</pos></li>
+      <li><id>touch</id><spell>MO_Spell_AntiMagic_NullTouch</spell><pos>-508,-252</pos></li>
+      <li><id>silence</id><spell>MO_Spell_AntiMagic_Silence</spell><pos>-244,-896</pos></li>
+      <li><id>nullground</id><spell>MO_Spell_AntiMagic_NullGround</spell><pos>-14,-1456</pos></li>
+      <li><id>severance</id><spell>MO_Spell_AntiMagic_Severance</spell><pos>216,-2016</pos></li>
+      <li><id>coreseal</id><spell>MO_Spell_AntiMagic_CoreSeal</spell><pos>446,-2576</pos></li>
+      <li><id>domain</id><spell>MO_Spell_AntiMagic_Domain</spell><pos>676,-3136</pos></li>
+      <li><id>wwm</id><spell>MO_Spell_AntiMagic_WorldWithoutMagic</spell><pos>849,-3556</pos></li>
+      <li><id>parry</id><spell>MO_Spell_AntiMagic_SpellParry</spell><pos>-652,-448</pos></li>
+      <li><id>return</id><spell>MO_Spell_AntiMagic_Return</spell><pos>-526,-756</pos></li>
+      <li><id>absorb</id><spell>MO_Spell_AntiMagic_Absorb</spell><pos>-308,-1288</pos></li>
+      <li><id>beambreaker</id><spell>MO_Spell_AntiMagic_BeamBreaker</spell><pos>-78,-1848</pos></li>
+      <li><id>giveback</id><spell>MO_Spell_AntiMagic_GiveBack</spell><pos>152,-2408</pos></li>
+      <li><id>bulwark</id><spell>MO_Spell_AntiMagic_BulwarkOfNothing</spell><pos>382,-2968</pos></li>
+      <li><id>firstcut</id><passive>Notable</passive><label>first cut</label><path>Rend</path><pos>-450,-630</pos><effects><li><stat>Damage</stat><value>6</value><path>Rend</path></li><li><stat>Cooldown</stat><value>-8</value><path>Reversal</path></li></effects></li>
+      <li><id>barehands</id><passive>Notable</passive><label>bare hands</label><path>Rend</path><pos>-720,-1176</pos><effects><li><stat>Damage</stat><value>8</value><path>Rend</path></li><li><stat>Stun</stat><value>15</value><path>Rend</path></li></effects></li>
+      <li><id>hush</id><passive>Notable</passive><label>hush</label><path>Nullity</path><pos>-135,-1176</pos><effects><li><stat>Duration</stat><value>12</value><path>Nullity</path></li><li><stat>Range</stat><value>8</value><path>Nullity</path></li></effects></li>
+      <li><id>nullblood</id><passive>Notable</passive><label>null blood</label><path>Hollow</path><pos>660,-1176</pos><effects><li><stat>Duration</stat><value>12</value><path>Hollow</path></li><li><stat>MaxMana</stat><value>4</value></li></effects></li>
+      <li><id>sentback</id><passive>Notable</passive><label>sent back</label><path>Reversal</path><pos>-195,-1582</pos><effects><li><stat>Cooldown</stat><value>-10</value><path>Reversal</path></li><li><stat>Potency</stat><value>6</value><path>Reversal</path></li></effects></li>
+      <li><id>tornseam</id><passive>Notable</passive><label>torn seam</label><path>Rend</path><pos>-840,-2268</pos><effects><li><stat>Range</stat><value>10</value><path>Rend</path></li><li><stat>Cost</stat><value>-8</value><path>Rend</path></li></effects></li>
+      <li><id>weightless</id><passive>Notable</passive><label>weightless</label><path>Hollow</path><pos>915,-2268</pos><effects><li><stat>Duration</stat><value>10</value><path>Hollow</path></li><li><stat>Cooldown</stat><value>-8</value><path>Hollow</path></li></effects></li>
+      <li><id>widenothing</id><passive>Notable</passive><label>wide nothing</label><path>Nullity</path><pos>320,-2268</pos><effects><li><stat>Area</stat><value>10</value><path>Nullity</path></li><li><stat>Duration</stat><value>10</value><path>Nullity</path></li></effects></li>
+      <li><id>eatenwhole</id><passive>Notable</passive><label>eaten whole</label><path>Reversal</path><pos>38,-2128</pos><effects><li><stat>Potency</stat><value>10</value><path>Reversal</path></li><li><stat>HeldCost</stat><value>-15</value><path>Reversal</path></li></effects></li>
+      <li><id>unbound</id><passive>Notable</passive><label>unbound body</label><path>Hollow</path><pos>540,-3024</pos><effects><li><stat>Cooldown</stat><value>-10</value><path>Hollow</path></li><li><stat>MaxMana</stat><value>5</value></li></effects></li>
+      <li><id>crown</id><passive>Notable</passive><label>the hollow crown</label><path>Hollow</path><pos>-135,-3248</pos><effects><li><stat>Damage</stat><value>10</value><path>Rend</path></li><li><stat>Duration</stat><value>10</value><path>Hollow</path></li></effects></li>
+      <li><id>heart</id><passive>Keystone</passive><label>hollow heart</label><path>Hollow</path><pos>450,-1484</pos><effects><li><stat>Duration</stat><value>40</value><path>Hollow</path></li><li><stat>Cooldown</stat><value>25</value></li></effects></li>
+      <li><id>emptyhand</id><passive>Keystone</passive><label>the empty hand</label><path>Rend</path><pos>-420,-2436</pos><effects><li><stat>Damage</stat><value>30</value><path>Rend</path></li><li><stat>MaxMana</stat><value>-20</value></li></effects></li>
+      <li><id>owed</id><passive>Keystone</passive><label>nothing owed</label><path>Nullity</path><pos>1110,-2856</pos><effects><li><stat>Cost</stat><value>-30</value></li><li><stat>Duration</stat><value>-25</value></li></effects></li>
+      <li><id>p_touch_silence_1</id><passive>Small</passive><path>Nullity</path><pos>-421,-467</pos><effects><li><stat>Duration</stat><value>8</value><path>Nullity</path></li></effects></li>
+      <li><id>p_touch_silence_2</id><passive>Small</passive><path>Nullity</path><pos>-332,-681</pos><effects><li><stat>Range</stat><value>6</value><path>Nullity</path></li></effects></li>
+      <li><id>p_arm_skin_1</id><passive>Small</passive><path>Hollow</path><pos>523,-672</pos><effects><li><stat>Duration</stat><value>10</value><path>Hollow</path></li></effects></li>
+      <li><id>p_return_absorb_1</id><passive>Small</passive><path>Reversal</path><pos>-417,-1022</pos><effects><li><stat>Cooldown</stat><value>-6</value><path>Reversal</path></li></effects></li>
+      <li><id>p_unmake_riftrun_1</id><passive>Small</passive><path>Rend</path><pos>-764,-1719</pos><effects><li><stat>Damage</stat><value>4</value><path>Rend</path></li></effects></li>
+      <li><id>p_nullground_severance_1</id><passive>Small</passive><path>Nullity</path><pos>101,-1736</pos><effects><li><stat>Area</stat><value>5</value><path>Nullity</path></li></effects></li>
+      <li><id>p_hollowform_unseen_1</id><passive>Small</passive><path>Hollow</path><pos>884,-1719</pos><effects><li><stat>Cost</stat><value>-8</value><path>Hollow</path></li></effects></li>
+      <li><id>p_hollowfall_shred_1</id><passive>Small</passive><path>Rend</path><pos>-454,-2839</pos><effects><li><stat>Cooldown</stat><value>-6</value><path>Rend</path></li></effects></li>
+      <li><id>p_giveback_bulwark_1</id><passive>Small</passive><path>Reversal</path><pos>267,-2688</pos><effects><li><stat>Potency</stat><value>4</value><path>Reversal</path></li></effects></li>
+      <li><id>p_coreseal_domain_1</id><passive>Small</passive><path>Nullity</path><pos>561,-2856</pos><effects><li><stat>Duration</stat><value>8</value><path>Nullity</path></li></effects></li>
+    </nodes>
+    <links>
+      <li>core palm</li>
+      <li>core touch</li>
+      <li>palm arm</li>
+      <li>touch parry</li>
+      <li>palm firstcut</li>
+      <li>parry firstcut</li>
+      <li>firstcut tear</li>
+      <li>firstcut return</li>
+      <li>touch p_touch_silence_1</li>
+      <li>p_touch_silence_1 p_touch_silence_2</li>
+      <li>p_touch_silence_2 silence</li>
+      <li>arm p_arm_skin_1</li>
+      <li>p_arm_skin_1 skin</li>
+      <li>tear barehands</li>
+      <li>barehands unmake</li>
+      <li>return p_return_absorb_1</li>
+      <li>p_return_absorb_1 absorb</li>
+      <li>silence hush</li>
+      <li>hush nullground</li>
+      <li>skin nullblood</li>
+      <li>nullblood hollowform</li>
+      <li>absorb sentback</li>
+      <li>nullground sentback</li>
+      <li>unmake p_unmake_riftrun_1</li>
+      <li>p_unmake_riftrun_1 riftrun</li>
+      <li>sentback beambreaker</li>
+      <li>nullground p_nullground_severance_1</li>
+      <li>p_nullground_severance_1 severance</li>
+      <li>hollowform p_hollowform_unseen_1</li>
+      <li>p_hollowform_unseen_1 unseen</li>
+      <li>nullblood heart</li>
+      <li>hollowform heart</li>
+      <li>beambreaker eatenwhole</li>
+      <li>severance eatenwhole</li>
+      <li>severance widenothing</li>
+      <li>riftrun tornseam</li>
+      <li>unseen weightless</li>
+      <li>riftrun emptyhand</li>
+      <li>beambreaker emptyhand</li>
+      <li>tornseam hollowfall</li>
+      <li>eatenwhole giveback</li>
+      <li>widenothing coreseal</li>
+      <li>weightless pact</li>
+      <li>pact owed</li>
+      <li>weightless owed</li>
+      <li>hollowfall p_hollowfall_shred_1</li>
+      <li>p_hollowfall_shred_1 shred</li>
+      <li>giveback p_giveback_bulwark_1</li>
+      <li>p_giveback_bulwark_1 bulwark</li>
+      <li>coreseal p_coreseal_domain_1</li>
+      <li>p_coreseal_domain_1 domain</li>
+      <li>pact unbound</li>
+      <li>shred crown</li>
+      <li>unbound crown</li>
+      <li>crown zero</li>
+      <li>domain wwm</li>
+    </links>
+  </ManaOdyssey.MagicTreeDef>
+
+</Defs>

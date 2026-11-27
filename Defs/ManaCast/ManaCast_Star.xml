@@ -1,0 +1,182 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  MANA CAST, Star: what the Star spells leave on people and in the world (the spell integration, 2026-10-25). Those laid
+  by a spell last the time the spell says (SpellEffect_Hediff sets it); the others say their own. Every number is a
+  placeholder, and the design is MINE, unreviewed, not seen in game.
+
+  Star's role is AREA DAMAGE, and its areas are figures (Defs/Spells/Star/Spells_Star.xml): the stars and lines of a
+  constellation strike where they stand, so very little is left behind on people. Three hediffs, two things:
+
+    MO_Star_Dazzled     Protostar: the young star's first light, thrown over the ground. Every enemy within eight cells:
+                        half sight and slower to aim, four seconds.
+    MO_Star_Blinded     Red Giant: the white dwarf, too bright to look at. Every enemy within nine cells sees nothing past
+                        arm's length, and aims twice as slowly, for six seconds.
+    MO_Star_Starlit     Starry Night, on the mage: under the night they cast faster and wait less between spells (CastSpeed).
+                        It is also the hediff that a rule making every Star spell stronger under the night would read
+                        (see the report: no such rule exists yet).
+    MO_Star_Guide       Guiding Star: a point of cold white light hung where it is wanted, for the night. The game's
+                        glower; not drawn (the spell's own picture shows the star).
+    MO_Star_Asteria     Asteria, the spirit of the stars: to the game a building, as a turret is.
+
+  The hediffs and things that play a Star effect are copied for each divergent affinity at load
+  (Variants/PatchOperationVariants.cs); these play none (no SpellFx), so they are shared by Star and its divergents.
+-->
+<Defs>
+
+  <!-- ═══ What the light of a star does to eyes ═══════════════════════════════════════════════════════════════════ -->
+
+  <!-- Protostar. The zone lays it on every enemy within eight cells at the moment the star catches (and once more half a
+       second later); it is gone four seconds after the last time. Sight held to half, aim a third slower. -->
+  <HediffDef>
+    <defName>MO_Star_Dazzled</defName>
+    <label>dazzled by starlight</label>
+    <description>A young star caught fire in front of this person's eyes. For a few seconds they see half as well and are slow to take aim.</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(0.78, 0.82, 1)</defaultLabelColor>
+    <isBad>true</isBad>
+    <initialSeverity>1</initialSeverity>
+    <maxSeverity>1</maxSeverity>
+    <comps>
+      <li Class="HediffCompProperties_Disappears">
+        <disappearsAfterTicks>240</disappearsAfterTicks>
+        <showRemainingTime>true</showRemainingTime>
+      </li>
+    </comps>
+    <stages>
+      <li>
+        <capMods>
+          <li>
+            <capacity>Sight</capacity>
+            <setMax>0.5</setMax>
+          </li>
+        </capMods>
+        <statFactors>
+          <AimingDelayFactor>1.3</AimingDelayFactor>
+        </statFactors>
+      </li>
+    </stages>
+  </HediffDef>
+
+  <!-- Red Giant's white dwarf. The zone lays it on every enemy within nine cells for a second; it is gone six seconds
+       after the last time. Sight held to a twentieth: they see nothing past arm's length and aim twice as slowly. -->
+  <HediffDef>
+    <defName>MO_Star_Blinded</defName>
+    <label>blinded by a star</label>
+    <description>A star fell in on itself and for an instant it was brighter than the sun. For a while this person sees nothing, and what they do make out they are slow to take aim at.</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(0.78, 0.82, 1)</defaultLabelColor>
+    <isBad>true</isBad>
+    <initialSeverity>1</initialSeverity>
+    <maxSeverity>1</maxSeverity>
+    <comps>
+      <li Class="HediffCompProperties_Disappears">
+        <disappearsAfterTicks>360</disappearsAfterTicks>
+        <showRemainingTime>true</showRemainingTime>
+      </li>
+    </comps>
+    <stages>
+      <li>
+        <capMods>
+          <li>
+            <capacity>Sight</capacity>
+            <setMax>0.05</setMax>
+          </li>
+        </capMods>
+        <statFactors>
+          <AimingDelayFactor>2</AimingDelayFactor>
+        </statFactors>
+      </li>
+    </stages>
+  </HediffDef>
+
+  <!-- ═══ What the night gives the mage ═══════════════════════════════════════════════════════════════════════════ -->
+
+  <!-- Starry Night, on the mage (the spell sets 500 s: half a day of game time). Their spells take 0.7 of the time to cast
+       and their cooldowns 0.6 of the time. Nothing else: the night's real strength, that every Star spell is stronger
+       under it, is a potency rule the game does not have yet; this is the hediff it would read. -->
+  <HediffDef>
+    <defName>MO_Star_Starlit</defName>
+    <label>under the stars</label>
+    <description>The night is this mage's own. Until it lifts they cast faster and wait less between spells.</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(0.62, 0.68, 1)</defaultLabelColor>
+    <isBad>false</isBad>
+    <comps>
+      <li Class="HediffCompProperties_Disappears">
+        <disappearsAfterTicks>30000</disappearsAfterTicks>
+        <showRemainingTime>true</showRemainingTime>
+      </li>
+      <li Class="ManaOdyssey.HediffCompProperties_CastSpeed">
+        <castTime>0.7</castTime>
+        <cooldown>0.6</cooldown>
+      </li>
+    </comps>
+  </HediffDef>
+
+  <!-- ═══ Things ═════════════════════════════════════════════════════════════════════════════════════════════════ -->
+
+  <!-- Guiding Star: a point of cold white light hung where it is wanted, for the night. The game's own glower, a lamp's reach
+       and more, no power, no fuel, no heat. Not drawn: the spell's own picture shows the star. -->
+  <ThingDef ParentName="EtherealThingBase">
+    <defName>MO_Star_Guide</defName>
+    <label>guiding star</label>
+    <thingClass>ManaOdyssey.SpellThing</thingClass>
+    <tickerType>Normal</tickerType>
+    <comps>
+      <li Class="CompProperties_Glower">
+        <glowRadius>12</glowRadius>
+        <glowColor>(175,190,255,0)</glowColor>
+      </li>
+    </comps>
+  </ThingDef>
+
+  <!-- Asteria: the spirit of the stars. What she throws (Orion's Belt), how far she senses and how often are in the spell
+       that calls her. Built as the Blast Wisp and Hemera are: to the game a building, as a turret is, so that her summoner's
+       enemies attack her and can destroy her; MaxHitPoints is what it takes. Destroyed she leaves nothing. Starlight does not
+       hurt her (Burn and Flame). She lights a little of the ground she stands on. No graphic: what shows is her effect. -->
+  <ThingDef>
+    <defName>MO_Star_Asteria</defName>
+    <label>asteria</label>
+    <description>The spirit of the stars, called by a mage and come down as a falling star. She sets the belt of Orion on every enemy she can see around her, until her time is up or she is destroyed. No starlight hurts her.</description>
+    <thingClass>ManaOdyssey.Spirit</thingClass>
+    <category>Building</category>
+    <tickerType>Normal</tickerType>
+    <drawerType>None</drawerType>
+    <altitudeLayer>Building</altitudeLayer>
+    <selectable>true</selectable>
+    <useHitPoints>true</useHitPoints>
+    <passability>Standable</passability>
+    <rotatable>false</rotatable>
+    <statBases>
+      <MaxHitPoints>130</MaxHitPoints>
+      <Flammability>0</Flammability>
+    </statBases>
+    <comps>
+      <li Class="CompProperties_Glower">
+        <glowRadius>5</glowRadius>
+        <glowColor>(175,190,255,0)</glowColor>
+      </li>
+    </comps>
+    <damageMultipliers>
+      <li>
+        <damageDef>Flame</damageDef>
+        <multiplier>0</multiplier>
+      </li>
+      <li>
+        <damageDef>Burn</damageDef>
+        <multiplier>0</multiplier>
+      </li>
+    </damageMultipliers>
+    <building>
+      <isEdifice>false</isEdifice>
+      <neverBuildable>true</neverBuildable>
+      <deconstructible>false</deconstructible>
+      <claimable>false</claimable>
+      <repairable>false</repairable>
+      <expandHomeArea>false</expandHomeArea>
+      <artificialForMeditationPurposes>false</artificialForMeditationPurposes>
+      <ai_chillDestination>false</ai_chillDestination>
+    </building>
+  </ThingDef>
+
+</Defs>

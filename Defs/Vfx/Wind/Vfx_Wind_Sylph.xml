@@ -1,0 +1,612 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Wind, Sylph path: wind worn and wind called.
+
+    Adept    Tailwind           MO_Wind_Tailwind (on an ally, held)
+    Expert   Gale Mantle        MO_Wind_GaleMantle (on the caster, held)
+    Saint    Sylph              MO_Wind_Sylph_Summon (the wind spirit is there at 1.4 s)
+    King     One with the Wind  MO_Wind_OneWithWind (gone at 0.3 s, back at 3.2 s)
+
+  Sizes are for potency 1 at spell level 1. The game plays an effect larger
+  through its scale (potency, and 20% per spell level); <perLevel> on an
+  emitter throws that much more per level, and a layer with <fromLevel> only
+  exists from that level up.
+
+  Every Wind spell has a body made for it (VfxForge/elements/wind.mjs and
+  wind_works.mjs), drawn in ribbons: strokes that swell and come to a point,
+  with a lit stretch running along each. Air cannot be seen, so what is drawn
+  is its motion, and what it carries: leaves, petals, dust. Wind leaves no
+  mark on the ground. Nothing here draws the edge of a zone or marks a
+  target, and nothing is dithered.
+
+  Reading a layer:
+    <mode>   Lit  = alpha, darkened by night        (dust, caught stone)
+             Post = alpha, always full bright       (the ribbons, the leaves; the default)
+             Add  = additive light                  (glows, flashes)
+             The game draws every Lit layer, then every Post, then every Add.
+    <plane>  Ground is under pawns and buildings, Overhead (default) above.
+    tracks   "time:value ease, time:value". The ease shapes the segment that
+             LEAVES its key. Times are seconds on the effect's own timeline.
+
+  First written by AManaOdyssey-Dev/VfxForge/tools/scaffold_wind.py, then
+  edited by hand. This file is the source of truth, not the script.
+-->
+<Defs>
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+       Tailwind: wind gets under an ally's feet. A ribbon of it winds up around
+       them from the heels to over the head and is gone, and as it leaves, two
+       small wings of wind open at their heels (Wind_Spiral). It keeps doing that
+       for as long as the spell is laid (0.5 to 1.1 loops). Follows the pawn.
+       ══════════════════════════════════════════════════════════════════════ -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Wind_Tailwind</defName>
+    <label>tailwind</label>
+    <duration>2</duration>
+    <loop>0.5~1.1</loop>
+    <layers>
+      <li>
+        <name>heel light</name>
+        <element>Glow_Soft</element>
+        <mode>Add</mode>
+        <plane>Ground</plane>
+        <position>(0,-0.3)</position>
+        <scale>0:0.3 outBack, 0.4:1.1, 1.1:1.1 outQuad, 1.6:0.6</scale>
+        <opacity>0:0, 0.3:0.36, 1.1:0.36 outQuad, 1.6:0</opacity>
+        <color>#9ff0d6</color>
+      </li>
+      <li>
+        <name>climbing wind</name>
+        <element>Wind_Spiral</element>
+        <upright>true</upright>
+        <glow>0.6</glow>
+        <emitter>
+          <rate>2.4</rate>
+          <emitTime>0~1.15</emitTime>
+          <life>0.85~0.95</life>
+          <size>0.95~1.05</size>
+          <frame>fit</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>lifted leaves</name>
+        <element>Wind_Leaf</element>
+        <upright>true</upright>
+        <emitter>
+          <rate>10</rate>
+          <perLevel>0.25</perLevel>
+          <emitTime>0.1~1.2</emitTime>
+          <shape>ring(0.45)</shape>
+          <angle>-12~12</angle>
+          <speed>1.2~2.4</speed>
+          <life>0.5~0.8</life>
+          <size>0.3~0.5</size>
+          <rotation>0~360</rotation>
+          <spin>-500~500</spin>
+          <opacityOverLife>0:0, 0.2:1, 0.8:1, 1:0</opacityOverLife>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>heel air</name>
+        <element>Wind_Streak</element>
+        <upright>true</upright>
+        <position>(0,-0.3)</position>
+        <emitter>
+          <rate>16</rate>
+          <emitTime>0.1~1.2</emitTime>
+          <shape>box(0.7,0.1)</shape>
+          <angle>-20~20</angle>
+          <speed>1.5~3</speed>
+          <life>0.2~0.35</life>
+          <size>0.3~0.5</size>
+          <align>true</align>
+          <opacityOverLife>0:0.8, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>taking hold</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>0.3~0.46</time>
+        <position>(0,-0.2)</position>
+        <scale>0.3:0.375 outExpo, 0.396:1.5</scale>
+        <opacity>0.3:1 outQuad, 0.46:0</opacity>
+        <color>#eafff7</color>
+      </li>
+      <li>
+        <name>ambient</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <scale>0:0.6 outExpo, 0.5:1.9, 1.1:1.9 outQuad, 1.8:1.5</scale>
+        <opacity>0:0, 0.4:0.24, 1.1:0.24 outQuad, 1.8:0</opacity>
+        <color>#3fd0a8</color>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+       Gale Mantle: the caster wears the wind. Five rings of it, each tipped its own
+       way, a stretch of wind running around each (Wind_Mantle). All its movement
+       is in its own rings; a few leaves go round with it. 0.6 to 1.4 loops; on
+       release it comes undone outward.
+       ══════════════════════════════════════════════════════════════════════ -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Wind_GaleMantle</defName>
+    <label>gale mantle</label>
+    <duration>2.8</duration>
+    <loop>0.6~1.4</loop>
+    <layers>
+      <li>
+        <name>gathering</name>
+        <element>Wind_Swoosh</element>
+        <emitter>
+          <burst>12</burst>
+          <emitTime>0~0.3</emitTime>
+          <shape>ring(2.0)</shape>
+          <radial>true</radial>
+          <angle>150~170</angle>
+          <speed>4~6.5</speed>
+          <life>0.3~0.4</life>
+          <size>0.5~0.9</size>
+          <align>true</align>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>mantle light</name>
+        <element>Glow_Soft</element>
+        <mode>Add</mode>
+        <scale>0:0.4 outBack, 0.5:1.7, 1.4:1.7 outExpo, 1.6:2.2</scale>
+        <opacity>0:0, 0.3:0.18, 1.4:0.18 outQuad, 1.6:0</opacity>
+        <color>#9ff0d6</color>
+      </li>
+      <li>
+        <name>mantle</name>
+        <element>Wind_Mantle</element>
+        <upright>true</upright>
+        <scale>0:0.2 overshoot, 0.45:1, 0.6:1 inOutSine, 1.0:1.03 inOutSine, 1.4:1 outExpo, 1.58:1.4</scale>
+        <opacity>0:0, 0.15:1, 1.4:1 outQuad, 1.6:0</opacity>
+        <glow>0.6</glow>
+        <frame>loop(20)</frame>
+      </li>
+      <li>
+        <name>leaves going round</name>
+        <element>Wind_Leaf</element>
+        <emitter>
+          <rate>10</rate>
+          <perLevel>0.25</perLevel>
+          <emitTime>0.4~1.4</emitTime>
+          <shape>ring(1.3)</shape>
+          <radial>true</radial>
+          <angle>-100~-82</angle>
+          <speed>4~6</speed>
+          <life>0.5~0.9</life>
+          <size>0.35~0.7</size>
+          <rotation>0~360</rotation>
+          <spin>-500~500</spin>
+          <opacityOverLife>0:0, 0.15:1, 0.8:1, 1:0</opacityOverLife>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>coming undone</name>
+        <element>Wind_Burst</element>
+        <time>1.4~2</time>
+        <scale>1.4:0.84 outExpo, 2:1.38</scale>
+        <rotation>30</rotation>
+      </li>
+      <li>
+        <name>leaves</name>
+        <element>Wind_Leaf</element>
+        <emitter>
+          <burst>10</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>1.4~1.46</emitTime>
+          <shape>circle(1.1)</shape>
+          <radial>true</radial>
+          <angle>-50~50</angle>
+          <speed>2~5</speed>
+          <drag>2.2</drag>
+          <life>0.7~1.3</life>
+          <size>0.35~0.7</size>
+          <rotation>0~360</rotation>
+          <spin>-500~500</spin>
+          <opacityOverLife>0:1, 0.75:1, 1:0</opacityOverLife>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>closing flash</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>0.45~0.61</time>
+        <scale>0.45:0.55 outExpo, 0.546:2.2</scale>
+        <opacity>0.45:1 outQuad, 0.61:0</opacity>
+        <color>#eafff7</color>
+      </li>
+      <li>
+        <name>ambient</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <scale>0:1 outExpo, 0.45:2.8, 1.4:2.8 outQuad, 2.0:2.4</scale>
+        <opacity>0:0, 0.4:0.28, 1.4:0.28 outQuad, 2.0:0</opacity>
+        <color>#3fd0a8</color>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+       Sylph: a spirit of wind is called to a spot. A circle turns there (the
+       circle is the summoning itself, not a marker), leaves and strokes of wind
+       come in to it, and at 1.4 s it lets go in a gust: the spell plays the
+       spirit (MO_Wind_Spirit) from then on.
+       ══════════════════════════════════════════════════════════════════════ -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Wind_Sylph_Summon</defName>
+    <label>sylph summoning</label>
+    <duration>2.8</duration>
+    <layers>
+      <li>
+        <name>circle</name>
+        <element>Wind_CircleMinor</element>
+        <plane>Ground</plane>
+        <time>0~1.9</time>
+        <scale>0:0.4 overshoot, 0.4:1.5, 1.5:1.5 outExpo, 1.9:1.9</scale>
+        <spin>-90</spin>
+        <opacity>0:0, 0.1:1, 1.5:1 outQuad, 1.9:0</opacity>
+        <glow>0:0, 0.2:0.9, 1.5:0.9 outQuad, 1.9:0</glow>
+      </li>
+      <li>
+        <name>leaves coming in</name>
+        <element>Wind_Leaf</element>
+        <emitter>
+          <burst>14</burst>
+          <emitTime>0~0.5</emitTime>
+          <shape>ring(2.2)</shape>
+          <radial>true</radial>
+          <angle>150~170</angle>
+          <speed>3.5~5</speed>
+          <life>0.4~0.5</life>
+          <size>0.3~0.6</size>
+          <rotation>0~360</rotation>
+          <spin>-600~600</spin>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>wind coming in</name>
+        <element>Wind_Swoosh</element>
+        <position>(0,0.5)</position>
+        <emitter>
+          <burst>14</burst>
+          <emitTime>0.5~1.35</emitTime>
+          <shape>ring(1.9)</shape>
+          <radial>true</radial>
+          <angle>150~170</angle>
+          <speed>4~6</speed>
+          <life>0.3~0.4</life>
+          <size>0.5~0.9</size>
+          <align>true</align>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>wings opening</name>
+        <element>Wind_Burst</element>
+        <time>1.4~2</time>
+        <position>(0,0.6)</position>
+        <scale>1.4:0.7 outExpo, 2:1.15</scale>
+        <rotation>20</rotation>
+      </li>
+      <li>
+        <name>leaves</name>
+        <element>Wind_Leaf</element>
+        <position>(0,0.6)</position>
+        <emitter>
+          <burst>8</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>1.4~1.46</emitTime>
+          <shape>circle(0.3)</shape>
+          <radial>true</radial>
+          <angle>-50~50</angle>
+          <speed>1.5~4</speed>
+          <drag>2.2</drag>
+          <life>0.7~1.3</life>
+          <size>0.35~0.7</size>
+          <rotation>0~360</rotation>
+          <spin>-500~500</spin>
+          <opacityOverLife>0:1, 0.75:1, 1:0</opacityOverLife>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>head</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>1.4~1.6</time>
+        <position>(0,0.9)</position>
+        <scale>1.4:0.45 outExpo, 1.52:1.8</scale>
+        <opacity>1.4:1 outQuad, 1.6:0</opacity>
+        <color>#eafff7</color>
+      </li>
+      <li>
+        <name>ambient</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <scale>0:1 outQuad, 0.5:2.2, 1.4:2.6 outExpo, 1.6:3.4, 2.3:3</scale>
+        <opacity>0:0, 0.5:0.24, 1.4:0.28, 1.45:0.5 outQuad, 2.3:0</opacity>
+        <color>#3fd0a8</color>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+       One with the Wind: the mage comes apart into wind (Wind_Scatter, played
+       forward), is nowhere for two seconds but in the leaves going round, and
+       comes back out of it (the same element, played backward) at 3.2 s. The game
+       hides the pawn from 0.3 to 3.1 s.
+       ══════════════════════════════════════════════════════════════════════ -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Wind_OneWithWind</defName>
+    <label>one with the wind</label>
+    <duration>6</duration>
+    <shake>0:0.05, 3.2:0.12:0.2</shake>
+    <layers>
+      <li>
+        <name>dusk</name>
+        <element>Shadow_Blob</element>
+        <mode>Lit</mode>
+        <scale>0:5 outExpo, 0.4:10</scale>
+        <opacity>0:0, 0.3:0.36, 3.1:0.36 outQuad, 3.9:0</opacity>
+      </li>
+      <li>
+        <name>coming apart</name>
+        <element>Wind_Scatter</element>
+        <time>0~0.95</time>
+        <upright>true</upright>
+        <scale>1.1</scale>
+        <glow>0.7</glow>
+        <frame>0:0, 0.9:0.999</frame>
+      </li>
+      <li>
+        <name>leaves let go</name>
+        <element>Wind_Leaf</element>
+        <emitter>
+          <burst>14</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>0.05~0.11</emitTime>
+          <shape>circle(0.3)</shape>
+          <radial>true</radial>
+          <angle>-50~50</angle>
+          <speed>2~5</speed>
+          <drag>2.2</drag>
+          <life>0.7~1.3</life>
+          <size>0.35~0.7</size>
+          <rotation>0~360</rotation>
+          <spin>-500~500</spin>
+          <opacityOverLife>0:1, 0.75:1, 1:0</opacityOverLife>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>leaves going round</name>
+        <element>Wind_Leaf</element>
+        <emitter>
+          <rate>18</rate>
+          <perLevel>0.25</perLevel>
+          <emitTime>0.4~2.6</emitTime>
+          <shape>ring(1.1)</shape>
+          <radial>true</radial>
+          <angle>-100~-82</angle>
+          <speed>3~5</speed>
+          <life>0.5~0.9</life>
+          <size>0.35~0.7</size>
+          <rotation>0~360</rotation>
+          <spin>-500~500</spin>
+          <opacityOverLife>0:0, 0.15:1, 0.8:1, 1:0</opacityOverLife>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>wind going round</name>
+        <element>Wind_Swoosh</element>
+        <emitter>
+          <rate>10</rate>
+          <emitTime>0.5~2.5</emitTime>
+          <shape>ring(1.3)</shape>
+          <radial>true</radial>
+          <angle>-98~-84</angle>
+          <speed>4~6</speed>
+          <life>0.4~0.6</life>
+          <size>0.6~1.0</size>
+          <align>true</align>
+          <opacityOverLife>0:0, 0.2:0.8, 0.7:0.7, 1:0</opacityOverLife>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>coming back</name>
+        <element>Wind_Scatter</element>
+        <time>2.4~3.25</time>
+        <upright>true</upright>
+        <scale>1.1</scale>
+        <glow>0.7</glow>
+        <frame>2.4:0.999, 3.2:0</frame>
+      </li>
+      <li>
+        <name>gust</name>
+        <element>Wind_Burst</element>
+        <time>3.2~3.9</time>
+        <scale>3.2:1.05 outExpo, 3.9:1.725</scale>
+        <rotation>110</rotation>
+      </li>
+      <li>
+        <name>leaves</name>
+        <element>Wind_Leaf</element>
+        <emitter>
+          <burst>16</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>3.2~3.26</emitTime>
+          <shape>circle(0.4)</shape>
+          <radial>true</radial>
+          <angle>-50~50</angle>
+          <speed>2~6</speed>
+          <drag>2.2</drag>
+          <life>0.7~1.3</life>
+          <size>0.35~0.7</size>
+          <rotation>0~360</rotation>
+          <spin>-500~500</spin>
+          <opacityOverLife>0:1, 0.75:1, 1:0</opacityOverLife>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>torn air</name>
+        <element>Wind_Streak</element>
+        <emitter>
+          <burst>14</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>3.2~3.21</emitTime>
+          <shape>ring(0.2)</shape>
+          <radial>true</radial>
+          <angle>-14~14</angle>
+          <speed>6~11</speed>
+          <drag>4</drag>
+          <life>0.2~0.4</life>
+          <size>0.4~0.8</size>
+          <align>true</align>
+          <stretch>0.12</stretch>
+          <opacityOverLife>0:1, 0.6:1, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>light of the return</name>
+        <element>Light_Pillar</element>
+        <mode>Add</mode>
+        <time>3.2~3.7</time>
+        <upright>true</upright>
+        <scale>3.2:(1,0.5) outExpo, 3.3:(1.8,1.6), 3.7:(0.4,1.8)</scale>
+        <opacity>3.2:0.8 outQuad, 3.7:0</opacity>
+        <color>#9ff0d6</color>
+      </li>
+      <li>
+        <name>leaves coming down</name>
+        <element>Wind_Leaf</element>
+        <upright>true</upright>
+        <position>(0,1.5)</position>
+        <emitter>
+          <rate>10</rate>
+          <emitTime>3.3~4</emitTime>
+          <shape>circle(1.6)</shape>
+          <angle>150~210</angle>
+          <speed>0.4~1.1</speed>
+          <accel>(0,-0.5)</accel>
+          <life>1.2~1.9</life>
+          <size>0.35~0.65</size>
+          <rotation>0~360</rotation>
+          <spin>-200~200</spin>
+          <opacityOverLife>0:0, 0.15:1, 0.8:1, 1:0</opacityOverLife>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>letting go</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>0~0.16</time>
+        <scale>0:0.55 outExpo, 0.096:2.2</scale>
+        <opacity>0:1 outQuad, 0.16:0</opacity>
+        <color>#eafff7</color>
+      </li>
+      <li>
+        <name>flash</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>3.2~3.4</time>
+        <scale>3.2:0.9 outExpo, 3.32:3.6</scale>
+        <opacity>3.2:1 outQuad, 3.4:0</opacity>
+        <color>#eafff7</color>
+      </li>
+      <li>
+        <name>glint rays</name>
+        <element>Impact_Rays</element>
+        <mode>Add</mode>
+        <time>3.2~3.36</time>
+        <scale>3.2:0.77 outExpo, 3.336:2.2</scale>
+        <rotation>30</rotation>
+        <opacity>3.2:1, 3.272:1 outQuad, 3.36:0</opacity>
+        <color>#eafff7</color>
+        <frame>hold(1)</frame>
+      </li>
+      <li>
+        <name>frame ink</name>
+        <mode>Ink</mode>
+        <time>3.2~3.36</time>
+        <color>3.2:#06211c hold, 3.26:#ffffff hold, 3.31:#06211c</color>
+      </li>
+      <li>
+        <name>frame paper</name>
+        <mode>Paper</mode>
+        <time>3.2~3.36</time>
+        <color>3.2:#ffffff hold, 3.26:#06211c hold, 3.31:#5fe0c0</color>
+      </li>
+      <li>
+        <name>frame tone</name>
+        <element>Ink_Halftone</element>
+        <mode>Over</mode>
+        <time>3.2~3.36</time>
+        <rotation>20</rotation>
+        <color>3.2:#06211c hold, 3.26:#ffffff hold, 3.31:#06211c</color>
+        <scale>3.2:1.43 outExpo, 3.36:1.95</scale>
+      </li>
+      <li>
+        <name>frame lines</name>
+        <element>Ink_Wedge</element>
+        <mode>Over</mode>
+        <color>3.2:#06211c hold, 3.26:#ffffff hold, 3.31:#06211c</color>
+        <emitter>
+          <burst>44</burst>
+          <emitTime>3.2~3.205</emitTime>
+          <shape>ring(10.5)</shape>
+          <radial>true</radial>
+          <angle>177~183</angle>
+          <speed>1~3</speed>
+          <life>0.16~0.16</life>
+          <size>0.137~0.328</size>
+          <align>true</align>
+          <stretch>1.265</stretch>
+        </emitter>
+      </li>
+      <li>
+        <name>frame burst</name>
+        <element>Ink_Wedge</element>
+        <mode>Over</mode>
+        <color>3.2:#06211c hold, 3.26:#ffffff hold, 3.31:#06211c</color>
+        <emitter>
+          <burst>30</burst>
+          <emitTime>3.2~3.205</emitTime>
+          <shape>ring(0.12)</shape>
+          <radial>true</radial>
+          <angle>-4~4</angle>
+          <speed>1~5</speed>
+          <drag>3</drag>
+          <life>0.16~0.16</life>
+          <size>0.182~0.456</size>
+          <align>true</align>
+          <stretch>0.228</stretch>
+        </emitter>
+      </li>
+
+      <li>
+        <name>ambient</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <scale>0:1 outExpo, 0.3:2.6, 3.1:2.4 outExpo, 3.3:4.4, 4.2:3.2</scale>
+        <opacity>0:0.36 outQuad, 0.5:0.2, 3.1:0.24, 3.2:0.66 outQuad, 3.7:0.3 outQuad, 4.3:0</opacity>
+        <color>#3fd0a8</color>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+</Defs>

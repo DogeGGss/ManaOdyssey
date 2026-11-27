@@ -1,0 +1,186 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+  <!-- SUMMONS (2026-11-15): creatures a spell calls to fight beside its mage (ManaCast/Summons.cs). Each creature's race
+       and pawn kind are WRITTEN by AManaOdyssey-Dev/Summons/make_summons.py into Summons_Creatures.xml; what they all
+       share is here, by hand. A summon is an animal of its summoner's faction that needs nothing (no food, sleep,
+       warmth or training), bleeds nothing, never dies as a pawn (MO_Summoned prevents it): beaten, its time up or its
+       summoner gone, it goes back into its element and leaves nothing. Every number is MINE. -->
+
+  <ThingDef ParentName="AnimalThingBase" Name="MO_SummonBase" Abstract="True">
+    <statBases>
+      <MarketValue>1</MarketValue>
+      <Wildness>0</Wildness>
+      <LeatherAmount>0</LeatherAmount>
+      <MeatAmount>0</MeatAmount>
+      <ComfyTemperatureMin>-150</ComfyTemperatureMin>
+      <ComfyTemperatureMax>150</ComfyTemperatureMax>
+      <ToxicResistance>1</ToxicResistance>
+      <Flammability>0</Flammability>
+      <FilthRate>0</FilthRate>
+    </statBases>
+    <tradeability>None</tradeability>
+    <race>
+      <thinkTreeMain>MO_Summon</thinkTreeMain>
+      <thinkTreeConstant>MO_SummonConstant</thinkTreeConstant>
+      <foodType>None</foodType>
+      <needsRest>false</needsRest>
+      <alwaysAwake>true</alwaysAwake>
+      <hasGenders>false</hasGenders>
+      <hasCorpse>false</hasCorpse>
+      <hasMeat>false</hasMeat>
+      <bleedRateFactor>0</bleedRateFactor>
+      <bloodDef IsNull="True" />
+      <bloodSmearDef IsNull="True" />
+      <hediffGiverSets Inherit="False" />
+      <canBecomeShambler>false</canBecomeShambler>
+      <neverIncludeInQuests>true</neverIncludeInQuests>
+      <allowedOnCaravan>false</allowedOnCaravan>
+      <canReleaseToWild>false</canReleaseToWild>
+      <playerCanChangeMaster>false</playerCanChangeMaster>
+      <showTrainables>false</showTrainables>
+      <hideTrainingTab>true</hideTrainingTab>
+      <disableAreaControl>true</disableAreaControl>
+      <isImmuneToInfections>true</isImmuneToInfections>
+      <canBePredatorPrey>false</canBePredatorPrey>
+      <petness>0</petness>
+      <lifeExpectancy>10</lifeExpectancy>
+      <lifeStageAges>
+        <li><def>AnimalAdult</def><minAge>0</minAge></li>
+      </lifeStageAges>
+      <soundMeleeHitPawn>Pawn_Melee_BigBash_HitPawn</soundMeleeHitPawn>
+      <soundMeleeHitBuilding>Pawn_Melee_BigBash_HitBuilding</soundMeleeHitBuilding>
+      <soundMeleeMiss>Pawn_Melee_BigBash_Miss</soundMeleeMiss>
+    </race>
+  </ThingDef>
+
+  <PawnKindDef ParentName="AnimalKindBase" Name="MO_SummonKindBase" Abstract="True">
+    <ecoSystemWeight>0</ecoSystemWeight>
+    <canArriveManhunter>false</canArriveManhunter>
+    <!-- a non-player pawn with preventsDeath (MO_Summoned) downed by violence rolls this and the game takes its brain
+         instead of killing it, then errors on the next state change (no brain left): downed, it leaves on its own -->
+    <overrideDeathOnDownedChance>0</overrideDeathOnDownedChance>
+  </PawnKindDef>
+
+  <!-- On every summon. Its severity is the spell's level: each level hits a fifth harder and takes a little less. -->
+  <HediffDef>
+    <defName>MO_Summoned</defName>
+    <label>summoned</label>
+    <description>Called by a spell. It fights beside its summoner until its time is up or it is beaten, then it is gone.</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(0.6, 0.8, 1)</defaultLabelColor>
+    <isBad>false</isBad>
+    <everCurableByItem>false</everCurableByItem>
+    <preventsDeath>true</preventsDeath>
+    <initialSeverity>1</initialSeverity>
+    <maxSeverity>5</maxSeverity>
+    <stages>
+      <li><minSeverity>0</minSeverity></li>
+      <li><minSeverity>2</minSeverity><label>level 2</label><statFactors><MeleeDamageFactor>1.2</MeleeDamageFactor><IncomingDamageFactor>0.94</IncomingDamageFactor></statFactors></li>
+      <li><minSeverity>3</minSeverity><label>level 3</label><statFactors><MeleeDamageFactor>1.4</MeleeDamageFactor><IncomingDamageFactor>0.88</IncomingDamageFactor></statFactors></li>
+      <li><minSeverity>4</minSeverity><label>level 4</label><statFactors><MeleeDamageFactor>1.6</MeleeDamageFactor><IncomingDamageFactor>0.82</IncomingDamageFactor></statFactors></li>
+      <li><minSeverity>5</minSeverity><label>level 5</label><statFactors><MeleeDamageFactor>1.8</MeleeDamageFactor><IncomingDamageFactor>0.76</IncomingDamageFactor></statFactors></li>
+    </stages>
+    <comps>
+      <li Class="ManaOdyssey.HediffCompProperties_Summoned" />
+    </comps>
+  </HediffDef>
+
+  <!-- A summon's mind: guard its summoner (fight whoever comes near them or at it), keep at their side, idle there. -->
+  <ThinkTreeDef>
+    <defName>MO_Summon</defName>
+    <thinkRoot Class="ThinkNode_Priority">
+      <subNodes>
+        <li Class="ThinkNode_Subtree"><treeDef>Downed</treeDef></li>
+        <li Class="ThinkNode_Subtree"><treeDef>BurningResponse</treeDef></li>
+        <li Class="ThinkNode_Subtree"><treeDef>MentalStateCritical</treeDef></li>
+        <li Class="ThinkNode_QueuedJob" />
+        <!-- Drafted (the player's summons, 2026-11-17, SummonDraft.cs): right-click orders as a mech takes them, and
+             holding its ground when it has none, instead of following its summoner. -->
+        <li Class="ThinkNode_ConditionalOfPlayerFaction">
+          <subNodes>
+            <li Class="ThinkNode_Tagger">
+              <tagToGive>DraftedOrder</tagToGive>
+              <subNodes>
+                <li Class="JobGiver_MoveToStandable" />
+                <li Class="JobGiver_Orders" />
+              </subNodes>
+            </li>
+          </subNodes>
+        </li>
+        <li Class="ManaOdyssey.ThinkNode_ConditionalDrafted">
+          <subNodes>
+            <li Class="JobGiver_IdleError" />
+          </subNodes>
+        </li>
+        <li Class="ManaOdyssey.ThinkNode_ConditionalSummoned">
+          <subNodes>
+            <li Class="ManaOdyssey.JobGiver_SummonDefend">
+              <targetAcquireRadius>30</targetAcquireRadius>
+              <targetKeepRadius>40</targetKeepRadius>
+            </li>
+            <li Class="ManaOdyssey.JobGiver_SummonFollow" />
+            <li Class="ManaOdyssey.JobGiver_WanderNearSummoner">
+              <wanderRadius>3</wanderRadius>
+              <ticksBetweenWandersRange>120~300</ticksBetweenWandersRange>
+            </li>
+          </subNodes>
+        </li>
+        <li Class="JobGiver_Idle"><ticks>120</ticks></li>
+      </subNodes>
+    </thinkRoot>
+  </ThinkTreeDef>
+
+  <!-- A beast raised by Death (Raise Dead, Arise, Legion) thinks as a summon does: guard the mage, keep by them. Animals
+       cannot be drafted, so without this a raised wolf was only one more colony animal. Inserted into the game's animal
+       and insect minds; a beast that is no one's risen passes straight through (ThinkNode_ConditionalSummoned). -->
+  <ThinkTreeDef>
+    <defName>MO_RisenBeast</defName>
+    <insertTag>Animal_PreMain</insertTag>
+    <insertPriority>100</insertPriority>
+    <thinkRoot Class="ThinkNode_Priority">
+      <subNodes>
+        <!-- The player's risen beast drafted (2026-11-17, SummonDraft.cs): orders as a mech takes them, its ground held with none. -->
+        <li Class="ManaOdyssey.ThinkNode_ConditionalControllable">
+          <subNodes>
+            <li Class="ThinkNode_Tagger">
+              <tagToGive>DraftedOrder</tagToGive>
+              <subNodes>
+                <li Class="JobGiver_MoveToStandable" />
+                <li Class="JobGiver_Orders" />
+              </subNodes>
+            </li>
+            <li Class="ManaOdyssey.ThinkNode_ConditionalDrafted">
+              <subNodes>
+                <li Class="JobGiver_IdleError" />
+              </subNodes>
+            </li>
+          </subNodes>
+        </li>
+        <li Class="ManaOdyssey.ThinkNode_ConditionalSummoned">
+          <subNodes>
+            <li Class="ManaOdyssey.JobGiver_SummonDefend">
+              <targetAcquireRadius>30</targetAcquireRadius>
+              <targetKeepRadius>40</targetKeepRadius>
+            </li>
+            <li Class="ManaOdyssey.JobGiver_SummonFollow" />
+            <li Class="ManaOdyssey.JobGiver_WanderNearSummoner">
+              <wanderRadius>3</wanderRadius>
+              <ticksBetweenWandersRange>120~300</ticksBetweenWandersRange>
+            </li>
+          </subNodes>
+        </li>
+      </subNodes>
+    </thinkRoot>
+  </ThinkTreeDef>
+
+  <ThinkTreeDef>
+    <defName>MO_SummonConstant</defName>
+    <thinkRoot Class="ThinkNode_Priority">
+      <subNodes>
+        <li Class="ThinkNode_Subtree"><treeDef>Despawned</treeDef></li>
+      </subNodes>
+    </thinkRoot>
+  </ThinkTreeDef>
+
+</Defs>

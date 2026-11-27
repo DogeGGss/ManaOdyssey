@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!--
+    THE SPELL CLASH (2026-11-13; ManaCast/SpellClash.cs plays it where two spells in flight meet). Every piece is white
+    or grey and every layer named "a: ..." is drawn in the colour of spell A, the one that flew up this effect's +y,
+    "b: ..." in spell B's, "ab: ..." halfway (Vfx/VfxTints.cs; the studio previews it in two colours of its own). The
+    rest stays white: the light where they meet. Bodies in VfxForge/elements/clash.mjs. Played smaller where a far
+    stronger spell simply breaks a weaker one.
+  -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Clash</defName>
+    <label>spell clash</label>
+    <duration>1.05</duration>
+    <shake>0.15:0.05</shake>
+    <layers>
+      <li><name>ab: light under it</name><element>Glow_Soft</element><mode>Add</mode><plane>Ground</plane><time>0~1</time><scale>0:1, 0.15:3.2 outQuad, 1:4</scale><opacity>0:0, 0.15:0.45, 1:0</opacity></li>
+      <li><name>a: its light</name><element>Glow_Soft</element><mode>Add</mode><time>0~0.8</time><position>(0,-0.55)</position><scale>0:0.8, 0.15:2.2, 0.8:2.6</scale><opacity>0:0.3, 0.15:0.6, 0.8:0</opacity></li>
+      <li><name>b: its light</name><element>Glow_Soft</element><mode>Add</mode><time>0~0.8</time><position>(0,0.55)</position><scale>0:0.8, 0.15:2.2, 0.8:2.6</scale><opacity>0:0.3, 0.15:0.6, 0.8:0</opacity></li>
+      <li><name>a: its energy</name><element>Clash_Front</element><mode>Post</mode><time>0~0.85</time><glow>0.6</glow><frame>fit</frame></li>
+      <li><name>b: its energy</name><element>Clash_Front</element><mode>Post</mode><time>0~0.85</time><rotation>180</rotation><glow>0.6</glow><frame>fit</frame></li>
+      <li><name>a: its spray</name><element>Clash_Spray</element><mode>Post</mode><time>0.14~0.8</time><glow>0.7</glow><frame>fit</frame></li>
+      <li><name>b: its spray</name><element>Clash_Spray</element><mode>Post</mode><time>0.14~0.8</time><rotation>180</rotation><glow>0.7</glow><frame>fit</frame></li>
+      <li><name>where they meet</name><element>Glow_Core</element><mode>Add</mode><time>0.14~0.42</time><scale>0.14:0.3 outExpo, 0.24:1.3, 0.42:1.6</scale><opacity>0.14:0.95, 0.42:0</opacity></li>
+      <li><name>rays</name><element>Impact_Rays</element><mode>Add</mode><time>0.15~0.3</time><rotation>90</rotation><scale>0.15:0.6 outExpo, 0.3:1.4</scale><opacity>0.15:0.65, 0.3:0</opacity><frame>hold(1)</frame></li>
+      <li><name>ab: shock ring</name><element>Ring_Shock</element><mode>Add</mode><plane>Ground</plane><time>0.15~0.6</time><scale>0.15:0.5 outQuad, 0.6:1.4</scale><opacity>0.15:0.8, 0.6:0</opacity></li>
+      <li><name>ab: the break</name><element>Glow_Core</element><mode>Add</mode><time>0.46~0.72</time><scale>0.46:0.6 outQuad, 0.72:2.4</scale><opacity>0.46:0.7, 0.72:0</opacity></li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+  <!--
+    TWO BEAMS PUSHING (SpellClash.cs plays it where two enemy beams meet head-on and moves it with the point where they
+    meet, for as long as both are held). Same colours as MO_Clash: beam A comes up its +y. Coming in (0 ~ 0.3): each
+    beam's front rushes up to the line and flattens. Pushing (the loop, 0.3 ~ 0.9, one turn of Clash_Push and
+    Clash_Stream at 20 frames a second): the fronts shudder against each other, streaks squeeze out along the line, the
+    knot of light where they meet beats twice a turn, a ring goes out each turn. The break (after the release, which
+    SpellClash makes at once when a beam breaks or is let go): both fronts burst into shards, a last spray, a flash.
+  -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Clash_Beam</defName>
+    <label>beam clash</label>
+    <duration>1.6</duration>
+    <loop>0.3~0.9</loop>
+    <shake>0.1:0.06, 0.92:0.15:0.05</shake>
+    <layers>
+      <li><name>ab: light under it</name><element>Glow_Soft</element><mode>Add</mode><plane>Ground</plane><time>0~1.5</time><scale>0:1, 0.15:3.4 outQuad, 0.9:3.6, 1.5:4.6</scale><opacity>0:0, 0.15:0.5, 0.9:0.5, 1.5:0</opacity></li>
+      <li><name>a: its light</name><element>Glow_Soft</element><mode>Add</mode><time>0~1.4</time><position>(0,-0.6)</position><scale>0:0.8, 0.15:2.3, 0.9:2.4, 1.4:2.9</scale><opacity>0:0.3, 0.15:0.55, 0.9:0.55, 1.4:0</opacity></li>
+      <li><name>b: its light</name><element>Glow_Soft</element><mode>Add</mode><time>0~1.4</time><position>(0,0.6)</position><scale>0:0.8, 0.15:2.3, 0.9:2.4, 1.4:2.9</scale><opacity>0:0.3, 0.15:0.55, 0.9:0.55, 1.4:0</opacity></li>
+      <li><name>a: it comes in</name><element>Clash_Front</element><mode>Post</mode><time>0~0.3</time><glow>0.6</glow><frame>0:0, 0.3:0.53</frame></li>
+      <li><name>b: it comes in</name><element>Clash_Front</element><mode>Post</mode><time>0~0.3</time><rotation>180</rotation><glow>0.6</glow><frame>0:0, 0.3:0.53</frame></li>
+      <li><name>a: it pushes</name><element>Clash_Push</element><mode>Post</mode><time>0.3~0.9</time><glow>0.6</glow><frame>loop(20)</frame></li>
+      <li><name>b: it pushes</name><element>Clash_Push</element><mode>Post</mode><time>0.3~0.9</time><rotation>180</rotation><glow>0.6</glow><frame>loop(20)</frame></li>
+      <li><name>a: its spray</name><element>Clash_Stream</element><mode>Post</mode><time>0.3~0.9</time><glow>0.7</glow><frame>loop(20)</frame></li>
+      <li><name>b: its spray</name><element>Clash_Stream</element><mode>Post</mode><time>0.3~0.9</time><rotation>180</rotation><glow>0.7</glow><frame>loop(20)</frame></li>
+      <li><name>where they meet</name><element>Glow_Core</element><mode>Add</mode><time>0.08~0.9</time><scale>0.08:0.3 outExpo, 0.18:1.4, 0.3:1, 0.45:1.25, 0.6:1, 0.75:1.3, 0.9:1</scale><opacity>0.08:0.95, 0.3:0.75, 0.9:0.75</opacity></li>
+      <li><name>rays as they meet</name><element>Impact_Rays</element><mode>Add</mode><time>0.09~0.24</time><rotation>90</rotation><scale>0.09:0.6 outExpo, 0.24:1.5</scale><opacity>0.09:0.7, 0.24:0</opacity><frame>hold(1)</frame></li>
+      <li><name>ab: ring as they meet</name><element>Ring_Shock</element><mode>Add</mode><plane>Ground</plane><time>0.09~0.3</time><scale>0.09:0.5 outQuad, 0.3:1.3</scale><opacity>0.09:0.8, 0.3:0</opacity></li>
+      <li><name>ab: a ring each turn</name><element>Ring_Shock</element><mode>Add</mode><plane>Ground</plane><time>0.32~0.8</time><scale>0.32:0.5 outQuad, 0.8:1.6</scale><opacity>0.32:0.5, 0.8:0</opacity></li>
+      <li><name>a: it breaks</name><element>Clash_Front</element><mode>Post</mode><time>0.9~1.45</time><glow>0.6</glow><frame>0.9:0.56, 1.45:0.999</frame></li>
+      <li><name>b: it breaks</name><element>Clash_Front</element><mode>Post</mode><time>0.9~1.45</time><rotation>180</rotation><glow>0.6</glow><frame>0.9:0.56, 1.45:0.999</frame></li>
+      <li><name>a: last spray</name><element>Clash_Spray</element><mode>Post</mode><time>0.9~1.5</time><glow>0.7</glow><frame>fit</frame></li>
+      <li><name>b: last spray</name><element>Clash_Spray</element><mode>Post</mode><time>0.9~1.5</time><rotation>180</rotation><glow>0.7</glow><frame>fit</frame></li>
+      <li><name>the break</name><element>Glow_Core</element><mode>Add</mode><time>0.9~1.2</time><scale>0.9:0.8 outExpo, 1:1.9, 1.2:2.3</scale><opacity>0.9:1, 1.2:0</opacity></li>
+      <li><name>rays as it breaks</name><element>Impact_Rays</element><mode>Add</mode><time>0.9~1.06</time><rotation>90</rotation><scale>0.9:0.8 outExpo, 1.06:1.8</scale><opacity>0.9:0.75, 1.06:0</opacity><frame>hold(1)</frame></li>
+      <li><name>ab: ring as it breaks</name><element>Ring_Shock</element><mode>Add</mode><plane>Ground</plane><time>0.9~1.45</time><scale>0.9:0.6 outQuad, 1.45:2.2</scale><opacity>0.9:0.85, 1.45:0</opacity></li>
+      <li><name>ab: its last light</name><element>Glow_Core</element><mode>Add</mode><time>1~1.3</time><scale>1:0.7 outQuad, 1.3:2.6</scale><opacity>1:0.6, 1.3:0</opacity></li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+</Defs>

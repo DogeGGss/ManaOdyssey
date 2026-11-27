@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The hidden scenario part that gives starting colonists their magic traits as they are generated (Core/MagicTraitSync.cs). -->
+<Defs>
+  <ScenPartDef>
+    <defName>MO_MagicTraits</defName>
+    <label>magic traits</label>
+    <category>Fixed</category>
+    <scenPartClass>ManaOdyssey.Core.ScenPart_MagicTraits</scenPartClass>
+    <canBeRandomlyAdded>false</canBeRandomlyAdded>
+    <canBePlayerAddedRemoved>false</canBePlayerAddedRemoved>
+  </ScenPartDef>
+</Defs>

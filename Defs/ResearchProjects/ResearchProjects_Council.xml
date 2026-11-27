@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+  <!-- The Magic Council keeps the pattern of its uniform: the Empire must share it (a techprint, as Royalty does for its
+       own armour; the user's pick, 2026-10-28). Numbers are mine. -->
+  <ResearchProjectDef>
+    <defName>MO_CouncilRegalia</defName>
+    <label>council regalia</label>
+    <description>Tailor the Magic Council's white tunic and cap, the uniform of its wardens. The Council keeps the pattern: only the Empire can share it.</description>
+    <baseCost>800</baseCost>
+    <techLevel>Medieval</techLevel>
+    <prerequisites>
+      <li>ComplexClothing</li>
+    </prerequisites>
+    <researchViewX>1.00</researchViewX>
+    <researchViewY>6.00</researchViewY>
+    <techprintCount>1</techprintCount>
+    <techprintCommonality>2</techprintCommonality>
+    <techprintMarketValue>1000</techprintMarketValue>
+    <heldByFactionCategoryTags>
+      <li>Empire</li>
+    </heldByFactionCategoryTags>
+    <generalRules>
+      <rulesStrings>
+        <li>subject->the Magic Council's regalia</li>
+        <li>subject_story->was measured for a warden's tunic by the Council's own tailors</li>
+        <li>subject_story->studied the weave of a fallen warden's tunic</li>
+        <li>subject_gerund->tailoring the Magic Council's regalia</li>
+      </rulesStrings>
+    </generalRules>
+  </ResearchProjectDef>
+
+</Defs>

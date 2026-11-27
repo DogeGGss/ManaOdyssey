@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net48</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <OutputPath>..\..\Assemblies\</OutputPath>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <EnableDefaultCompileItems>true</EnableDefaultCompileItems>
+    <DebugType>none</DebugType>
+    <!-- Optimised whatever the configuration (2026-11-24): a plain `dotnet build` is a Debug build, and its DLL told the
+         runtime to turn its optimiser off (on RimWorld 1.7's .NET every method then ran unoptimised). -->
+    <Optimize>true</Optimize>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <AssemblyName>AManaOdyssey</AssemblyName>
+    <RootNamespace>ManaOdyssey</RootNamespace>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <!-- A pinned copy of the 1.6 reference DLLs, NOT the Steam install. That folder
+         follows whichever branch Steam is on: one day on the 1.7 unstable branch removed
+         RimWorldWin64_Data\Managed and every project stopped building. Release builds
+         compile against 1.6 for as long as players are on it; the same DLL runs on 1.7. -->
+    <RimWorldPath>C:\Users\User\RimWorldRefs\1.6.4871</RimWorldPath>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Reference Include="Assembly-CSharp">
+      <HintPath>$(RimWorldPath)\RimWorldWin64_Data\Managed\Assembly-CSharp.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="UnityEngine.CoreModule">
+      <HintPath>$(RimWorldPath)\RimWorldWin64_Data\Managed\UnityEngine.CoreModule.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="UnityEngine.IMGUIModule">
+      <HintPath>$(RimWorldPath)\RimWorldWin64_Data\Managed\UnityEngine.IMGUIModule.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <!-- TextAnchor (Text.Anchor in the dev Magic tab) lives here. -->
+    <Reference Include="UnityEngine.TextRenderingModule">
+      <HintPath>$(RimWorldPath)\RimWorldWin64_Data\Managed\UnityEngine.TextRenderingModule.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <!-- Texture2D.LoadImage lives here, not in CoreModule. VFX atlases are
+         decoded with it directly rather than through ContentFinder, so the
+         game never DXT-compresses them and the studio shows the same texels. -->
+    <Reference Include="UnityEngine.ImageConversionModule">
+      <HintPath>$(RimWorldPath)\RimWorldWin64_Data\Managed\UnityEngine.ImageConversionModule.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+  </ItemGroup>
+  <!-- Harmony since 2026-11-17 (drafting summons: the game lets only colonists, mechs and ghouls take orders). Compile
+       only: the Harmony mod ships the runtime DLL. -->
+  <ItemGroup>
+    <PackageReference Include="Lib.Harmony" Version="2.2.2" ExcludeAssets="runtime" />
+  </ItemGroup>
+</Project>

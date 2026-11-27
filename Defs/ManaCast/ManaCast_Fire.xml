@@ -1,0 +1,333 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  MANA CAST, Fire: the Things and hediffs the Fire spells leave behind.
+  Every number is a first placeholder.
+-->
+<Defs>
+
+  <!-- Cinder Mine: a rune that bursts under an enemy of its caster. Radius and damage come from the spell that wrote it. -->
+  <ThingDef ParentName="EtherealThingBase">
+    <defName>MO_CinderMine</defName>
+    <label>cinder mine</label>
+    <thingClass>ManaOdyssey.CinderMine</thingClass>
+    <tickerType>Normal</tickerType>
+  </ThingDef>
+
+  <!-- Hearthlight: an ember that lights and warms a room. The light and the heat are the game's own comps. -->
+  <ThingDef ParentName="EtherealThingBase">
+    <defName>MO_Hearthlight</defName>
+    <label>hearthlight</label>
+    <thingClass>ManaOdyssey.SpellThing</thingClass>
+    <tickerType>Normal</tickerType>
+    <comps>
+      <li Class="CompProperties_Glower">
+        <glowRadius>9</glowRadius>
+        <glowColor>(255,170,90,0)</glowColor>
+      </li>
+      <li Class="CompProperties_HeatPusher">
+        <heatPerSecond>14</heatPerSecond>
+        <heatPushMaxTemperature>26</heatPushMaxTemperature>
+      </li>
+    </comps>
+  </ThingDef>
+
+  <!-- Salamander: the spirit of fire. What it throws, how far it senses and how often are in the spell that calls it. -->
+  <!-- To the game it is a building, as a turret is, so that its summoner's enemies attack it and can destroy it: -->
+  <!-- MaxHitPoints is what it takes. Destroyed it leaves nothing (no cost, so no leavings; no edifice, so no rubble). -->
+  <!-- The <building> block switches off the rest of what a building brings: it blocks nothing and is walked through, -->
+  <!-- nobody repairs, claims or deconstructs it, it does not grow the home area or spoil a meditation spot. -->
+  <!-- Fire does not hurt a spirit of fire: neither a burning cell nor a fireball, its own included. -->
+  <!-- It has no graphic: what shows is its effect. It can be clicked, to read its hit points and the time it has left. -->
+  <ThingDef>
+    <defName>MO_Salamander</defName>
+    <label>salamander</label>
+    <description>A spirit of fire, called by a mage. It throws fireballs at every enemy it can see around it, until its time is up or it is destroyed.</description>
+    <thingClass>ManaOdyssey.Spirit</thingClass>
+    <category>Building</category>
+    <tickerType>Normal</tickerType>
+    <drawerType>None</drawerType>
+    <altitudeLayer>Building</altitudeLayer>
+    <selectable>true</selectable>
+    <useHitPoints>true</useHitPoints>
+    <passability>Standable</passability>
+    <rotatable>false</rotatable>
+    <statBases>
+      <MaxHitPoints>150</MaxHitPoints>
+      <Flammability>0</Flammability>
+    </statBases>
+    <damageMultipliers>
+      <li>
+        <damageDef>Flame</damageDef>
+        <multiplier>0</multiplier>
+      </li>
+      <li>
+        <damageDef>Burn</damageDef>
+        <multiplier>0</multiplier>
+      </li>
+    </damageMultipliers>
+    <building>
+      <isEdifice>false</isEdifice>
+      <neverBuildable>true</neverBuildable>
+      <deconstructible>false</deconstructible>
+      <claimable>false</claimable>
+      <repairable>false</repairable>
+      <expandHomeArea>false</expandHomeArea>
+      <artificialForMeditationPurposes>false</artificialForMeditationPurposes>
+      <ai_chillDestination>false</ai_chillDestination>
+    </building>
+  </ThingDef>
+
+  <!-- Phoenix Rebirth: what stands where the warded mage died, holds their body and raises them. Two seconds of life. -->
+  <ThingDef ParentName="EtherealThingBase">
+    <defName>MO_PhoenixEmbers</defName>
+    <label>phoenix embers</label>
+    <thingClass>ManaOdyssey.RebirthEmbers</thingClass>
+    <tickerType>Normal</tickerType>
+  </ThingDef>
+
+  <!-- Flame Cloak. Its flames stay on the pawn for as long as the hediff does. -->
+  <HediffDef>
+    <defName>MO_Fire_FlameCloak</defName>
+    <label>flame cloak</label>
+    <description>Wrapped in circling flames. This person cannot be set alight, shrugs off heat and cold, and burns whoever strikes them in melee.</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(1, 0.6, 0.25)</defaultLabelColor>
+    <isBad>false</isBad>
+    <comps>
+      <li Class="HediffCompProperties_Disappears">
+        <disappearsAfterTicks>2700</disappearsAfterTicks>
+        <showRemainingTime>true</showRemainingTime>
+      </li>
+      <li Class="ManaOdyssey.HediffCompProperties_SpellFx">
+        <fx>MO_Fire_FlameCloak</fx>
+      </li>
+      <li Class="ManaOdyssey.HediffCompProperties_Retaliate">
+        <damage>6</damage>
+      </li>
+    </comps>
+    <stages>
+      <li>
+        <statFactors>
+          <Flammability>0</Flammability>
+        </statFactors>
+        <statOffsets>
+          <ArmorRating_Heat>2</ArmorRating_Heat>
+          <ComfyTemperatureMax>80</ComfyTemperatureMax>
+          <ComfyTemperatureMin>-80</ComfyTemperatureMin>
+        </statOffsets>
+      </li>
+    </stages>
+  </HediffDef>
+
+  <!-- Burning Brand. FIRST PASS: the burn is dealt when the attack is made, not when it lands, so a miss burns too. -->
+  <HediffDef>
+    <defName>MO_Fire_BurningBrand</defName>
+    <label>burning brand</label>
+    <description>This person's weapon is alight. Their attacks burn.</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(1, 0.6, 0.25)</defaultLabelColor>
+    <isBad>false</isBad>
+    <comps>
+      <li Class="HediffCompProperties_Disappears">
+        <disappearsAfterTicks>3600</disappearsAfterTicks>
+        <showRemainingTime>true</showRemainingTime>
+      </li>
+      <li Class="ManaOdyssey.HediffCompProperties_SpellFx">
+        <fx>MO_Fire_BurningBrand</fx>
+      </li>
+      <li Class="ManaOdyssey.HediffCompProperties_Brand">
+        <damage>4</damage>
+        <chance>0.6</chance>
+      </li>
+    </comps>
+  </HediffDef>
+
+  <!-- Phoenix Rebirth: the ward. While it lasts, a death is answered once (the Rebirth comp): <fx> plays where they -->
+  <!-- died and they are back <riseAt> seconds into it, which is the moment the phoenix opens its wings in that effect. -->
+  <!-- How long it lasts is the spell's business (it grows with the spell's level); the number here is only a default. -->
+  <HediffDef>
+    <defName>MO_Fire_PhoenixRebirth</defName>
+    <label>phoenix rebirth</label>
+    <description>A phoenix waits over this person. If they die while it does, they burn away and rise again from their embers, whole. Once.</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(1, 0.6, 0.25)</defaultLabelColor>
+    <isBad>false</isBad>
+    <comps>
+      <li Class="HediffCompProperties_Disappears">
+        <disappearsAfterTicks>7200</disappearsAfterTicks>
+        <showRemainingTime>true</showRemainingTime>
+      </li>
+      <li Class="ManaOdyssey.HediffCompProperties_SpellFx">
+        <fx>MO_Fire_PhoenixWard</fx>
+      </li>
+      <li Class="ManaOdyssey.HediffCompProperties_Rebirth">
+        <fx>MO_Fire_PhoenixRebirth</fx>
+        <riseAt>1.7</riseAt>
+        <embers>MO_PhoenixEmbers</embers>
+      </li>
+    </comps>
+  </HediffDef>
+
+  <!-- Inner Furnace: the mage's own body, burning hotter. One stage per level of the spell (the spell sets the -->
+  <!-- severity to its level): faster on their feet, hitting harder and more often, harder to hit, dulled to pain. -->
+  <HediffDef>
+    <defName>MO_Fire_InnerFurnace</defName>
+    <label>inner furnace</label>
+    <description>This person's body burns hotter than a body should. They move faster, strike harder and more often, are harder to hit in melee, and feel less pain.</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(1, 0.6, 0.25)</defaultLabelColor>
+    <isBad>false</isBad>
+    <initialSeverity>1</initialSeverity>
+    <maxSeverity>5</maxSeverity>
+    <comps>
+      <li Class="HediffCompProperties_Disappears">
+        <disappearsAfterTicks>2400</disappearsAfterTicks>
+        <showRemainingTime>true</showRemainingTime>
+      </li>
+      <li Class="ManaOdyssey.HediffCompProperties_SpellFx">
+        <fx>MO_Fire_InnerFurnace</fx>
+      </li>
+    </comps>
+    <stages>
+      <li>
+        <minSeverity>1</minSeverity>
+        <painFactor>0.8</painFactor>
+        <statOffsets>
+          <MoveSpeed>0.6</MoveSpeed>
+          <MeleeHitChance>2</MeleeHitChance>
+          <MeleeDodgeChance>2</MeleeDodgeChance>
+        </statOffsets>
+        <statFactors>
+          <MeleeDamageFactor>1.25</MeleeDamageFactor>
+          <MeleeCooldownFactor>0.85</MeleeCooldownFactor>
+        </statFactors>
+      </li>
+      <li>
+        <minSeverity>2</minSeverity>
+        <painFactor>0.75</painFactor>
+        <statOffsets>
+          <MoveSpeed>0.8</MoveSpeed>
+          <MeleeHitChance>3</MeleeHitChance>
+          <MeleeDodgeChance>3</MeleeDodgeChance>
+        </statOffsets>
+        <statFactors>
+          <MeleeDamageFactor>1.35</MeleeDamageFactor>
+          <MeleeCooldownFactor>0.80</MeleeCooldownFactor>
+        </statFactors>
+      </li>
+      <li>
+        <minSeverity>3</minSeverity>
+        <painFactor>0.7</painFactor>
+        <statOffsets>
+          <MoveSpeed>1.0</MoveSpeed>
+          <MeleeHitChance>4</MeleeHitChance>
+          <MeleeDodgeChance>4</MeleeDodgeChance>
+        </statOffsets>
+        <statFactors>
+          <MeleeDamageFactor>1.45</MeleeDamageFactor>
+          <MeleeCooldownFactor>0.75</MeleeCooldownFactor>
+        </statFactors>
+      </li>
+      <li>
+        <minSeverity>4</minSeverity>
+        <painFactor>0.65</painFactor>
+        <statOffsets>
+          <MoveSpeed>1.2</MoveSpeed>
+          <MeleeHitChance>5</MeleeHitChance>
+          <MeleeDodgeChance>5</MeleeDodgeChance>
+        </statOffsets>
+        <statFactors>
+          <MeleeDamageFactor>1.55</MeleeDamageFactor>
+          <MeleeCooldownFactor>0.70</MeleeCooldownFactor>
+        </statFactors>
+      </li>
+      <li>
+        <minSeverity>5</minSeverity>
+        <painFactor>0.6</painFactor>
+        <statOffsets>
+          <MoveSpeed>1.4</MoveSpeed>
+          <MeleeHitChance>6</MeleeHitChance>
+          <MeleeDodgeChance>6</MeleeDodgeChance>
+        </statOffsets>
+        <statFactors>
+          <MeleeDamageFactor>1.65</MeleeDamageFactor>
+          <MeleeCooldownFactor>0.65</MeleeCooldownFactor>
+        </statFactors>
+      </li>
+    </stages>
+  </HediffDef>
+
+  <!-- Rallied: the furnace shared out by Rallying Flame, a lesser share for each. One stage per level of the spell. -->
+  <HediffDef>
+    <defName>MO_Fire_Rallied</defName>
+    <label>rallied</label>
+    <description>A mage's fire burns in this person. They move faster and strike harder and truer.</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(1, 0.6, 0.25)</defaultLabelColor>
+    <isBad>false</isBad>
+    <initialSeverity>1</initialSeverity>
+    <maxSeverity>5</maxSeverity>
+    <comps>
+      <li Class="HediffCompProperties_Disappears">
+        <disappearsAfterTicks>1800</disappearsAfterTicks>
+        <showRemainingTime>true</showRemainingTime>
+      </li>
+      <li Class="ManaOdyssey.HediffCompProperties_SpellFx">
+        <fx>MO_Fire_Rallied</fx>
+      </li>
+    </comps>
+    <stages>
+      <li>
+        <minSeverity>1</minSeverity>
+        <statOffsets>
+          <MoveSpeed>0.3</MoveSpeed>
+          <MeleeHitChance>1</MeleeHitChance>
+        </statOffsets>
+        <statFactors>
+          <MeleeDamageFactor>1.10</MeleeDamageFactor>
+        </statFactors>
+      </li>
+      <li>
+        <minSeverity>2</minSeverity>
+        <statOffsets>
+          <MoveSpeed>0.4</MoveSpeed>
+          <MeleeHitChance>2</MeleeHitChance>
+        </statOffsets>
+        <statFactors>
+          <MeleeDamageFactor>1.15</MeleeDamageFactor>
+        </statFactors>
+      </li>
+      <li>
+        <minSeverity>3</minSeverity>
+        <statOffsets>
+          <MoveSpeed>0.5</MoveSpeed>
+          <MeleeHitChance>3</MeleeHitChance>
+        </statOffsets>
+        <statFactors>
+          <MeleeDamageFactor>1.20</MeleeDamageFactor>
+        </statFactors>
+      </li>
+      <li>
+        <minSeverity>4</minSeverity>
+        <statOffsets>
+          <MoveSpeed>0.6</MoveSpeed>
+          <MeleeHitChance>4</MeleeHitChance>
+        </statOffsets>
+        <statFactors>
+          <MeleeDamageFactor>1.25</MeleeDamageFactor>
+        </statFactors>
+      </li>
+      <li>
+        <minSeverity>5</minSeverity>
+        <statOffsets>
+          <MoveSpeed>0.7</MoveSpeed>
+          <MeleeHitChance>5</MeleeHitChance>
+        </statOffsets>
+        <statFactors>
+          <MeleeDamageFactor>1.30</MeleeDamageFactor>
+        </statFactors>
+      </li>
+    </stages>
+  </HediffDef>
+
+</Defs>

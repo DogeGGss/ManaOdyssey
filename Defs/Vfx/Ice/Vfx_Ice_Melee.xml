@@ -1,0 +1,149 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Ice, close combat. The mage is in reach of what they strike.
+
+    Adept  Frozen Grasp   MO_Ice_FrozenGrasp (on the target: the hand closes 0.06 s into it, the ice stands 3 s)
+
+  Its body is Ice_Grasp (elements/ice_melee.mjs): a burst of crystals out of
+  the point where they were touched. Ice snaps in (overshoot), stands still
+  while a glint crosses it twice, and breaks. Nothing fades. The effect is as
+  long as the stun the spell gives (3 s): change one, change the other.
+-->
+<Defs>
+
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Ice_FrozenGrasp</defName>
+    <label>frozen grasp</label>
+    <duration>3.7</duration>
+    <shake>0.06:0.07:0.08</shake>
+    <layers>
+      <li>
+        <name>frost under them</name>
+        <element>Ice_Frost</element>
+        <plane>Ground</plane>
+        <time>0.06~3.5</time>
+        <scale>0.7</scale>
+        <frame>0.06:0, 0.5:0.3334, 3.06:0.6666, 3.5:0.999</frame>
+      </li>
+      <li>
+        <name>grasp</name>
+        <element>Ice_Grasp</element>
+        <time>0.06~3.6</time>
+        <upright>true</upright>
+        <position>(0,-0.5)</position>
+        <scale>0.06:0.45 overshoot, 0.2:1</scale>
+        <glow>0.06:1.2, 0.3:0.7</glow>
+        <frame>0.06:0, 0.2:0.3334, 1.6:0.666, 1.61:0.3334, 3.06:0.666, 3.6:0.999</frame>
+      </li>
+      <li>
+        <name>thrown out with it</name>
+        <element>Ice_Shard</element>
+        <position>(0,0.12)</position>
+        <emitter>
+          <burst>10</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>0.06~0.08</emitTime>
+          <shape>ring(0.2)</shape>
+          <radial>true</radial>
+          <angle>-18~18</angle>
+          <speed>4~9</speed>
+          <drag>3.5</drag>
+          <life>0.3~0.55</life>
+          <size>0.35~0.6</size>
+          <sizeOverLife>0:1, 0.55:1, 1:0</sizeOverLife>
+          <align>true</align>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>flash</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>0.06~0.2</time>
+        <position>(0,0.12)</position>
+        <scale>0.06:0.4 outExpo, 0.14:2</scale>
+        <opacity>0.06:1 outQuad, 0.2:0</opacity>
+        <color>#eafcff</color>
+      </li>
+      <li>
+        <name>snap ring</name>
+        <element>Ice_Ring</element>
+        <mode>Add</mode>
+        <plane>Ground</plane>
+        <time>0.06~0.5</time>
+        <scale>0.06:0.2 outExpo, 0.4:0.55</scale>
+        <opacity>0.06:0.9, 0.3:0.6 outQuad, 0.5:0</opacity>
+      </li>
+      <li>
+        <name>glints</name>
+        <element>Ice_Glint</element>
+        <mode>Add</mode>
+        <upright>true</upright>
+        <position>(0,0.1)</position>
+        <emitter>
+          <rate>7</rate>
+          <perLevel>0.25</perLevel>
+          <emitTime>0.3~3.0</emitTime>
+          <shape>circle(0.7)</shape>
+          <life>0.3~0.55</life>
+          <size>0.4~0.8</size>
+          <frame>fit</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>cold coming off it</name>
+        <element>Ice_Mist</element>
+        <mode>Add</mode>
+        <position>(0,-0.3)</position>
+        <emitter>
+          <rate>5</rate>
+          <emitTime>0.3~3.0</emitTime>
+          <shape>circle(0.6)</shape>
+          <angle>80~100</angle>
+          <speed>0.1~0.3</speed>
+          <life>0.8~1.3</life>
+          <size>0.5~0.9</size>
+          <opacityOverLife>0:0, 0.3:0.35, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>breaking</name>
+        <element>Ice_Burst</element>
+        <time>3.07~3.57</time>
+        <position>(0,0.1)</position>
+        <scale>0.8</scale>
+        <rotation>30</rotation>
+        <glow>3.07:1, 3.37:0.2</glow>
+      </li>
+      <li>
+        <name>its pieces</name>
+        <element>Ice_Shard</element>
+        <position>(0,0.1)</position>
+        <emitter>
+          <burst>12</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>3.08~3.1</emitTime>
+          <shape>ring(0.35)</shape>
+          <radial>true</radial>
+          <angle>-18~18</angle>
+          <speed>3~7</speed>
+          <drag>3</drag>
+          <life>0.3~0.55</life>
+          <size>0.35~0.6</size>
+          <sizeOverLife>0:1, 0.55:1, 1:0</sizeOverLife>
+          <align>true</align>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>ambient</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <scale>0.06:0.6 outExpo, 0.4:2, 3.06:2 outQuad, 3.6:1.5</scale>
+        <opacity>0:0, 0.06:0.4 outQuad, 0.5:0.14, 3.06:0.14 outQuad, 3.6:0</opacity>
+        <color>#6fc4ff</color>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+</Defs>

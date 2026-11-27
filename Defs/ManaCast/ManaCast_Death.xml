@@ -1,0 +1,562 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  DEATH (2026-11-13): what its spells lay and leave in the world. The affinity, its three gimmicks (Arise, souls,
+  Ankhseram's curse) and the Shadow Keep are the user's; every hediff, number and word here is MINE. The code is
+  Source/AManaOdyssey/ManaCast/DeathMagic.cs.
+-->
+<Defs>
+
+  <!-- A soldier in the Shadow Keep: shown in the colonist bar, so its job is asked for a line (vanilla's idle job for a
+       despawned pawn logs an error when asked: 2026-11-18, Pawn Quick Info). -->
+  <JobDef>
+    <defName>MO_InShadowKeep</defName>
+    <driverClass>ManaOdyssey.JobDriver_InShadowKeep</driverClass>
+    <reportString>resting in the shadow keep.</reportString>
+    <suspendable>false</suspendable>
+  </JobDef>
+
+  <!-- ═══ Death damage ═══════════════════════════════════════════════════════════════════════════════════════════ -->
+
+  <!-- Death: flesh that dies where it is touched. NO armour category: armour does not stop it (a primordial's harm). -->
+  <DamageDef>
+    <defName>MO_Death</defName>
+    <label>death</label>
+    <workerClass>DamageWorker_AddInjury</workerClass>
+    <externalViolence>true</externalViolence>
+    <deathMessage>{0} has been taken by death.</deathMessage>
+    <hediff>MO_Necrosis</hediff>
+    <harmAllLayersUntilOutside>true</harmAllLayersUntilOutside>
+    <canUseDeflectMetalEffect>false</canUseDeflectMetalEffect>
+    <makesBlood>false</makesBlood>
+    <defaultDamage>10</defaultDamage>
+    <soundExplosion>Explosion_Stun</soundExplosion>
+  </DamageDef>
+
+  <HediffDef ParentName="InjuryBase">
+    <defName>MO_Necrosis</defName>
+    <label>necrosis</label>
+    <labelNoun>a patch of dead flesh</labelNoun>
+    <description>Flesh death has touched: grey, cold and dead.</description>
+    <comps>
+      <li Class="HediffCompProperties_TendDuration">
+        <labelTendedWell>bandaged</labelTendedWell>
+        <labelTendedWellInner>tended</labelTendedWellInner>
+        <labelSolidTendedWell>tended</labelSolidTendedWell>
+      </li>
+      <li Class="HediffCompProperties_Infecter">
+        <infectionChance>0.15</infectionChance>
+      </li>
+      <li Class="HediffCompProperties_GetsPermanent">
+        <permanentLabel>necrotic scar</permanentLabel>
+      </li>
+    </comps>
+    <injuryProps>
+      <painPerSeverity>0.0125</painPerSeverity>
+      <averagePainPerSeverityPermanent>0.00625</averagePainPerSeverityPermanent>
+      <bleedRate>0</bleedRate>
+      <canMerge>true</canMerge>
+      <destroyedLabel>Withered away</destroyedLabel>
+      <destroyedOutLabel>Withered away</destroyedOutLabel>
+    </injuryProps>
+  </HediffDef>
+
+  <!-- ═══ The risen ══════════════════════════════════════════════════════════════════════════════════════════════ -->
+
+  <!-- One of the risen (Raise Dead, Arise, Legion): dead flesh that fights for its mage. No pain, no bleeding, no needs,
+       no breaks, no talk, no work but fighting; the skin ashen. A raising for a time falls dead again when it runs
+       out; a bound soldier (Arise) stays, and is gone, body and all, if they go down. -->
+  <HediffDef>
+    <defName>MO_Death_Risen</defName>
+    <label>risen</label>
+    <description>Dead, and standing. This body serves the mage who raised it: it works and fights as it did alive, but feels no pain, does not bleed, needs neither food nor sleep, and never speaks.</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(0.7, 0.72, 0.8)</defaultLabelColor>
+    <isBad>false</isBad>
+    <everCurableByItem>false</everCurableByItem>
+    <!-- They never die as the mage's (a colonist's death brings its letter and mourning): down, they fall, given back
+         to the faction they had first (HediffComp_Risen). -->
+    <preventsDeath>true</preventsDeath>
+    <!-- A body that fell keeps this hediff; raised again, the new one MERGED into it (the game's TryMergeWith) and it
+         kept the old, spent timer and never fell again. Gone on any resurrection, so each raising starts clean. -->
+    <forceRemoveOnResurrection>true</forceRemoveOnResurrection>
+    <blocksSocialInteraction>true</blocksSocialInteraction>
+    <skinColorOverride>(0.47, 0.48, 0.52)</skinColorOverride>
+    <forceRenderTreeRecache>true</forceRenderTreeRecache>
+    <comps>
+      <li Class="ManaOdyssey.HediffCompProperties_Risen" />
+      <li Class="ManaOdyssey.HediffCompProperties_SpellFx">
+        <fx>MO_Death_Risen</fx>
+      </li>
+    </comps>
+    <stages>
+      <li>
+        <painFactor>0</painFactor>
+        <totalBleedFactor>0</totalBleedFactor>
+        <!-- The dead feel neither heat nor cold (2026-11-17: a bound soldier at 43 C took heatstroke, went down and fell). -->
+        <statOffsets>
+          <ComfyTemperatureMin>-150</ComfyTemperatureMin>
+          <ComfyTemperatureMax>150</ComfyTemperatureMax>
+        </statOffsets>
+        <blocksMentalBreaks>true</blocksMentalBreaks>
+        <blocksInspirations>true</blocksInspirations>
+        <disablesNeeds>
+          <li>Food</li>
+          <li>Rest</li>
+          <li>Joy</li>
+          <li>Beauty</li>
+          <li>Comfort</li>
+          <li>Outdoors</li>
+          <li>RoomSize</li>
+          <li>Mood</li>
+        </disablesNeeds>
+        <!-- They work as they did alive (the user, 2026-11-16: "like they can craft etc etc, like true risen pawns"); they
+             only do not speak (blocksSocialInteraction), so no warden or social work. Was every work but fighting. -->
+        <disabledWorkTags>Social</disabledWorkTags>
+      </li>
+    </stages>
+  </HediffDef>
+
+  <!-- ═══ Blows and curses ═══════════════════════════════════════════════════════════════════════════════════════ -->
+
+  <!-- Death's Touch: the cold of it, ten seconds. -->
+  <HediffDef>
+    <defName>MO_Death_Chill</defName>
+    <label>death's chill</label>
+    <description>Death has touched them: a cold that slows every move.</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(0.7, 0.72, 0.8)</defaultLabelColor>
+    <isBad>true</isBad>
+    <comps>
+      <li Class="HediffCompProperties_Disappears">
+        <disappearsAfterTicks>600</disappearsAfterTicks>
+        <showRemainingTime>true</showRemainingTime>
+      </li>
+    </comps>
+    <stages>
+      <li>
+        <capMods>
+          <li>
+            <capacity>Moving</capacity>
+            <postFactor>0.8</postFactor>
+          </li>
+          <li>
+            <capacity>Manipulation</capacity>
+            <postFactor>0.9</postFactor>
+          </li>
+        </capMods>
+      </li>
+    </stages>
+  </HediffDef>
+
+  <!-- Reap and Grim Harvest: laid by the blow, for a moment. Whoever the blow left at its severity of their health or
+       under dies (the severity IS the threshold: Reap 0.25, Grim Harvest 0.33). -->
+  <HediffDef>
+    <defName>MO_Death_Reaping</defName>
+    <label>reaped</label>
+    <description>The scythe has found them.</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <isBad>true</isBad>
+    <initialSeverity>0.25</initialSeverity>
+    <maxSeverity>0.34</maxSeverity>
+    <comps>
+      <li Class="HediffCompProperties_Disappears">
+        <disappearsAfterTicks>3</disappearsAfterTicks>
+      </li>
+      <li Class="ManaOdyssey.HediffCompProperties_Execute">
+        <fx>MO_Death_Reaped</fx>
+      </li>
+    </comps>
+  </HediffDef>
+
+  <!-- Death Sentence: for its time, at half their health or under they die. -->
+  <HediffDef>
+    <defName>MO_Death_Sentenced</defName>
+    <label>sentenced</label>
+    <description>Sentenced by death. The moment they are at half their health or less, they die.</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(0.7, 0.72, 0.8)</defaultLabelColor>
+    <isBad>true</isBad>
+    <comps>
+      <li Class="HediffCompProperties_Disappears">
+        <disappearsAfterTicks>3600</disappearsAfterTicks>
+        <showRemainingTime>true</showRemainingTime>
+      </li>
+      <li Class="ManaOdyssey.HediffCompProperties_Execute">
+        <threshold>0.5</threshold>
+        <fx>MO_Death_Reaped</fx>
+      </li>
+      <li Class="ManaOdyssey.HediffCompProperties_SpellFx">
+        <fx>MO_Death_Sentence</fx>
+      </li>
+    </comps>
+  </HediffDef>
+
+  <!-- Contagion: death damage every two seconds, and every four it jumps to an enemy of the caster within three cells. -->
+  <HediffDef>
+    <defName>MO_Death_Contagion</defName>
+    <label>contagion</label>
+    <description>A death that spreads: it eats at them, and jumps to whoever stands near.</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(0.7, 0.72, 0.8)</defaultLabelColor>
+    <isBad>true</isBad>
+    <comps>
+      <li Class="HediffCompProperties_Disappears">
+        <disappearsAfterTicks>1800</disappearsAfterTicks>
+        <showRemainingTime>true</showRemainingTime>
+      </li>
+      <li Class="ManaOdyssey.HediffCompProperties_Spread">
+        <damage>4</damage>
+        <interval>2</interval>
+        <jump>3</jump>
+        <jumpEvery>4</jumpEvery>
+      </li>
+      <li Class="ManaOdyssey.HediffCompProperties_SpellFx">
+        <fx>MO_Death_Contagion</fx>
+      </li>
+    </comps>
+  </HediffDef>
+
+  <!-- Dread: about once in four seconds they may break and run. -->
+  <HediffDef>
+    <defName>MO_Death_Dread</defName>
+    <label>dread</label>
+    <description>They have breathed death. At any moment they may break and run in terror.</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(0.7, 0.72, 0.8)</defaultLabelColor>
+    <isBad>true</isBad>
+    <initialSeverity>0.4</initialSeverity>
+    <maxSeverity>1</maxSeverity>
+    <comps>
+      <li Class="HediffCompProperties_Disappears">
+        <disappearsAfterTicks>900</disappearsAfterTicks>
+        <showRemainingTime>true</showRemainingTime>
+      </li>
+      <li Class="HediffCompProperties_CauseMentalState">
+        <humanMentalState>PanicFlee</humanMentalState>
+        <animalMentalState>PanicFlee</animalMentalState>
+        <mtbDaysToCauseMentalState>0.004</mtbDaysToCauseMentalState>
+        <minSeverity>0.2</minSeverity>
+        <removeOnTriggered>true</removeOnTriggered>
+        <endMentalStateOnCure>false</endMentalStateOnCure>
+      </li>
+    </comps>
+  </HediffDef>
+
+  <!-- Soul Cage: dying in it gives the caster two souls, and leaves no body. -->
+  <HediffDef>
+    <defName>MO_Death_SoulCaged</defName>
+    <label>soul caged</label>
+    <description>Seven souls wait round them for theirs. If they die while it holds, their soul goes to the mage who caged it, and their body with it.</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(0.7, 0.72, 0.8)</defaultLabelColor>
+    <isBad>true</isBad>
+    <comps>
+      <li Class="HediffCompProperties_Disappears">
+        <disappearsAfterTicks>1800</disappearsAfterTicks>
+        <showRemainingTime>true</showRemainingTime>
+      </li>
+      <li Class="ManaOdyssey.HediffCompProperties_SoulCage">
+        <souls>2</souls>
+      </li>
+      <li Class="ManaOdyssey.HediffCompProperties_SpellFx">
+        <fx>MO_Death_SoulCage</fx>
+      </li>
+    </comps>
+  </HediffDef>
+
+  <!-- ═══ The mage's own ═════════════════════════════════════════════════════════════════════════════════════════ -->
+
+  <HediffDef>
+    <defName>MO_Death_ReaperForm</defName>
+    <label>reaper's form</label>
+    <description>Death come to collect: faster, deadlier by hand, past pain. Every life they take gives them a second soul.</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(0.7, 0.72, 0.8)</defaultLabelColor>
+    <isBad>false</isBad>
+    <initialSeverity>1</initialSeverity>
+    <maxSeverity>5</maxSeverity>
+    <comps>
+      <li Class="HediffCompProperties_Disappears">
+        <disappearsAfterTicks>3600</disappearsAfterTicks>
+        <showRemainingTime>true</showRemainingTime>
+      </li>
+      <li Class="ManaOdyssey.HediffCompProperties_SpellFx">
+        <fx>MO_Death_ReaperForm</fx>
+      </li>
+    </comps>
+    <stages>
+      <li>
+        <minSeverity>1</minSeverity>
+        <painFactor>0</painFactor>
+        <statOffsets><MoveSpeed>0.5</MoveSpeed><MeleeHitChance>3</MeleeHitChance></statOffsets>
+        <statFactors><MeleeDamageFactor>1.3</MeleeDamageFactor><MeleeCooldownFactor>0.85</MeleeCooldownFactor></statFactors>
+      </li>
+      <li>
+        <minSeverity>2</minSeverity>
+        <painFactor>0</painFactor>
+        <statOffsets><MoveSpeed>0.65</MoveSpeed><MeleeHitChance>4</MeleeHitChance></statOffsets>
+        <statFactors><MeleeDamageFactor>1.4</MeleeDamageFactor><MeleeCooldownFactor>0.8</MeleeCooldownFactor></statFactors>
+      </li>
+      <li>
+        <minSeverity>3</minSeverity>
+        <painFactor>0</painFactor>
+        <statOffsets><MoveSpeed>0.8</MoveSpeed><MeleeHitChance>5</MeleeHitChance></statOffsets>
+        <statFactors><MeleeDamageFactor>1.5</MeleeDamageFactor><MeleeCooldownFactor>0.75</MeleeCooldownFactor></statFactors>
+      </li>
+      <li>
+        <minSeverity>4</minSeverity>
+        <painFactor>0</painFactor>
+        <statOffsets><MoveSpeed>0.95</MoveSpeed><MeleeHitChance>6</MeleeHitChance></statOffsets>
+        <statFactors><MeleeDamageFactor>1.6</MeleeDamageFactor><MeleeCooldownFactor>0.7</MeleeCooldownFactor></statFactors>
+      </li>
+      <li>
+        <minSeverity>5</minSeverity>
+        <painFactor>0</painFactor>
+        <statOffsets><MoveSpeed>1.1</MoveSpeed><MeleeHitChance>7</MeleeHitChance></statOffsets>
+        <statFactors><MeleeDamageFactor>1.75</MeleeDamageFactor><MeleeCooldownFactor>0.65</MeleeCooldownFactor></statFactors>
+      </li>
+    </stages>
+  </HediffDef>
+
+  <HediffDef>
+    <defName>MO_Death_Numb</defName>
+    <label>numb</label>
+    <description>Their body has stopped feeling pain, as a dead one has.</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(0.7, 0.72, 0.8)</defaultLabelColor>
+    <isBad>false</isBad>
+    <comps>
+      <li Class="HediffCompProperties_Disappears">
+        <disappearsAfterTicks>3600</disappearsAfterTicks>
+        <showRemainingTime>true</showRemainingTime>
+      </li>
+      <li Class="ManaOdyssey.HediffCompProperties_SpellFx">
+        <fx>MO_Death_Numb</fx>
+      </li>
+    </comps>
+    <stages>
+      <li>
+        <painFactor>0</painFactor>
+      </li>
+    </stages>
+  </HediffDef>
+
+  <!-- Bone Armor: a ward of 60 points (more with level and potency). -->
+  <HediffDef>
+    <defName>MO_Death_BoneArmor</defName>
+    <label>bone armor</label>
+    <description>Their body has hardened like dead bone: it takes the harm meant for them until it has taken too much.</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(0.7, 0.72, 0.8)</defaultLabelColor>
+    <isBad>false</isBad>
+    <comps>
+      <li Class="HediffCompProperties_Disappears">
+        <disappearsAfterTicks>3600</disappearsAfterTicks>
+        <showRemainingTime>true</showRemainingTime>
+      </li>
+      <li Class="ManaOdyssey.HediffCompProperties_Ward">
+        <points>60</points>
+        <breakFx>MO_Death_BoneArmor_Break</breakFx>
+      </li>
+      <li Class="ManaOdyssey.HediffCompProperties_SpellFx">
+        <fx>MO_Death_BoneArmor</fx>
+      </li>
+    </comps>
+  </HediffDef>
+
+  <!-- Death's Door: the blow that would put them down or kill them does not. Once. -->
+  <HediffDef>
+    <defName>MO_Death_DeathsDoor</defName>
+    <label>death's door</label>
+    <description>Death waits at the door and does not come in: the blow that would put them down or kill them is turned aside, once.</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(0.7, 0.72, 0.8)</defaultLabelColor>
+    <isBad>false</isBad>
+    <comps>
+      <li Class="HediffCompProperties_Disappears">
+        <disappearsAfterTicks>7200</disappearsAfterTicks>
+        <showRemainingTime>true</showRemainingTime>
+      </li>
+      <li Class="ManaOdyssey.HediffCompProperties_Ward">
+        <lethalOnly>true</lethalOnly>
+        <breakFx>MO_Death_DeathsDoor_Break</breakFx>
+      </li>
+      <li Class="ManaOdyssey.HediffCompProperties_SpellFx">
+        <fx>MO_Death_DeathsDoor</fx>
+      </li>
+    </comps>
+  </HediffDef>
+
+  <!-- Lich Form: no pain, no bleeding, mana back twice as fast, the plants die where they walk. -->
+  <HediffDef>
+    <defName>MO_Death_LichForm</defName>
+    <label>lich form</label>
+    <description>Something dead that will not lie down: no pain, no bleeding, their mana comes back twice as fast, and the plants die where they walk.</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(0.7, 0.72, 0.8)</defaultLabelColor>
+    <isBad>false</isBad>
+    <comps>
+      <li Class="HediffCompProperties_Disappears">
+        <disappearsAfterTicks>7200</disappearsAfterTicks>
+        <showRemainingTime>true</showRemainingTime>
+      </li>
+      <li Class="ManaOdyssey.HediffCompProperties_Wither">
+        <radius>1.5</radius>
+      </li>
+      <li Class="ManaOdyssey.HediffCompProperties_SpellFx">
+        <fx>MO_Death_LichForm</fx>
+      </li>
+    </comps>
+    <stages>
+      <li>
+        <painFactor>0</painFactor>
+        <totalBleedFactor>0</totalBleedFactor>
+        <statFactors>
+          <MO_ManaRegen>0.5</MO_ManaRegen>
+        </statFactors>
+      </li>
+    </stages>
+  </HediffDef>
+
+  <!-- Phylactery: a death answered once, 2.4 s after it, while the ward lasts. -->
+  <HediffDef>
+    <defName>MO_Death_Phylactery</defName>
+    <label>phylactery</label>
+    <description>Their soul is kept apart. If they die while it is, they come back out of black water, whole. Once.</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(0.7, 0.72, 0.8)</defaultLabelColor>
+    <isBad>false</isBad>
+    <comps>
+      <li Class="HediffCompProperties_Disappears">
+        <disappearsAfterTicks>18000</disappearsAfterTicks>
+        <showRemainingTime>true</showRemainingTime>
+      </li>
+      <li Class="ManaOdyssey.HediffCompProperties_SpellFx">
+        <fx>MO_Death_Phylactery</fx>
+      </li>
+      <li Class="ManaOdyssey.HediffCompProperties_Rebirth">
+        <fx>MO_Death_PhylacteryRise</fx>
+        <riseAt>2.4</riseAt>
+        <embers>MO_Death_PhylacteryWater</embers>
+      </li>
+    </comps>
+  </HediffDef>
+
+  <!-- Monarch's Domain: kept up on everyone of the mage's side while they stand in it (the zone lays it again). -->
+  <HediffDef>
+    <defName>MO_Death_Dominion</defName>
+    <label>dominion</label>
+    <description>They stand in their monarch's domain: they strike harder, move faster and feel no pain.</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(0.7, 0.72, 0.8)</defaultLabelColor>
+    <isBad>false</isBad>
+    <maxSeverity>1</maxSeverity>
+    <comps>
+      <li Class="HediffCompProperties_Disappears">
+        <disappearsAfterTicks>90</disappearsAfterTicks>
+      </li>
+    </comps>
+    <stages>
+      <li>
+        <painFactor>0</painFactor>
+        <statOffsets><MoveSpeed>0.4</MoveSpeed></statOffsets>
+        <statFactors>
+          <MeleeDamageFactor>1.3</MeleeDamageFactor>
+          <MO_MagicDamage>1.2</MO_MagicDamage>
+        </statFactors>
+      </li>
+    </stages>
+  </HediffDef>
+
+  <!-- ANKHSERAM'S CURSE: every Death spell adds to it (a God spell a fifth, Ankhseram all of it); it fades by about a
+       tenth a day. From a quarter the plants die where its bearer walks; from 0.8 a mental break lets the death wave
+       out of them, ten cells round (and it falls to 0.3). -->
+  <HediffDef>
+    <defName>MO_Death_Curse</defName>
+    <label>Ankhseram's curse</label>
+    <description>The curse of the god of life and death: the more this mage uses death, the more death is in them. Heavy, it withers what grows where they walk; full, a mental break can let it out of them, and everything near them dies.</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(0.6, 0.6, 0.66)</defaultLabelColor>
+    <isBad>true</isBad>
+    <maxSeverity>1</maxSeverity>
+    <comps>
+      <li Class="HediffCompProperties_SeverityPerDay">
+        <severityPerDay>-0.08</severityPerDay>
+      </li>
+      <li Class="ManaOdyssey.HediffCompProperties_Wither">
+        <radius>0.9</radius>
+        <minSeverity>0.25</minSeverity>
+      </li>
+      <li Class="ManaOdyssey.HediffCompProperties_Curse">
+        <breaksAt>0.8</breaksAt>
+        <after>0.3</after>
+      </li>
+    </comps>
+    <stages>
+      <li>
+        <label>faint</label>
+      </li>
+      <li>
+        <minSeverity>0.25</minSeverity>
+        <label>heavy</label>
+      </li>
+      <li>
+        <minSeverity>0.5</minSeverity>
+        <label>deep</label>
+        <statOffsets><MentalBreakThreshold>0.04</MentalBreakThreshold></statOffsets>
+      </li>
+      <li>
+        <minSeverity>0.8</minSeverity>
+        <label>full</label>
+        <statOffsets><MentalBreakThreshold>0.08</MentalBreakThreshold></statOffsets>
+      </li>
+    </stages>
+  </HediffDef>
+
+  <!-- ═══ Things ═════════════════════════════════════════════════════════════════════════════════════════════════ -->
+
+  <!-- Phylactery: what holds the mage's body where they died and brings them back. -->
+  <ThingDef ParentName="EtherealThingBase">
+    <defName>MO_Death_PhylacteryWater</defName>
+    <label>black water</label>
+    <thingClass>ManaOdyssey.RebirthEmbers</thingClass>
+    <tickerType>Normal</tickerType>
+  </ThingDef>
+
+  <!-- Thanatos: a presence of death called to a spot (the Salamander's kind of spirit). Death does not hurt it. -->
+  <ThingDef>
+    <defName>MO_Death_Thanatos</defName>
+    <label>Thanatos</label>
+    <description>A presence of death, called by a mage. It throws death orbs at every enemy it can see around it, until its time is up or it is destroyed.</description>
+    <thingClass>ManaOdyssey.Spirit</thingClass>
+    <category>Building</category>
+    <tickerType>Normal</tickerType>
+    <drawerType>None</drawerType>
+    <altitudeLayer>Building</altitudeLayer>
+    <selectable>true</selectable>
+    <useHitPoints>true</useHitPoints>
+    <passability>Standable</passability>
+    <rotatable>false</rotatable>
+    <statBases>
+      <MaxHitPoints>180</MaxHitPoints>
+      <Flammability>0</Flammability>
+    </statBases>
+    <damageMultipliers>
+      <li>
+        <damageDef>MO_Death</damageDef>
+        <multiplier>0</multiplier>
+      </li>
+    </damageMultipliers>
+    <building>
+      <isEdifice>false</isEdifice>
+      <neverBuildable>true</neverBuildable>
+      <deconstructible>false</deconstructible>
+      <claimable>false</claimable>
+      <repairable>false</repairable>
+      <expandHomeArea>false</expandHomeArea>
+      <artificialForMeditationPurposes>false</artificialForMeditationPurposes>
+      <ai_chillDestination>false</ai_chillDestination>
+    </building>
+  </ThingDef>
+
+</Defs>

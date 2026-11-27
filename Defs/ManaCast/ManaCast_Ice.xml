@@ -1,0 +1,522 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  MANA CAST, Ice: what the Ice spells leave on people and in the world (the spell integration, 2026-10-24).
+  Ice's role is CONTROL: it slows, freezes and walls in. Every number is a placeholder, and the design is MINE,
+  unreviewed, not seen in game.
+
+  ICE'S MARK: CHILLED, THEN FROZEN (the Notion intent page's spine, "chilled, frozen, shattered", without the shatter,
+  which needs code: see SpellIntegration/Ice.md). Every ice blow that hurts lays MO_Ice_Chilled (onHit), and the
+  frozen ground of Permafrost lays it while someone stands on it. It deepens with every blow:
+    below 0.45   chilled          a little slower on the feet and slower to aim
+    0.45         deeply chilled   much slower, clumsy hands
+    0.95         FROZEN           held where they stand (MoveSpeed x0: NOT Moving, which would down them), slow to aim
+  It thaws by itself: -54 a day is -0.18 every 200 ticks (the game's step for SeverityPerDay), so FROZEN lasts up to
+  three seconds and a full chill is gone in about twenty. Ice Shard adds 0.2 (five freeze), Frost Lance 0.6 (two
+  freeze), the big blows a whole 1.
+
+    MO_Ice_Chilled       the mark (above)
+    MO_Ice_Snowblind     Blizzard, on whoever stands in it: they hardly see and aim far worse. Fades.
+    MO_Ice_FrostBind     Frost Bind: held where they stand; they can still shoot and strike.
+    MO_Ice_IcePrison     Ice Prison: shut in clear ice: nothing reaches them (a ward that takes everything), they
+                         cannot move or act.
+    MO_Ice_IceMirror     Ice Mirror, on an ally: a pane that takes the next shot or shell aimed at them.
+    MO_Ice_IceArmor      Ice Armor, on the caster: plates of ice (armour a stage a level), whoever strikes them by
+                         hand is chilled.
+    MO_Ice_Stasis        Stasis: closed in ice. No bleeding, no hunger, no tiredness; nothing can hurt them; they
+                         cannot move or act.
+  Things:
+    MO_Ice_Wall          Ice Wall: one cell of the wall. Feet stop at it and it catches most shots, but it is CLEAR:
+                         sight goes through (the roles page: "Ice Wall (Ice: blocks, seen through)"). Melts away.
+    MO_Ice_Block         Ice Block: a waist-high block of ice. Cover, slow to step through, and it cools the room it
+                         stands in for the day it lasts.
+    MO_Ice_ChillFrost    Chill: nothing but cold, left in a room (a cooler without power), for hours.
+    MO_Chione            Chione, the spirit of ice: throws Ice Shard, and cools the room it is in.
+
+  The hediffs that name an Ice effect (FrostBind, IcePrison, IceMirror, IceArmor) are copied for each divergent at
+  load (Variants/PatchOperationVariants.cs); the others are shared by Ice and its divergents.
+-->
+<Defs>
+
+  <!-- ═══ The mark ════════════════════════════════════════════════════════════════════════════════════════════════ -->
+
+  <HediffDef>
+    <defName>MO_Ice_Chilled</defName>
+    <label>chilled</label>
+    <description>The cold of an ice spell is in this person's limbs. They move and aim more slowly, more so with every blow of ice that reaches them; chilled through, they freeze where they stand for a moment. It thaws by itself.</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(0.62, 0.86, 1)</defaultLabelColor>
+    <isBad>true</isBad>
+    <initialSeverity>0.2</initialSeverity>
+    <maxSeverity>1</maxSeverity>
+    <comps>
+      <!-- -54 a day is -0.18 every 200 ticks: frozen for up to three seconds, a full chill gone in about twenty. -->
+      <li Class="HediffCompProperties_SeverityPerDay">
+        <severityPerDay>-54</severityPerDay>
+      </li>
+    </comps>
+    <stages>
+      <li>
+        <label>chilled</label>
+        <statFactors>
+          <MoveSpeed>0.85</MoveSpeed>
+          <AimingDelayFactor>1.1</AimingDelayFactor>
+        </statFactors>
+      </li>
+      <li>
+        <minSeverity>0.45</minSeverity>
+        <label>deeply chilled</label>
+        <statFactors>
+          <MoveSpeed>0.6</MoveSpeed>
+          <AimingDelayFactor>1.3</AimingDelayFactor>
+        </statFactors>
+        <capMods>
+          <li>
+            <capacity>Manipulation</capacity>
+            <offset>-0.15</offset>
+          </li>
+        </capMods>
+      </li>
+      <li>
+        <minSeverity>0.95</minSeverity>
+        <label>frozen</label>
+        <statFactors>
+          <MoveSpeed>0</MoveSpeed>
+          <AimingDelayFactor>1.8</AimingDelayFactor>
+        </statFactors>
+        <capMods>
+          <li>
+            <capacity>Manipulation</capacity>
+            <offset>-0.4</offset>
+          </li>
+        </capMods>
+      </li>
+    </stages>
+  </HediffDef>
+
+  <!-- ═══ What the ground does ════════════════════════════════════════════════════════════════════════════════════ -->
+
+  <!-- Blizzard. -150 a day is -0.5 every 200 ticks: it clears three to seven seconds after they leave the storm. -->
+  <HediffDef>
+    <defName>MO_Ice_Snowblind</defName>
+    <label>in a blizzard</label>
+    <description>Inside a blizzard a mage has called: driven snow in this person's eyes. They can hardly see, and every shot they fire goes wide. It clears a few seconds after they leave it.</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(0.62, 0.86, 1)</defaultLabelColor>
+    <isBad>true</isBad>
+    <maxSeverity>1</maxSeverity>
+    <comps>
+      <li Class="HediffCompProperties_SeverityPerDay">
+        <severityPerDay>-150</severityPerDay>
+      </li>
+    </comps>
+    <stages>
+      <li>
+        <statFactors>
+          <AimingDelayFactor>1.4</AimingDelayFactor>
+        </statFactors>
+        <capMods>
+          <li>
+            <capacity>Sight</capacity>
+            <offset>-0.35</offset>
+          </li>
+        </capMods>
+      </li>
+    </stages>
+  </HediffDef>
+
+  <!-- ═══ What a spell lays on someone (SpellEffect_Hediff sets the time) ═══════════════════════════════════════ -->
+
+  <!-- Frost Bind: the crystals round their feet hold them (MoveSpeed x0; never Moving, which downs). Their hands are
+       free: they still shoot and strike. Its SpellFx is the ring of crystals, broken when it ends. -->
+  <HediffDef>
+    <defName>MO_Ice_FrostBind</defName>
+    <label>frost bind</label>
+    <description>Ice has climbed this person's legs and holds them where they stand. They cannot take a step until it breaks, but their hands are free.</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(0.62, 0.86, 1)</defaultLabelColor>
+    <isBad>true</isBad>
+    <comps>
+      <li Class="HediffCompProperties_Disappears">
+        <disappearsAfterTicks>360</disappearsAfterTicks>
+        <showRemainingTime>true</showRemainingTime>
+      </li>
+      <li Class="ManaOdyssey.HediffCompProperties_SpellFx">
+        <fx>MO_Ice_FrostBind</fx>
+      </li>
+    </comps>
+    <stages>
+      <li>
+        <statFactors>
+          <MoveSpeed>0</MoveSpeed>
+        </statFactors>
+      </li>
+    </stages>
+  </HediffDef>
+
+  <!-- Ice Prison: a ward with neither points nor hits takes everything for as long as the hediff lasts, and holds them
+       still (immobile: they cannot move or act). Cast on an enemy it takes them out of the fight; on a downed ally it
+       keeps them from being finished off; on a colonist in a mental break it holds them. Nothing on them burns. -->
+  <HediffDef>
+    <defName>MO_Ice_IcePrison</defName>
+    <label>ice prison</label>
+    <description>Shut inside a block of clear ice. Until it breaks, nothing can reach this person and they can do nothing: they cannot move, act or be hurt.</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(0.62, 0.86, 1)</defaultLabelColor>
+    <isBad>false</isBad>
+    <comps>
+      <li Class="HediffCompProperties_Disappears">
+        <disappearsAfterTicks>480</disappearsAfterTicks>
+        <showRemainingTime>true</showRemainingTime>
+      </li>
+      <li Class="ManaOdyssey.HediffCompProperties_SpellFx">
+        <fx>MO_Ice_IcePrison</fx>
+      </li>
+      <li Class="ManaOdyssey.HediffCompProperties_Ward">
+        <immobile>true</immobile>
+      </li>
+    </comps>
+    <stages>
+      <li>
+        <statFactors>
+          <Flammability>0</Flammability>
+        </statFactors>
+      </li>
+    </stages>
+  </HediffDef>
+
+  <!-- Ice Mirror: the pane takes the NEXT shot, shell or blast meant for them (rangedOnly, one hit), then breaks into its
+       plates (its SpellFx plays its end). It does not send anything back: see Ice.md. -->
+  <HediffDef>
+    <defName>MO_Ice_IceMirror</defName>
+    <label>ice mirror</label>
+    <description>A pane of clear ice stands in front of this person. It takes the next shot or blast aimed at them, and breaks.</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(0.62, 0.86, 1)</defaultLabelColor>
+    <isBad>false</isBad>
+    <comps>
+      <li Class="HediffCompProperties_Disappears">
+        <disappearsAfterTicks>3600</disappearsAfterTicks>
+        <showRemainingTime>true</showRemainingTime>
+      </li>
+      <li Class="ManaOdyssey.HediffCompProperties_SpellFx">
+        <fx>MO_Ice_IceMirror</fx>
+      </li>
+      <li Class="ManaOdyssey.HediffCompProperties_Ward">
+        <hits>1</hits>
+        <rangedOnly>true</rangedOnly>
+      </li>
+    </comps>
+  </HediffDef>
+
+  <!-- Ice Armor: plates of ice, a stage a spell level (severityByLevel). Better against blades and blows, a tenth slower
+       under the weight. Whoever strikes the wearer by hand takes a bite of frost and is chilled (Retaliate: blows by
+       hand only, never shots). Its SpellFx is the armour itself, worn while it lasts. -->
+  <HediffDef>
+    <defName>MO_Ice_IceArmor</defName>
+    <label>ice armor</label>
+    <description>Plates of ice cover this person. Blades and blows turn aside more often, and whoever strikes them by hand is bitten by the cold and chilled. The ice is heavy: they move a little slower.</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(0.62, 0.86, 1)</defaultLabelColor>
+    <isBad>false</isBad>
+    <initialSeverity>1</initialSeverity>
+    <maxSeverity>5</maxSeverity>
+    <comps>
+      <li Class="HediffCompProperties_Disappears">
+        <disappearsAfterTicks>2700</disappearsAfterTicks>
+        <showRemainingTime>true</showRemainingTime>
+      </li>
+      <li Class="ManaOdyssey.HediffCompProperties_SpellFx">
+        <fx>MO_Ice_IceArmor</fx>
+      </li>
+      <li Class="ManaOdyssey.HediffCompProperties_Retaliate">
+        <damage>3</damage>
+        <damageDef>MO_Frost</damageDef>
+        <onHit>
+          <hediff>MO_Ice_Chilled</hediff>
+          <severity>0.35</severity>
+        </onHit>
+      </li>
+    </comps>
+    <stages>
+      <li>
+        <minSeverity>1</minSeverity>
+        <statOffsets>
+          <ArmorRating_Sharp>0.2</ArmorRating_Sharp>
+          <ArmorRating_Blunt>0.2</ArmorRating_Blunt>
+        </statOffsets>
+        <statFactors>
+          <MoveSpeed>0.9</MoveSpeed>
+        </statFactors>
+      </li>
+      <li>
+        <minSeverity>2</minSeverity>
+        <statOffsets>
+          <ArmorRating_Sharp>0.26</ArmorRating_Sharp>
+          <ArmorRating_Blunt>0.26</ArmorRating_Blunt>
+        </statOffsets>
+        <statFactors>
+          <MoveSpeed>0.9</MoveSpeed>
+        </statFactors>
+      </li>
+      <li>
+        <minSeverity>3</minSeverity>
+        <statOffsets>
+          <ArmorRating_Sharp>0.32</ArmorRating_Sharp>
+          <ArmorRating_Blunt>0.32</ArmorRating_Blunt>
+        </statOffsets>
+        <statFactors>
+          <MoveSpeed>0.9</MoveSpeed>
+        </statFactors>
+      </li>
+      <li>
+        <minSeverity>4</minSeverity>
+        <statOffsets>
+          <ArmorRating_Sharp>0.38</ArmorRating_Sharp>
+          <ArmorRating_Blunt>0.38</ArmorRating_Blunt>
+        </statOffsets>
+        <statFactors>
+          <MoveSpeed>0.9</MoveSpeed>
+        </statFactors>
+      </li>
+      <li>
+        <minSeverity>5</minSeverity>
+        <statOffsets>
+          <ArmorRating_Sharp>0.45</ArmorRating_Sharp>
+          <ArmorRating_Blunt>0.45</ArmorRating_Blunt>
+        </statOffsets>
+        <statFactors>
+          <MoveSpeed>0.9</MoveSpeed>
+        </statFactors>
+      </li>
+    </stages>
+  </HediffDef>
+
+  <!-- Stasis: emergency cryptosleep. The ward takes everything (nobody finishes them off) and keeps them still; they do
+       not bleed, hunger or tire. What the game cannot be told without code: an infection or a disease still runs its
+       course (Ice.md, NEEDS). No lasting picture: Stasis's effect is not a loop, it plays once when the spell lands. -->
+  <HediffDef>
+    <defName>MO_Ice_Stasis</defName>
+    <label>stasis</label>
+    <description>Closed in a case of clear ice. While it holds, this person does not bleed, hunger or tire, and nothing can hurt them; they cannot move or act until it opens.</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(0.62, 0.86, 1)</defaultLabelColor>
+    <isBad>false</isBad>
+    <comps>
+      <li Class="HediffCompProperties_Disappears">
+        <disappearsAfterTicks>18000</disappearsAfterTicks>
+        <showRemainingTime>true</showRemainingTime>
+      </li>
+      <li Class="ManaOdyssey.HediffCompProperties_Ward">
+        <immobile>true</immobile>
+      </li>
+      <li Class="ManaOdyssey.HediffCompProperties_Stasis" />
+    </comps>
+    <stages>
+      <li>
+        <totalBleedFactor>0</totalBleedFactor>
+        <hungerRateFactor>0</hungerRateFactor>
+        <statFactors>
+          <RestFallRateFactor>0</RestFallRateFactor>
+          <Flammability>0</Flammability>
+        </statFactors>
+      </li>
+    </stages>
+  </HediffDef>
+
+  <!-- ═══ Ice that stands ═════════════════════════════════════════════════════════════════════════════════════════ -->
+
+  <!-- One cell of Ice Wall. Impassable, but only three quarters full: it catches most shots and sight goes through it
+       (the game sees over anything that is not full), where Earth's Stone Wall blocks everything. Conjured ice: no
+       cost, nothing to mine, deconstruct, claim or repair. Fire and heat melt it twice as fast. The spell takes it
+       away when its time is up (SpellEffect_Wall's duration). -->
+  <ThingDef>
+    <defName>MO_Ice_Wall</defName>
+    <label>wall of ice</label>
+    <description>A slab of clear ice an Ice mage raised. Nobody walks through it and it catches most shots, but it can be seen through. It can be broken down, and fire melts it fast. When its time is up it melts away.</description>
+    <thingClass>Building</thingClass>
+    <tickerType>Normal</tickerType>
+    <category>Building</category>
+    <selectable>true</selectable>
+    <drawerType>MapMeshOnly</drawerType>
+    <altitudeLayer>Building</altitudeLayer>
+    <graphicData>
+      <texPath>Things/Building/Linked/Rock_Atlas</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <linkType>CornerFiller</linkType>
+      <linkFlags>
+        <li>Rock</li>
+      </linkFlags>
+      <color>(176,222,245)</color>
+    </graphicData>
+    <passability>Impassable</passability>
+    <fillPercent>0.75</fillPercent>
+    <blockWind>true</blockWind>
+    <blockLight>false</blockLight>
+    <holdsRoof>false</holdsRoof>
+    <castEdgeShadows>false</castEdgeShadows>
+    <staticSunShadowHeight>0.5</staticSunShadowHeight>
+    <canOverlapZones>false</canOverlapZones>
+    <neverMultiSelect>true</neverMultiSelect>
+    <rotatable>false</rotatable>
+    <useHitPoints>true</useHitPoints>
+    <statBases>
+      <MaxHitPoints>180</MaxHitPoints>
+      <Flammability>0</Flammability>
+    </statBases>
+    <damageMultipliers>
+      <li>
+        <damageDef>Flame</damageDef>
+        <multiplier>2</multiplier>
+      </li>
+      <li>
+        <damageDef>Burn</damageDef>
+        <multiplier>2</multiplier>
+      </li>
+    </damageMultipliers>
+    <building>
+      <isInert>true</isInert>
+      <claimable>false</claimable>
+      <deconstructible>false</deconstructible>
+      <repairable>false</repairable>
+      <expandHomeArea>false</expandHomeArea>
+      <ai_chillDestination>false</ai_chillDestination>
+      <artificialForMeditationPurposes>false</artificialForMeditationPurposes>
+    </building>
+    <comps>
+      <li Class="ManaOdyssey.CompProperties_Melt"><perHourAt20>90</perHourAt20></li>
+    </comps>
+  </ThingDef>
+
+  <!-- Ice Block: a block of ice as high as a waist. Cover (half full), slow to step through, and it cools the room it
+       stands in as it melts (the game's own heat pusher, pushing cold, down to about freezing). It lasts the day the
+       spell gives it (SpellEffect_Wall's duration), however hot or cold it is: see Ice.md. -->
+  <ThingDef>
+    <defName>MO_Ice_Block</defName>
+    <label>block of ice</label>
+    <description>A block of clear ice an Ice mage grew out of the ground, as high as a waist. It is cover, it is slow to climb over, and it cools the room it stands in until it has melted away.</description>
+    <thingClass>Building</thingClass>
+    <category>Building</category>
+    <tickerType>Normal</tickerType>
+    <selectable>true</selectable>
+    <drawerType>MapMeshOnly</drawerType>
+    <altitudeLayer>Building</altitudeLayer>
+    <graphicData>
+      <texPath>Things/Building/Linked/Barricade_Atlas</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <linkType>Basic</linkType>
+      <linkFlags>
+        <li>Barricades</li>
+      </linkFlags>
+      <color>(176,222,245)</color>
+    </graphicData>
+    <passability>PassThroughOnly</passability>
+    <pathCost>42</pathCost>
+    <pathCostIgnoreRepeat>true</pathCostIgnoreRepeat>
+    <fillPercent>0.5</fillPercent>
+    <castEdgeShadows>false</castEdgeShadows>
+    <staticSunShadowHeight>0.2</staticSunShadowHeight>
+    <canOverlapZones>false</canOverlapZones>
+    <neverMultiSelect>true</neverMultiSelect>
+    <rotatable>false</rotatable>
+    <useHitPoints>true</useHitPoints>
+    <statBases>
+      <MaxHitPoints>150</MaxHitPoints>
+      <Flammability>0</Flammability>
+    </statBases>
+    <damageMultipliers>
+      <li>
+        <damageDef>Flame</damageDef>
+        <multiplier>2</multiplier>
+      </li>
+      <li>
+        <damageDef>Burn</damageDef>
+        <multiplier>2</multiplier>
+      </li>
+    </damageMultipliers>
+    <comps>
+      <li Class="ManaOdyssey.CompProperties_Melt"><perHourAt20>70</perHourAt20></li>
+      <li Class="CompProperties_HeatPusher">
+        <heatPerSecond>-8</heatPerSecond>
+        <heatPushMinTemperature>0</heatPushMinTemperature>
+      </li>
+    </comps>
+    <building>
+      <isInert>true</isInert>
+      <claimable>false</claimable>
+      <deconstructible>false</deconstructible>
+      <repairable>false</repairable>
+      <expandHomeArea>false</expandHomeArea>
+      <ai_chillDestination>false</ai_chillDestination>
+      <artificialForMeditationPurposes>false</artificialForMeditationPurposes>
+    </building>
+  </ThingDef>
+
+  <!-- Chill: the cold itself, left where the spell was cast. Nothing to see, nothing in the way: the game's heat pusher
+       pushing cold into the room (as hard as an electric cooler, down to -8 C: a freezer without power), for as long
+       as the spell says. Outdoors it does nothing, as a cooler would not. -->
+  <ThingDef ParentName="EtherealThingBase">
+    <defName>MO_Ice_ChillFrost</defName>
+    <label>lingering cold</label>
+    <thingClass>ManaOdyssey.SpellThing</thingClass>
+    <tickerType>Normal</tickerType>
+    <comps>
+      <li Class="CompProperties_HeatPusher">
+        <heatPerSecond>-20</heatPerSecond>
+        <heatPushMinTemperature>-8</heatPushMinTemperature>
+      </li>
+    </comps>
+  </ThingDef>
+
+  <!-- ═══ The spirit ═════════════════════════════════════════════════════════════════════════════════════════════ -->
+
+  <!-- Chione: the spirit of ice. What it throws (Ice Shard, which chills), how far it senses and how often are in the
+       spell that calls it. Built as the Salamander and the Undine are (a building to the game, so that its summoner's
+       enemies attack it and can destroy it; destroyed it leaves nothing). Unlike them it COOLS the room it stands in
+       (the game's heat pusher, pushing cold, down to about freezing): the intent page's "a cooler that needs no
+       power", for as long as it stays. Fire and heat hurt it twice as much. No graphic: what shows is its effect. -->
+  <ThingDef>
+    <defName>MO_Chione</defName>
+    <label>chione</label>
+    <description>A spirit of ice, called by a mage. It throws shards of ice at every enemy it can see, and the room it stands in grows cold, until its time is up or it is destroyed. Fire and heat hurt it the most.</description>
+    <thingClass>ManaOdyssey.Spirit</thingClass>
+    <category>Building</category>
+    <tickerType>Normal</tickerType>
+    <drawerType>None</drawerType>
+    <altitudeLayer>Building</altitudeLayer>
+    <selectable>true</selectable>
+    <useHitPoints>true</useHitPoints>
+    <passability>Standable</passability>
+    <rotatable>false</rotatable>
+    <statBases>
+      <MaxHitPoints>150</MaxHitPoints>
+      <Flammability>0</Flammability>
+    </statBases>
+    <damageMultipliers>
+      <li>
+        <damageDef>Flame</damageDef>
+        <multiplier>2</multiplier>
+      </li>
+      <li>
+        <damageDef>Burn</damageDef>
+        <multiplier>2</multiplier>
+      </li>
+    </damageMultipliers>
+    <comps>
+      <li Class="CompProperties_HeatPusher">
+        <heatPerSecond>-12</heatPerSecond>
+        <heatPushMinTemperature>0</heatPushMinTemperature>
+      </li>
+    </comps>
+    <building>
+      <isEdifice>false</isEdifice>
+      <neverBuildable>true</neverBuildable>
+      <deconstructible>false</deconstructible>
+      <claimable>false</claimable>
+      <repairable>false</repairable>
+      <expandHomeArea>false</expandHomeArea>
+      <artificialForMeditationPurposes>false</artificialForMeditationPurposes>
+      <ai_chillDestination>false</ai_chillDestination>
+    </building>
+  </ThingDef>
+
+</Defs>

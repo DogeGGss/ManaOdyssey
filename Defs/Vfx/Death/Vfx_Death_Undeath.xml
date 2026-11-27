@@ -1,0 +1,882 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Death, Undeath path: the mage's own body past dying. Buff auras, the risen's haze.
+
+  Sizes are for potency 1 at spell level 1. Death's layers: black things are LIT (Shadow_Blob, Death_Pool, Death_Ring,
+  Death_Smoke, Death_Mote), its light is low and cold (COLD #8e9cc0, souls #f4f7ff). No figures (the user).
+
+  First written by AManaOdyssey-Dev/VfxForge/tools/scaffold_death.py, then the source of truth.
+-->
+<Defs>
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+       Numb: a thin aura; the mage no longer feels pain.
+       ══════════════════════════════════════════════════════════════════════ -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Death_Numb</defName>
+    <label>numb</label>
+    <duration>2.6</duration>
+    <loop>0.8~2</loop>
+    <layers>
+      <li>
+        <name>black ground</name>
+        <element>Shadow_Blob</element>
+        <mode>Lit</mode>
+        <plane>Ground</plane>
+        <time>0~2.6</time>
+        <position>(0,-0.35)</position>
+        <scale>0:0.3 outCubic, 0.4:1</scale>
+        <opacity>0:0, 0.24:0.655, 1.82:0.655 inQuad, 2.6:0</opacity>
+      </li>
+      <li>
+        <name>it takes hold</name>
+        <element>Glow_Soft</element>
+        <mode>Add</mode>
+        <plane>Ground</plane>
+        <time>0~0.6</time>
+        <position>(0,-0.3)</position>
+        <scale>0:0.64 outCubic, 0.24:1.6</scale>
+        <opacity>0:0, 0.12:0.3, 0.36:0.24 inQuad, 0.6:0</opacity>
+        <color>#c4d1ec</color>
+      </li>
+      <li>
+        <name>aura</name>
+        <element>Death_Aura</element>
+        <upright>true</upright>
+        <position>(0,-0.15)</position>
+        <scale>0:0.2 overshoot, 0.4:1, 2:1 inQuad, 2.6:0.4</scale>
+        <opacity>0:0, 0.12:0.35, 2:0.35 outQuad, 2.6:0</opacity>
+        <glow>0:0.6, 0.5:0.3, 2:0.3, 2.6:0</glow>
+        <frame>loop(12)</frame>
+      </li>
+      <li>
+        <name>ash</name>
+        <element>Death_Mote</element>
+        <mode>Lit</mode>
+        <upright>true</upright>
+        <position>(0,-0.2)</position>
+        <emitter>
+          <burst>3</burst>
+          <rate>6</rate>
+          <emitTime>0.05~2.05</emitTime>
+          <shape>circle(0.35)</shape>
+          <angle>-50~50</angle>
+          <speed>0.2~0.8</speed>
+          <drag>1</drag>
+          <accel>(0,0.5)</accel>
+          <life>0.9~1.6</life>
+          <size>0.12~0.26</size>
+          <rotation>0~360</rotation>
+          <spin>-120~120</spin>
+          <opacityOverLife>0:0, 0.15:1, 0.7:0.8, 1:0</opacityOverLife>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>souls</name>
+        <element>Death_Wisp</element>
+        <upright>true</upright>
+        <position>(0,-0.3)</position>
+        <emitter>
+          <burst>1</burst>
+          <rate>2</rate>
+          <emitTime>0.3~2</emitTime>
+          <shape>ring(0.48)</shape>
+          <angle>-12~12</angle>
+          <speed>0.3~0.8</speed>
+          <accel>(0,1.2)</accel>
+          <life>0.6~1.1</life>
+          <size>0.22~0.4</size>
+          <sizeOverLife>0:0.5, 0.25:1, 1:0.3</sizeOverLife>
+          <opacityOverLife>0:0, 0.2:1, 0.75:0.8, 1:0</opacityOverLife>
+          <frame>loop(14)</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>ambient</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <scale>0:0.4 outExpo, 0.5:1.4, 2.0:1.4 outQuad, 2.6:1.6</scale>
+        <opacity>0:0, 0.1:0.302 outQuad, 2.0:0.155, 2.6:0</opacity>
+        <color>#8e9cc0</color>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+       Bone Armor: a heavier aura, and a pale ring round their feet when it is put on.
+       ══════════════════════════════════════════════════════════════════════ -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Death_BoneArmor</defName>
+    <label>bone armor</label>
+    <duration>2.6</duration>
+    <loop>0.8~2</loop>
+    <layers>
+      <li>
+        <name>black ground</name>
+        <element>Shadow_Blob</element>
+        <mode>Lit</mode>
+        <plane>Ground</plane>
+        <time>0~2.6</time>
+        <position>(0,-0.35)</position>
+        <scale>0:0.3 outCubic, 0.4:1</scale>
+        <opacity>0:0, 0.24:0.745, 1.82:0.745 inQuad, 2.6:0</opacity>
+      </li>
+      <li>
+        <name>it takes hold</name>
+        <element>Glow_Soft</element>
+        <mode>Add</mode>
+        <plane>Ground</plane>
+        <time>0~0.6</time>
+        <position>(0,-0.3)</position>
+        <scale>0:0.64 outCubic, 0.24:1.6</scale>
+        <opacity>0:0, 0.12:0.3, 0.36:0.24 inQuad, 0.6:0</opacity>
+        <color>#c4d1ec</color>
+      </li>
+      <li>
+        <name>aura</name>
+        <element>Death_Aura</element>
+        <upright>true</upright>
+        <position>(0,-0.15)</position>
+        <scale>0:0.2 overshoot, 0.4:1, 2:1 inQuad, 2.6:0.4</scale>
+        <opacity>0:0, 0.12:0.65, 2:0.65 outQuad, 2.6:0</opacity>
+        <glow>0:0.6, 0.5:0.3, 2:0.3, 2.6:0</glow>
+        <frame>loop(12)</frame>
+      </li>
+      <li>
+        <name>ash</name>
+        <element>Death_Mote</element>
+        <mode>Lit</mode>
+        <upright>true</upright>
+        <position>(0,-0.2)</position>
+        <emitter>
+          <burst>3</burst>
+          <rate>8</rate>
+          <emitTime>0.05~2.05</emitTime>
+          <shape>circle(0.35)</shape>
+          <angle>-50~50</angle>
+          <speed>0.2~0.8</speed>
+          <drag>1</drag>
+          <accel>(0,0.5)</accel>
+          <life>0.9~1.6</life>
+          <size>0.12~0.26</size>
+          <rotation>0~360</rotation>
+          <spin>-120~120</spin>
+          <opacityOverLife>0:0, 0.15:1, 0.7:0.8, 1:0</opacityOverLife>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>souls</name>
+        <element>Death_Wisp</element>
+        <upright>true</upright>
+        <position>(0,-0.3)</position>
+        <emitter>
+          <burst>1</burst>
+          <rate>2</rate>
+          <emitTime>0.3~2</emitTime>
+          <shape>ring(0.48)</shape>
+          <angle>-12~12</angle>
+          <speed>0.3~0.8</speed>
+          <accel>(0,1.2)</accel>
+          <life>0.6~1.1</life>
+          <size>0.22~0.4</size>
+          <sizeOverLife>0:0.5, 0.25:1, 1:0.3</sizeOverLife>
+          <opacityOverLife>0:0, 0.2:1, 0.75:0.8, 1:0</opacityOverLife>
+          <frame>loop(14)</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>the ring it sets</name>
+        <element>Ring_Shock</element>
+        <mode>Add</mode>
+        <plane>Ground</plane>
+        <time>0~0.5</time>
+        <position>(0,-0.35)</position>
+        <scale>0.6</scale>
+        <opacity>0.6</opacity>
+        <color>#c4d1ec</color>
+      </li>
+      <li>
+        <name>ambient</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <scale>0:0.4 outExpo, 0.5:1.4, 2.0:1.4 outQuad, 2.6:1.6</scale>
+        <opacity>0:0, 0.1:0.348 outQuad, 2.0:0.185, 2.6:0</opacity>
+        <color>#8e9cc0</color>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+       Death's Door: an aura, and the sentence's ring under them: death waits at
+       the door, and does not come in once.
+       ══════════════════════════════════════════════════════════════════════ -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Death_DeathsDoor</defName>
+    <label>death's door</label>
+    <duration>2.6</duration>
+    <loop>0.8~2</loop>
+    <layers>
+      <li>
+        <name>black ground</name>
+        <element>Shadow_Blob</element>
+        <mode>Lit</mode>
+        <plane>Ground</plane>
+        <time>0~2.6</time>
+        <position>(0,-0.35)</position>
+        <scale>0:0.3 outCubic, 0.4:1</scale>
+        <opacity>0:0, 0.24:0.7, 1.82:0.7 inQuad, 2.6:0</opacity>
+      </li>
+      <li>
+        <name>it takes hold</name>
+        <element>Glow_Soft</element>
+        <mode>Add</mode>
+        <plane>Ground</plane>
+        <time>0~0.6</time>
+        <position>(0,-0.3)</position>
+        <scale>0:0.64 outCubic, 0.24:1.6</scale>
+        <opacity>0:0, 0.12:0.3, 0.36:0.24 inQuad, 0.6:0</opacity>
+        <color>#c4d1ec</color>
+      </li>
+      <li>
+        <name>aura</name>
+        <element>Death_Aura</element>
+        <upright>true</upright>
+        <position>(0,-0.15)</position>
+        <scale>0:0.2 overshoot, 0.4:1, 2:1 inQuad, 2.6:0.4</scale>
+        <opacity>0:0, 0.12:0.5, 2:0.5 outQuad, 2.6:0</opacity>
+        <glow>0:0.6, 0.5:0.3, 2:0.3, 2.6:0</glow>
+        <frame>loop(12)</frame>
+      </li>
+      <li>
+        <name>ash</name>
+        <element>Death_Mote</element>
+        <mode>Lit</mode>
+        <upright>true</upright>
+        <position>(0,-0.2)</position>
+        <emitter>
+          <burst>3</burst>
+          <rate>7</rate>
+          <emitTime>0.05~2.05</emitTime>
+          <shape>circle(0.35)</shape>
+          <angle>-50~50</angle>
+          <speed>0.2~0.8</speed>
+          <drag>1</drag>
+          <accel>(0,0.5)</accel>
+          <life>0.9~1.6</life>
+          <size>0.12~0.26</size>
+          <rotation>0~360</rotation>
+          <spin>-120~120</spin>
+          <opacityOverLife>0:0, 0.15:1, 0.7:0.8, 1:0</opacityOverLife>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>souls</name>
+        <element>Death_Wisp</element>
+        <upright>true</upright>
+        <position>(0,-0.3)</position>
+        <emitter>
+          <burst>1</burst>
+          <rate>2</rate>
+          <emitTime>0.3~2</emitTime>
+          <shape>ring(0.48)</shape>
+          <angle>-12~12</angle>
+          <speed>0.3~0.8</speed>
+          <accel>(0,1.2)</accel>
+          <life>0.6~1.1</life>
+          <size>0.22~0.4</size>
+          <sizeOverLife>0:0.5, 0.25:1, 1:0.3</sizeOverLife>
+          <opacityOverLife>0:0, 0.2:1, 0.75:0.8, 1:0</opacityOverLife>
+          <frame>loop(14)</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>the door</name>
+        <element>Death_Brand</element>
+        <plane>Ground</plane>
+        <position>(0,-0.35)</position>
+        <scale>0.75</scale>
+        <opacity>0:0, 0.3:0.7, 2:0.7, 2.6:0</opacity>
+        <frame>loop(8)</frame>
+      </li>
+      <li>
+        <name>ambient</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <scale>0:0.4 outExpo, 0.5:1.4, 2.0:1.4 outQuad, 2.6:1.6</scale>
+        <opacity>0:0, 0.1:0.325 outQuad, 2.0:0.17, 2.6:0</opacity>
+        <color>#8e9cc0</color>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+       Lich Form: the strongest aura, the ground black under them, smoke going up off
+       them. Never the lich itself.
+       ══════════════════════════════════════════════════════════════════════ -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Death_LichForm</defName>
+    <label>lich form</label>
+    <duration>2.6</duration>
+    <loop>0.8~2</loop>
+    <layers>
+      <li>
+        <name>black ground</name>
+        <element>Shadow_Blob</element>
+        <mode>Lit</mode>
+        <plane>Ground</plane>
+        <time>0~2.6</time>
+        <position>(0,-0.35)</position>
+        <scale>0:0.345 outCubic, 0.4:1.15</scale>
+        <opacity>0:0, 0.24:0.85, 1.82:0.85 inQuad, 2.6:0</opacity>
+      </li>
+      <li>
+        <name>it takes hold</name>
+        <element>Glow_Soft</element>
+        <mode>Add</mode>
+        <plane>Ground</plane>
+        <time>0~0.6</time>
+        <position>(0,-0.3)</position>
+        <scale>0:0.736 outCubic, 0.24:1.84</scale>
+        <opacity>0:0, 0.12:0.3, 0.36:0.24 inQuad, 0.6:0</opacity>
+        <color>#c4d1ec</color>
+      </li>
+      <li>
+        <name>aura</name>
+        <element>Death_Aura</element>
+        <upright>true</upright>
+        <position>(0,-0.15)</position>
+        <scale>0:0.23 overshoot, 0.4:1.15, 2:1.15 inQuad, 2.6:0.46</scale>
+        <opacity>0:0, 0.12:1, 2:1 outQuad, 2.6:0</opacity>
+        <glow>0:0.6, 0.5:0.3, 2:0.3, 2.6:0</glow>
+        <frame>loop(12)</frame>
+      </li>
+      <li>
+        <name>ash</name>
+        <element>Death_Mote</element>
+        <mode>Lit</mode>
+        <upright>true</upright>
+        <position>(0,-0.2)</position>
+        <emitter>
+          <burst>3</burst>
+          <rate>10</rate>
+          <emitTime>0.05~2.05</emitTime>
+          <shape>circle(0.402)</shape>
+          <angle>-50~50</angle>
+          <speed>0.2~0.8</speed>
+          <drag>1</drag>
+          <accel>(0,0.5)</accel>
+          <life>0.9~1.6</life>
+          <size>0.12~0.26</size>
+          <rotation>0~360</rotation>
+          <spin>-120~120</spin>
+          <opacityOverLife>0:0, 0.15:1, 0.7:0.8, 1:0</opacityOverLife>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>souls</name>
+        <element>Death_Wisp</element>
+        <upright>true</upright>
+        <position>(0,-0.3)</position>
+        <emitter>
+          <burst>1</burst>
+          <rate>3</rate>
+          <emitTime>0.3~2</emitTime>
+          <shape>ring(0.552)</shape>
+          <angle>-12~12</angle>
+          <speed>0.3~0.8</speed>
+          <accel>(0,1.2)</accel>
+          <life>0.6~1.1</life>
+          <size>0.22~0.4</size>
+          <sizeOverLife>0:0.5, 0.25:1, 1:0.3</sizeOverLife>
+          <opacityOverLife>0:0, 0.2:1, 0.75:0.8, 1:0</opacityOverLife>
+          <frame>loop(14)</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>dead ground under them</name>
+        <element>Shadow_Blob</element>
+        <mode>Lit</mode>
+        <plane>Ground</plane>
+        <time>0~2.6</time>
+        <position>(0,-0.35)</position>
+        <scale>0:0.6 outCubic, 0.4:2</scale>
+        <opacity>0:0, 0.24:0.6, 1.82:0.6 inQuad, 2.6:0</opacity>
+      </li>
+      <li>
+        <name>ambient</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <scale>0:0.4 outExpo, 0.5:1.4, 2.0:1.4 outQuad, 2.6:1.6</scale>
+        <opacity>0:0, 0.1:0.4 outQuad, 2.0:0.22, 2.6:0</opacity>
+        <color>#8e9cc0</color>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+       Phylactery: a thin aura and one soul kept apart, a light over their head.
+       ══════════════════════════════════════════════════════════════════════ -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Death_Phylactery</defName>
+    <label>phylactery</label>
+    <duration>2.6</duration>
+    <loop>0.8~2</loop>
+    <layers>
+      <li>
+        <name>black ground</name>
+        <element>Shadow_Blob</element>
+        <mode>Lit</mode>
+        <plane>Ground</plane>
+        <time>0~2.6</time>
+        <position>(0,-0.35)</position>
+        <scale>0:0.3 outCubic, 0.4:1</scale>
+        <opacity>0:0, 0.24:0.67, 1.82:0.67 inQuad, 2.6:0</opacity>
+      </li>
+      <li>
+        <name>it takes hold</name>
+        <element>Glow_Soft</element>
+        <mode>Add</mode>
+        <plane>Ground</plane>
+        <time>0~0.6</time>
+        <position>(0,-0.3)</position>
+        <scale>0:0.64 outCubic, 0.24:1.6</scale>
+        <opacity>0:0, 0.12:0.3, 0.36:0.24 inQuad, 0.6:0</opacity>
+        <color>#c4d1ec</color>
+      </li>
+      <li>
+        <name>aura</name>
+        <element>Death_Aura</element>
+        <upright>true</upright>
+        <position>(0,-0.15)</position>
+        <scale>0:0.2 overshoot, 0.4:1, 2:1 inQuad, 2.6:0.4</scale>
+        <opacity>0:0, 0.12:0.4, 2:0.4 outQuad, 2.6:0</opacity>
+        <glow>0:0.6, 0.5:0.3, 2:0.3, 2.6:0</glow>
+        <frame>loop(12)</frame>
+      </li>
+      <li>
+        <name>ash</name>
+        <element>Death_Mote</element>
+        <mode>Lit</mode>
+        <upright>true</upright>
+        <position>(0,-0.2)</position>
+        <emitter>
+          <burst>3</burst>
+          <rate>6</rate>
+          <emitTime>0.05~2.05</emitTime>
+          <shape>circle(0.35)</shape>
+          <angle>-50~50</angle>
+          <speed>0.2~0.8</speed>
+          <drag>1</drag>
+          <accel>(0,0.5)</accel>
+          <life>0.9~1.6</life>
+          <size>0.12~0.26</size>
+          <rotation>0~360</rotation>
+          <spin>-120~120</spin>
+          <opacityOverLife>0:0, 0.15:1, 0.7:0.8, 1:0</opacityOverLife>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>souls</name>
+        <element>Death_Wisp</element>
+        <upright>true</upright>
+        <position>(0,-0.3)</position>
+        <emitter>
+          <burst>1</burst>
+          <rate>2</rate>
+          <emitTime>0.3~2</emitTime>
+          <shape>ring(0.48)</shape>
+          <angle>-12~12</angle>
+          <speed>0.3~0.8</speed>
+          <accel>(0,1.2)</accel>
+          <life>0.6~1.1</life>
+          <size>0.22~0.4</size>
+          <sizeOverLife>0:0.5, 0.25:1, 1:0.3</sizeOverLife>
+          <opacityOverLife>0:0, 0.2:1, 0.75:0.8, 1:0</opacityOverLife>
+          <frame>loop(14)</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>the kept soul</name>
+        <element>Death_Wisp</element>
+        <upright>true</upright>
+        <position>(0,0.95)</position>
+        <scale>0.55</scale>
+        <opacity>0:0, 0.3:0.85, 2:0.85, 2.6:0</opacity>
+        <frame>loop(12)</frame>
+      </li>
+      <li>
+        <name>its light</name>
+        <element>Glow_Soft</element>
+        <mode>Add</mode>
+        <time>0~2.6</time>
+        <position>(0,1)</position>
+        <scale>0:0.32 outCubic, 0.3:0.8</scale>
+        <opacity>0:0, 0.12:0.35, 1.56:0.28 inQuad, 2.6:0</opacity>
+        <color>#c4d1ec</color>
+      </li>
+      <li>
+        <name>ambient</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <scale>0:0.4 outExpo, 0.5:1.4, 2.0:1.4 outQuad, 2.6:1.6</scale>
+        <opacity>0:0, 0.1:0.31 outQuad, 2.0:0.16, 2.6:0</opacity>
+        <color>#8e9cc0</color>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+       On a body the mage has raised: a thin black haze, a soul now and then.
+       ══════════════════════════════════════════════════════════════════════ -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Death_Risen</defName>
+    <label>risen</label>
+    <duration>2.6</duration>
+    <loop>0.8~2</loop>
+    <layers>
+      <li>
+        <name>black ground</name>
+        <element>Shadow_Blob</element>
+        <mode>Lit</mode>
+        <plane>Ground</plane>
+        <time>0~2.6</time>
+        <position>(0,-0.35)</position>
+        <scale>0:0.27 outCubic, 0.4:0.9</scale>
+        <opacity>0:0, 0.24:0.64, 1.82:0.64 inQuad, 2.6:0</opacity>
+      </li>
+      <li>
+        <name>it takes hold</name>
+        <element>Glow_Soft</element>
+        <mode>Add</mode>
+        <plane>Ground</plane>
+        <time>0~0.6</time>
+        <position>(0,-0.3)</position>
+        <scale>0:0.576 outCubic, 0.24:1.44</scale>
+        <opacity>0:0, 0.12:0.3, 0.36:0.24 inQuad, 0.6:0</opacity>
+        <color>#c4d1ec</color>
+      </li>
+      <li>
+        <name>aura</name>
+        <element>Death_Aura</element>
+        <upright>true</upright>
+        <position>(0,-0.15)</position>
+        <scale>0:0.18 overshoot, 0.4:0.9, 2:0.9 inQuad, 2.6:0.36</scale>
+        <opacity>0:0, 0.12:0.3, 2:0.3 outQuad, 2.6:0</opacity>
+        <glow>0:0.6, 0.5:0.3, 2:0.3, 2.6:0</glow>
+        <frame>loop(12)</frame>
+      </li>
+      <li>
+        <name>ash</name>
+        <element>Death_Mote</element>
+        <mode>Lit</mode>
+        <upright>true</upright>
+        <position>(0,-0.2)</position>
+        <emitter>
+          <burst>3</burst>
+          <rate>6</rate>
+          <emitTime>0.05~2.05</emitTime>
+          <shape>circle(0.315)</shape>
+          <angle>-50~50</angle>
+          <speed>0.2~0.8</speed>
+          <drag>1</drag>
+          <accel>(0,0.5)</accel>
+          <life>0.9~1.6</life>
+          <size>0.12~0.26</size>
+          <rotation>0~360</rotation>
+          <spin>-120~120</spin>
+          <opacityOverLife>0:0, 0.15:1, 0.7:0.8, 1:0</opacityOverLife>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>souls</name>
+        <element>Death_Wisp</element>
+        <upright>true</upright>
+        <position>(0,-0.3)</position>
+        <emitter>
+          <burst>1</burst>
+          <rate>2</rate>
+          <emitTime>0.3~2</emitTime>
+          <shape>ring(0.432)</shape>
+          <angle>-12~12</angle>
+          <speed>0.3~0.8</speed>
+          <accel>(0,1.2)</accel>
+          <life>0.6~1.1</life>
+          <size>0.22~0.4</size>
+          <sizeOverLife>0:0.5, 0.25:1, 1:0.3</sizeOverLife>
+          <opacityOverLife>0:0, 0.2:1, 0.75:0.8, 1:0</opacityOverLife>
+          <frame>loop(14)</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>ambient</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <scale>0:0.4 outExpo, 0.5:1.4, 2.0:1.4 outQuad, 2.6:1.6</scale>
+        <opacity>0:0, 0.1:0.295 outQuad, 2.0:0.15, 2.6:0</opacity>
+        <color>#8e9cc0</color>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+       BoneArmor spent.
+       ══════════════════════════════════════════════════════════════════════ -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Death_BoneArmor_Break</defName>
+    <label>it breaks</label>
+    <duration>1</duration>
+    <layers>
+      <li>
+        <name>soul flare</name>
+        <element>Death_Flare</element>
+        <time>0~0.25</time>
+        <scale>0:0.45 outExpo, 0.25:0.9</scale>
+      </li>
+      <li>
+        <name>burst</name>
+        <element>Death_Burst</element>
+        <time>0~0.6</time>
+        <scale>0.5</scale>
+        <rotation>0</rotation>
+      </li>
+      <li>
+        <name>ash</name>
+        <element>Death_Mote</element>
+        <mode>Lit</mode>
+        <upright>true</upright>
+        <emitter>
+          <burst>10</burst>
+          <emitTime>0~0.05</emitTime>
+          <shape>circle(0.35)</shape>
+          <angle>-50~50</angle>
+          <speed>0.2~0.8</speed>
+          <drag>1</drag>
+          <accel>(0,0.5)</accel>
+          <life>0.9~1.6</life>
+          <size>0.12~0.26</size>
+          <rotation>0~360</rotation>
+          <spin>-120~120</spin>
+          <opacityOverLife>0:0, 0.15:1, 0.7:0.8, 1:0</opacityOverLife>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>souls</name>
+        <element>Death_Wisp</element>
+        <upright>true</upright>
+        <emitter>
+          <burst>3</burst>
+          <emitTime>0~0.05</emitTime>
+          <shape>circle(0.25)</shape>
+          <angle>-12~12</angle>
+          <speed>0.3~0.8</speed>
+          <accel>(0,2)</accel>
+          <life>0.6~1.1</life>
+          <size>0.26~0.4</size>
+          <sizeOverLife>0:0.5, 0.25:1, 1:0.3</sizeOverLife>
+          <opacityOverLife>0:0, 0.2:1, 0.75:0.8, 1:0</opacityOverLife>
+          <frame>loop(14)</frame>
+        </emitter>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+       DeathsDoor spent.
+       ══════════════════════════════════════════════════════════════════════ -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Death_DeathsDoor_Break</defName>
+    <label>it breaks</label>
+    <duration>1</duration>
+    <layers>
+      <li>
+        <name>soul flare</name>
+        <element>Death_Flare</element>
+        <time>0~0.25</time>
+        <scale>0:0.45 outExpo, 0.25:0.9</scale>
+      </li>
+      <li>
+        <name>burst</name>
+        <element>Death_Burst</element>
+        <time>0~0.6</time>
+        <scale>0.5</scale>
+        <rotation>0</rotation>
+      </li>
+      <li>
+        <name>ash</name>
+        <element>Death_Mote</element>
+        <mode>Lit</mode>
+        <upright>true</upright>
+        <emitter>
+          <burst>10</burst>
+          <emitTime>0~0.05</emitTime>
+          <shape>circle(0.35)</shape>
+          <angle>-50~50</angle>
+          <speed>0.2~0.8</speed>
+          <drag>1</drag>
+          <accel>(0,0.5)</accel>
+          <life>0.9~1.6</life>
+          <size>0.12~0.26</size>
+          <rotation>0~360</rotation>
+          <spin>-120~120</spin>
+          <opacityOverLife>0:0, 0.15:1, 0.7:0.8, 1:0</opacityOverLife>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>souls</name>
+        <element>Death_Wisp</element>
+        <upright>true</upright>
+        <emitter>
+          <burst>3</burst>
+          <emitTime>0~0.05</emitTime>
+          <shape>circle(0.25)</shape>
+          <angle>-12~12</angle>
+          <speed>0.3~0.8</speed>
+          <accel>(0,2)</accel>
+          <life>0.6~1.1</life>
+          <size>0.26~0.4</size>
+          <sizeOverLife>0:0.5, 0.25:1, 1:0.3</sizeOverLife>
+          <opacityOverLife>0:0, 0.2:1, 0.75:0.8, 1:0</opacityOverLife>
+          <frame>loop(14)</frame>
+        </emitter>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+       Phylactery: the death and the return. The body sinks into black water; the kept soul brings them back at
+       2.4 s (the Rebirth comp's riseAt).
+       ══════════════════════════════════════════════════════════════════════ -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Death_PhylacteryRise</defName>
+    <label>the kept soul returns</label>
+    <duration>3.2</duration>
+    <layers>
+      <li>
+        <name>the light going out</name>
+        <element>Shadow_Blob</element>
+        <mode>Lit</mode>
+        <scale>0:0.6 outCubic, 0.6:4, 2.8:4, 3.2:3</scale>
+        <opacity>0:0, 0.4:0.4, 2.8:0.4, 3.2:0</opacity>
+      </li>
+      <li>
+        <name>black ground</name>
+        <element>Shadow_Blob</element>
+        <mode>Lit</mode>
+        <plane>Ground</plane>
+        <time>0~3.2</time>
+        <scale>0:0.6 outCubic, 0.4:2</scale>
+        <opacity>0:0, 0.24:0.85, 2.24:0.85 inQuad, 3.2:0</opacity>
+      </li>
+      <li>
+        <name>black pool</name>
+        <element>Death_Pool</element>
+        <mode>Lit</mode>
+        <plane>Ground</plane>
+        <time>0~3.2</time>
+        <scale>0.9</scale>
+        <rotation>0</rotation>
+        <frame>0:0 outCubic, 0.6:0.3334, 1.5:0.6666, 1.501:0.3334, 2.4:0.6666, 3.2:0.999</frame>
+      </li>
+      <li>
+        <name>black smoke</name>
+        <element>Death_Smoke</element>
+        <mode>Lit</mode>
+        <upright>true</upright>
+        <emitter>
+          <burst>8</burst>
+          <rate>6</rate>
+          <emitTime>0.1~2.1</emitTime>
+          <shape>circle(0.6)</shape>
+          <angle>-30~30</angle>
+          <speed>0.1~0.5</speed>
+          <accel>(0,0.35)</accel>
+          <life>1.1~1.9</life>
+          <size>0.6~1.1</size>
+          <rotation>0~360</rotation>
+          <opacityOverLife>0:0, 0.12:0.9, 0.7:0.7, 1:0</opacityOverLife>
+          <frame>fit</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>souls</name>
+        <element>Death_Wisp</element>
+        <upright>true</upright>
+        <emitter>
+          <burst>12</burst>
+          <rate>8</rate>
+          <emitTime>0.6~2.2</emitTime>
+          <shape>ring(1.2)</shape>
+          <radial>true</radial>
+          <speed>-1.92~-1.32</speed>
+          <life>0.55~0.75</life>
+          <size>0.32~0.6</size>
+          <sizeOverLife>0:0.6, 0.3:1, 1:0.4</sizeOverLife>
+          <opacityOverLife>0:0, 0.2:1, 0.85:0.9, 1:0</opacityOverLife>
+          <frame>loop(14)</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>flash</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>2.4~2.56</time>
+        <scale>2.4:0.75 outExpo, 2.496:3</scale>
+        <opacity>2.4:1 outQuad, 2.56:0</opacity>
+        <color>#f4f7ff</color>
+      </li>
+      <li>
+        <name>soul flare</name>
+        <element>Death_Flare</element>
+        <time>2.4~2.8</time>
+        <scale>2.4:0.7 outExpo, 2.8:1.4</scale>
+      </li>
+      <li>
+        <name>black ring</name>
+        <element>Death_Ring</element>
+        <mode>Lit</mode>
+        <plane>Ground</plane>
+        <time>2.4~3.2</time>
+        <scale>2.4:0.495 outCubic, 3.2:1.1</scale>
+        <rotation>0</rotation>
+      </li>
+      <li>
+        <name>ash</name>
+        <element>Death_Mote</element>
+        <mode>Lit</mode>
+        <upright>true</upright>
+        <emitter>
+          <burst>12</burst>
+          <emitTime>2.4~2.45</emitTime>
+          <shape>circle(0.5)</shape>
+          <angle>-50~50</angle>
+          <speed>0.2~0.8</speed>
+          <drag>1</drag>
+          <accel>(0,0.5)</accel>
+          <life>0.9~1.6</life>
+          <size>0.12~0.26</size>
+          <rotation>0~360</rotation>
+          <spin>-120~120</spin>
+          <opacityOverLife>0:0, 0.15:1, 0.7:0.8, 1:0</opacityOverLife>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>ambient</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <scale>0:0.5 outExpo, 2.4:2.6, 3.2:2.8</scale>
+        <opacity>0:0, 2.4:0.4 outQuad, 3.2:0</opacity>
+        <color>#8e9cc0</color>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+</Defs>

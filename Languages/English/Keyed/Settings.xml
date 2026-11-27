@@ -1,0 +1,288 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <!-- The mod settings window (Source/AManaOdyssey/Settings/). A setting's label is MO_Set_<Field>, its description
+       MO_Set_<Field>_Desc; a tab MO_SetTab_<Tab> (+ _Intro), a section MO_SetSection_<Tab>_<Id> (+ _Note). -->
+
+  <!-- The window itself -->
+  <MO_SetUI_SearchHint>Search settings</MO_SetUI_SearchHint>
+  <MO_SetUI_ResetAll>Reset all</MO_SetUI_ResetAll>
+  <MO_SetUI_ResetAll_Confirm>Reset every setting of Mana Odyssey to its default?</MO_SetUI_ResetAll_Confirm>
+  <MO_SetUI_ResetTab>Reset this tab</MO_SetUI_ResetTab>
+  <MO_SetUI_ResetOne>Reset to default</MO_SetUI_ResetOne>
+  <MO_SetUI_ShowDescriptions>Show descriptions</MO_SetUI_ShowDescriptions>
+  <MO_SetUI_NoMatches>No setting matches "{QUERY}".</MO_SetUI_NoMatches>
+  <MO_SetUI_On>On</MO_SetUI_On>
+  <MO_SetUI_Off>Off</MO_SetUI_Off>
+  <MO_SetUI_Preset_Confirm>Apply the preset "{PRESET}"? Every setting goes back to its default, then:\n\n{CHANGES}</MO_SetUI_Preset_Confirm>
+  <MO_SetUI_Tip_Default>Default: {VALUE}</MO_SetUI_Tip_Default>
+  <MO_SetUI_Tip_Range>Range: {MIN} to {MAX}</MO_SetUI_Tip_Range>
+  <MO_SetUI_Unit_Days>{VALUE} days</MO_SetUI_Unit_Days>
+  <MO_SetUI_Unit_Hours>{VALUE} h</MO_SetUI_Unit_Hours>
+  <MO_SetUI_Unit_Seconds>{VALUE} s</MO_SetUI_Unit_Seconds>
+  <MO_SetUI_Unit_Stars>{VALUE} stars</MO_SetUI_Unit_Stars>
+
+  <!-- Tabs -->
+  <MO_SetTab_General>General</MO_SetTab_General>
+  <MO_SetTab_General_Intro>Every value starts at the mod's own balance. A change applies to what happens next: nothing your save already holds is taken back.</MO_SetTab_General_Intro>
+  <MO_SetTab_Mages>Mages</MO_SetTab_Mages>
+  <MO_SetTab_Mages_Intro>Who is born a mage, with which affinity, and how far their core has already come. These apply to people generated from now on.</MO_SetTab_Mages_Intro>
+  <MO_SetTab_Progression>Progression</MO_SetTab_Progression>
+  <MO_SetTab_Progression_Intro>How fast a mage grows: refining the core, earning spell points, and what spells cost to learn.</MO_SetTab_Progression_Intro>
+  <MO_SetTab_Mana>Mana</MO_SetTab_Mana>
+  <MO_SetTab_Spells>Spells</MO_SetTab_Spells>
+  <MO_SetTab_Spells_Intro>How hard, how far and how fast spells are cast.</MO_SetTab_Spells_Intro>
+  <MO_SetTab_Summons>Summons</MO_SetTab_Summons>
+  <MO_SetTab_Strangers>Other mages</MO_SetTab_Strangers>
+  <MO_SetTab_Strangers_Intro>Mages who are not your colonists: raiders, visitors, traders. Gear applies to people who arrive from now on.</MO_SetTab_Strangers_Intro>
+  <MO_SetTab_Council>Magic Council</MO_SetTab_Council>
+  <MO_SetTab_Economy>Economy</MO_SetTab_Economy>
+  <MO_SetTab_Interface>Interface</MO_SetTab_Interface>
+
+  <!-- Presets -->
+  <MO_SetSection_General_Presets>Presets</MO_SetSection_General_Presets>
+  <MO_SetSection_General_Presets_Note>A preset resets every setting, then changes a few. You can still move any value afterwards.</MO_SetSection_General_Presets_Note>
+  <MO_SetPreset_Default>Default</MO_SetPreset_Default>
+  <MO_SetPreset_Default_Desc>The mod as it was balanced.</MO_SetPreset_Default_Desc>
+  <MO_SetPreset_Quick>Quick progress</MO_SetPreset_Quick>
+  <MO_SetPreset_Quick_Desc>Cores refine three times as fast and spell points come about twice as often.</MO_SetPreset_Quick_Desc>
+  <MO_SetPreset_Slow>Slow progress</MO_SetPreset_Slow>
+  <MO_SetPreset_Slow_Desc>Cores refine half as fast, points are rarer and mana comes back slower.</MO_SetPreset_Slow_Desc>
+  <MO_SetPreset_HighMagic>High magic</MO_SetPreset_HighMagic>
+  <MO_SetPreset_HighMagic_Desc>Most people are mages. Strangers come stronger and better equipped.</MO_SetPreset_HighMagic_Desc>
+  <MO_SetPreset_LowMagic>Low magic</MO_SetPreset_LowMagic>
+  <MO_SetPreset_LowMagic_Desc>One person in ten is a mage, few have an affinity, none has two.</MO_SetPreset_LowMagic_Desc>
+  <MO_SetPreset_Hard>Hard</MO_SetPreset_Hard>
+  <MO_SetPreset_Hard_Desc>Enemy mages hit harder and come stronger, your mana comes back slower, the Council is harsher.</MO_SetPreset_Hard_Desc>
+  <MO_SetPreset_NoCouncil>No Council</MO_SetPreset_NoCouncil>
+  <MO_SetPreset_NoCouncil_Desc>The Magic Council never takes notice of the colony.</MO_SetPreset_NoCouncil_Desc>
+
+  <!-- General -->
+  <MO_SetSection_General_Features>Features</MO_SetSection_General_Features>
+  <MO_Set_CouncilEnabled>Magic Council</MO_Set_CouncilEnabled>
+  <MO_Set_CouncilEnabled_Desc>The Council watches what your mages do: stars, letters, census, fines and squads. Off, no star is gained and nothing is sent. Stars already held stay until you turn it back on.</MO_Set_CouncilEnabled_Desc>
+  <MO_Set_ReactionsEnabled>Elemental reactions</MO_Set_ReactionsEnabled>
+  <MO_Set_ReactionsEnabled_Desc>Spells of two natures that harm the same target set off a reaction (Melt, Vaporize, Overload...). Off, spells leave no mark and nothing reacts.</MO_Set_ReactionsEnabled_Desc>
+  <MO_Set_ClashesEnabled>Spell clashes</MO_Set_ClashesEnabled>
+  <MO_Set_ClashesEnabled_Desc>Spells in flight and held beams of two enemies break each other when they meet.</MO_Set_ClashesEnabled_Desc>
+  <MO_Set_OtherMagesCast>Other mages cast spells</MO_Set_OtherMagesCast>
+  <MO_Set_OtherMagesCast_Desc>Raiders, visitors and creatures who are mages cast by themselves. Off, only your colonists cast.</MO_Set_OtherMagesCast_Desc>
+  <MO_Set_ManaLore>Mana lore (takes a restart)</MO_Set_ManaLore>
+  <MO_Set_ManaLore_Desc>Rewrites the game's psycast words as mana's: psycasts are mana arts, a psylink is a mana link, neural heat is mana strain. English only. Takes effect the next time the game starts.</MO_Set_ManaLore_Desc>
+  <MO_SetSection_General_Fire>Fire</MO_SetSection_General_Fire>
+  <MO_Set_BurningKeepsFighting>Burning pawns keep fighting</MO_Set_BurningKeepsFighting>
+  <MO_Set_BurningKeepsFighting_Desc>A pawn set on fire keeps doing what they were doing instead of running around, and the fire on them goes out by itself. Applies to every fire, not only spells'.</MO_Set_BurningKeepsFighting_Desc>
+  <MO_Set_BurnOutSeconds>Fire on a pawn lasts</MO_Set_BurnOutSeconds>
+  <MO_Set_BurnOutSeconds_Desc>How long a fire stays on a pawn before it goes out, while the setting above is on.</MO_Set_BurnOutSeconds_Desc>
+
+  <!-- Mages -->
+  <MO_SetSection_Mages_Births>Births</MO_SetSection_Mages_Births>
+  <MO_Set_MageShare>People born mages</MO_Set_MageShare>
+  <MO_Set_MageShare_Desc>The share of people born with a mana core they can use.</MO_Set_MageShare_Desc>
+  <MO_Set_AffinityShare>Mages born with an affinity</MO_Set_AffinityShare>
+  <MO_Set_AffinityShare_Desc>The share of mages born to an affinity. The others have raw mana only.</MO_Set_AffinityShare_Desc>
+  <MO_SetSection_Mages_Rarity>Affinity rarity</MO_SetSection_Mages_Rarity>
+  <MO_SetSection_Mages_Rarity_Note>How often each class is rolled against the others. At x0 a class is never rolled.</MO_SetSection_Mages_Rarity_Note>
+  <MO_Set_PrimaryWeight>Primary affinities</MO_Set_PrimaryWeight>
+  <MO_Set_PrimaryWeight_Desc>Fire, Water, Earth, Wind.</MO_Set_PrimaryWeight_Desc>
+  <MO_Set_SecondaryWeight>Secondary affinities</MO_Set_SecondaryWeight>
+  <MO_Set_SecondaryWeight_Desc>Wood, Lightning, Cloud, Explosion, Metal, Ice, Blood.</MO_Set_SecondaryWeight_Desc>
+  <MO_Set_PrimordialWeight>Primordial affinities</MO_Set_PrimordialWeight>
+  <MO_Set_PrimordialWeight_Desc>Light, Dark, Star, Time, Death, Anti-Magic.</MO_Set_PrimordialWeight_Desc>
+  <MO_Set_DivergentWeight>Divergent affinities</MO_Set_DivergentWeight>
+  <MO_Set_DivergentWeight_Desc>The three divergents of each affinity. Shipped, a divergent is a tenth as common as its parent.</MO_Set_DivergentWeight_Desc>
+  <MO_SetSection_Mages_Slots>Affinity slots</MO_SetSection_Mages_Slots>
+  <MO_Set_DualOdds>Dual attuned</MO_Set_DualOdds>
+  <MO_Set_DualOdds_Desc>The odds that a mage can hold two affinities.</MO_Set_DualOdds_Desc>
+  <MO_Set_TriOdds>Tri attuned</MO_Set_TriOdds>
+  <MO_Set_TriOdds_Desc>The odds that a mage can hold three affinities.</MO_Set_TriOdds_Desc>
+  <MO_Set_QuadraOdds>Quadra attuned</MO_Set_QuadraOdds>
+  <MO_Set_QuadraOdds_Desc>The odds that a mage can hold four affinities.</MO_Set_QuadraOdds_Desc>
+  <MO_Set_UnattunedOdds>Unattuned</MO_Set_UnattunedOdds>
+  <MO_Set_UnattunedOdds_Desc>Among mages born with no affinity, the share who can never hold one but can read any grimoire.</MO_Set_UnattunedOdds_Desc>
+  <MO_SetSection_Mages_Cores>Cores at birth</MO_SetSection_Mages_Cores>
+  <MO_Set_CoreClimbOdds>Chance of each further stage</MO_Set_CoreClimbOdds>
+  <MO_Set_CoreClimbOdds_Desc>A new mage's core starts at the first stage, then climbs one stage at a time while this roll succeeds. Higher means stronger mages from birth.</MO_Set_CoreClimbOdds_Desc>
+  <MO_Set_ColonistsCappedByThreat>Colonists' first stage follows the threat</MO_Set_ColonistsCappedByThreat>
+  <MO_Set_ColonistsCappedByThreat_Desc>A colonist's core cannot start further than the colony's current threat allows, so a new colony does not begin with an archmage.</MO_Set_ColonistsCappedByThreat_Desc>
+  <MO_Set_StrangersCappedByThreat>Strangers' first stage follows the threat</MO_Set_StrangersCappedByThreat>
+  <MO_Set_StrangersCappedByThreat_Desc>A raider's or visitor's core cannot start further than the colony's current threat allows, so an early raid cannot bring a mage who wipes the colony out.</MO_Set_StrangersCappedByThreat_Desc>
+  <MO_Set_ThreatCapFactor>Threat counted for the cap</MO_Set_ThreatCapFactor>
+  <MO_Set_ThreatCapFactor_Desc>The colony's threat is multiplied by this before the two caps above are read. Above x1, strong cores show up earlier in a playthrough.</MO_Set_ThreatCapFactor_Desc>
+
+  <!-- Progression -->
+  <MO_SetSection_Progression_Core>Mana core</MO_SetSection_Progression_Core>
+  <MO_Set_RefineSpeed>Refining speed</MO_Set_RefineSpeed>
+  <MO_Set_RefineSpeed_Desc>How fast meditating refines a core. At x1, four hours a day reach the last stage in about five years.</MO_Set_RefineSpeed_Desc>
+  <MO_Set_FullHoursADay>Full hours a day</MO_Set_FullHoursADay>
+  <MO_Set_FullHoursADay_Desc>Hours of meditation a day that count in full.</MO_Set_FullHoursADay_Desc>
+  <MO_Set_PastFullShare>Worth of the hours past them</MO_Set_PastFullShare>
+  <MO_Set_PastFullShare_Desc>What each further hour of meditation is worth that day.</MO_Set_PastFullShare_Desc>
+  <MO_Set_RefineSensitivityCap>Sensitivity counted at most</MO_Set_RefineSensitivityCap>
+  <MO_Set_RefineSensitivityCap_Desc>Mana sensitivity speeds refining up to this much.</MO_Set_RefineSensitivityCap_Desc>
+  <MO_SetSection_Progression_Points>Spell points</MO_SetSection_Progression_Points>
+  <MO_Set_StartingPoints>Starting points</MO_Set_StartingPoints>
+  <MO_Set_StartingPoints_Desc>Points a mage has before earning any.</MO_Set_StartingPoints_Desc>
+  <MO_Set_PointsPerStage>Points a core stage</MO_Set_PointsPerStage>
+  <MO_Set_PointsPerStage_Desc>Points gained when the core reaches a new stage.</MO_Set_PointsPerStage_Desc>
+  <MO_Set_PointsPerBand>Points a breakthrough</MO_Set_PointsPerBand>
+  <MO_Set_PointsPerBand_Desc>Points gained when the core reaches a new band (every third stage), in place of a stage's.</MO_Set_PointsPerBand_Desc>
+  <MO_Set_MeditationPointHours>A point from meditating about every</MO_Set_MeditationPointHours>
+  <MO_Set_MeditationPointHours_Desc>Meditating gives a point at random, on average once in this many hours. Off: none.</MO_Set_MeditationPointHours_Desc>
+  <MO_Set_CastsForFirstPoint>Spells cast for the first point</MO_Set_CastsForFirstPoint>
+  <MO_Set_CastsForFirstPoint_Desc>The first point from casting comes after this many spells; each next one takes that many more than the one before (5, 15, 30, 50...). Off: none.</MO_Set_CastsForFirstPoint_Desc>
+  <MO_Set_CastPointsOnlyInFights>Casts count only in a fight</MO_Set_CastPointsOnlyInFights>
+  <MO_Set_CastPointsOnlyInFights_Desc>A spell counts toward points only while something hostile threatens the colony. Off, casting at nothing counts too.</MO_Set_CastPointsOnlyInFights_Desc>
+  <MO_SetSection_Progression_Learning>Learning</MO_SetSection_Progression_Learning>
+  <MO_Set_TiersNeedCore>Tiers need core stages</MO_Set_TiersNeedCore>
+  <MO_Set_TiersNeedCore_Desc>A tier of spells opens only when the core has reached its stage (the table below). Off, points alone are enough.</MO_Set_TiersNeedCore_Desc>
+  <MO_Set_StageForTier>Core stage each tier opens at</MO_Set_StageForTier>
+  <MO_Set_StageForTier_Desc>0 is the first stage, 17 the last. Passives open with the tier of their row.</MO_Set_StageForTier_Desc>
+  <MO_Set_LearnCostByTier>Points to learn a spell</MO_Set_LearnCostByTier>
+  <MO_Set_LearnCostByTier_Desc>What a spell of each tier costs to learn, and each of its levels to raise. A spell made in the Spellforge costs the same.</MO_Set_LearnCostByTier_Desc>
+  <MO_Set_PassiveCostSmall>Points for a small passive</MO_Set_PassiveCostSmall>
+  <MO_Set_PassiveCostSmall_Desc>The small round nodes along a tree's links.</MO_Set_PassiveCostSmall_Desc>
+  <MO_Set_PassiveCostNotable>Points for a notable passive</MO_Set_PassiveCostNotable>
+  <MO_Set_PassiveCostNotable_Desc>The named round nodes where paths meet.</MO_Set_PassiveCostNotable_Desc>
+  <MO_Set_PassiveCostKeystone>Points for a keystone</MO_Set_PassiveCostKeystone>
+  <MO_Set_PassiveCostKeystone_Desc>The three keystones of a tree.</MO_Set_PassiveCostKeystone_Desc>
+  <MO_Set_LevelStep>Gain a spell level</MO_Set_LevelStep>
+  <MO_Set_LevelStep_Desc>What each level of a spell adds to its size and strength. At 20%, a level 5 spell is x1.8.</MO_Set_LevelStep_Desc>
+
+  <!-- Mana -->
+  <MO_SetSection_Mana_Reserve>Reserve</MO_SetSection_Mana_Reserve>
+  <MO_Set_ManaReserveFactor>Mana reserve</MO_Set_ManaReserveFactor>
+  <MO_Set_ManaReserveFactor_Desc>How much mana every mage holds.</MO_Set_ManaReserveFactor_Desc>
+  <MO_Set_ManaRegenFactor>Mana regeneration</MO_Set_ManaRegenFactor>
+  <MO_Set_ManaRegenFactor_Desc>How fast mana comes back by itself.</MO_Set_ManaRegenFactor_Desc>
+  <MO_Set_MeditationRegenFactor>Regeneration while meditating</MO_Set_MeditationRegenFactor>
+  <MO_Set_MeditationRegenFactor_Desc>Meditating gives mana back this many times as fast.</MO_Set_MeditationRegenFactor_Desc>
+  <MO_SetSection_Mana_Costs>Costs</MO_SetSection_Mana_Costs>
+  <MO_Set_ManaCostFactor>Mana cost of spells</MO_Set_ManaCostFactor>
+  <MO_Set_ManaCostFactor_Desc>Every spell's cost, and what a held spell costs a second.</MO_Set_ManaCostFactor_Desc>
+  <MO_Set_ManaByTier>Mana cost by tier</MO_Set_ManaByTier>
+  <MO_Set_ManaByTier_Desc>What a spell of each tier costs before anything else. A few spells name their own cost and keep it.</MO_Set_ManaByTier_Desc>
+  <MO_Set_RawManaFactor>Raw mana spells cost</MO_Set_RawManaFactor>
+  <MO_Set_RawManaFactor_Desc>Raw mana's spells cost this much against an affinity's of the same tier.</MO_Set_RawManaFactor_Desc>
+  <MO_Set_HeldShare>A held spell costs a second</MO_Set_HeldShare>
+  <MO_Set_HeldShare_Desc>The share of its cost a held spell takes each second it is kept up.</MO_Set_HeldShare_Desc>
+  <MO_Set_ShieldManaPerDamage>Mana Shield: mana a point of damage</MO_Set_ShieldManaPerDamage>
+  <MO_Set_ShieldManaPerDamage_Desc>What a Mana Shield pays for each point of damage it takes.</MO_Set_ShieldManaPerDamage_Desc>
+
+  <!-- Spells -->
+  <MO_SetSection_Spells_Strength>Strength</MO_SetSection_Spells_Strength>
+  <MO_Set_PlayerSpellDamage>Spell damage: your mages</MO_Set_PlayerSpellDamage>
+  <MO_Set_PlayerSpellDamage_Desc>The magic damage of your colony's mages, their summons included.</MO_Set_PlayerSpellDamage_Desc>
+  <MO_Set_StrangerSpellDamage>Spell damage: other mages</MO_Set_StrangerSpellDamage>
+  <MO_Set_StrangerSpellDamage_Desc>The magic damage of everyone else: raiders, visitors, the Council, creatures.</MO_Set_StrangerSpellDamage_Desc>
+  <MO_Set_SpellPotency>Spell potency</MO_Set_SpellPotency>
+  <MO_Set_SpellPotency_Desc>The size of spells (areas, reach, pictures) and the strength of heals and wards. Size grows slowly with it: x4 potency is about x1.4 size.</MO_Set_SpellPotency_Desc>
+  <MO_Set_CastRangeFactor>Cast range</MO_Set_CastRangeFactor>
+  <MO_Set_CastRangeFactor_Desc>How far spells are cast.</MO_Set_CastRangeFactor_Desc>
+  <MO_Set_SpellDuration>Spell duration</MO_Set_SpellDuration>
+  <MO_Set_SpellDuration_Desc>How long buffs, curses, zones and held spells last.</MO_Set_SpellDuration_Desc>
+  <MO_SetSection_Spells_Tempo>Tempo</MO_SetSection_Spells_Tempo>
+  <MO_Set_CastSpeedFactor>Casting speed</MO_Set_CastSpeedFactor>
+  <MO_Set_CastSpeedFactor_Desc>At x2 every cast takes half the time.</MO_Set_CastSpeedFactor_Desc>
+  <MO_Set_CooldownFactor>Spell cooldown</MO_Set_CooldownFactor>
+  <MO_Set_CooldownFactor_Desc>At x0.5 every cooldown is half as long. At x0 there is none.</MO_Set_CooldownFactor_Desc>
+  <MO_Set_CastTimeByTier>Cast time by tier (seconds)</MO_Set_CastTimeByTier>
+  <MO_Set_CastTimeByTier_Desc>How long a spell of each tier takes to cast. A spell that names its own cast time keeps it.</MO_Set_CastTimeByTier_Desc>
+  <MO_SetSection_Spells_Clashes>Clashes</MO_SetSection_Spells_Clashes>
+  <MO_Set_ClashEven>Both spells break above</MO_Set_ClashEven>
+  <MO_Set_ClashEven_Desc>Two spells that meet both break when the weaker carries at least this share of the stronger's damage. Under it, only the weaker breaks.</MO_Set_ClashEven_Desc>
+  <MO_SetSection_Spells_Domains>Mana Domains</MO_SetSection_Spells_Domains>
+  <MO_Set_DomainCastFactor>Cast time inside a domain</MO_Set_DomainCastFactor>
+  <MO_Set_DomainCastFactor_Desc>Inside their own Mana Domain a mage's cast times are multiplied by this.</MO_Set_DomainCastFactor_Desc>
+  <MO_Set_DomainCooldownFactor>Cooldown inside a domain</MO_Set_DomainCooldownFactor>
+  <MO_Set_DomainCooldownFactor_Desc>Inside their own Mana Domain a mage's cooldowns are multiplied by this.</MO_Set_DomainCooldownFactor_Desc>
+  <MO_Set_DomainPotency>Potency inside a domain</MO_Set_DomainPotency>
+  <MO_Set_DomainPotency_Desc>Inside their own Mana Domain a mage's spell potency is multiplied by this.</MO_Set_DomainPotency_Desc>
+
+  <!-- Summons -->
+  <MO_SetSection_Summons_Summons>Summons</MO_SetSection_Summons_Summons>
+  <MO_Set_SummonPower>Summon power</MO_Set_SummonPower>
+  <MO_Set_SummonPower_Desc>How long summons and risen dead last, and how many soldiers a Death mage keeps.</MO_Set_SummonPower_Desc>
+  <MO_Set_SummonLimitBonus>Extra summons kept</MO_Set_SummonLimitBonus>
+  <MO_Set_SummonLimitBonus_Desc>Added to how many of each summon a mage may have at once.</MO_Set_SummonLimitBonus_Desc>
+  <MO_SetSection_Summons_Death>Death magic</MO_SetSection_Summons_Death>
+  <MO_Set_SoulCapBase>Souls held</MO_Set_SoulCapBase>
+  <MO_Set_SoulCapBase_Desc>Souls a Death mage can hold at the first core stage.</MO_Set_SoulCapBase_Desc>
+  <MO_Set_SoulCapPerStage>Souls held a core stage</MO_Set_SoulCapPerStage>
+  <MO_Set_SoulCapPerStage_Desc>More souls held for each core stage.</MO_Set_SoulCapPerStage_Desc>
+  <MO_Set_SoldierCapBase>Bound soldiers</MO_Set_SoldierCapBase>
+  <MO_Set_SoldierCapBase_Desc>Soldiers a Death mage can keep at the first core stage. One more comes every three stages.</MO_Set_SoldierCapBase_Desc>
+  <MO_Set_CurseRate>Ankhseram's curse</MO_Set_CurseRate>
+  <MO_Set_CurseRate_Desc>How fast the curse builds as a Death mage casts. At x0 it never builds.</MO_Set_CurseRate_Desc>
+
+  <!-- Other mages -->
+  <MO_SetSection_Strangers_Gear>Gear</MO_SetSection_Strangers_Gear>
+  <MO_Set_StaffShare>Carry a staff</MO_Set_StaffShare>
+  <MO_Set_StaffShare_Desc>The share of other mages who come with a staff of their level.</MO_Set_StaffShare_Desc>
+  <MO_Set_RobeShare>Wear a mage's robe or armour</MO_Set_RobeShare>
+  <MO_Set_RobeShare_Desc>The share of other mages dressed in a magic body piece of their level.</MO_Set_RobeShare_Desc>
+  <MO_Set_HatShare>Wear a mage's hat</MO_Set_HatShare>
+  <MO_Set_HatShare_Desc>The share of other mages who wear a magic headpiece.</MO_Set_HatShare_Desc>
+  <MO_Set_PotionShare>Carry potions</MO_Set_PotionShare>
+  <MO_Set_PotionShare_Desc>The share of other mages who carry one to three potions.</MO_Set_PotionShare_Desc>
+  <MO_Set_GrimoireShare>Carry a grimoire</MO_Set_GrimoireShare>
+  <MO_Set_GrimoireShare_Desc>The share of other mages who carry a grimoire of a spell they know.</MO_Set_GrimoireShare_Desc>
+  <MO_Set_ArtefactOdds>Artefacts on strangers</MO_Set_ArtefactOdds>
+  <MO_Set_ArtefactOdds_Desc>The odds that a stranger carries an artefact, against the mod's own odds. At x0, none does.</MO_Set_ArtefactOdds_Desc>
+  <MO_SetSection_Strangers_Training>Training</MO_SetSection_Strangers_Training>
+  <MO_Set_StrangerSpellsBase>Spells known at most</MO_Set_StrangerSpellsBase>
+  <MO_Set_StrangerSpellsBase_Desc>A mage who is not yours knows at most this many spells, plus one every two core stages. Their other points raise the spells they know.</MO_Set_StrangerSpellsBase_Desc>
+  <MO_SetSection_Strangers_Letters>Letters</MO_SetSection_Strangers_Letters>
+  <MO_Set_LegendaryLetters>Legendary mage letters</MO_Set_LegendaryLetters>
+  <MO_Set_LegendaryLetters_Desc>A letter when a mage who knows a God spell walks onto the map.</MO_Set_LegendaryLetters_Desc>
+
+  <!-- Magic Council -->
+  <MO_SetSection_Council_Stars>Stars</MO_SetSection_Council_Stars>
+  <MO_Set_StarGain>Stars gained</MO_Set_StarGain>
+  <MO_Set_StarGain_Desc>Every star the colony gains is multiplied by this.</MO_Set_StarGain_Desc>
+  <MO_Set_QuietDays>A star fades after</MO_Set_QuietDays>
+  <MO_Set_QuietDays_Desc>Days with nothing new before a star is taken off.</MO_Set_QuietDays_Desc>
+  <MO_Set_CreepPerDay>A strong mage draws a day</MO_Set_CreepPerDay>
+  <MO_Set_CreepPerDay_Desc>A strong mage who is not registered draws attention by living in the colony, up to one star.</MO_Set_CreepPerDay_Desc>
+  <MO_Set_CreepStage>Strong from core stage</MO_Set_CreepStage>
+  <MO_Set_CreepStage_Desc>The core stage from which a mage counts as strong for the Council. 0 is the first stage.</MO_Set_CreepStage_Desc>
+  <MO_SetSection_Council_Events>What it sends</MO_SetSection_Council_Events>
+  <MO_Set_KillsFromStars>The Council kills from</MO_Set_KillsFromStars>
+  <MO_Set_KillsFromStars_Desc>Under this many stars the Council's blows leave your colonists alive. At 7 it never kills.</MO_Set_KillsFromStars_Desc>
+  <MO_Set_CouncilEventInterval>Time between its events</MO_Set_CouncilEventInterval>
+  <MO_Set_CouncilEventInterval_Desc>At x2 the Council comes half as often.</MO_Set_CouncilEventInterval_Desc>
+  <MO_Set_CouncilSquadSize>Squad size</MO_Set_CouncilSquadSize>
+  <MO_Set_CouncilSquadSize_Desc>How many wardens come with each squad.</MO_Set_CouncilSquadSize_Desc>
+  <MO_Set_CouncilFees>Fees</MO_Set_CouncilFees>
+  <MO_Set_CouncilFees_Desc>What the Council asks in silver: registering a mage, a fine, a bribe.</MO_Set_CouncilFees_Desc>
+  <MO_Set_BribeDays>Days between bribes</MO_Set_BribeDays>
+  <MO_Set_BribeDays_Desc>How long the Council waits before it takes another bribe.</MO_Set_BribeDays_Desc>
+
+  <!-- Economy -->
+  <MO_SetSection_Economy_Value>Value</MO_SetSection_Economy_Value>
+  <MO_Set_GrimoireValue>Grimoire value</MO_Set_GrimoireValue>
+  <MO_Set_GrimoireValue_Desc>What grimoires are worth to traders and to the colony's wealth.</MO_Set_GrimoireValue_Desc>
+  <MO_Set_MageValue>A mage's worth</MO_Set_MageValue>
+  <MO_Set_MageValue_Desc>What a mana core, an affinity and great spells add to a person's value. It counts toward the colony's wealth, so toward raids. At x0 a mage is worth what anyone is.</MO_Set_MageValue_Desc>
+  <MO_SetSection_Economy_Potions>Potions</MO_SetSection_Economy_Potions>
+  <MO_Set_PotionStrength>Potion strength</MO_Set_PotionStrength>
+  <MO_Set_PotionStrength_Desc>How much a potion gives back or how strong its buff is.</MO_Set_PotionStrength_Desc>
+
+  <!-- Interface -->
+  <MO_SetSection_Interface_Effects>Effects</MO_SetSection_Interface_Effects>
+  <MO_Set_ImpactFrames>Impact frames</MO_Set_ImpactFrames>
+  <MO_Set_ImpactFrames_Desc>When a powerful spell lands, the map is drawn in black and white for a few frames. Soften it or turn it off if the flash bothers you.</MO_Set_ImpactFrames_Desc>
+  <MO_Set_ImpactFrames_Full>Full</MO_Set_ImpactFrames_Full>
+  <MO_Set_ImpactFrames_Soft>Soft (no inversion)</MO_Set_ImpactFrames_Soft>
+  <MO_Set_ImpactFrames_Off>Off</MO_Set_ImpactFrames_Off>
+  <MO_Set_CameraShake>Camera shake</MO_Set_CameraShake>
+  <MO_Set_CameraShake_Desc>How much spells shake the camera.</MO_Set_CameraShake_Desc>
+  <MO_Set_EffectVolume>Spell sound volume</MO_Set_EffectVolume>
+  <MO_Set_EffectVolume_Desc>The volume of spell sounds, on top of the game's own effects volume.</MO_Set_EffectVolume_Desc>
+  <MO_Set_BackgroundTextures>Load effect textures in the background</MO_Set_BackgroundTextures>
+  <MO_Set_BackgroundTextures_Desc>Spell effect textures are read by other processor cores, so a spell's first cast does not hitch. Turn it off only if effects ever look wrong.</MO_Set_BackgroundTextures_Desc>
+  <MO_SetSection_Interface_Text>Text</MO_SetSection_Interface_Text>
+  <MO_Set_CastingSpeech>Casting speech</MO_Set_CastingSpeech>
+  <MO_Set_CastingSpeech_Desc>Show the spell a mage calls over their head as they cast it.</MO_Set_CastingSpeech_Desc>
+  <MO_Set_DecorativeTitles>Decorative titles</MO_Set_DecorativeTitles>
+  <MO_Set_DecorativeTitles_Desc>Show the mod's window titles in a display typeface. Off, they use the same plain typeface as the rest.</MO_Set_DecorativeTitles_Desc>
+</LanguageData>

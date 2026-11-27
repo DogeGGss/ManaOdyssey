@@ -1,0 +1,168 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+  <!-- The LIGHT affinity tree, AUTHORED (first written by AManaOdyssey-Dev/UI/gen_tree_light.py). A node opens
+       when it is linked to a learned node BELOW it; the two lowest (Mend, Light Ray) are linked to the core.
+       x, y in pixels of the tree (y down, the core at 0, 336). Every number of every passive is a
+       PLACEHOLDER. Design notes: the head of gen_tree_light.py. -->
+
+  <ManaOdyssey.MagicTreeDef>
+    <defName>MO_Tree_Light</defName>
+    <affinity>Light</affinity>
+    <tierHeight>560</tierHeight>
+    <core>0,336</core>
+    <nav>
+      <li>Halo</li>
+      <li>Grace</li>
+      <li>Seraph</li>
+      <li>Radiance</li>
+    </nav>
+    <nodes>
+      <li><id>mend</id><spell>MO_Spell_Light_Mend</spell><pos>-225,-98</pos></li>
+      <li><id>ray</id><spell>MO_Spell_Light_LightRay</spell><pos>225,-98</pos></li>
+      <li><id>dazzle</id><spell>MO_Spell_Light_Dazzle</spell><pos>0,-322</pos></li>
+      <li><id>lantern</id><spell>MO_Spell_Light_Lantern</spell><pos>-630,-420</pos></li>
+      <li><id>blessing</id><spell>MO_Spell_Light_Blessing</spell><pos>-540,-728</pos></li>
+      <li><id>radiantblade</id><spell>MO_Spell_Light_RadiantBlade</spell><pos>-210,-770</pos></li>
+      <li><id>binding</id><spell>MO_Spell_Light_BindingLight</spell><pos>150,-714</pos></li>
+      <li><id>lance</id><spell>MO_Spell_Light_RadiantLance</spell><pos>510,-742</pos></li>
+      <li><id>consecrate</id><spell>MO_Spell_Light_Consecrate</spell><pos>-810,-1302</pos></li>
+      <li><id>wings</id><spell>MO_Spell_Light_WingsOfLight</spell><pos>-330,-1288</pos></li>
+      <li><id>aegis</id><spell>MO_Spell_Light_Aegis</spell><pos>150,-1288</pos></li>
+      <li><id>judgment</id><spell>MO_Spell_Light_Judgment</spell><pos>660,-1316</pos></li>
+      <li><id>resurrection</id><spell>MO_Spell_Light_Resurrection</spell><pos>-900,-1862</pos></li>
+      <li><id>hemera</id><spell>MO_Spell_Light_Hemera</spell><pos>-450,-1848</pos></li>
+      <li><id>sanctuary</id><spell>MO_Spell_Light_Sanctuary</spell><pos>150,-1862</pos></li>
+      <li><id>arrows</id><spell>MO_Spell_Light_ArrowsOfDawn</spell><pos>690,-1848</pos></li>
+      <li><id>lightstep</id><spell>MO_Spell_Light_Lightstep</spell><pos>-540,-2422</pos></li>
+      <li><id>cage</id><spell>MO_Spell_Light_PrismaticCage</spell><pos>120,-2380</pos></li>
+      <li><id>sunburst</id><spell>MO_Spell_Light_Sunburst</spell><pos>780,-2408</pos></li>
+      <li><id>sword</id><spell>MO_Spell_Light_SwordOfHeaven</spell><pos>750,-2968</pos></li>
+      <li><id>seconddawn</id><spell>MO_Spell_Light_SecondDawn</spell><pos>-660,-3472</pos></li>
+      <li><id>advent</id><spell>MO_Spell_Light_Advent</spell><pos>660,-3486</pos></li>
+      <li><id>kindlylight</id><passive>Notable</passive><label>kindly light</label><path>Grace</path><pos>-450,-280</pos><effects><li><stat>Healing</stat><value>10</value></li></effects></li>
+      <li><id>gentlelight</id><passive>Notable</passive><label>gentle light</label><path>Grace</path><pos>-750,-952</pos><effects><li><stat>Healing</stat><value>15</value></li><li><stat>Cost</stat><value>-15</value><path>Grace</path></li></effects></li>
+      <li><id>feathered</id><passive>Notable</passive><label>feathered grace</label><path>Seraph</path><pos>-375,-1022</pos><effects><li><stat>Duration</stat><value>15</value><path>Seraph</path></li><li><stat>Ward</stat><value>10</value></li></effects></li>
+      <li><id>shining</id><passive>Notable</passive><label>shining halo</label><path>Halo</path><pos>330,-1022</pos><effects><li><stat>Stun</stat><value>15</value></li><li><stat>Duration</stat><value>10</value><path>Halo</path></li></effects></li>
+      <li><id>dawnlight</id><passive>Notable</passive><label>dawnlight</label><path>Radiance</path><pos>720,-980</pos><effects><li><stat>Potency</stat><value>10</value><path>Radiance</path></li><li><stat>Range</stat><value>8</value><path>Radiance</path></li></effects></li>
+      <li><id>holyground</id><passive>Notable</passive><label>holy ground</label><path>Grace</path><pos>-645,-1568</pos><effects><li><stat>Healing</stat><value>20</value></li><li><stat>Area</stat><value>10</value><path>Grace</path></li></effects></li>
+      <li><id>aureole</id><passive>Notable</passive><label>aureole</label><path>Halo</path><pos>390,-1554</pos><effects><li><stat>Ward</stat><value>20</value></li><li><stat>Area</stat><value>10</value><path>Halo</path></li></effects></li>
+      <li><id>undimmed</id><passive>Notable</passive><label>undimmed</label><path>Grace</path><pos>-900,-2464</pos><effects><li><stat>Healing</stat><value>20</value></li><li><stat>Duration</stat><value>15</value><path>Grace</path></li></effects></li>
+      <li><id>prism</id><passive>Notable</passive><label>prism</label><path>Radiance</path><pos>450,-2660</pos><effects><li><stat>Potency</stat><value>12</value><path>Radiance</path></li><li><stat>Area</stat><value>10</value></li></effects></li>
+      <li><id>choir</id><passive>Notable</passive><label>choir of light</label><path>Halo</path><pos>60,-2716</pos><effects><li><stat>Ward</stat><value>15</value></li><li><stat>Regen</stat><value>10</value></li></effects></li>
+      <li><id>daybreak</id><passive>Notable</passive><label>daybreak</label><path>Grace</path><pos>-750,-2982</pos><effects><li><stat>Regen</stat><value>15</value></li><li><stat>Healing</stat><value>10</value></li></effects></li>
+      <li><id>dawnspromise</id><passive>Notable</passive><label>dawn's promise</label><path>Grace</path><pos>-690,-3206</pos><effects><li><stat>Healing</stat><value>15</value></li><li><stat>MaxMana</stat><value>10</value></li></effects></li>
+      <li><id>heavensgate</id><passive>Notable</passive><label>heaven's gate</label><path>Radiance</path><pos>690,-3206</pos><effects><li><stat>Potency</stat><value>10</value></li><li><stat>Range</stat><value>10</value></li></effects></li>
+      <li><id>saintsvow</id><passive>Keystone</passive><label>saint's vow</label><path>Grace</path><pos>-675,-2100</pos><effects><li><stat>Healing</stat><value>40</value></li><li><stat>Potency</stat><value>-20</value></li></effects></li>
+      <li><id>radiantshield</id><passive>Keystone</passive><label>radiant shield</label><path>Halo</path><pos>-150,-2114</pos><effects><li><stat>Ward</stat><value>40</value></li><li><stat>Cost</stat><value>30</value></li></effects></li>
+      <li><id>zealot</id><passive>Keystone</passive><label>zealot</label><path>Radiance</path><pos>420,-2100</pos><effects><li><stat>Potency</stat><value>35</value><path>Radiance</path></li><li><stat>Duration</stat><value>-25</value></li></effects></li>
+      <li><id>p_kindlylight_blessing_1</id><passive>Small</passive><path>Seraph</path><pos>-486,-457</pos><effects><li><stat>Duration</stat><value>10</value><path>Seraph</path></li></effects></li>
+      <li><id>p_dazzle_radiantblade_1</id><passive>Small</passive><path>Seraph</path><pos>-134,-609</pos><effects><li><stat>Ward</stat><value>6</value></li></effects></li>
+      <li><id>p_dazzle_binding_1</id><passive>Small</passive><path>Halo</path><pos>54,-463</pos><effects><li><stat>Ward</stat><value>8</value></li></effects></li>
+      <li><id>p_ray_lance_1</id><passive>Small</passive><path>Radiance</path><pos>368,-420</pos><effects><li><stat>Potency</stat><value>4</value><path>Radiance</path></li></effects></li>
+      <li><id>p_lantern_gentlelight_1</id><passive>Small</passive><path>Grace</path><pos>-690,-686</pos><effects><li><stat>Healing</stat><value>8</value></li></effects></li>
+      <li><id>p_gentlelight_consecrate_1</id><passive>Small</passive><path>Grace</path><pos>-786,-1164</pos><effects><li><stat>Cost</stat><value>-8</value><path>Grace</path></li></effects></li>
+      <li><id>p_feathered_wings_1</id><passive>Small</passive><path>Seraph</path><pos>-352,-1155</pos><effects><li><stat>Cooldown</stat><value>-6</value><path>Seraph</path></li></effects></li>
+      <li><id>p_shining_aegis_1</id><passive>Small</passive><path>Halo</path><pos>240,-1155</pos><effects><li><stat>Stun</stat><value>6</value></li></effects></li>
+      <li><id>p_binding_aegis_1</id><passive>Small</passive><path>Halo</path><pos>150,-1001</pos><effects><li><stat>Duration</stat><value>8</value><path>Halo</path></li></effects></li>
+      <li><id>p_dawnlight_judgment_1</id><passive>Small</passive><path>Radiance</path><pos>688,-1160</pos><effects><li><stat>Range</stat><value>6</value><path>Radiance</path></li></effects></li>
+      <li><id>p_consecrate_holyground_1</id><passive>Small</passive><path>Grace</path><pos>-728,-1435</pos><effects><li><stat>Regen</stat><value>5</value></li></effects></li>
+      <li><id>p_holyground_resurrection_1</id><passive>Small</passive><path>Grace</path><pos>-781,-1725</pos><effects><li><stat>Healing</stat><value>8</value></li></effects></li>
+      <li><id>p_wings_hemera_1</id><passive>Small</passive><path>Seraph</path><pos>-370,-1475</pos><effects><li><stat>Duration</stat><value>10</value><path>Seraph</path></li></effects></li>
+      <li><id>p_wings_hemera_2</id><passive>Small</passive><path>Seraph</path><pos>-423,-1720</pos><effects><li><stat>Ward</stat><value>6</value></li></effects></li>
+      <li><id>p_aegis_sanctuary_1</id><passive>Small</passive><path>Halo</path><pos>150,-1479</pos><effects><li><stat>Ward</stat><value>8</value></li></effects></li>
+      <li><id>p_aegis_sanctuary_2</id><passive>Small</passive><path>Halo</path><pos>150,-1731</pos><effects><li><stat>Stun</stat><value>6</value></li></effects></li>
+      <li><id>p_aureole_arrows_1</id><passive>Small</passive><path>Radiance</path><pos>561,-1722</pos><effects><li><stat>CastTime</stat><value>-5</value><path>Radiance</path></li></effects></li>
+      <li><id>p_judgment_arrows_1</id><passive>Small</passive><path>Radiance</path><pos>670,-1493</pos><effects><li><stat>Potency</stat><value>4</value><path>Radiance</path></li></effects></li>
+      <li><id>p_judgment_arrows_2</id><passive>Small</passive><path>Radiance</path><pos>683,-1727</pos><effects><li><stat>Range</stat><value>6</value><path>Radiance</path></li></effects></li>
+      <li><id>p_hemera_lightstep_1</id><passive>Small</passive><path>Seraph</path><pos>-495,-2135</pos><effects><li><stat>Cooldown</stat><value>-6</value><path>Seraph</path></li></effects></li>
+      <li><id>p_sanctuary_cage_1</id><passive>Small</passive><path>Halo</path><pos>135,-2121</pos><effects><li><stat>Duration</stat><value>8</value><path>Halo</path></li></effects></li>
+      <li><id>p_arrows_sunburst_1</id><passive>Small</passive><path>Radiance</path><pos>735,-2128</pos><effects><li><stat>CastTime</stat><value>-5</value><path>Radiance</path></li></effects></li>
+      <li><id>p_resurrection_undimmed_1</id><passive>Small</passive><path>Grace</path><pos>-900,-2142</pos><effects><li><stat>Cost</stat><value>-8</value><path>Grace</path></li></effects></li>
+      <li><id>p_undimmed_daybreak_1</id><passive>Small</passive><path>Grace</path><pos>-830,-2705</pos><effects><li><stat>Regen</stat><value>5</value></li></effects></li>
+      <li><id>p_lightstep_daybreak_1</id><passive>Small</passive><path>Seraph</path><pos>-645,-2702</pos><effects><li><stat>Duration</stat><value>10</value><path>Seraph</path></li></effects></li>
+      <li><id>p_prism_sword_1</id><passive>Small</passive><path>Radiance</path><pos>621,-2836</pos><effects><li><stat>Potency</stat><value>4</value><path>Radiance</path></li></effects></li>
+    </nodes>
+    <links>
+      <li>core mend</li>
+      <li>core ray</li>
+      <li>mend dazzle</li>
+      <li>ray dazzle</li>
+      <li>mend kindlylight</li>
+      <li>kindlylight lantern</li>
+      <li>kindlylight p_kindlylight_blessing_1</li>
+      <li>p_kindlylight_blessing_1 blessing</li>
+      <li>dazzle p_dazzle_radiantblade_1</li>
+      <li>p_dazzle_radiantblade_1 radiantblade</li>
+      <li>dazzle p_dazzle_binding_1</li>
+      <li>p_dazzle_binding_1 binding</li>
+      <li>ray p_ray_lance_1</li>
+      <li>p_ray_lance_1 lance</li>
+      <li>lantern p_lantern_gentlelight_1</li>
+      <li>p_lantern_gentlelight_1 gentlelight</li>
+      <li>blessing feathered</li>
+      <li>radiantblade feathered</li>
+      <li>binding shining</li>
+      <li>lance shining</li>
+      <li>lance dawnlight</li>
+      <li>gentlelight p_gentlelight_consecrate_1</li>
+      <li>p_gentlelight_consecrate_1 consecrate</li>
+      <li>feathered p_feathered_wings_1</li>
+      <li>p_feathered_wings_1 wings</li>
+      <li>shining p_shining_aegis_1</li>
+      <li>p_shining_aegis_1 aegis</li>
+      <li>binding p_binding_aegis_1</li>
+      <li>p_binding_aegis_1 aegis</li>
+      <li>dawnlight p_dawnlight_judgment_1</li>
+      <li>p_dawnlight_judgment_1 judgment</li>
+      <li>consecrate p_consecrate_holyground_1</li>
+      <li>p_consecrate_holyground_1 holyground</li>
+      <li>wings holyground</li>
+      <li>aegis aureole</li>
+      <li>judgment aureole</li>
+      <li>holyground p_holyground_resurrection_1</li>
+      <li>p_holyground_resurrection_1 resurrection</li>
+      <li>holyground hemera</li>
+      <li>wings p_wings_hemera_1</li>
+      <li>p_wings_hemera_1 p_wings_hemera_2</li>
+      <li>p_wings_hemera_2 hemera</li>
+      <li>aureole sanctuary</li>
+      <li>aegis p_aegis_sanctuary_1</li>
+      <li>p_aegis_sanctuary_1 p_aegis_sanctuary_2</li>
+      <li>p_aegis_sanctuary_2 sanctuary</li>
+      <li>aureole p_aureole_arrows_1</li>
+      <li>p_aureole_arrows_1 arrows</li>
+      <li>judgment p_judgment_arrows_1</li>
+      <li>p_judgment_arrows_1 p_judgment_arrows_2</li>
+      <li>p_judgment_arrows_2 arrows</li>
+      <li>resurrection saintsvow</li>
+      <li>hemera saintsvow</li>
+      <li>hemera radiantshield</li>
+      <li>sanctuary radiantshield</li>
+      <li>sanctuary zealot</li>
+      <li>arrows zealot</li>
+      <li>hemera p_hemera_lightstep_1</li>
+      <li>p_hemera_lightstep_1 lightstep</li>
+      <li>sanctuary p_sanctuary_cage_1</li>
+      <li>p_sanctuary_cage_1 cage</li>
+      <li>arrows p_arrows_sunburst_1</li>
+      <li>p_arrows_sunburst_1 sunburst</li>
+      <li>resurrection p_resurrection_undimmed_1</li>
+      <li>p_resurrection_undimmed_1 undimmed</li>
+      <li>cage prism</li>
+      <li>sunburst prism</li>
+      <li>cage choir</li>
+      <li>undimmed p_undimmed_daybreak_1</li>
+      <li>p_undimmed_daybreak_1 daybreak</li>
+      <li>lightstep p_lightstep_daybreak_1</li>
+      <li>p_lightstep_daybreak_1 daybreak</li>
+      <li>prism p_prism_sword_1</li>
+      <li>p_prism_sword_1 sword</li>
+      <li>daybreak dawnspromise</li>
+      <li>sword heavensgate</li>
+      <li>dawnspromise seconddawn</li>
+      <li>heavensgate advent</li>
+    </links>
+  </ManaOdyssey.MagicTreeDef>
+
+</Defs>

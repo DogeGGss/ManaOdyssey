@@ -1,0 +1,567 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Star, Firmament path: the sky itself.
+
+    Novice   Guiding Star    MO_Star_GuidingStar (held)
+    Adept    Read the Stars  MO_Star_ReadTheStars (held, round the mage)
+    Saint    Asteria         MO_Star_Asteria_Summon (the star spirit is there at 1.3 s), then MO_Star_Spirit
+    King     Starry Night    MO_Star_StarryNight (held)
+
+  Sizes are for potency 1 at spell level 1. The game plays an effect larger
+  through its scale (potency, and 20% per spell level); <perLevel> on an
+  emitter throws that much more per level, and a layer with <fromLevel> only
+  exists from that level up.
+
+  Star is a SPECIAL affinity, the night sky made a weapon. Every Star spell
+  has a body made for it (VfxForge/elements/star.mjs, star_constellations.mjs,
+  star_marks.mjs, star_great.mjs): points of light and straight lines between
+  them, bodies bright at their edge and night inside with stars in the night,
+  nebulae in teal and magenta, a stipple between every two tones. A body that
+  is a constellation is one flipbook in three acts: 0 to 0.333 its stars are
+  set and its lines drawn, 0.333 to 0.666 it stands and STRIKES, 0.666 to 0.999
+  what is left breaks into dust.
+
+  Reading a layer:
+    <mode>   Lit  = alpha, darkened by night        (shadows, the dusk)
+             Post = alpha, always full bright       (the bodies; the default)
+             Add  = additive light                  (glows, flares, sparks, the night sky)
+             The game draws every Lit layer, then every Post, then every Add.
+    <plane>  Ground is under pawns and buildings, Overhead (default) above.
+    tracks   "time:value ease, time:value". The ease shapes the segment that
+             LEAVES its key. Times are seconds on the effect's own timeline.
+
+  First written by AManaOdyssey-Dev/VfxForge/tools/scaffold_star.py, then
+  edited by hand. This file is the source of truth, not the script.
+-->
+<Defs>
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+       Guiding Star: a star is hung high over the spot (Star_Guide, upright: four
+       long arms, the lower the longest, a faint thread of light down to the
+       ground), and stays the night. Held: 0.8 to 2.8 loops.
+       ══════════════════════════════════════════════════════════════════════ -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Star_GuidingStar</defName>
+    <label>guiding star</label>
+    <duration>3.6</duration>
+    <loop>0.8~2.8</loop>
+    <layers>
+      <li>
+        <name>starlight gathering on the ground</name>
+        <element>Glow_Soft</element>
+        <mode>Add</mode>
+        <plane>Ground</plane>
+        <time>0~0.8</time>
+        <scale>0:0.32 outQuad, 0.8:1.6</scale>
+        <opacity>0:0, 0.4:0.21, 0.8:0.3</opacity>
+        <color>#7f8cff</color>
+      </li>
+      <li>
+        <name>star</name>
+        <element>Star_Guide</element>
+        <time>0~3.6</time>
+        <upright>true</upright>
+        <position>0:(0,-1.2) outCubic, 0.8:(0,0)</position>
+        <scale>0:(0.4,0.4) overshoot, 0.8:(1.1,1.1), 2.8:(1.1,1.1) inQuad, 3.6:(0,0)</scale>
+        <glow>1</glow>
+        <frame>loop(10)</frame>
+      </li>
+      <li>
+        <name>its light on the ground</name>
+        <element>Glow_Soft</element>
+        <mode>Add</mode>
+        <plane>Ground</plane>
+        <time>0.4~3.6</time>
+        <scale>2.4</scale>
+        <opacity>0.4:0, 0.8:0.3, 2.8:0.3, 3.6:0</opacity>
+        <color>#7f8cff</color>
+      </li>
+      <li>
+        <name>motes rising</name>
+        <element>Star_Mote</element>
+        <upright>true</upright>
+        <position>(0,2.6)</position>
+        <emitter>
+          <rate>5</rate>
+          <perLevel>0.25</perLevel>
+          <emitTime>0.8~3</emitTime>
+          <shape>circle(0.5)</shape>
+          <angle>-25~25</angle>
+          <speed>0.3~1.0</speed>
+          <accel>(0,0.6)</accel>
+          <life>0.9~1.6</life>
+          <size>0.4~0.8</size>
+          <frame>fit</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>ambient</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <scale>0:0.5 outQuad, 0.8:2, 2.8:2, 3.6:1.4</scale>
+        <opacity>0:0, 0.8:0.2, 2.8:0.2 outQuad, 3.6:0</opacity>
+        <color>#7f8cff</color>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+       Read the Stars: a chart of the sky opens on the ground round the mage (Star_
+       Chart: a ring of twelve small constellations turning, the pole star at its
+       heart) and their eyes take its light. Held: 0.8 to 2.8 loops.
+       ══════════════════════════════════════════════════════════════════════ -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Star_ReadTheStars</defName>
+    <label>read the stars</label>
+    <duration>3.6</duration>
+    <loop>0.8~2.8</loop>
+    <layers>
+      <li>
+        <name>chart</name>
+        <element>Star_Chart</element>
+        <plane>Ground</plane>
+        <time>0~3.6</time>
+        <scale>0:0.3 overshoot, 0.8:1.15, 2.8:1.15 inQuad, 3.6:0</scale>
+        <glow>0.8</glow>
+        <frame>loop(8)</frame>
+      </li>
+      <li>
+        <name>their eyes</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>0.6~3.4</time>
+        <position>(0,1.35)</position>
+        <scale>0.6:0.1, 0.9:0.5, 2.8:0.5, 3.4:0</scale>
+        <opacity>0.6:0, 0.9:0.7, 2.8:0.7, 3.4:0</opacity>
+        <color>#eef2ff</color>
+      </li>
+      <li>
+        <name>sparks</name>
+        <element>Star_Spark</element>
+        <mode>Add</mode>
+        <upright>true</upright>
+        <position>(0,0)</position>
+        <emitter>
+          <rate>5</rate>
+          <perLevel>0.25</perLevel>
+          <emitTime>0.8~2.8</emitTime>
+          <shape>circle(1.8)</shape>
+          <life>0.3~0.6</life>
+          <size>0.5~1.1</size>
+          <frame>fit</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>motes rising</name>
+        <element>Star_Mote</element>
+        <upright>true</upright>
+        <position>(0,0)</position>
+        <emitter>
+          <rate>8</rate>
+          <perLevel>0.25</perLevel>
+          <emitTime>0.8~2.8</emitTime>
+          <shape>circle(1.6)</shape>
+          <angle>-25~25</angle>
+          <speed>0.3~1.0</speed>
+          <accel>(0,0.6)</accel>
+          <life>0.9~1.6</life>
+          <size>0.4~0.8</size>
+          <frame>fit</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>ambient</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <scale>0:0.6 outQuad, 0.8:2.2, 2.8:2.2, 3.6:1.4</scale>
+        <opacity>0:0, 0.8:0.2, 2.8:0.2 outQuad, 3.6:0</opacity>
+        <color>#7f8cff</color>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+       Asteria, the summoning: a falling star comes down out of the sky onto the
+       spot (Star_Arrow, head first), strikes (a flare, a ring, an impact frame),
+       and the star spirit stands up out of its light (Star_Fold opening on her).
+       She is there at 1.3 s; MO_Star_Spirit follows.
+       ══════════════════════════════════════════════════════════════════════ -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Star_Asteria_Summon</defName>
+    <label>asteria, the summoning</label>
+    <duration>2.6</duration>
+    <shake>1.1:0.12</shake>
+    <layers>
+      <li>
+        <name>the falling star</name>
+        <element>Star_Arrow</element>
+        <time>0.3~1.12</time>
+        <position>0.3:(5,16) inQuad, 1.1:(0,0.6)</position>
+        <scale>1.4</scale>
+        <rotation>200</rotation>
+        <glow>1</glow>
+        <frame>loop(16)</frame>
+      </li>
+      <li>
+        <name>flare</name>
+        <element>Star_Flare</element>
+        <mode>Add</mode>
+        <time>1.1~1.5</time>
+        <scale>1.14</scale>
+        <rotation>8</rotation>
+      </li>
+      <li>
+        <name>ring of star dust</name>
+        <element>Star_Ring</element>
+        <plane>Ground</plane>
+        <time>1.1~1.9</time>
+        <scale>0.9</scale>
+        <rotation>20</rotation>
+      </li>
+      <li>
+        <name>flash</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>1.1~1.26</time>
+        <scale>1.1:0.66 outExpo, 1.196:2.64</scale>
+        <opacity>1.1:1 outQuad, 1.26:0</opacity>
+        <color>#eef2ff</color>
+      </li>
+      <li>
+        <name>sparks in the strike</name>
+        <element>Star_Spark</element>
+        <mode>Add</mode>
+        <upright>true</upright>
+        <emitter>
+          <burst>11</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>1.12~1.4</emitTime>
+          <shape>circle(0.96)</shape>
+          <life>0.3~0.6</life>
+          <size>0.5~1.1</size>
+          <frame>fit</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>glint rays</name>
+        <element>Impact_Rays</element>
+        <mode>Add</mode>
+        <time>1.1~1.26</time>
+        <scale>1.1:0.63 outExpo, 1.236:1.8</scale>
+        <rotation>45</rotation>
+        <opacity>1.1:1, 1.172:1 outQuad, 1.26:0</opacity>
+        <color>#eef2ff</color>
+        <frame>hold(2)</frame>
+      </li>
+      <li>
+        <name>strike light</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <time>1.1~2.3</time>
+        <scale>1.1:0.72 outExpo, 1.28:2.64, 2.3:3.12</scale>
+        <opacity>1.1:0.4 outQuad, 2.3:0</opacity>
+        <color>#7f8cff</color>
+      </li>
+      <li>
+        <name>frame ink</name>
+        <mode>Ink</mode>
+        <time>1.1~1.26</time>
+        <color>1.1:#0b0e38 hold, 1.16:#a6b4ff hold, 1.21:#1a1f72</color>
+      </li>
+      <li>
+        <name>frame paper</name>
+        <mode>Paper</mode>
+        <time>1.1~1.26</time>
+        <color>1.1:#ffffff hold, 1.16:#05061a hold, 1.21:#eef2ff</color>
+      </li>
+      <li>
+        <name>frame tone</name>
+        <element>Ink_Halftone</element>
+        <mode>Over</mode>
+        <time>1.1~1.26</time>
+        <rotation>20</rotation>
+        <color>1.1:#0b0e38 hold, 1.16:#a6b4ff hold, 1.21:#1a1f72</color>
+        <scale>1.1:1.32 outExpo, 1.26:1.8</scale>
+      </li>
+      <li>
+        <name>frame lines</name>
+        <element>Ink_Wedge</element>
+        <mode>Over</mode>
+        <color>1.1:#0b0e38 hold, 1.16:#a6b4ff hold, 1.21:#1a1f72</color>
+        <emitter>
+          <burst>44</burst>
+          <emitTime>1.1~1.105</emitTime>
+          <shape>ring(10)</shape>
+          <radial>true</radial>
+          <angle>177~183</angle>
+          <speed>1~3</speed>
+          <life>0.16~0.16</life>
+          <size>0.131~0.315</size>
+          <align>true</align>
+          <stretch>1.252</stretch>
+        </emitter>
+      </li>
+      <li>
+        <name>frame burst</name>
+        <element>Ink_Wedge</element>
+        <mode>Over</mode>
+        <color>1.1:#0b0e38 hold, 1.16:#a6b4ff hold, 1.21:#1a1f72</color>
+        <emitter>
+          <burst>30</burst>
+          <emitTime>1.1~1.105</emitTime>
+          <shape>ring(0.12)</shape>
+          <radial>true</radial>
+          <angle>-4~4</angle>
+          <speed>1~5</speed>
+          <drag>3</drag>
+          <life>0.16~0.16</life>
+          <size>0.175~0.438</size>
+          <align>true</align>
+          <stretch>0.211</stretch>
+        </emitter>
+      </li>
+
+      <li>
+        <name>she stands up out of it</name>
+        <element>Star_Fold</element>
+        <time>1.05~2.0</time>
+        <upright>true</upright>
+        <position>(0,0.8)</position>
+        <glow>1</glow>
+        <frame>1.05:0, 2.0:0.999</frame>
+      </li>
+      <li>
+        <name>the ground still lit</name>
+        <element>Glow_Soft</element>
+        <mode>Add</mode>
+        <plane>Ground</plane>
+        <time>1.1~2.6</time>
+        <scale>1.1:1.56 outQuad, 2.6:2.6</scale>
+        <opacity>1.1:0.34 outQuad, 2.6:0</opacity>
+        <color>#7f8cff</color>
+      </li>
+      <li>
+        <name>motes rising</name>
+        <element>Star_Mote</element>
+        <upright>true</upright>
+        <position>(0,0.2)</position>
+        <emitter>
+          <rate>12</rate>
+          <perLevel>0.25</perLevel>
+          <emitTime>1.2~2.4</emitTime>
+          <shape>circle(0.8)</shape>
+          <angle>-25~25</angle>
+          <speed>0.3~1.0</speed>
+          <accel>(0,0.6)</accel>
+          <life>0.9~1.6</life>
+          <size>0.4~0.8</size>
+          <frame>fit</frame>
+        </emitter>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+       Asteria, the star spirit: she floats there, bobbing, her stardust falling
+       away under her, her crown and her hands twinkling (Star_Spirit). The spirits'
+       family: two eyes of light, two hovering hands, no legs. A seamless loop:
+       0.4 to 1.7333 is one turn of her flipbook at 12 frames a second.
+       ══════════════════════════════════════════════════════════════════════ -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Star_Spirit</defName>
+    <label>star spirit</label>
+    <duration>2</duration>
+    <loop>0.4~1.7333</loop>
+    <layers>
+      <li>
+        <name>shadow</name>
+        <element>Shadow_Blob</element>
+        <mode>Lit</mode>
+        <plane>Ground</plane>
+        <position>(0,-0.1)</position>
+        <scale>0.8</scale>
+        <opacity>0.32</opacity>
+      </li>
+      <li>
+        <name>her light on the ground</name>
+        <element>Glow_Soft</element>
+        <mode>Add</mode>
+        <plane>Ground</plane>
+        <scale>1.6</scale>
+        <opacity>0:0, 0.4:0.26</opacity>
+        <color>#7f8cff</color>
+      </li>
+      <li>
+        <name>spirit</name>
+        <element>Star_Spirit</element>
+        <time>0~2</time>
+        <upright>true</upright>
+        <scale>0:0 overshoot, 0.4:1</scale>
+        <glow>0.55</glow>
+        <frame>loop(12)</frame>
+      </li>
+      <li>
+        <name>stardust falling from her</name>
+        <element>Star_Mote</element>
+        <upright>true</upright>
+        <position>(0,0.4)</position>
+        <emitter>
+          <rate>6</rate>
+          <emitTime>0.3~2</emitTime>
+          <shape>circle(0.18)</shape>
+          <angle>170~190</angle>
+          <speed>0.2~0.5</speed>
+          <life>0.6~1.0</life>
+          <size>0.25~0.45</size>
+          <frame>fit</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>ambient</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <scale>0:0.5, 0.4:1.6</scale>
+        <opacity>0:0, 0.4:0.18</opacity>
+        <color>#7f8cff</color>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+       Starry Night: the day turns to night over the map, full of stars (a dusk the
+       size of the map and Star_Sky), and stars fall across it now and then (Star_
+       Arrow, as shooting stars). Held: 1.5 to 4.5 loops; in the game it would last
+       half a day, every Star spell at its night strength under it.
+       ══════════════════════════════════════════════════════════════════════ -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Star_StarryNight</defName>
+    <label>starry night</label>
+    <duration>6</duration>
+    <loop>1.5~4.5</loop>
+    <reach>40</reach>
+    <layers>
+      <li>
+        <name>dusk</name>
+        <element>Shadow_Blob</element>
+        <mode>Lit</mode>
+        <scale>0:20 outExpo, 1.5:90</scale>
+        <opacity>0:0, 1.5:0.75, 4.5:0.75 outQuad, 6:0</opacity>
+      </li>
+      <!-- The sky (2026-10-22: one baked sky drawn six times its size had square stars): tiles of it, Star_Field, eight
+           cells each, thrown down over the whole map at their own size (thousands of sharp stars for a few dozen
+           quads), small twinkling stars coming and going among them, a few brighter ones, a band of the Milky Way and
+           its dust. -->
+      <li>
+        <name>the night sky, its field</name>
+        <element>Star_Field</element>
+        <mode>Add</mode>
+        <opacity>0.3:0, 1.5:1, 4.5:1, 6:0</opacity>
+        <emitter>
+          <burst>57</burst>
+          <emitTime>0.3~0.31</emitTime>
+          <shape>circle(33)</shape>
+          <life>5.7~5.7</life>
+          <size>1~1</size>
+          <frame>loop(4)</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>the night sky</name>
+        <element>Star_Twinkle</element>
+        <mode>Add</mode>
+        <opacity>0.3:0, 1.5:1, 4.5:1, 6:0</opacity>
+        <emitter>
+          <rate>50</rate>
+          <emitTime>0.3~5</emitTime>
+          <shape>circle(36)</shape>
+          <life>1.2~3.4</life>
+          <size>0.35~1.0</size>
+          <frame>fit</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>the night sky, its brightest</name>
+        <element>Star_Twinkle</element>
+        <mode>Add</mode>
+        <opacity>0.3:0, 1.5:1, 4.5:1, 6:0</opacity>
+        <emitter>
+          <rate>10</rate>
+          <emitTime>0.3~4.5</emitTime>
+          <shape>circle(32)</shape>
+          <life>2.4~4.6</life>
+          <size>1.2~1.9</size>
+          <frame>fit</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>the milky way</name>
+        <element>Glow_Soft</element>
+        <mode>Add</mode>
+        <time>0.3~6</time>
+        <scale>(80,12)</scale>
+        <rotation>28</rotation>
+        <opacity>0.3:0, 1.5:0.2, 4.5:0.2, 6:0</opacity>
+        <color>#5a63c4</color>
+      </li>
+      <li>
+        <name>its dust</name>
+        <element>Star_Twinkle</element>
+        <mode>Add</mode>
+        <rotation>28</rotation>
+        <opacity>0.3:0, 1.5:1, 4.5:1, 6:0</opacity>
+        <emitter>
+          <rate>40</rate>
+          <emitTime>0.3~5</emitTime>
+          <shape>box(64,5.4)</shape>
+          <life>1.0~2.6</life>
+          <size>0.25~0.6</size>
+          <frame>fit</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>shooting stars</name>
+        <element>Star_Arrow</element>
+        <position>(0,10)</position>
+        <emitter>
+          <rate>1.4</rate>
+          <emitTime>1.2~4.8</emitTime>
+          <shape>box(30,8)</shape>
+          <angle>105~125</angle>
+          <speed>22~30</speed>
+          <life>0.5~0.7</life>
+          <size>0.9~1.4</size>
+          <align>true</align>
+          <opacityOverLife>0:0, 0.15:1, 0.7:1, 1:0</opacityOverLife>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>motes rising</name>
+        <element>Star_Mote</element>
+        <upright>true</upright>
+        <position>(0,0.4)</position>
+        <emitter>
+          <rate>8</rate>
+          <perLevel>0.25</perLevel>
+          <emitTime>1~5</emitTime>
+          <shape>circle(3)</shape>
+          <angle>-25~25</angle>
+          <speed>0.3~1.0</speed>
+          <accel>(0,0.6)</accel>
+          <life>0.9~1.6</life>
+          <size>0.4~0.8</size>
+          <frame>fit</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>ambient</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <scale>0:2 outQuad, 1.5:12, 4.5:12, 6:8</scale>
+        <opacity>0:0, 1.5:0.16, 4.5:0.16 outQuad, 6:0</opacity>
+        <color>#6f74ff</color>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+</Defs>

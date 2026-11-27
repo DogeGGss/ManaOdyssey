@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Water, close combat. The mage is in reach of what they push.
+
+    Novice  Flowing Palm   MO_Water_FlowingPalm (at the caster, aimed: the wave leaves the hand 0.1 s into it)
+
+  Its body is Water_Palm (elements/water_melee.mjs): one crescent of water
+  that widens as it goes out three cells, a thinner one after it, drops off
+  its crest. It pushes, it does not strike. No dither, and nothing fades: the
+  wave thins.
+-->
+<Defs>
+
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Water_FlowingPalm</defName>
+    <label>flowing palm</label>
+    <duration>1.05</duration>
+    <shake>0.1:0.07:0.1</shake>
+    <layers>
+      <li>
+        <name>wave</name>
+        <element>Water_Palm</element>
+        <time>0~0.95</time>
+        <frame>0:0, 0.08:0.12, 0.95:0.999</frame>
+        <glow>0:0.7, 0.1:1, 0.5:0.6 outQuad, 0.95:0</glow>
+      </li>
+      <li>
+        <name>splash at the palm</name>
+        <element>Water_Splash</element>
+        <time>0.08~0.5</time>
+        <position>(0,0.45)</position>
+        <scale>0.7</scale>
+      </li>
+      <li>
+        <name>thrown on</name>
+        <element>Water_Drop</element>
+        <position>(0,0.9)</position>
+        <emitter>
+          <burst>22</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>0.1~0.14</emitTime>
+          <shape>circle(0.5)</shape>
+          <angle>-42~42</angle>
+          <speed>4~10</speed>
+          <drag>3</drag>
+          <life>0.3~0.6</life>
+          <size>0.22~0.42</size>
+          <sizeOverLife>0:1, 0.6:1, 1:0.3</sizeOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>spray</name>
+        <element>Water_Mist</element>
+        <mode>Add</mode>
+        <position>(0,1.4)</position>
+        <emitter>
+          <burst>6</burst>
+          <emitTime>0.12~0.3</emitTime>
+          <shape>box(1.6,1.2)</shape>
+          <angle>-30~30</angle>
+          <speed>0.6~2</speed>
+          <drag>2</drag>
+          <life>0.5~0.8</life>
+          <size>0.6~1.1</size>
+          <rotation>0~360</rotation>
+          <opacityOverLife>0:0, 0.3:0.4, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>palm flash</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>0.08~0.2</time>
+        <color>#c8f3ff</color>
+        <position>(0,0.5)</position>
+        <scale>0.08:0.5 outExpo, 0.15:1.8</scale>
+        <opacity>0.08:0.6 outQuad, 0.2:0</opacity>
+      </li>
+      <li>
+        <name>ambient</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <color>#1f74ff</color>
+        <position>(0,1.4)</position>
+        <scale>0:0.5 outExpo, 0.1:1.1 outExpo, 0.3:2.2, 1.05:2.4</scale>
+        <opacity>0:0, 0.1:0.4 outQuad, 1.05:0</opacity>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+</Defs>

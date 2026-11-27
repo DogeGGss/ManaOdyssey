@@ -1,0 +1,756 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Dark, Grasp path: darkness that pulls and holds.
+
+    Novice   Black Vortex   MO_Dark_BlackVortex (a beam; it is drawn back from 0.75 s)
+    Adept    Shadow Bind    MO_Dark_ShadowBind (held, on the spot)
+    Expert   Black Curtain  MO_Dark_BlackCurtain (one length; the spell plays a row)
+    Saint    Heavy Ground   MO_Dark_HeavyGround (held; the weight comes on at 0.9 s)
+    King     Event Horizon  MO_Dark_EventHorizon (held; it shuts at 1.3 s)
+
+  Sizes are for potency 1 at spell level 1. The game plays an effect larger
+  through its scale (potency, and 20% per spell level); <perLevel> on an
+  emitter throws that much more per level, and a layer with <fromLevel> only
+  exists from that level up.
+
+  Dark is a SPECIAL affinity: a concept, not an element, and Light turned
+  round. Its material is a fire that takes: black at the heart, lit only
+  along its edge. Every Dark spell has a body made for it
+  (VfxForge/elements/dark.mjs, dark_works.mjs, dark_great.mjs). A body that
+  is HELD is one flipbook in three acts: frames 0 to 0.333 it spreads or
+  rises, 0.333 to 0.666 it burns through one seamless turn (the effect's own
+  loop), 0.666 to 0.999 it sinks or closes. No body fades in or out, and
+  nothing here draws the edge of a zone or marks a target: the light of the
+  place going out and a pool of darkness on the ground do that.
+
+  A strike of dark goes INWARD first (Dark_Implode: streaks run to a point
+  ahead of a closing ring) and only then lets one ring go (Dark_Ring).
+
+  Black stays black: additive layers are drawn over everything, so no glow
+  is laid on a dark body. Ambients are low while a body stands.
+
+  Reading a layer:
+    <mode>   Lit  = alpha, darkened by night        (the light going out, shadows, dust, stone, smoke)
+             Post = alpha, always full bright       (the bodies; the default)
+             Add  = additive light                  (glints, motes, flashes, the violet round things)
+             The game draws every Lit layer, then every Post, then every Add.
+    <plane>  Ground is under pawns and buildings, Overhead (default) above.
+    tracks   "time:value ease, time:value". The ease shapes the segment that
+             LEAVES its key. Times are seconds on the effect's own timeline.
+
+  First written by AManaOdyssey-Dev/VfxForge/tools/scaffold_dark.py, then
+  edited by hand. This file is the source of truth, not the script.
+-->
+<Defs>
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+       Black Vortex: the caster's hand pulls. A funnel of darkness with two seams
+       of light winding down it (Dark_Pull) reaches the target in a tenth of a
+       second, narrow at the hand and wide where it has hold. A beam: the game
+       plays it with its travel set to the target, and the funnel is a span layer.
+       It holds for half a second, and then it is drawn back into the hand
+       (<along> runs back to nothing), which is what drags the target with it.
+       ══════════════════════════════════════════════════════════════════════ -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Dark_BlackVortex</defName>
+    <label>black vortex</label>
+    <duration>1.6</duration>
+    <shake>0.12:0.05</shake>
+    <reach>18</reach>
+    <layers>
+      <li>
+        <name>pull</name>
+        <element>Dark_Pull</element>
+        <time>0~1.05</time>
+        <span>true</span>
+        <along>0:0.02 outExpo, 0.12:1, 0.75:1 inQuad, 1.05:0.02</along>
+        <scale>0:(0.4,1) overshoot, 0.14:(1.1,1), 0.75:(1,1) inQuad, 1.05:(0.3,1)</scale>
+        <glow>1</glow>
+        <frame>loop(16)</frame>
+      </li>
+      <li>
+        <name>at the hand</name>
+        <element>Dark_Glint</element>
+        <mode>Add</mode>
+        <time>0~0.3</time>
+        <scale>1.5</scale>
+      </li>
+      <li>
+        <name>pool under them</name>
+        <element>Dark_Pool</element>
+        <plane>Ground</plane>
+        <time>0.08~1</time>
+        <along>0:1</along>
+        <scale>0.6</scale>
+        <frame>0.08:0, 0.3:0.3334, 0.7:0.6666, 1:0.999</frame>
+      </li>
+      <li>
+        <name>the ring it lets go</name>
+        <element>Dark_Ring</element>
+        <plane>Ground</plane>
+        <time>0.12~0.62</time>
+        <along>0:1</along>
+        <scale>0.4</scale>
+        <rotation>0</rotation>
+      </li>
+      <li>
+        <name>ash dragged along it</name>
+        <element>Dark_Ash</element>
+        <span>true</span>
+        <emitter>
+          <burst>14</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>0.1~0.7</emitTime>
+          <shape>circle(0.4)</shape>
+          <angle>0~360</angle>
+          <speed>0.2~0.7</speed>
+          <life>0.5~0.8</life>
+          <size>0.6~1.2</size>
+          <sizeOverLife>0:0 outBack, 0.2:1, 0.6:1, 1:0</sizeOverLife>
+          <rotation>0~360</rotation>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>shut</name>
+        <element>Dark_Glint</element>
+        <mode>Add</mode>
+        <time>1~1.3</time>
+        <scale>1.2</scale>
+      </li>
+      <li>
+        <name>ambient</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <time>0~1.1</time>
+        <along>0:1</along>
+        <scale>0:0.5 outExpo, 0.15:1.8, 0.75:1.8 outQuad, 1.1:1</scale>
+        <opacity>0:0.24 outQuad, 0.3:0.08, 0.75:0.08 outQuad, 1.1:0</opacity>
+        <color>#8a4dff</color>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+       Shadow Bind: someone's own shadow takes hold of them. A pool opens under
+       their feet and five tendrils of black flame come up out of it and wind
+       round them (Dark_Bind, in three acts). They tighten and loosen for as long
+       as the spell holds (1.0 to 1.8 loops); then they sink back. Played on the spot.
+       ══════════════════════════════════════════════════════════════════════ -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Dark_ShadowBind</defName>
+    <label>shadow bind</label>
+    <duration>3.2</duration>
+    <loop>1.0~1.8</loop>
+    <shake>0.5:0.05</shake>
+    <layers>
+      <li>
+        <name>the light going out</name>
+        <element>Shadow_Blob</element>
+        <mode>Lit</mode>
+        <scale>0:2 outExpo, 0.5:5</scale>
+        <opacity>0:0, 0.5:0.3, 1.8:0.3 outQuad, 2.6:0</opacity>
+      </li>
+      <li>
+        <name>violet round it</name>
+        <element>Glow_Soft</element>
+        <mode>Add</mode>
+        <plane>Ground</plane>
+        <time>0~2.6</time>
+        <scale>0:0.96 outQuad, 0.5:3.2, 2.6:2.88</scale>
+        <opacity>0:0, 0.4:0.22, 1.9:0.22 outQuad, 2.6:0</opacity>
+        <color>#5a2bd0</color>
+      </li>
+      <li>
+        <name>tendrils</name>
+        <element>Dark_Bind</element>
+        <time>0~2.6</time>
+        <upright>true</upright>
+        <position>(0,0.05)</position>
+        <glow>1</glow>
+        <frame>0:0, 0.6:0.3334, 1:0.6666, 1.001:0.3334, 1.8:0.6666, 2.6:0.999</frame>
+      </li>
+      <li>
+        <name>the ring it lets go</name>
+        <element>Dark_Ring</element>
+        <plane>Ground</plane>
+        <time>0.5~1</time>
+        <scale>0.45</scale>
+        <rotation>0</rotation>
+      </li>
+      <li>
+        <name>glints</name>
+        <element>Dark_Glint</element>
+        <mode>Add</mode>
+        <upright>true</upright>
+        <position>(0,0.3)</position>
+        <emitter>
+          <rate>6</rate>
+          <perLevel>0.25</perLevel>
+          <emitTime>0.5~1.9</emitTime>
+          <shape>circle(0.5)</shape>
+          <life>0.3~0.6</life>
+          <size>0.4~0.8</size>
+          <frame>fit</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>ash going up</name>
+        <element>Dark_Ash</element>
+        <upright>true</upright>
+        <position>(0,0.2)</position>
+        <emitter>
+          <rate>7</rate>
+          <perLevel>0.25</perLevel>
+          <emitTime>0.4~1.9</emitTime>
+          <shape>circle(0.5)</shape>
+          <angle>-25~25</angle>
+          <speed>0.4~1.3</speed>
+          <accel>(0,0.8)</accel>
+          <life>1.0~1.8</life>
+          <size>0.6~1.2</size>
+          <sizeOverLife>0:0 outBack, 0.15:1, 0.6:1, 1:0</sizeOverLife>
+          <rotation>0~360</rotation>
+          <spin>-120~120</spin>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>embers</name>
+        <element>Dark_Mote</element>
+        <mode>Add</mode>
+        <upright>true</upright>
+        <position>(0,0.3)</position>
+        <emitter>
+          <rate>6</rate>
+          <perLevel>0.25</perLevel>
+          <emitTime>0.4~1.9</emitTime>
+          <shape>circle(0.4)</shape>
+          <angle>-22~22</angle>
+          <speed>1.6~3.6</speed>
+          <drag>0.6</drag>
+          <accel>(0,1.2)</accel>
+          <life>0.5~1.0</life>
+          <size>0.25~0.6</size>
+          <opacityOverLife>0:1, 0.25:0.35, 0.45:1, 0.7:0.3, 0.85:0.9, 1:0</opacityOverLife>
+          <colorOverLife>0:#ffd6ff, 0.4:#e07bff, 1:#7a3cff</colorOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>ambient</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <scale>0:0.6 outExpo, 0.5:1.9, 1.8:1.9 outQuad, 2.6:1.5</scale>
+        <opacity>0:0.16 outQuad, 0.5:0.07, 1.8:0.07 outQuad, 2.6:0</opacity>
+        <color>#8a4dff</color>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+       Black Curtain: one length of a wall of black fire: seven tongues standing
+       shoulder to shoulder, the tallest twice a man's height (Dark_Curtain, in
+       three acts). It rises with a kick, burns while it stands (0.7 to 1.5
+       loops), and sinks. Nothing is seen through it: where Light's wall is glass,
+       this one is a blindfold. The spell plays a row of seven across the caster's
+       aim, a twentieth of a second apart. It carries little glow: the lengths
+       stand side by side and would light each other.
+       ══════════════════════════════════════════════════════════════════════ -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Dark_BlackCurtain</defName>
+    <label>black curtain</label>
+    <duration>2.8</duration>
+    <loop>0.7~1.5</loop>
+    <layers>
+      <li>
+        <name>curtain</name>
+        <element>Dark_Curtain</element>
+        <time>0~2.3</time>
+        <upright>true</upright>
+        <scale>1.1</scale>
+        <glow>0.3</glow>
+        <frame>0:0, 0.7:0.3334, 1.5:0.6666, 2.3:0.999</frame>
+      </li>
+      <li>
+        <name>wisps coming off it</name>
+        <element>Dark_Wisp</element>
+        <upright>true</upright>
+        <position>(0,1.5)</position>
+        <emitter>
+          <rate>3</rate>
+          <perLevel>0.25</perLevel>
+          <emitTime>0.3~1.6</emitTime>
+          <shape>circle(0.5)</shape>
+          <angle>-14~14</angle>
+          <speed>1~2.4</speed>
+          <life>0.5~0.9</life>
+          <size>0.5~0.9</size>
+          <sizeOverLife>0:0 outBack, 0.2:1, 0.5:1, 1:0</sizeOverLife>
+          <align>true</align>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>embers</name>
+        <element>Dark_Mote</element>
+        <mode>Add</mode>
+        <upright>true</upright>
+        <position>(0,1)</position>
+        <emitter>
+          <rate>6</rate>
+          <perLevel>0.25</perLevel>
+          <emitTime>0.3~1.6</emitTime>
+          <shape>circle(0.5)</shape>
+          <angle>-22~22</angle>
+          <speed>1.6~3.6</speed>
+          <drag>0.6</drag>
+          <accel>(0,1.2)</accel>
+          <life>0.5~1.0</life>
+          <size>0.25~0.6</size>
+          <opacityOverLife>0:1, 0.25:0.35, 0.45:1, 0.7:0.3, 0.85:0.9, 1:0</opacityOverLife>
+          <colorOverLife>0:#ffd6ff, 0.4:#e07bff, 1:#7a3cff</colorOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>ash going up</name>
+        <element>Dark_Ash</element>
+        <upright>true</upright>
+        <position>(0,1.4)</position>
+        <emitter>
+          <rate>4</rate>
+          <perLevel>0.25</perLevel>
+          <emitTime>0.3~1.6</emitTime>
+          <shape>circle(0.5)</shape>
+          <angle>-25~25</angle>
+          <speed>0.4~1.3</speed>
+          <accel>(0,0.8)</accel>
+          <life>1.0~1.8</life>
+          <size>0.6~1.2</size>
+          <sizeOverLife>0:0 outBack, 0.15:1, 0.6:1, 1:0</sizeOverLife>
+          <rotation>0~360</rotation>
+          <spin>-120~120</spin>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>ambient</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <scale>0:0.6 outExpo, 0.5:2.2, 1.5:2.2 outQuad, 2.2:1.8</scale>
+        <opacity>0:0, 0.4:0.04, 1.5:0.04 outQuad, 2.2:0</opacity>
+        <color>#8a4dff</color>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+       Heavy Ground: five cells of ground where everything weighs ten times what
+       it should. A pool of darkness spreads, seams of light winding slowly into a
+       pit at its middle (Dark_Mire, in three acts), and at 0.9 s the weight comes
+       on: streaks come straight down onto it for as long as it holds (2.2 to 3.8
+       loops), and dust is pressed out from under it. On release it closes.
+       ══════════════════════════════════════════════════════════════════════ -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Dark_HeavyGround</defName>
+    <label>heavy ground</label>
+    <duration>5.9</duration>
+    <loop>2.2~3.8</loop>
+    <shake>0.9:0.12:0.3</shake>
+    <layers>
+      <li>
+        <name>the light going out</name>
+        <element>Shadow_Blob</element>
+        <mode>Lit</mode>
+        <scale>0:5 outExpo, 0.7:11</scale>
+        <opacity>0:0, 0.7:0.36, 3.8:0.36 outQuad, 4.8:0</opacity>
+      </li>
+      <li>
+        <name>violet round it</name>
+        <element>Glow_Soft</element>
+        <mode>Add</mode>
+        <plane>Ground</plane>
+        <time>0~5.2</time>
+        <scale>0:2.7 outQuad, 0.5:9, 5.2:8.1</scale>
+        <opacity>0:0, 0.4:0.22, 4.5:0.22 outQuad, 5.2:0</opacity>
+        <color>#5a2bd0</color>
+      </li>
+      <li>
+        <name>mire</name>
+        <element>Dark_Mire</element>
+        <plane>Ground</plane>
+        <time>0~5.2</time>
+        <glow>0.6</glow>
+        <frame>0:0, 0.9:0.3334, 2.2:0.6666, 2.201:0.3334, 3:0.6666, 3.001:0.3334, 3.8:0.6666, 5.2:0.999</frame>
+      </li>
+      <li>
+        <name>everything, pressed down</name>
+        <element>Dark_Streak</element>
+        <upright>true</upright>
+        <position>(0,2.4)</position>
+        <emitter>
+          <rate>22</rate>
+          <perLevel>0.25</perLevel>
+          <emitTime>0.9~3.9</emitTime>
+          <shape>box(4.6,2.6)</shape>
+          <angle>178~182</angle>
+          <speed>7~10</speed>
+          <life>0.24~0.3</life>
+          <size>0.8~1.4</size>
+          <sizeOverLife>0:1, 0.7:1, 1:0</sizeOverLife>
+          <align>true</align>
+        </emitter>
+      </li>
+      <li>
+        <name>the ring it lets go</name>
+        <element>Dark_Ring</element>
+        <plane>Ground</plane>
+        <time>0.9~1.8</time>
+        <scale>1.5</scale>
+        <rotation>0</rotation>
+      </li>
+      <li>
+        <name>flash</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>0.9~1.04</time>
+        <scale>0.9:0.75 outExpo, 0.984:3</scale>
+        <opacity>0.9:1 outQuad, 1.04:0</opacity>
+        <color>#f0dcff</color>
+      </li>
+      <li>
+        <name>ground dust</name>
+        <element>Earth_Dust</element>
+        <mode>Lit</mode>
+        <plane>Ground</plane>
+        <emitter>
+          <burst>12</burst>
+          <emitTime>0.9~0.96</emitTime>
+          <shape>ring(2.2)</shape>
+          <radial>true</radial>
+          <angle>-20~20</angle>
+          <speed>1.5~3.5</speed>
+          <drag>2</drag>
+          <life>0.7~1.1</life>
+          <size>1~1.8</size>
+          <rotation>0~360</rotation>
+          <opacityOverLife>0:0, 0.2:0.5, 0.7:0.4, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>frame ink</name>
+        <fromLevel>3</fromLevel>
+        <mode>Ink</mode>
+        <time>0.9~1.06</time>
+        <color>0.9:#c455ff hold, 0.96:#0a0414 hold, 1.01:#ff8ff0</color>
+      </li>
+      <li>
+        <name>frame paper</name>
+        <fromLevel>3</fromLevel>
+        <mode>Paper</mode>
+        <time>0.9~1.06</time>
+        <color>0.9:#0a0414 hold, 0.96:#ffffff hold, 1.01:#2a1160</color>
+      </li>
+      <li>
+        <name>frame tone</name>
+        <fromLevel>3</fromLevel>
+        <element>Ink_Halftone</element>
+        <mode>Over</mode>
+        <time>0.9~1.06</time>
+        <rotation>20</rotation>
+        <color>0.9:#c455ff hold, 0.96:#0a0414 hold, 1.01:#ff8ff0</color>
+        <scale>0.9:1.54 outExpo, 1.06:2.1</scale>
+      </li>
+      <li>
+        <name>frame lines</name>
+        <fromLevel>3</fromLevel>
+        <element>Ink_Wedge</element>
+        <mode>Over</mode>
+        <color>0.9:#c455ff hold, 0.96:#0a0414 hold, 1.01:#ff8ff0</color>
+        <emitter>
+          <burst>44</burst>
+          <emitTime>0.9~0.905</emitTime>
+          <shape>ring(11)</shape>
+          <radial>true</radial>
+          <angle>177~183</angle>
+          <speed>1~3</speed>
+          <life>0.16~0.16</life>
+          <size>0.142~0.341</size>
+          <align>true</align>
+          <stretch>1.281</stretch>
+        </emitter>
+      </li>
+      <li>
+        <name>frame burst</name>
+        <fromLevel>3</fromLevel>
+        <element>Ink_Wedge</element>
+        <mode>Over</mode>
+        <color>0.9:#c455ff hold, 0.96:#0a0414 hold, 1.01:#ff8ff0</color>
+        <emitter>
+          <burst>30</burst>
+          <emitTime>0.9~0.905</emitTime>
+          <shape>ring(0.12)</shape>
+          <radial>true</radial>
+          <angle>-4~4</angle>
+          <speed>1~5</speed>
+          <drag>3</drag>
+          <life>0.16~0.16</life>
+          <size>0.189~0.473</size>
+          <align>true</align>
+          <stretch>0.244</stretch>
+        </emitter>
+      </li>
+
+      <li>
+        <name>glints</name>
+        <element>Dark_Glint</element>
+        <mode>Add</mode>
+        <upright>true</upright>
+        <position>(0,0)</position>
+        <emitter>
+          <rate>7</rate>
+          <perLevel>0.25</perLevel>
+          <emitTime>1~3.9</emitTime>
+          <shape>circle(2.4)</shape>
+          <life>0.3~0.6</life>
+          <size>0.5~1.1</size>
+          <frame>fit</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>ambient</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <scale>0:2 outQuad, 0.9:6, 3.8:6 outQuad, 5:5</scale>
+        <opacity>0:0, 0.85:0.05, 0.9:0.3 outQuad, 1.5:0.06, 3.8:0.06 outQuad, 5:0</opacity>
+        <color>#8a4dff</color>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+       Event Horizon: a dome of darkness over seven cells of ground that nothing
+       leaves. Its outline is drawn first, up both sides to the crown; then
+       darkness closes in from the outline to the middle (Dark_Dome, in three
+       acts), and at 1.3 s it is shut (impact frame). Its shell is a stipple of
+       black, close enough that what is under it is all but lost. It holds (2.2 to
+       3.8 loops) and opens again from the middle.
+       ══════════════════════════════════════════════════════════════════════ -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Dark_EventHorizon</defName>
+    <label>event horizon</label>
+    <duration>6</duration>
+    <loop>2.2~3.8</loop>
+    <shake>1.3:0.14</shake>
+    <layers>
+      <li>
+        <name>the light going out</name>
+        <element>Shadow_Blob</element>
+        <mode>Lit</mode>
+        <scale>0:6 outExpo, 0.6:13</scale>
+        <opacity>0:0, 0.6:0.45, 3.8:0.45 outQuad, 4.8:0</opacity>
+      </li>
+      <li>
+        <name>ground under it</name>
+        <element>Shadow_Blob</element>
+        <mode>Lit</mode>
+        <plane>Ground</plane>
+        <time>0.3~5.1</time>
+        <scale>0.3:2 outQuad, 1.3:8, 3.8:8 inQuad, 5.1:2</scale>
+        <opacity>0.3:0, 1.3:0.6, 3.8:0.6 outQuad, 5.1:0</opacity>
+      </li>
+      <li>
+        <name>violet round it</name>
+        <element>Glow_Soft</element>
+        <mode>Add</mode>
+        <plane>Ground</plane>
+        <time>0.2~5.1</time>
+        <scale>0.2:3.3 outQuad, 0.7:11, 5.1:9.9</scale>
+        <opacity>0.2:0, 0.6:0.22, 4.4:0.22 outQuad, 5.1:0</opacity>
+        <color>#5a2bd0</color>
+      </li>
+      <li>
+        <name>dome</name>
+        <element>Dark_Dome</element>
+        <time>0.3~5.1</time>
+        <upright>true</upright>
+        <glow>0.7</glow>
+        <frame>0.3:0, 1.3:0.3334, 2.2:0.6666, 2.201:0.3334, 3:0.6666, 3.001:0.3334, 3.8:0.6666, 5.1:0.999</frame>
+      </li>
+      <li>
+        <name>light drawn in</name>
+        <element>Dark_Mote</element>
+        <mode>Add</mode>
+        <position>(0,1.6)</position>
+        <emitter>
+          <rate>24</rate>
+          <perLevel>0.25</perLevel>
+          <emitTime>0.3~1.2</emitTime>
+          <shape>ring(4.2)</shape>
+          <radial>true</radial>
+          <angle>170~190</angle>
+          <speed>7.35~8.61</speed>
+          <life>0.42~0.5</life>
+          <size>0.3~0.6</size>
+          <opacityOverLife>0:0, 0.3:1, 1:0.6</opacityOverLife>
+          <colorOverLife>0:#f0dcff, 0.5:#c98aff, 1:#7a3cff</colorOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>the ring it lets go</name>
+        <element>Dark_Ring</element>
+        <plane>Ground</plane>
+        <time>1.3~2.2</time>
+        <scale>2.4</scale>
+        <rotation>0</rotation>
+      </li>
+      <li>
+        <name>flash</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>1.3~1.46</time>
+        <position>(0,1.8)</position>
+        <scale>1.3:1.25 outExpo, 1.396:5</scale>
+        <opacity>1.3:1 outQuad, 1.46:0</opacity>
+        <color>#f0dcff</color>
+      </li>
+      <li>
+        <name>glint rays</name>
+        <element>Impact_Rays</element>
+        <mode>Add</mode>
+        <time>1.3~1.48</time>
+        <position>(0,1.8)</position>
+        <scale>1.3:1.05 outExpo, 1.453:3</scale>
+        <rotation>20</rotation>
+        <opacity>1.3:1, 1.381:1 outQuad, 1.48:0</opacity>
+        <color>#f0dcff</color>
+        <frame>hold(1)</frame>
+      </li>
+      <li>
+        <name>frame ink</name>
+        <mode>Ink</mode>
+        <time>1.3~1.46</time>
+        <color>1.3:#c455ff hold, 1.36:#0a0414 hold, 1.41:#ff8ff0</color>
+      </li>
+      <li>
+        <name>frame paper</name>
+        <mode>Paper</mode>
+        <time>1.3~1.46</time>
+        <color>1.3:#0a0414 hold, 1.36:#ffffff hold, 1.41:#2a1160</color>
+      </li>
+      <li>
+        <name>frame tone</name>
+        <element>Ink_Halftone</element>
+        <mode>Over</mode>
+        <time>1.3~1.46</time>
+        <rotation>20</rotation>
+        <color>1.3:#c455ff hold, 1.36:#0a0414 hold, 1.41:#ff8ff0</color>
+        <scale>1.3:2.2 outExpo, 1.46:3</scale>
+      </li>
+      <li>
+        <name>frame lines</name>
+        <element>Ink_Wedge</element>
+        <mode>Over</mode>
+        <color>1.3:#c455ff hold, 1.36:#0a0414 hold, 1.41:#ff8ff0</color>
+        <emitter>
+          <burst>44</burst>
+          <emitTime>1.3~1.305</emitTime>
+          <shape>ring(14)</shape>
+          <radial>true</radial>
+          <angle>177~183</angle>
+          <speed>1~3</speed>
+          <life>0.16~0.16</life>
+          <size>0.17~0.407</size>
+          <align>true</align>
+          <stretch>1.385</stretch>
+        </emitter>
+      </li>
+      <li>
+        <name>frame burst</name>
+        <element>Ink_Wedge</element>
+        <mode>Over</mode>
+        <color>1.3:#c455ff hold, 1.36:#0a0414 hold, 1.41:#ff8ff0</color>
+        <emitter>
+          <burst>30</burst>
+          <emitTime>1.3~1.305</emitTime>
+          <shape>ring(0.12)</shape>
+          <radial>true</radial>
+          <angle>-4~4</angle>
+          <speed>1~5</speed>
+          <drag>3</drag>
+          <life>0.16~0.16</life>
+          <size>0.226~0.566</size>
+          <align>true</align>
+          <stretch>0.33</stretch>
+        </emitter>
+      </li>
+
+      <li>
+        <name>glints</name>
+        <element>Dark_Glint</element>
+        <mode>Add</mode>
+        <upright>true</upright>
+        <position>(0,1.7)</position>
+        <emitter>
+          <rate>9</rate>
+          <perLevel>0.25</perLevel>
+          <emitTime>1.3~3.9</emitTime>
+          <shape>circle(3)</shape>
+          <life>0.3~0.6</life>
+          <size>0.5~1.1</size>
+          <frame>fit</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>embers</name>
+        <element>Dark_Mote</element>
+        <mode>Add</mode>
+        <upright>true</upright>
+        <position>(0,2.6)</position>
+        <emitter>
+          <rate>14</rate>
+          <perLevel>0.25</perLevel>
+          <emitTime>1.3~3.9</emitTime>
+          <shape>circle(3.4)</shape>
+          <angle>-22~22</angle>
+          <speed>1.6~3.6</speed>
+          <drag>0.6</drag>
+          <accel>(0,1.2)</accel>
+          <life>0.5~1.0</life>
+          <size>0.25~0.6</size>
+          <opacityOverLife>0:1, 0.25:0.35, 0.45:1, 0.7:0.3, 0.85:0.9, 1:0</opacityOverLife>
+          <colorOverLife>0:#ffd6ff, 0.4:#e07bff, 1:#7a3cff</colorOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>ash going up</name>
+        <element>Dark_Ash</element>
+        <upright>true</upright>
+        <position>(0,0.2)</position>
+        <emitter>
+          <rate>10</rate>
+          <perLevel>0.25</perLevel>
+          <emitTime>1.3~3.9</emitTime>
+          <shape>circle(2.8)</shape>
+          <angle>-25~25</angle>
+          <speed>0.4~1.3</speed>
+          <accel>(0,0.8)</accel>
+          <life>1.0~1.8</life>
+          <size>0.6~1.2</size>
+          <sizeOverLife>0:0 outBack, 0.15:1, 0.6:1, 1:0</sizeOverLife>
+          <rotation>0~360</rotation>
+          <spin>-120~120</spin>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>ambient</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <scale>0:2 outExpo, 1.3:7, 3.8:7 outQuad, 5.1:6</scale>
+        <opacity>0:0, 1.25:0.04, 1.3:0.34 outQuad, 1.9:0.05, 3.8:0.05 outQuad, 5.1:0</opacity>
+        <color>#8a4dff</color>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+</Defs>

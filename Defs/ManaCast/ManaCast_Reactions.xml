@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  ELEMENTAL REACTIONS in the world (ManaCast/Reactions.cs): what a spell's nature leaves on whoever it harmed, and what
+  three of the reactions lay. Every number is a placeholder (mine).
+
+    MO_ElementMark            the mark: one a pawn, the last spell's nature, eight seconds
+    MO_Reaction_Shattered     Superconduct: their armour gives for eight seconds
+    MO_Reaction_Eclipsed      Eclipse: the light goes out of their eyes for five seconds
+    MO_Reaction_CrystalWard   Crystallize: a ward on the mage, as strong as the blow that made it (20 at least)
+-->
+<Defs>
+
+  <HediffDef>
+    <defName>MO_ElementMark</defName>
+    <label>elemental mark</label>
+    <description>A spell left on this one the mark of what it is made of: heat, cold, water, lightning and the rest. For a few seconds, a spell of another kind that harms them sets off a reaction between the two, whoever casts it.</description>
+    <hediffClass>ManaOdyssey.Hediff_ElementMark</hediffClass>
+    <defaultLabelColor>(0.8, 0.85, 1)</defaultLabelColor>
+    <isBad>false</isBad>
+    <everCurableByItem>false</everCurableByItem>
+    <comps>
+      <li Class="HediffCompProperties_Disappears">
+        <disappearsAfterTicks>480</disappearsAfterTicks>
+        <showRemainingTime>true</showRemainingTime>
+      </li>
+    </comps>
+  </HediffDef>
+
+  <HediffDef>
+    <defName>MO_Reaction_Shattered</defName>
+    <label>shattered</label>
+    <description>Frost and lightning met on this one: the cold made what protects them brittle and the current broke it. Until it passes, every hit on them does more, and their own hide or plating turns less aside.</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(0.62, 0.91, 1)</defaultLabelColor>
+    <isBad>true</isBad>
+    <comps>
+      <li Class="HediffCompProperties_Disappears">
+        <disappearsAfterTicks>480</disappearsAfterTicks>
+        <showRemainingTime>true</showRemainingTime>
+      </li>
+    </comps>
+    <stages>
+      <li>
+        <statOffsets>
+          <ArmorRating_Sharp>-0.3</ArmorRating_Sharp>
+          <ArmorRating_Blunt>-0.3</ArmorRating_Blunt>
+        </statOffsets>
+        <statFactors>
+          <IncomingDamageFactor>1.25</IncomingDamageFactor>
+        </statFactors>
+      </li>
+    </stages>
+  </HediffDef>
+
+  <HediffDef>
+    <defName>MO_Reaction_Eclipsed</defName>
+    <label>eclipsed</label>
+    <description>Light and dark met on this one, and the dark won: for a few seconds they see almost nothing, and are slow to take aim at what they do make out.</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(0.76, 0.36, 1)</defaultLabelColor>
+    <isBad>true</isBad>
+    <comps>
+      <li Class="HediffCompProperties_Disappears">
+        <disappearsAfterTicks>300</disappearsAfterTicks>
+        <showRemainingTime>true</showRemainingTime>
+      </li>
+    </comps>
+    <stages>
+      <li>
+        <capMods>
+          <li>
+            <capacity>Sight</capacity>
+            <setMax>0.05</setMax>
+          </li>
+        </capMods>
+        <statFactors>
+          <AimingDelayFactor>2</AimingDelayFactor>
+        </statFactors>
+      </li>
+    </stages>
+  </HediffDef>
+
+  <HediffDef>
+    <defName>MO_Reaction_CrystalWard</defName>
+    <label>crystal ward</label>
+    <description>Stone took the other spell into it and closed round this mage as a ward of crystal panes. It takes the blows meant for them until it has taken what it can, or for fifteen seconds.</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(0.89, 0.76, 0.48)</defaultLabelColor>
+    <isBad>false</isBad>
+    <comps>
+      <li Class="HediffCompProperties_Disappears">
+        <disappearsAfterTicks>900</disappearsAfterTicks>
+        <showRemainingTime>true</showRemainingTime>
+      </li>
+      <li Class="ManaOdyssey.HediffCompProperties_Ward">
+        <points>20</points>
+      </li>
+    </comps>
+  </HediffDef>
+
+</Defs>

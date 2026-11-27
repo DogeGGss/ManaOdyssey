@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Patch>
+
+  <!-- The Magic Council's uniform is dress enough for the Empire's lower titles (Acolyte, Knight, Praetor): added to what each
+       of their apparel rules ALLOWS, beside eltex gear, and not to what they REQUIRE, which the Empire's nobles are generated
+       from (a noble would otherwise spawn in a warden's tunic). From Baron up the Empire asks for finer clothes. -->
+  <Operation Class="PatchOperationAdd">
+    <xpath>/Defs/RoyalTitleDef[defName="Acolyte" or defName="Knight" or defName="Praetor"]/requiredApparel/li/allowedTags</xpath>
+    <value>
+      <li>MagicCouncil</li>
+    </value>
+  </Operation>
+
+  <!-- The Council is the Empire's own: without this the Empire is its permanent enemy. -->
+  <Operation Class="PatchOperationAdd">
+    <xpath>/Defs/FactionDef[defName="Empire"]/permanentEnemyToEveryoneExcept</xpath>
+    <value>
+      <li>MO_MagicCouncil</li>
+    </value>
+  </Operation>
+
+  <!-- A general's coat and a council aegis are dress for every title that has a rule for the torso. -->
+  <Operation Class="PatchOperationAdd">
+    <xpath>/Defs/RoyalTitleDef/requiredApparel/li/allowedTags</xpath>
+    <value>
+      <li>MagicCouncilGeneral</li>
+      <li>MagicCouncilMember</li>
+    </value>
+  </Operation>
+
+</Patch>

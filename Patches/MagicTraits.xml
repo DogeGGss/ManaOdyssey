@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Every scenario gets the hidden part that gives starting colonists their magic traits as they are generated. It goes
+  on the scenarios no other inherits from (the game's own ScenarioBase, and any mod's standalone one): the rest inherit
+  it. A scenario without one (a player's own saved scenario) still gets the traits once its colonists land.
+-->
+<Patch>
+  <Operation Class="PatchOperationAdd">
+    <success>Always</success>
+    <xpath>/Defs/ScenarioDef[not(@ParentName)]/scenario/parts</xpath>
+    <value>
+      <li Class="ManaOdyssey.Core.ScenPart_MagicTraits">
+        <def>MO_MagicTraits</def>
+        <visible>false</visible>
+      </li>
+    </value>
+  </Operation>
+</Patch>

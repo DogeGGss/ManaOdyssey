@@ -1,0 +1,3598 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Metal, Blade path: steel that cuts.
+
+    Novice   Steel Dart       MO_Metal_SteelDart (projectile), MO_Metal_SteelDart_Hit
+    Adept    Chakram          MO_Metal_Chakram (projectile), MO_Metal_Chakram_Hit
+    Expert   Impaling Spikes  MO_Metal_ImpalingSpikes (beam; the last cluster at 0.53 s)
+    Saint    Sawblade         MO_Metal_Sawblade (beam; bites at 0.55 s)
+    King     Blade Rain       MO_Metal_BladeRain
+    Emperor  Iron Lotus       MO_Metal_IronLotus (snaps shut at 1.3 s, blooms at 2.62 s)
+    God      Sword of Heaven  MO_Metal_SwordOfHeaven (lands at 3.0 s)
+
+  Sizes are for potency 1 at spell level 1. The game plays an effect larger
+  through its scale (potency, and 20% per spell level); <perLevel> on an
+  emitter throws that much more per level, and a layer with <fromLevel> only
+  exists from that level up.
+
+  Metal is Earth made specific: ore refined into steel. Every body is shaded
+  as chrome (VfxForge/elements/lib/metal_palette.mjs): a bevelled shape that
+  reflects a toy horizon, hard bands, a hard specular point, never dithered.
+  Its flipbooks mostly move the HORIZON, not the shape: the steel holds
+  still and a glint runs over it. Metal is forged in front of you (liquid
+  metal runs together, the thing snaps into shape and cools), it clangs
+  where it meets (Metal_Clang, grinding sparks, slivers), and it glints on
+  every beat (Metal_Glint). Nothing marks a target or the edge of a zone.
+
+  Reading a layer:
+    <mode>   Lit  = alpha, darkened by night        (dust, stone, cracks)
+             Post = alpha, always full bright       (the metal; the default)
+             Add  = additive light                  (glints, sparks, the field)
+             The game draws every Lit layer, then every Post, then every Add.
+    <plane>  Ground is under pawns and buildings, Overhead (default) above.
+    <along>  on a beam (PlaySpan), where on the line from caster to target a
+             layer sits (0 to 1).
+
+  First written by AManaOdyssey-Dev/VfxForge/tools/scaffold_metal.py, then
+  edited by hand. This file is the source of truth, not the script.
+-->
+<Defs>
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+       Steel Dart: a kunai of forged steel (Metal_Dart), thrown. Projectile,
+       forward is +y; 0.05 to 0.25 loops in flight. It is born in a flash and its
+       glint runs over it as it flies.
+       ══════════════════════════════════════════════════════════════════════ -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Metal_SteelDart</defName>
+    <label>steel dart</label>
+    <duration>0.4</duration>
+    <loop>0.05~0.25</loop>
+    <layers>
+      <li>
+        <name>born</name>
+        <element>Metal_Glint</element>
+        <mode>Add</mode>
+        <time>0~0.32</time>
+        <scale>0.7</scale>
+        <glow>0.9</glow>
+      </li>
+      <li>
+        <name>air</name>
+        <element>Metal_Spark</element>
+        <mode>Add</mode>
+        <color>#cfe4ff</color>
+        <emitter>
+          <rate>30</rate>
+          <emitTime>0.02~0.25</emitTime>
+          <shape>circle(0.06)</shape>
+          <angle>175~185</angle>
+          <speed>3~5</speed>
+          <life>0.08~0.14</life>
+          <size>0.3~0.5</size>
+          <align>true</align>
+          <opacityOverLife>0:0.7, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>dart</name>
+        <element>Metal_Dart</element>
+        <scale>0:0.4 outBack, 0.05:1</scale>
+        <glow>0.6</glow>
+        <frame>loop(24)</frame>
+      </li>
+      <li>
+        <name>ambient</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <scale>0:0.3 outBack, 0.05:0.9, 0.3:0.9</scale>
+        <opacity>0:0, 0.03:0.2, 0.3:0.2, 0.38:0</opacity>
+        <color>#7fb2ff</color>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+       Where the dart lands: it is stuck in the ground at a slant, a clang, sparks.
+       ══════════════════════════════════════════════════════════════════════ -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Metal_SteelDart_Hit</defName>
+    <label>steel dart hit</label>
+    <duration>1.8</duration>
+    <layers>
+      <li>
+        <name>stuck</name>
+        <element>Metal_Dart</element>
+        <time>0~1.6</time>
+        <upright>true</upright>
+        <position>(0.05,0.35)</position>
+        <scale>0:(1,0.6) outBack, 0.08:(1,0.75)</scale>
+        <rotation>162</rotation>
+        <opacity>0:1, 1.2:1, 1.6:0</opacity>
+        <frame>hold(3)</frame>
+      </li>
+      <li>
+        <name>clang</name>
+        <element>Metal_Clang</element>
+        <mode>Add</mode>
+        <time>0~0.45</time>
+        <scale>0.7</scale>
+        <glow>0:1, 0.45:0</glow>
+      </li>
+      <li>
+        <name>clang flash</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>0~0.12</time>
+        <scale>0:0.315 outExpo, 0.072:1.26</scale>
+        <opacity>0:1 outQuad, 0.12:0</opacity>
+        <color>#eef6ff</color>
+      </li>
+      <li>
+        <name>clang sparks</name>
+        <element>Metal_Spark</element>
+        <mode>Add</mode>
+        <upright>true</upright>
+        <emitter>
+          <burst>11</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>0~0.02</emitTime>
+          <shape>circle(0.1)</shape>
+          <angle>-75~75</angle>
+          <speed>3.7~8.8</speed>
+          <accel>(0,-16)</accel>
+          <life>0.3~0.7</life>
+          <size>0.4~0.8</size>
+          <align>true</align>
+          <stretch>0.06</stretch>
+          <opacityOverLife>0:1, 0.7:1, 1:0</opacityOverLife>
+          <colorOverLife>0:#ffffff, 0.3:#ffe08a, 1:#ff8a2a</colorOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>clang glint</name>
+        <element>Metal_Glint</element>
+        <mode>Add</mode>
+        <time>0.02~0.34</time>
+        <scale>0.63</scale>
+        <glow>0.9</glow>
+      </li>
+      <li>
+        <name>dust</name>
+        <element>Earth_Dust</element>
+        <mode>Lit</mode>
+        <plane>Ground</plane>
+        <emitter>
+          <burst>5</burst>
+          <emitTime>0~0.05</emitTime>
+          <shape>ring(0.1)</shape>
+          <radial>true</radial>
+          <angle>-20~20</angle>
+          <speed>2~5</speed>
+          <drag>2</drag>
+          <life>0.8~1.3</life>
+          <size>0.5~0.8</size>
+          <rotation>0~360</rotation>
+          <opacityOverLife>0:0, 0.2:0.6, 0.7:0.5, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>ambient</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <time>0~0.8</time>
+        <scale>0:0.5 outExpo, 0.1:1.6, 0.8:1.8</scale>
+        <opacity>0:0.4 outQuad, 0.8:0</opacity>
+        <color>#7fb2ff</color>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+       Chakram: a ring blade, thrown spinning (Metal_Chakram). Projectile, forward
+       +y; 0.1 to 0.5 loops. Its edge sheds a ring of light as it spins.
+       ══════════════════════════════════════════════════════════════════════ -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Metal_Chakram</defName>
+    <label>chakram</label>
+    <duration>0.8</duration>
+    <loop>0.1~0.5</loop>
+    <layers>
+      <li>
+        <name>born</name>
+        <element>Metal_Glint</element>
+        <mode>Add</mode>
+        <time>0~0.32</time>
+        <scale>0.9</scale>
+        <glow>0.9</glow>
+      </li>
+      <li>
+        <name>trail</name>
+        <element>Metal_Spark</element>
+        <mode>Add</mode>
+        <color>#cfe4ff</color>
+        <emitter>
+          <rate>40</rate>
+          <emitTime>0.05~0.5</emitTime>
+          <shape>ring(0.45)</shape>
+          <angle>160~200</angle>
+          <speed>1~2</speed>
+          <drag>3</drag>
+          <life>0.1~0.18</life>
+          <size>0.3~0.5</size>
+          <align>true</align>
+          <opacityOverLife>0:0.8, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>chakram</name>
+        <element>Metal_Chakram</element>
+        <scale>0:0.3 outBack, 0.1:0.9</scale>
+        <spin>-1500</spin>
+        <glow>0.6</glow>
+        <frame>loop(24)</frame>
+      </li>
+      <li>
+        <name>ambient</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <scale>0:0.4 outBack, 0.1:1.6, 0.5:1.6 outQuad, 0.7:0.5</scale>
+        <opacity>0:0, 0.05:0.24, 0.5:0.24, 0.7:0</opacity>
+        <color>#7fb2ff</color>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+       Where the chakram strikes: a slash across the target (Metal_Slash) and the clang.
+       ══════════════════════════════════════════════════════════════════════ -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Metal_Chakram_Hit</defName>
+    <label>chakram hit</label>
+    <duration>1.6</duration>
+    <shake>0:0.06</shake>
+    <layers>
+      <li>
+        <name>slash</name>
+        <element>Metal_Slash</element>
+        <time>0~0.4</time>
+        <scale>0.9</scale>
+        <rotation>30</rotation>
+        <glow>1</glow>
+      </li>
+      <li>
+        <name>clang</name>
+        <element>Metal_Clang</element>
+        <mode>Add</mode>
+        <time>0~0.45</time>
+        <scale>0.9</scale>
+        <glow>0:1, 0.45:0</glow>
+      </li>
+      <li>
+        <name>clang flash</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>0~0.12</time>
+        <scale>0:0.405 outExpo, 0.072:1.62</scale>
+        <opacity>0:1 outQuad, 0.12:0</opacity>
+        <color>#eef6ff</color>
+      </li>
+      <li>
+        <name>clang sparks</name>
+        <element>Metal_Spark</element>
+        <mode>Add</mode>
+        <upright>true</upright>
+        <emitter>
+          <burst>13</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>0~0.02</emitTime>
+          <shape>circle(0.1)</shape>
+          <angle>-75~75</angle>
+          <speed>3.9~9.6</speed>
+          <accel>(0,-16)</accel>
+          <life>0.3~0.7</life>
+          <size>0.4~0.8</size>
+          <align>true</align>
+          <stretch>0.06</stretch>
+          <opacityOverLife>0:1, 0.7:1, 1:0</opacityOverLife>
+          <colorOverLife>0:#ffffff, 0.3:#ffe08a, 1:#ff8a2a</colorOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>clang glint</name>
+        <element>Metal_Glint</element>
+        <mode>Add</mode>
+        <time>0.02~0.34</time>
+        <scale>0.81</scale>
+        <glow>0.9</glow>
+      </li>
+      <li>
+        <name>slivers</name>
+        <element>Metal_Shard</element>
+        <emitter>
+          <burst>6</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>0.02~0.04</emitTime>
+          <shape>ring(0.2)</shape>
+          <radial>true</radial>
+          <angle>-30~30</angle>
+          <speed>2~5</speed>
+          <drag>3</drag>
+          <life>1.6~2.6</life>
+          <size>0.3~0.55</size>
+          <rotation>0~360</rotation>
+          <spin>-720~720</spin>
+          <opacityOverLife>0:1, 0.85:1, 1:0</opacityOverLife>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>ambient</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <time>0~0.8</time>
+        <scale>0:0.6 outExpo, 0.1:2, 0.8:2.2</scale>
+        <opacity>0:0.45 outQuad, 0.8:0</opacity>
+        <color>#7fb2ff</color>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+       Impaling Spikes: clusters of iron spikes tear up out of the ground one after
+       another from the caster to the target, each bigger than the last, alternating
+       either side of the line, the last and biggest right under the target
+       (Metal_Spike: five curved spikes fanned from one root, white-hot where they
+       come out of the ground, cooling to chrome, a glint climbing them; its frame
+       track runs them up, holds them, and sinks them). Clods of earth are thrown
+       and land. A beam: played with PlaySpan; each cluster sits on the line with
+       <along>. From level 3 the last earns an impact frame.
+       ══════════════════════════════════════════════════════════════════════ -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Metal_ImpalingSpikes</defName>
+    <label>impaling spikes</label>
+    <duration>2.8</duration>
+    <shake>0.08:0.03:0.5, 0.53:0.14</shake>
+    <reach>16</reach>
+    <layers>
+      <li>
+        <name>light</name>
+        <element>Glow_Soft</element>
+        <mode>Add</mode>
+        <plane>Ground</plane>
+        <span>true</span>
+        <scale>(1.2,1)</scale>
+        <opacity>0:0, 0.2:0.25, 1.6:0.25, 2.2:0</opacity>
+        <color>#7fb2ff</color>
+      </li>
+      <li>
+        <name>cluster 1</name>
+        <element>Metal_Spike</element>
+        <time>0.08~2.18</time>
+        <upright>true</upright>
+        <along>0.167</along>
+        <position>(0.32,0)</position>
+        <scale>0.66</scale>
+        <glow>0.08:1.1, 0.68:0.5</glow>
+        <frame>0.08:0, 0.3:0.999, 1.58:0.999 inQuad, 1.98:0</frame>
+      </li>
+      <li>
+        <name>cluster 1 crack</name>
+        <element>Ground_Crack</element>
+        <mode>Lit</mode>
+        <plane>Ground</plane>
+        <time>0.08~2.68</time>
+        <along>0.167</along>
+        <position>(0.32,0)</position>
+        <scale>0.33</scale>
+        <rotation>37</rotation>
+        <opacity>0.08:1, 2.16:1 inQuad, 2.68:0</opacity>
+        <frame>0.08:0 outExpo, 0.26:1</frame>
+      </li>
+      <li>
+        <name>cluster 1 crack light</name>
+        <element>Ground_Crack_Heat</element>
+        <plane>Ground</plane>
+        <time>0.08~1.38</time>
+        <along>0.167</along>
+        <position>(0.32,0)</position>
+        <scale>0.33</scale>
+        <rotation>37</rotation>
+        <opacity>0.08:0.5, 0.58:0.25 outQuad, 1.08:0</opacity>
+        <color>0.08:#ffffff, 0.23:#b8c8e0, 0.68:#5a6a84</color>
+        <glow>0.08:0.4, 0.48:0</glow>
+        <glowColor>#c8dcff</glowColor>
+        <frame>0.08:0 outExpo, 0.26:1</frame>
+      </li>
+      <li>
+        <name>cluster 1 clods</name>
+        <element>Rock_Debris</element>
+        <mode>Lit</mode>
+        <upright>true</upright>
+        <along>0.167</along>
+        <position>(0.32,0)</position>
+        <emitter>
+          <burst>5</burst>
+          <emitTime>0.08~0.1</emitTime>
+          <shape>circle(0.25)</shape>
+          <angle>-60~60</angle>
+          <speed>2.66~5.98</speed>
+          <accel>(0,-14)</accel>
+          <land>true</land>
+          <life>1.6~2.4</life>
+          <size>0.15~0.35</size>
+          <rotation>0~360</rotation>
+          <spin>-500~500</spin>
+          <opacityOverLife>0:1, 0.85:1, 1:0</opacityOverLife>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>cluster 1 dust</name>
+        <element>Earth_Dust</element>
+        <mode>Lit</mode>
+        <plane>Ground</plane>
+        <along>0.167</along>
+        <position>(0.32,0)</position>
+        <emitter>
+          <burst>5</burst>
+          <emitTime>0.08~0.13</emitTime>
+          <shape>ring(0.25)</shape>
+          <radial>true</radial>
+          <angle>-20~20</angle>
+          <speed>2~5</speed>
+          <drag>2</drag>
+          <life>0.8~1.3</life>
+          <size>0.6~1.1</size>
+          <rotation>0~360</rotation>
+          <opacityOverLife>0:0, 0.2:0.6, 0.7:0.5, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>cluster 1 sparks</name>
+        <element>Metal_Spark</element>
+        <mode>Add</mode>
+        <upright>true</upright>
+        <along>0.167</along>
+        <position>(0.32,0)</position>
+        <emitter>
+          <burst>5</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>0.11~0.13</emitTime>
+          <shape>circle(0.1)</shape>
+          <angle>-75~75</angle>
+          <speed>2~5</speed>
+          <accel>(0,-16)</accel>
+          <life>0.3~0.7</life>
+          <size>0.4~0.8</size>
+          <align>true</align>
+          <stretch>0.06</stretch>
+          <opacityOverLife>0:1, 0.7:1, 1:0</opacityOverLife>
+          <colorOverLife>0:#ffffff, 0.3:#ffe08a, 1:#ff8a2a</colorOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>cluster 1 glint</name>
+        <element>Metal_Glint</element>
+        <mode>Add</mode>
+        <time>0.32~0.64</time>
+        <along>0.167</along>
+        <position>(0.353,1.584)</position>
+        <scale>0.632</scale>
+        <glow>0.9</glow>
+      </li>
+      <li>
+        <name>cluster 2</name>
+        <element>Metal_Spike</element>
+        <time>0.16~2.26</time>
+        <upright>true</upright>
+        <along>0.333</along>
+        <position>(-0.32,0)</position>
+        <scale>0.77</scale>
+        <glow>0.16:1.1, 0.76:0.5</glow>
+        <frame>0.16:0, 0.38:0.999, 1.66:0.999 inQuad, 2.06:0</frame>
+      </li>
+      <li>
+        <name>cluster 2 crack</name>
+        <element>Ground_Crack</element>
+        <mode>Lit</mode>
+        <plane>Ground</plane>
+        <time>0.16~2.76</time>
+        <along>0.333</along>
+        <position>(-0.32,0)</position>
+        <scale>0.385</scale>
+        <rotation>74</rotation>
+        <opacity>0.16:1, 2.24:1 inQuad, 2.76:0</opacity>
+        <frame>0.16:0 outExpo, 0.34:1</frame>
+      </li>
+      <li>
+        <name>cluster 2 crack light</name>
+        <element>Ground_Crack_Heat</element>
+        <plane>Ground</plane>
+        <time>0.16~1.46</time>
+        <along>0.333</along>
+        <position>(-0.32,0)</position>
+        <scale>0.385</scale>
+        <rotation>74</rotation>
+        <opacity>0.16:0.5, 0.66:0.25 outQuad, 1.16:0</opacity>
+        <color>0.16:#ffffff, 0.31:#b8c8e0, 0.76:#5a6a84</color>
+        <glow>0.16:0.4, 0.56:0</glow>
+        <glowColor>#c8dcff</glowColor>
+        <frame>0.16:0 outExpo, 0.34:1</frame>
+      </li>
+      <li>
+        <name>cluster 2 clods</name>
+        <element>Rock_Debris</element>
+        <mode>Lit</mode>
+        <upright>true</upright>
+        <along>0.333</along>
+        <position>(-0.32,0)</position>
+        <emitter>
+          <burst>6</burst>
+          <emitTime>0.16~0.18</emitTime>
+          <shape>circle(0.25)</shape>
+          <angle>-60~60</angle>
+          <speed>2.77~6.31</speed>
+          <accel>(0,-14)</accel>
+          <land>true</land>
+          <life>1.6~2.4</life>
+          <size>0.15~0.35</size>
+          <rotation>0~360</rotation>
+          <spin>-500~500</spin>
+          <opacityOverLife>0:1, 0.85:1, 1:0</opacityOverLife>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>cluster 2 dust</name>
+        <element>Earth_Dust</element>
+        <mode>Lit</mode>
+        <plane>Ground</plane>
+        <along>0.333</along>
+        <position>(-0.32,0)</position>
+        <emitter>
+          <burst>5</burst>
+          <emitTime>0.16~0.21</emitTime>
+          <shape>ring(0.25)</shape>
+          <radial>true</radial>
+          <angle>-20~20</angle>
+          <speed>2~5</speed>
+          <drag>2</drag>
+          <life>0.8~1.3</life>
+          <size>0.6~1.1</size>
+          <rotation>0~360</rotation>
+          <opacityOverLife>0:0, 0.2:0.6, 0.7:0.5, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>cluster 2 sparks</name>
+        <element>Metal_Spark</element>
+        <mode>Add</mode>
+        <upright>true</upright>
+        <along>0.333</along>
+        <position>(-0.32,0)</position>
+        <emitter>
+          <burst>5</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>0.19~0.21</emitTime>
+          <shape>circle(0.1)</shape>
+          <angle>-75~75</angle>
+          <speed>2~5</speed>
+          <accel>(0,-16)</accel>
+          <life>0.3~0.7</life>
+          <size>0.4~0.8</size>
+          <align>true</align>
+          <stretch>0.06</stretch>
+          <opacityOverLife>0:1, 0.7:1, 1:0</opacityOverLife>
+          <colorOverLife>0:#ffffff, 0.3:#ffe08a, 1:#ff8a2a</colorOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>cluster 2 glint</name>
+        <element>Metal_Glint</element>
+        <mode>Add</mode>
+        <time>0.4~0.72</time>
+        <along>0.333</along>
+        <position>(-0.281,1.848)</position>
+        <scale>0.654</scale>
+        <glow>0.9</glow>
+      </li>
+      <li>
+        <name>cluster 3</name>
+        <element>Metal_Spike</element>
+        <time>0.24~2.34</time>
+        <upright>true</upright>
+        <along>0.5</along>
+        <position>(0.32,0)</position>
+        <scale>0.88</scale>
+        <glow>0.24:1.1, 0.84:0.5</glow>
+        <frame>0.24:0, 0.46:0.999, 1.74:0.999 inQuad, 2.14:0</frame>
+      </li>
+      <li>
+        <name>cluster 3 crack</name>
+        <element>Ground_Crack</element>
+        <mode>Lit</mode>
+        <plane>Ground</plane>
+        <time>0.24~2.84</time>
+        <along>0.5</along>
+        <position>(0.32,0)</position>
+        <scale>0.44</scale>
+        <rotation>111</rotation>
+        <opacity>0.24:1, 2.32:1 inQuad, 2.84:0</opacity>
+        <frame>0.24:0 outExpo, 0.42:1</frame>
+      </li>
+      <li>
+        <name>cluster 3 crack light</name>
+        <element>Ground_Crack_Heat</element>
+        <plane>Ground</plane>
+        <time>0.24~1.54</time>
+        <along>0.5</along>
+        <position>(0.32,0)</position>
+        <scale>0.44</scale>
+        <rotation>111</rotation>
+        <opacity>0.24:0.5, 0.74:0.25 outQuad, 1.24:0</opacity>
+        <color>0.24:#ffffff, 0.39:#b8c8e0, 0.84:#5a6a84</color>
+        <glow>0.24:0.4, 0.64:0</glow>
+        <glowColor>#c8dcff</glowColor>
+        <frame>0.24:0 outExpo, 0.42:1</frame>
+      </li>
+      <li>
+        <name>cluster 3 clods</name>
+        <element>Rock_Debris</element>
+        <mode>Lit</mode>
+        <upright>true</upright>
+        <along>0.5</along>
+        <position>(0.32,0)</position>
+        <emitter>
+          <burst>6</burst>
+          <emitTime>0.24~0.26</emitTime>
+          <shape>circle(0.25)</shape>
+          <angle>-60~60</angle>
+          <speed>2.88~6.64</speed>
+          <accel>(0,-14)</accel>
+          <land>true</land>
+          <life>1.6~2.4</life>
+          <size>0.15~0.35</size>
+          <rotation>0~360</rotation>
+          <spin>-500~500</spin>
+          <opacityOverLife>0:1, 0.85:1, 1:0</opacityOverLife>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>cluster 3 dust</name>
+        <element>Earth_Dust</element>
+        <mode>Lit</mode>
+        <plane>Ground</plane>
+        <along>0.5</along>
+        <position>(0.32,0)</position>
+        <emitter>
+          <burst>5</burst>
+          <emitTime>0.24~0.29</emitTime>
+          <shape>ring(0.25)</shape>
+          <radial>true</radial>
+          <angle>-20~20</angle>
+          <speed>2~5</speed>
+          <drag>2</drag>
+          <life>0.8~1.3</life>
+          <size>0.6~1.1</size>
+          <rotation>0~360</rotation>
+          <opacityOverLife>0:0, 0.2:0.6, 0.7:0.5, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>cluster 3 sparks</name>
+        <element>Metal_Spark</element>
+        <mode>Add</mode>
+        <upright>true</upright>
+        <along>0.5</along>
+        <position>(0.32,0)</position>
+        <emitter>
+          <burst>5</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>0.27~0.29</emitTime>
+          <shape>circle(0.1)</shape>
+          <angle>-75~75</angle>
+          <speed>2~5</speed>
+          <accel>(0,-16)</accel>
+          <life>0.3~0.7</life>
+          <size>0.4~0.8</size>
+          <align>true</align>
+          <stretch>0.06</stretch>
+          <opacityOverLife>0:1, 0.7:1, 1:0</opacityOverLife>
+          <colorOverLife>0:#ffffff, 0.3:#ffe08a, 1:#ff8a2a</colorOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>cluster 3 glint</name>
+        <element>Metal_Glint</element>
+        <mode>Add</mode>
+        <time>0.48~0.8</time>
+        <along>0.5</along>
+        <position>(0.364,2.112)</position>
+        <scale>0.676</scale>
+        <glow>0.9</glow>
+      </li>
+      <li>
+        <name>cluster 4</name>
+        <element>Metal_Spike</element>
+        <time>0.32~2.42</time>
+        <upright>true</upright>
+        <along>0.667</along>
+        <position>(-0.32,0)</position>
+        <scale>0.99</scale>
+        <glow>0.32:1.1, 0.92:0.5</glow>
+        <frame>0.32:0, 0.54:0.999, 1.82:0.999 inQuad, 2.22:0</frame>
+      </li>
+      <li>
+        <name>cluster 4 crack</name>
+        <element>Ground_Crack</element>
+        <mode>Lit</mode>
+        <plane>Ground</plane>
+        <time>0.32~2.92</time>
+        <along>0.667</along>
+        <position>(-0.32,0)</position>
+        <scale>0.495</scale>
+        <rotation>148</rotation>
+        <opacity>0.32:1, 2.4:1 inQuad, 2.92:0</opacity>
+        <frame>0.32:0 outExpo, 0.5:1</frame>
+      </li>
+      <li>
+        <name>cluster 4 crack light</name>
+        <element>Ground_Crack_Heat</element>
+        <plane>Ground</plane>
+        <time>0.32~1.62</time>
+        <along>0.667</along>
+        <position>(-0.32,0)</position>
+        <scale>0.495</scale>
+        <rotation>148</rotation>
+        <opacity>0.32:0.5, 0.82:0.25 outQuad, 1.32:0</opacity>
+        <color>0.32:#ffffff, 0.47:#b8c8e0, 0.92:#5a6a84</color>
+        <glow>0.32:0.4, 0.72:0</glow>
+        <glowColor>#c8dcff</glowColor>
+        <frame>0.32:0 outExpo, 0.5:1</frame>
+      </li>
+      <li>
+        <name>cluster 4 clods</name>
+        <element>Rock_Debris</element>
+        <mode>Lit</mode>
+        <upright>true</upright>
+        <along>0.667</along>
+        <position>(-0.32,0)</position>
+        <emitter>
+          <burst>6</burst>
+          <emitTime>0.32~0.34</emitTime>
+          <shape>circle(0.25)</shape>
+          <angle>-60~60</angle>
+          <speed>2.99~6.97</speed>
+          <accel>(0,-14)</accel>
+          <land>true</land>
+          <life>1.6~2.4</life>
+          <size>0.15~0.35</size>
+          <rotation>0~360</rotation>
+          <spin>-500~500</spin>
+          <opacityOverLife>0:1, 0.85:1, 1:0</opacityOverLife>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>cluster 4 dust</name>
+        <element>Earth_Dust</element>
+        <mode>Lit</mode>
+        <plane>Ground</plane>
+        <along>0.667</along>
+        <position>(-0.32,0)</position>
+        <emitter>
+          <burst>5</burst>
+          <emitTime>0.32~0.37</emitTime>
+          <shape>ring(0.25)</shape>
+          <radial>true</radial>
+          <angle>-20~20</angle>
+          <speed>2~5</speed>
+          <drag>2</drag>
+          <life>0.8~1.3</life>
+          <size>0.6~1.1</size>
+          <rotation>0~360</rotation>
+          <opacityOverLife>0:0, 0.2:0.6, 0.7:0.5, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>cluster 4 sparks</name>
+        <element>Metal_Spark</element>
+        <mode>Add</mode>
+        <upright>true</upright>
+        <along>0.667</along>
+        <position>(-0.32,0)</position>
+        <emitter>
+          <burst>5</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>0.35~0.37</emitTime>
+          <shape>circle(0.1)</shape>
+          <angle>-75~75</angle>
+          <speed>2~5</speed>
+          <accel>(0,-16)</accel>
+          <life>0.3~0.7</life>
+          <size>0.4~0.8</size>
+          <align>true</align>
+          <stretch>0.06</stretch>
+          <opacityOverLife>0:1, 0.7:1, 1:0</opacityOverLife>
+          <colorOverLife>0:#ffffff, 0.3:#ffe08a, 1:#ff8a2a</colorOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>cluster 4 glint</name>
+        <element>Metal_Glint</element>
+        <mode>Add</mode>
+        <time>0.56~0.88</time>
+        <along>0.667</along>
+        <position>(-0.271,2.376)</position>
+        <scale>0.698</scale>
+        <glow>0.9</glow>
+      </li>
+      <li>
+        <name>cluster 5</name>
+        <element>Metal_Spike</element>
+        <time>0.4~2.5</time>
+        <upright>true</upright>
+        <along>0.833</along>
+        <position>(0.32,0)</position>
+        <scale>1.1</scale>
+        <glow>0.4:1.1, 1:0.5</glow>
+        <frame>0.4:0, 0.62:0.999, 1.9:0.999 inQuad, 2.3:0</frame>
+      </li>
+      <li>
+        <name>cluster 5 crack</name>
+        <element>Ground_Crack</element>
+        <mode>Lit</mode>
+        <plane>Ground</plane>
+        <time>0.4~3</time>
+        <along>0.833</along>
+        <position>(0.32,0)</position>
+        <scale>0.55</scale>
+        <rotation>185</rotation>
+        <opacity>0.4:1, 2.48:1 inQuad, 3:0</opacity>
+        <frame>0.4:0 outExpo, 0.58:1</frame>
+      </li>
+      <li>
+        <name>cluster 5 crack light</name>
+        <element>Ground_Crack_Heat</element>
+        <plane>Ground</plane>
+        <time>0.4~1.7</time>
+        <along>0.833</along>
+        <position>(0.32,0)</position>
+        <scale>0.55</scale>
+        <rotation>185</rotation>
+        <opacity>0.4:0.5, 0.9:0.25 outQuad, 1.4:0</opacity>
+        <color>0.4:#ffffff, 0.55:#b8c8e0, 1:#5a6a84</color>
+        <glow>0.4:0.4, 0.8:0</glow>
+        <glowColor>#c8dcff</glowColor>
+        <frame>0.4:0 outExpo, 0.58:1</frame>
+      </li>
+      <li>
+        <name>cluster 5 clods</name>
+        <element>Rock_Debris</element>
+        <mode>Lit</mode>
+        <upright>true</upright>
+        <along>0.833</along>
+        <position>(0.32,0)</position>
+        <emitter>
+          <burst>6</burst>
+          <emitTime>0.4~0.42</emitTime>
+          <shape>circle(0.25)</shape>
+          <angle>-60~60</angle>
+          <speed>3.1~7.3</speed>
+          <accel>(0,-14)</accel>
+          <land>true</land>
+          <life>1.6~2.4</life>
+          <size>0.15~0.35</size>
+          <rotation>0~360</rotation>
+          <spin>-500~500</spin>
+          <opacityOverLife>0:1, 0.85:1, 1:0</opacityOverLife>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>cluster 5 dust</name>
+        <element>Earth_Dust</element>
+        <mode>Lit</mode>
+        <plane>Ground</plane>
+        <along>0.833</along>
+        <position>(0.32,0)</position>
+        <emitter>
+          <burst>5</burst>
+          <emitTime>0.4~0.45</emitTime>
+          <shape>ring(0.25)</shape>
+          <radial>true</radial>
+          <angle>-20~20</angle>
+          <speed>2~5</speed>
+          <drag>2</drag>
+          <life>0.8~1.3</life>
+          <size>0.6~1.1</size>
+          <rotation>0~360</rotation>
+          <opacityOverLife>0:0, 0.2:0.6, 0.7:0.5, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>cluster 5 sparks</name>
+        <element>Metal_Spark</element>
+        <mode>Add</mode>
+        <upright>true</upright>
+        <along>0.833</along>
+        <position>(0.32,0)</position>
+        <emitter>
+          <burst>5</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>0.43~0.45</emitTime>
+          <shape>circle(0.1)</shape>
+          <angle>-75~75</angle>
+          <speed>2~5</speed>
+          <accel>(0,-16)</accel>
+          <life>0.3~0.7</life>
+          <size>0.4~0.8</size>
+          <align>true</align>
+          <stretch>0.06</stretch>
+          <opacityOverLife>0:1, 0.7:1, 1:0</opacityOverLife>
+          <colorOverLife>0:#ffffff, 0.3:#ffe08a, 1:#ff8a2a</colorOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>cluster 5 glint</name>
+        <element>Metal_Glint</element>
+        <mode>Add</mode>
+        <time>0.64~0.96</time>
+        <along>0.833</along>
+        <position>(0.375,2.64)</position>
+        <scale>0.72</scale>
+        <glow>0.9</glow>
+      </li>
+      <li>
+        <name>cluster 6</name>
+        <element>Metal_Spike</element>
+        <time>0.48~2.58</time>
+        <upright>true</upright>
+        <along>1</along>
+        <position>(0,0)</position>
+        <scale>1.21</scale>
+        <glow>0.48:1.1, 1.08:0.5</glow>
+        <frame>0.48:0, 0.7:0.999, 1.98:0.999 inQuad, 2.38:0</frame>
+      </li>
+      <li>
+        <name>cluster 6 crack</name>
+        <element>Ground_Crack</element>
+        <mode>Lit</mode>
+        <plane>Ground</plane>
+        <time>0.48~3.08</time>
+        <along>1</along>
+        <position>(0,0)</position>
+        <scale>0.605</scale>
+        <rotation>222</rotation>
+        <opacity>0.48:1, 2.56:1 inQuad, 3.08:0</opacity>
+        <frame>0.48:0 outExpo, 0.66:1</frame>
+      </li>
+      <li>
+        <name>cluster 6 crack light</name>
+        <element>Ground_Crack_Heat</element>
+        <plane>Ground</plane>
+        <time>0.48~1.78</time>
+        <along>1</along>
+        <position>(0,0)</position>
+        <scale>0.605</scale>
+        <rotation>222</rotation>
+        <opacity>0.48:0.5, 0.98:0.25 outQuad, 1.48:0</opacity>
+        <color>0.48:#ffffff, 0.63:#b8c8e0, 1.08:#5a6a84</color>
+        <glow>0.48:0.4, 0.88:0</glow>
+        <glowColor>#c8dcff</glowColor>
+        <frame>0.48:0 outExpo, 0.66:1</frame>
+      </li>
+      <li>
+        <name>cluster 6 clods</name>
+        <element>Rock_Debris</element>
+        <mode>Lit</mode>
+        <upright>true</upright>
+        <along>1</along>
+        <position>(0,0)</position>
+        <emitter>
+          <burst>6</burst>
+          <emitTime>0.48~0.5</emitTime>
+          <shape>circle(0.25)</shape>
+          <angle>-60~60</angle>
+          <speed>3.21~7.63</speed>
+          <accel>(0,-14)</accel>
+          <land>true</land>
+          <life>1.6~2.4</life>
+          <size>0.15~0.35</size>
+          <rotation>0~360</rotation>
+          <spin>-500~500</spin>
+          <opacityOverLife>0:1, 0.85:1, 1:0</opacityOverLife>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>cluster 6 dust</name>
+        <element>Earth_Dust</element>
+        <mode>Lit</mode>
+        <plane>Ground</plane>
+        <along>1</along>
+        <position>(0,0)</position>
+        <emitter>
+          <burst>5</burst>
+          <emitTime>0.48~0.53</emitTime>
+          <shape>ring(0.25)</shape>
+          <radial>true</radial>
+          <angle>-20~20</angle>
+          <speed>2~5</speed>
+          <drag>2</drag>
+          <life>0.8~1.3</life>
+          <size>0.6~1.1</size>
+          <rotation>0~360</rotation>
+          <opacityOverLife>0:0, 0.2:0.6, 0.7:0.5, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>cluster 6 sparks</name>
+        <element>Metal_Spark</element>
+        <mode>Add</mode>
+        <upright>true</upright>
+        <along>1</along>
+        <position>(0,0)</position>
+        <emitter>
+          <burst>5</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>0.51~0.53</emitTime>
+          <shape>circle(0.1)</shape>
+          <angle>-75~75</angle>
+          <speed>2~5</speed>
+          <accel>(0,-16)</accel>
+          <life>0.3~0.7</life>
+          <size>0.4~0.8</size>
+          <align>true</align>
+          <stretch>0.06</stretch>
+          <opacityOverLife>0:1, 0.7:1, 1:0</opacityOverLife>
+          <colorOverLife>0:#ffffff, 0.3:#ffe08a, 1:#ff8a2a</colorOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>cluster 6 glint</name>
+        <element>Metal_Glint</element>
+        <mode>Add</mode>
+        <time>0.72~1.04</time>
+        <along>1</along>
+        <position>(0.06,2.904)</position>
+        <scale>0.742</scale>
+        <glow>0.9</glow>
+      </li>
+      <li>
+        <name>clang</name>
+        <element>Metal_Clang</element>
+        <mode>Add</mode>
+        <time>0.53~0.98</time>
+        <along>1</along>
+        <scale>1.4</scale>
+        <glow>0.53:1, 0.98:0</glow>
+      </li>
+      <li>
+        <name>clang flash</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>0.53~0.65</time>
+        <along>1</along>
+        <scale>0.53:0.63 outExpo, 0.602:2.52</scale>
+        <opacity>0.53:1 outQuad, 0.65:0</opacity>
+        <color>#eef6ff</color>
+      </li>
+      <li>
+        <name>clang sparks</name>
+        <element>Metal_Spark</element>
+        <mode>Add</mode>
+        <upright>true</upright>
+        <along>1</along>
+        <emitter>
+          <burst>18</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>0.53~0.55</emitTime>
+          <shape>circle(0.1)</shape>
+          <angle>-75~75</angle>
+          <speed>4.4~11.6</speed>
+          <accel>(0,-16)</accel>
+          <life>0.3~0.7</life>
+          <size>0.4~0.8</size>
+          <align>true</align>
+          <stretch>0.06</stretch>
+          <opacityOverLife>0:1, 0.7:1, 1:0</opacityOverLife>
+          <colorOverLife>0:#ffffff, 0.3:#ffe08a, 1:#ff8a2a</colorOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>clang glint</name>
+        <element>Metal_Glint</element>
+        <mode>Add</mode>
+        <time>0.55~0.87</time>
+        <along>1</along>
+        <scale>1.26</scale>
+        <glow>0.9</glow>
+      </li>
+      <li>
+        <name>slivers</name>
+        <element>Metal_Shard</element>
+        <along>1</along>
+        <emitter>
+          <burst>10</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>0.53~0.55</emitTime>
+          <shape>ring(0.2)</shape>
+          <radial>true</radial>
+          <angle>-30~30</angle>
+          <speed>3~7</speed>
+          <drag>3</drag>
+          <life>1.6~2.6</life>
+          <size>0.3~0.55</size>
+          <rotation>0~360</rotation>
+          <spin>-720~720</spin>
+          <opacityOverLife>0:1, 0.85:1, 1:0</opacityOverLife>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>frame ink</name>
+        <along>1</along>
+        <fromLevel>3</fromLevel>
+        <mode>Ink</mode>
+        <time>0.53~0.69</time>
+        <color>0.53:#0a0d14 hold, 0.58:#ffffff hold, 0.63:#0a0d14</color>
+      </li>
+      <li>
+        <name>frame paper</name>
+        <along>1</along>
+        <fromLevel>3</fromLevel>
+        <mode>Paper</mode>
+        <time>0.53~0.69</time>
+        <color>0.53:#ffffff hold, 0.58:#0a0d14 hold, 0.63:#4f7fd0</color>
+      </li>
+      <li>
+        <name>frame tone</name>
+        <along>1</along>
+        <fromLevel>3</fromLevel>
+        <element>Ink_Halftone</element>
+        <mode>Over</mode>
+        <time>0.53~0.69</time>
+        <rotation>20</rotation>
+        <color>0.53:#0a0d14 hold, 0.58:#ffffff hold, 0.63:#0a0d14</color>
+        <scale>0.53:1.32 outExpo, 0.69:1.8</scale>
+      </li>
+      <li>
+        <name>frame lines</name>
+        <along>1</along>
+        <fromLevel>3</fromLevel>
+        <element>Ink_Wedge</element>
+        <mode>Over</mode>
+        <color>0.53:#0a0d14 hold, 0.58:#ffffff hold, 0.63:#0a0d14</color>
+        <emitter>
+          <burst>44</burst>
+          <emitTime>0.53~0.535</emitTime>
+          <shape>ring(10)</shape>
+          <radial>true</radial>
+          <angle>177~183</angle>
+          <speed>1~3</speed>
+          <life>0.16~0.16</life>
+          <size>0.131~0.315</size>
+          <align>true</align>
+          <stretch>1.252</stretch>
+        </emitter>
+      </li>
+      <li>
+        <name>frame burst</name>
+        <along>1</along>
+        <fromLevel>3</fromLevel>
+        <element>Ink_Wedge</element>
+        <mode>Over</mode>
+        <color>0.53:#0a0d14 hold, 0.58:#ffffff hold, 0.63:#0a0d14</color>
+        <emitter>
+          <burst>30</burst>
+          <emitTime>0.53~0.535</emitTime>
+          <shape>ring(0.12)</shape>
+          <radial>true</radial>
+          <angle>-4~4</angle>
+          <speed>1~5</speed>
+          <drag>3</drag>
+          <life>0.16~0.16</life>
+          <size>0.175~0.438</size>
+          <align>true</align>
+          <stretch>0.211</stretch>
+        </emitter>
+      </li>
+
+      <li>
+        <name>ambient</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <span>true</span>
+        <scale>0:(1,1) outQuad, 0.5:(2.6,1.2), 1.8:(2.6,1.2)</scale>
+        <opacity>0:0, 0.4:0.32 outQuad, 2.2:0</opacity>
+        <color>#7fb2ff</color>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+       Sawblade: a saw disc two cells wide (Metal_Saw) is thrown along the ground to
+       the target, spinning, grinding a fan of sparks off the ground all the way,
+       and bites at 0.55 s. A beam: played with PlaySpan; the saw rides the line
+       with <along>.
+       ══════════════════════════════════════════════════════════════════════ -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Metal_Sawblade</defName>
+    <label>sawblade</label>
+    <duration>1.9</duration>
+    <shake>0.55:0.12</shake>
+    <reach>26</reach>
+    <layers>
+      <li>
+        <name>born</name>
+        <element>Metal_Glint</element>
+        <mode>Add</mode>
+        <time>0~0.32</time>
+        <scale>1.1</scale>
+        <glow>0.9</glow>
+      </li>
+      <li>
+        <name>saw</name>
+        <element>Metal_Saw</element>
+        <time>0~0.9</time>
+        <along>0:0 inQuad, 0.55:1</along>
+        <scale>0:0.3 outBack, 0.1:1</scale>
+        <spin>-2600</spin>
+        <opacity>0:1, 0.7:1, 0.9:0</opacity>
+        <glow>0.6</glow>
+        <frame>loop(24)</frame>
+      </li>
+      <li>
+        <name>grinding</name>
+        <element>Metal_Spark</element>
+        <mode>Add</mode>
+        <upright>true</upright>
+        <along>0:0 inQuad, 0.55:1</along>
+        <emitter>
+          <rate>120</rate>
+          <perLevel>0.25</perLevel>
+          <emitTime>0.05~0.55</emitTime>
+          <shape>circle(0.2)</shape>
+          <angle>-110~-40</angle>
+          <speed>4~8</speed>
+          <accel>(0,-16)</accel>
+          <life>0.25~0.5</life>
+          <size>0.35~0.7</size>
+          <align>true</align>
+          <opacityOverLife>0:1, 1:0</opacityOverLife>
+          <colorOverLife>0:#ffffff, 0.3:#ffe08a, 1:#ff8a2a</colorOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>gouge dust</name>
+        <element>Earth_Dust</element>
+        <mode>Lit</mode>
+        <plane>Ground</plane>
+        <span>true</span>
+        <emitter>
+          <rate>40</rate>
+          <emitTime>0.05~0.55</emitTime>
+          <shape>circle(0.3)</shape>
+          <speed>0.2~0.6</speed>
+          <life>0.6~1</life>
+          <size>0.5~0.9</size>
+          <rotation>0~360</rotation>
+          <opacityOverLife>0:0.5, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>clang</name>
+        <element>Metal_Clang</element>
+        <mode>Add</mode>
+        <time>0.55~1</time>
+        <along>1</along>
+        <scale>1.4</scale>
+        <glow>0.55:1, 1:0</glow>
+      </li>
+      <li>
+        <name>clang flash</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>0.55~0.67</time>
+        <along>1</along>
+        <scale>0.55:0.63 outExpo, 0.622:2.52</scale>
+        <opacity>0.55:1 outQuad, 0.67:0</opacity>
+        <color>#eef6ff</color>
+      </li>
+      <li>
+        <name>clang sparks</name>
+        <element>Metal_Spark</element>
+        <mode>Add</mode>
+        <upright>true</upright>
+        <along>1</along>
+        <emitter>
+          <burst>18</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>0.55~0.57</emitTime>
+          <shape>circle(0.1)</shape>
+          <angle>-75~75</angle>
+          <speed>4.4~11.6</speed>
+          <accel>(0,-16)</accel>
+          <life>0.3~0.7</life>
+          <size>0.4~0.8</size>
+          <align>true</align>
+          <stretch>0.06</stretch>
+          <opacityOverLife>0:1, 0.7:1, 1:0</opacityOverLife>
+          <colorOverLife>0:#ffffff, 0.3:#ffe08a, 1:#ff8a2a</colorOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>clang glint</name>
+        <element>Metal_Glint</element>
+        <mode>Add</mode>
+        <time>0.57~0.89</time>
+        <along>1</along>
+        <scale>1.26</scale>
+        <glow>0.9</glow>
+      </li>
+      <li>
+        <name>slivers</name>
+        <element>Metal_Shard</element>
+        <along>1</along>
+        <emitter>
+          <burst>10</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>0.55~0.57</emitTime>
+          <shape>ring(0.2)</shape>
+          <radial>true</radial>
+          <angle>-30~30</angle>
+          <speed>3~8</speed>
+          <drag>3</drag>
+          <life>1.6~2.6</life>
+          <size>0.3~0.55</size>
+          <rotation>0~360</rotation>
+          <spin>-720~720</spin>
+          <opacityOverLife>0:1, 0.85:1, 1:0</opacityOverLife>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>dust</name>
+        <element>Earth_Dust</element>
+        <mode>Lit</mode>
+        <plane>Ground</plane>
+        <along>1</along>
+        <emitter>
+          <burst>8</burst>
+          <emitTime>0.55~0.6</emitTime>
+          <shape>ring(0.3)</shape>
+          <radial>true</radial>
+          <angle>-20~20</angle>
+          <speed>2~5</speed>
+          <drag>2</drag>
+          <life>0.8~1.3</life>
+          <size>0.8~1.4</size>
+          <rotation>0~360</rotation>
+          <opacityOverLife>0:0, 0.2:0.6, 0.7:0.5, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>ambient</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <span>true</span>
+        <scale>0:(1,1), 0.5:(2.5,1.1), 1.4:(2.5,1.1)</scale>
+        <opacity>0:0, 0.3:0.3 outQuad, 1.6:0</opacity>
+        <color>#7fb2ff</color>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+       Blade Rain: a dozen swords are forged in the air over the target, one after
+       another (molten metal, then the sword with a glint), hang there point down,
+       then fall one by one from 1.0 s and drive into the ground round it, where
+       they stand until the spell ends (Metal_Sword, Metal_SwordPlanted).
+       ══════════════════════════════════════════════════════════════════════ -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Metal_BladeRain</defName>
+    <label>blade rain</label>
+    <duration>4.6</duration>
+    <shake>1.28:0.06:0.9</shake>
+    <layers>
+      <li>
+        <name>dusk</name>
+        <element>Shadow_Blob</element>
+        <mode>Lit</mode>
+        <scale>0:3 outQuad, 1:6</scale>
+        <opacity>0:0, 1:0.3, 2:0.3 outQuad, 3:0</opacity>
+      </li>
+      <li>
+        <name>light overhead</name>
+        <element>Glow_Soft</element>
+        <mode>Add</mode>
+        <position>(0,7)</position>
+        <scale>0:1 outExpo, 0.6:6</scale>
+        <opacity>0:0, 0.5:0.35, 1.6:0.35 outQuad, 2.2:0</opacity>
+        <color>#7fb2ff</color>
+      </li>
+      <li>
+        <name>sword 1 forming</name>
+        <element>Metal_Molten</element>
+        <time>0~0.4</time>
+        <position>(0,7.808)</position>
+        <scale>0:0.3 outBack, 0.16:0.5</scale>
+        <opacity>0:1, 0.32:1, 0.4:0</opacity>
+        <glow>0.9</glow>
+      </li>
+      <li>
+        <name>sword 1</name>
+        <element>Metal_Sword</element>
+        <time>0.2~1.28</time>
+        <upright>true</upright>
+        <position>0.2:(0,7.808), 1:(0,7.808) inQuad, 1.28:(0,0.88)</position>
+        <scale>0.2:0.3 outBack, 0.45:1</scale>
+        <glow>0.6</glow>
+        <frame>loop(20)</frame>
+      </li>
+      <li>
+        <name>sword 1 glint</name>
+        <element>Metal_Glint</element>
+        <mode>Add</mode>
+        <time>0.45~0.77</time>
+        <position>(0,7.808)</position>
+        <scale>0.7</scale>
+        <glow>0.9</glow>
+      </li>
+      <li>
+        <name>sword 1 planted</name>
+        <element>Metal_SwordPlanted</element>
+        <time>1.28~4.4</time>
+        <upright>true</upright>
+        <position>(0,0.88)</position>
+        <opacity>1.28:1, 3.6:1, 4.4:0</opacity>
+      </li>
+      <li>
+        <name>sword 1 flash</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>1.28~1.38</time>
+        <position>(0,0.88)</position>
+        <scale>1.28:0.35 outExpo, 1.34:1.4</scale>
+        <opacity>1.28:1 outQuad, 1.38:0</opacity>
+        <color>#eef6ff</color>
+      </li>
+      <li>
+        <name>sword 1 sparks</name>
+        <element>Metal_Spark</element>
+        <mode>Add</mode>
+        <upright>true</upright>
+        <position>(0,0.88)</position>
+        <emitter>
+          <burst>6</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>1.28~1.3</emitTime>
+          <shape>circle(0.1)</shape>
+          <angle>-75~75</angle>
+          <speed>2~5</speed>
+          <accel>(0,-16)</accel>
+          <life>0.3~0.7</life>
+          <size>0.4~0.8</size>
+          <align>true</align>
+          <stretch>0.06</stretch>
+          <opacityOverLife>0:1, 0.7:1, 1:0</opacityOverLife>
+          <colorOverLife>0:#ffffff, 0.3:#ffe08a, 1:#ff8a2a</colorOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>sword 1 dust</name>
+        <element>Earth_Dust</element>
+        <mode>Lit</mode>
+        <plane>Ground</plane>
+        <position>(0,0.88)</position>
+        <emitter>
+          <burst>4</burst>
+          <emitTime>1.28~1.33</emitTime>
+          <shape>ring(0.2)</shape>
+          <radial>true</radial>
+          <angle>-20~20</angle>
+          <speed>2~5</speed>
+          <drag>2</drag>
+          <life>0.8~1.3</life>
+          <size>0.5~0.9</size>
+          <rotation>0~360</rotation>
+          <opacityOverLife>0:0, 0.2:0.6, 0.7:0.5, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>sword 2 forming</name>
+        <element>Metal_Molten</element>
+        <time>0.05~0.45</time>
+        <position>(0.781,7.929)</position>
+        <scale>0.05:0.3 outBack, 0.21:0.5</scale>
+        <opacity>0.05:1, 0.37:1, 0.45:0</opacity>
+        <glow>0.9</glow>
+      </li>
+      <li>
+        <name>sword 2</name>
+        <element>Metal_Sword</element>
+        <time>0.25~1.35</time>
+        <upright>true</upright>
+        <position>0.25:(0.781,7.929), 1.07:(0.781,7.929) inQuad, 1.35:(1.42,1.226)</position>
+        <scale>0.25:0.3 outBack, 0.5:1</scale>
+        <glow>0.6</glow>
+        <frame>loop(20)</frame>
+      </li>
+      <li>
+        <name>sword 2 glint</name>
+        <element>Metal_Glint</element>
+        <mode>Add</mode>
+        <time>0.5~0.82</time>
+        <position>(0.781,7.929)</position>
+        <scale>0.7</scale>
+        <glow>0.9</glow>
+      </li>
+      <li>
+        <name>sword 2 planted</name>
+        <element>Metal_SwordPlanted</element>
+        <time>1.35~4.4</time>
+        <upright>true</upright>
+        <position>(1.42,1.226)</position>
+        <opacity>1.35:1, 3.6:1, 4.4:0</opacity>
+      </li>
+      <li>
+        <name>sword 2 flash</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>1.35~1.45</time>
+        <position>(1.42,1.226)</position>
+        <scale>1.35:0.35 outExpo, 1.41:1.4</scale>
+        <opacity>1.35:1 outQuad, 1.45:0</opacity>
+        <color>#eef6ff</color>
+      </li>
+      <li>
+        <name>sword 2 sparks</name>
+        <element>Metal_Spark</element>
+        <mode>Add</mode>
+        <upright>true</upright>
+        <position>(1.42,1.226)</position>
+        <emitter>
+          <burst>6</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>1.35~1.37</emitTime>
+          <shape>circle(0.1)</shape>
+          <angle>-75~75</angle>
+          <speed>2~5</speed>
+          <accel>(0,-16)</accel>
+          <life>0.3~0.7</life>
+          <size>0.4~0.8</size>
+          <align>true</align>
+          <stretch>0.06</stretch>
+          <opacityOverLife>0:1, 0.7:1, 1:0</opacityOverLife>
+          <colorOverLife>0:#ffffff, 0.3:#ffe08a, 1:#ff8a2a</colorOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>sword 2 dust</name>
+        <element>Earth_Dust</element>
+        <mode>Lit</mode>
+        <plane>Ground</plane>
+        <position>(1.42,1.226)</position>
+        <emitter>
+          <burst>4</burst>
+          <emitTime>1.35~1.4</emitTime>
+          <shape>ring(0.2)</shape>
+          <radial>true</radial>
+          <angle>-20~20</angle>
+          <speed>2~5</speed>
+          <drag>2</drag>
+          <life>0.8~1.3</life>
+          <size>0.5~0.9</size>
+          <rotation>0~360</rotation>
+          <opacityOverLife>0:0, 0.2:0.6, 0.7:0.5, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>sword 3 forming</name>
+        <element>Metal_Molten</element>
+        <time>0.1~0.5</time>
+        <position>(0.553,7.803)</position>
+        <scale>0.1:0.3 outBack, 0.26:0.5</scale>
+        <opacity>0.1:1, 0.42:1, 0.5:0</opacity>
+        <glow>0.9</glow>
+      </li>
+      <li>
+        <name>sword 3</name>
+        <element>Metal_Sword</element>
+        <time>0.3~1.42</time>
+        <upright>true</upright>
+        <position>0.3:(0.553,7.803), 1.14:(0.553,7.803) inQuad, 1.42:(1.006,0.866)</position>
+        <scale>0.3:0.3 outBack, 0.55:1</scale>
+        <glow>0.6</glow>
+        <frame>loop(20)</frame>
+      </li>
+      <li>
+        <name>sword 3 glint</name>
+        <element>Metal_Glint</element>
+        <mode>Add</mode>
+        <time>0.55~0.87</time>
+        <position>(0.553,7.803)</position>
+        <scale>0.7</scale>
+        <glow>0.9</glow>
+      </li>
+      <li>
+        <name>sword 3 planted</name>
+        <element>Metal_SwordPlanted</element>
+        <time>1.42~4.4</time>
+        <upright>true</upright>
+        <position>(1.006,0.866)</position>
+        <opacity>1.42:1, 3.6:1, 4.4:0</opacity>
+      </li>
+      <li>
+        <name>sword 3 flash</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>1.42~1.52</time>
+        <position>(1.006,0.866)</position>
+        <scale>1.42:0.35 outExpo, 1.48:1.4</scale>
+        <opacity>1.42:1 outQuad, 1.52:0</opacity>
+        <color>#eef6ff</color>
+      </li>
+      <li>
+        <name>sword 3 sparks</name>
+        <element>Metal_Spark</element>
+        <mode>Add</mode>
+        <upright>true</upright>
+        <position>(1.006,0.866)</position>
+        <emitter>
+          <burst>6</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>1.42~1.44</emitTime>
+          <shape>circle(0.1)</shape>
+          <angle>-75~75</angle>
+          <speed>2~5</speed>
+          <accel>(0,-16)</accel>
+          <life>0.3~0.7</life>
+          <size>0.4~0.8</size>
+          <align>true</align>
+          <stretch>0.06</stretch>
+          <opacityOverLife>0:1, 0.7:1, 1:0</opacityOverLife>
+          <colorOverLife>0:#ffffff, 0.3:#ffe08a, 1:#ff8a2a</colorOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>sword 3 dust</name>
+        <element>Earth_Dust</element>
+        <mode>Lit</mode>
+        <plane>Ground</plane>
+        <position>(1.006,0.866)</position>
+        <emitter>
+          <burst>4</burst>
+          <emitTime>1.42~1.47</emitTime>
+          <shape>ring(0.2)</shape>
+          <radial>true</radial>
+          <angle>-20~20</angle>
+          <speed>2~5</speed>
+          <drag>2</drag>
+          <life>0.8~1.3</life>
+          <size>0.5~0.9</size>
+          <rotation>0~360</rotation>
+          <opacityOverLife>0:0, 0.2:0.6, 0.7:0.5, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>sword 4 forming</name>
+        <element>Metal_Molten</element>
+        <time>0.15~0.55</time>
+        <position>(1.336,7.381)</position>
+        <scale>0.15:0.3 outBack, 0.31:0.5</scale>
+        <opacity>0.15:1, 0.47:1, 0.55:0</opacity>
+        <glow>0.9</glow>
+      </li>
+      <li>
+        <name>sword 4</name>
+        <element>Metal_Sword</element>
+        <time>0.35~1.49</time>
+        <upright>true</upright>
+        <position>0.35:(1.336,7.381), 1.21:(1.336,7.381) inQuad, 1.49:(2.429,-0.341)</position>
+        <scale>0.35:0.3 outBack, 0.6:1</scale>
+        <glow>0.6</glow>
+        <frame>loop(20)</frame>
+      </li>
+      <li>
+        <name>sword 4 glint</name>
+        <element>Metal_Glint</element>
+        <mode>Add</mode>
+        <time>0.6~0.92</time>
+        <position>(1.336,7.381)</position>
+        <scale>0.7</scale>
+        <glow>0.9</glow>
+      </li>
+      <li>
+        <name>sword 4 planted</name>
+        <element>Metal_SwordPlanted</element>
+        <time>1.49~4.4</time>
+        <upright>true</upright>
+        <position>(2.429,-0.341)</position>
+        <opacity>1.49:1, 3.6:1, 4.4:0</opacity>
+      </li>
+      <li>
+        <name>sword 4 flash</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>1.49~1.59</time>
+        <position>(2.429,-0.341)</position>
+        <scale>1.49:0.35 outExpo, 1.55:1.4</scale>
+        <opacity>1.49:1 outQuad, 1.59:0</opacity>
+        <color>#eef6ff</color>
+      </li>
+      <li>
+        <name>sword 4 sparks</name>
+        <element>Metal_Spark</element>
+        <mode>Add</mode>
+        <upright>true</upright>
+        <position>(2.429,-0.341)</position>
+        <emitter>
+          <burst>6</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>1.49~1.51</emitTime>
+          <shape>circle(0.1)</shape>
+          <angle>-75~75</angle>
+          <speed>2~5</speed>
+          <accel>(0,-16)</accel>
+          <life>0.3~0.7</life>
+          <size>0.4~0.8</size>
+          <align>true</align>
+          <stretch>0.06</stretch>
+          <opacityOverLife>0:1, 0.7:1, 1:0</opacityOverLife>
+          <colorOverLife>0:#ffffff, 0.3:#ffe08a, 1:#ff8a2a</colorOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>sword 4 dust</name>
+        <element>Earth_Dust</element>
+        <mode>Lit</mode>
+        <plane>Ground</plane>
+        <position>(2.429,-0.341)</position>
+        <emitter>
+          <burst>4</burst>
+          <emitTime>1.49~1.54</emitTime>
+          <shape>ring(0.2)</shape>
+          <radial>true</radial>
+          <angle>-20~20</angle>
+          <speed>2~5</speed>
+          <drag>2</drag>
+          <life>0.8~1.3</life>
+          <size>0.5~0.9</size>
+          <rotation>0~360</rotation>
+          <opacityOverLife>0:0, 0.2:0.6, 0.7:0.5, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>sword 5 forming</name>
+        <element>Metal_Molten</element>
+        <time>0.2~0.6</time>
+        <position>(0.848,7.211)</position>
+        <scale>0.2:0.3 outBack, 0.36:0.5</scale>
+        <opacity>0.2:1, 0.52:1, 0.6:0</opacity>
+        <glow>0.9</glow>
+      </li>
+      <li>
+        <name>sword 5</name>
+        <element>Metal_Sword</element>
+        <time>0.4~1.56</time>
+        <upright>true</upright>
+        <position>0.4:(0.848,7.211), 1.28:(0.848,7.211) inQuad, 1.56:(1.541,-0.826)</position>
+        <scale>0.4:0.3 outBack, 0.65:1</scale>
+        <glow>0.6</glow>
+        <frame>loop(20)</frame>
+      </li>
+      <li>
+        <name>sword 5 glint</name>
+        <element>Metal_Glint</element>
+        <mode>Add</mode>
+        <time>0.65~0.97</time>
+        <position>(0.848,7.211)</position>
+        <scale>0.7</scale>
+        <glow>0.9</glow>
+      </li>
+      <li>
+        <name>sword 5 planted</name>
+        <element>Metal_SwordPlanted</element>
+        <time>1.56~4.4</time>
+        <upright>true</upright>
+        <position>(1.541,-0.826)</position>
+        <opacity>1.56:1, 3.6:1, 4.4:0</opacity>
+      </li>
+      <li>
+        <name>sword 5 flash</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>1.56~1.66</time>
+        <position>(1.541,-0.826)</position>
+        <scale>1.56:0.35 outExpo, 1.62:1.4</scale>
+        <opacity>1.56:1 outQuad, 1.66:0</opacity>
+        <color>#eef6ff</color>
+      </li>
+      <li>
+        <name>sword 5 sparks</name>
+        <element>Metal_Spark</element>
+        <mode>Add</mode>
+        <upright>true</upright>
+        <position>(1.541,-0.826)</position>
+        <emitter>
+          <burst>6</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>1.56~1.58</emitTime>
+          <shape>circle(0.1)</shape>
+          <angle>-75~75</angle>
+          <speed>2~5</speed>
+          <accel>(0,-16)</accel>
+          <life>0.3~0.7</life>
+          <size>0.4~0.8</size>
+          <align>true</align>
+          <stretch>0.06</stretch>
+          <opacityOverLife>0:1, 0.7:1, 1:0</opacityOverLife>
+          <colorOverLife>0:#ffffff, 0.3:#ffe08a, 1:#ff8a2a</colorOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>sword 5 dust</name>
+        <element>Earth_Dust</element>
+        <mode>Lit</mode>
+        <plane>Ground</plane>
+        <position>(1.541,-0.826)</position>
+        <emitter>
+          <burst>4</burst>
+          <emitTime>1.56~1.61</emitTime>
+          <shape>ring(0.2)</shape>
+          <radial>true</radial>
+          <angle>-20~20</angle>
+          <speed>2~5</speed>
+          <drag>2</drag>
+          <life>0.8~1.3</life>
+          <size>0.5~0.9</size>
+          <rotation>0~360</rotation>
+          <opacityOverLife>0:0, 0.2:0.6, 0.7:0.5, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>sword 6 forming</name>
+        <element>Metal_Molten</element>
+        <time>0.25~0.65</time>
+        <position>(0.484,7.254)</position>
+        <scale>0.25:0.3 outBack, 0.41:0.5</scale>
+        <opacity>0.25:1, 0.57:1, 0.65:0</opacity>
+        <glow>0.9</glow>
+      </li>
+      <li>
+        <name>sword 6</name>
+        <element>Metal_Sword</element>
+        <time>0.45~1.63</time>
+        <upright>true</upright>
+        <position>0.45:(0.484,7.254), 1.35:(0.484,7.254) inQuad, 1.63:(0.88,-0.703)</position>
+        <scale>0.45:0.3 outBack, 0.7:1</scale>
+        <glow>0.6</glow>
+        <frame>loop(20)</frame>
+      </li>
+      <li>
+        <name>sword 6 glint</name>
+        <element>Metal_Glint</element>
+        <mode>Add</mode>
+        <time>0.7~1.02</time>
+        <position>(0.484,7.254)</position>
+        <scale>0.7</scale>
+        <glow>0.9</glow>
+      </li>
+      <li>
+        <name>sword 6 planted</name>
+        <element>Metal_SwordPlanted</element>
+        <time>1.63~4.4</time>
+        <upright>true</upright>
+        <position>(0.88,-0.703)</position>
+        <opacity>1.63:1, 3.6:1, 4.4:0</opacity>
+      </li>
+      <li>
+        <name>sword 6 flash</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>1.63~1.73</time>
+        <position>(0.88,-0.703)</position>
+        <scale>1.63:0.35 outExpo, 1.69:1.4</scale>
+        <opacity>1.63:1 outQuad, 1.73:0</opacity>
+        <color>#eef6ff</color>
+      </li>
+      <li>
+        <name>sword 6 sparks</name>
+        <element>Metal_Spark</element>
+        <mode>Add</mode>
+        <upright>true</upright>
+        <position>(0.88,-0.703)</position>
+        <emitter>
+          <burst>6</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>1.63~1.65</emitTime>
+          <shape>circle(0.1)</shape>
+          <angle>-75~75</angle>
+          <speed>2~5</speed>
+          <accel>(0,-16)</accel>
+          <life>0.3~0.7</life>
+          <size>0.4~0.8</size>
+          <align>true</align>
+          <stretch>0.06</stretch>
+          <opacityOverLife>0:1, 0.7:1, 1:0</opacityOverLife>
+          <colorOverLife>0:#ffffff, 0.3:#ffe08a, 1:#ff8a2a</colorOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>sword 6 dust</name>
+        <element>Earth_Dust</element>
+        <mode>Lit</mode>
+        <plane>Ground</plane>
+        <position>(0.88,-0.703)</position>
+        <emitter>
+          <burst>4</burst>
+          <emitTime>1.63~1.68</emitTime>
+          <shape>ring(0.2)</shape>
+          <radial>true</radial>
+          <angle>-20~20</angle>
+          <speed>2~5</speed>
+          <drag>2</drag>
+          <life>0.8~1.3</life>
+          <size>0.5~0.9</size>
+          <rotation>0~360</rotation>
+          <opacityOverLife>0:0, 0.2:0.6, 0.7:0.5, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>sword 7 forming</name>
+        <element>Metal_Molten</element>
+        <time>0.3~0.7</time>
+        <position>(-0.343,6.9)</position>
+        <scale>0.3:0.3 outBack, 0.46:0.5</scale>
+        <opacity>0.3:1, 0.62:1, 0.7:0</opacity>
+        <glow>0.9</glow>
+      </li>
+      <li>
+        <name>sword 7</name>
+        <element>Metal_Sword</element>
+        <time>0.5~1.7</time>
+        <upright>true</upright>
+        <position>0.5:(-0.343,6.9), 1.42:(-0.343,6.9) inQuad, 1.7:(-0.624,-1.715)</position>
+        <scale>0.5:0.3 outBack, 0.75:1</scale>
+        <glow>0.6</glow>
+        <frame>loop(20)</frame>
+      </li>
+      <li>
+        <name>sword 7 glint</name>
+        <element>Metal_Glint</element>
+        <mode>Add</mode>
+        <time>0.75~1.07</time>
+        <position>(-0.343,6.9)</position>
+        <scale>0.7</scale>
+        <glow>0.9</glow>
+      </li>
+      <li>
+        <name>sword 7 planted</name>
+        <element>Metal_SwordPlanted</element>
+        <time>1.7~4.4</time>
+        <upright>true</upright>
+        <position>(-0.624,-1.715)</position>
+        <opacity>1.7:1, 3.6:1, 4.4:0</opacity>
+      </li>
+      <li>
+        <name>sword 7 flash</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>1.7~1.8</time>
+        <position>(-0.624,-1.715)</position>
+        <scale>1.7:0.35 outExpo, 1.76:1.4</scale>
+        <opacity>1.7:1 outQuad, 1.8:0</opacity>
+        <color>#eef6ff</color>
+      </li>
+      <li>
+        <name>sword 7 sparks</name>
+        <element>Metal_Spark</element>
+        <mode>Add</mode>
+        <upright>true</upright>
+        <position>(-0.624,-1.715)</position>
+        <emitter>
+          <burst>6</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>1.7~1.72</emitTime>
+          <shape>circle(0.1)</shape>
+          <angle>-75~75</angle>
+          <speed>2~5</speed>
+          <accel>(0,-16)</accel>
+          <life>0.3~0.7</life>
+          <size>0.4~0.8</size>
+          <align>true</align>
+          <stretch>0.06</stretch>
+          <opacityOverLife>0:1, 0.7:1, 1:0</opacityOverLife>
+          <colorOverLife>0:#ffffff, 0.3:#ffe08a, 1:#ff8a2a</colorOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>sword 7 dust</name>
+        <element>Earth_Dust</element>
+        <mode>Lit</mode>
+        <plane>Ground</plane>
+        <position>(-0.624,-1.715)</position>
+        <emitter>
+          <burst>4</burst>
+          <emitTime>1.7~1.75</emitTime>
+          <shape>ring(0.2)</shape>
+          <radial>true</radial>
+          <angle>-20~20</angle>
+          <speed>2~5</speed>
+          <drag>2</drag>
+          <life>0.8~1.3</life>
+          <size>0.5~0.9</size>
+          <rotation>0~360</rotation>
+          <opacityOverLife>0:0, 0.2:0.6, 0.7:0.5, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>sword 8 forming</name>
+        <element>Metal_Molten</element>
+        <time>0.35~0.75</time>
+        <position>(-0.355,7.083)</position>
+        <scale>0.35:0.3 outBack, 0.51:0.5</scale>
+        <opacity>0.35:1, 0.67:1, 0.75:0</opacity>
+        <glow>0.9</glow>
+      </li>
+      <li>
+        <name>sword 8</name>
+        <element>Metal_Sword</element>
+        <time>0.55~1.77</time>
+        <upright>true</upright>
+        <position>0.55:(-0.355,7.083), 1.49:(-0.355,7.083) inQuad, 1.77:(-0.645,-1.19)</position>
+        <scale>0.55:0.3 outBack, 0.8:1</scale>
+        <glow>0.6</glow>
+        <frame>loop(20)</frame>
+      </li>
+      <li>
+        <name>sword 8 glint</name>
+        <element>Metal_Glint</element>
+        <mode>Add</mode>
+        <time>0.8~1.12</time>
+        <position>(-0.355,7.083)</position>
+        <scale>0.7</scale>
+        <glow>0.9</glow>
+      </li>
+      <li>
+        <name>sword 8 planted</name>
+        <element>Metal_SwordPlanted</element>
+        <time>1.77~4.4</time>
+        <upright>true</upright>
+        <position>(-0.645,-1.19)</position>
+        <opacity>1.77:1, 3.6:1, 4.4:0</opacity>
+      </li>
+      <li>
+        <name>sword 8 flash</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>1.77~1.87</time>
+        <position>(-0.645,-1.19)</position>
+        <scale>1.77:0.35 outExpo, 1.83:1.4</scale>
+        <opacity>1.77:1 outQuad, 1.87:0</opacity>
+        <color>#eef6ff</color>
+      </li>
+      <li>
+        <name>sword 8 sparks</name>
+        <element>Metal_Spark</element>
+        <mode>Add</mode>
+        <upright>true</upright>
+        <position>(-0.645,-1.19)</position>
+        <emitter>
+          <burst>6</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>1.77~1.79</emitTime>
+          <shape>circle(0.1)</shape>
+          <angle>-75~75</angle>
+          <speed>2~5</speed>
+          <accel>(0,-16)</accel>
+          <life>0.3~0.7</life>
+          <size>0.4~0.8</size>
+          <align>true</align>
+          <stretch>0.06</stretch>
+          <opacityOverLife>0:1, 0.7:1, 1:0</opacityOverLife>
+          <colorOverLife>0:#ffffff, 0.3:#ffe08a, 1:#ff8a2a</colorOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>sword 8 dust</name>
+        <element>Earth_Dust</element>
+        <mode>Lit</mode>
+        <plane>Ground</plane>
+        <position>(-0.645,-1.19)</position>
+        <emitter>
+          <burst>4</burst>
+          <emitTime>1.77~1.82</emitTime>
+          <shape>ring(0.2)</shape>
+          <radial>true</radial>
+          <angle>-20~20</angle>
+          <speed>2~5</speed>
+          <drag>2</drag>
+          <life>0.8~1.3</life>
+          <size>0.5~0.9</size>
+          <rotation>0~360</rotation>
+          <opacityOverLife>0:0, 0.2:0.6, 0.7:0.5, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>sword 9 forming</name>
+        <element>Metal_Molten</element>
+        <time>0.4~0.8</time>
+        <position>(-1.139,7.055)</position>
+        <scale>0.4:0.3 outBack, 0.56:0.5</scale>
+        <opacity>0.4:1, 0.72:1, 0.8:0</opacity>
+        <glow>0.9</glow>
+      </li>
+      <li>
+        <name>sword 9</name>
+        <element>Metal_Sword</element>
+        <time>0.6~1.84</time>
+        <upright>true</upright>
+        <position>0.6:(-1.139,7.055), 1.56:(-1.139,7.055) inQuad, 1.84:(-2.072,-1.27)</position>
+        <scale>0.6:0.3 outBack, 0.85:1</scale>
+        <glow>0.6</glow>
+        <frame>loop(20)</frame>
+      </li>
+      <li>
+        <name>sword 9 glint</name>
+        <element>Metal_Glint</element>
+        <mode>Add</mode>
+        <time>0.85~1.17</time>
+        <position>(-1.139,7.055)</position>
+        <scale>0.7</scale>
+        <glow>0.9</glow>
+      </li>
+      <li>
+        <name>sword 9 planted</name>
+        <element>Metal_SwordPlanted</element>
+        <time>1.84~4.4</time>
+        <upright>true</upright>
+        <position>(-2.072,-1.27)</position>
+        <opacity>1.84:1, 3.6:1, 4.4:0</opacity>
+      </li>
+      <li>
+        <name>sword 9 flash</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>1.84~1.94</time>
+        <position>(-2.072,-1.27)</position>
+        <scale>1.84:0.35 outExpo, 1.9:1.4</scale>
+        <opacity>1.84:1 outQuad, 1.94:0</opacity>
+        <color>#eef6ff</color>
+      </li>
+      <li>
+        <name>sword 9 sparks</name>
+        <element>Metal_Spark</element>
+        <mode>Add</mode>
+        <upright>true</upright>
+        <position>(-2.072,-1.27)</position>
+        <emitter>
+          <burst>6</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>1.84~1.86</emitTime>
+          <shape>circle(0.1)</shape>
+          <angle>-75~75</angle>
+          <speed>2~5</speed>
+          <accel>(0,-16)</accel>
+          <life>0.3~0.7</life>
+          <size>0.4~0.8</size>
+          <align>true</align>
+          <stretch>0.06</stretch>
+          <opacityOverLife>0:1, 0.7:1, 1:0</opacityOverLife>
+          <colorOverLife>0:#ffffff, 0.3:#ffe08a, 1:#ff8a2a</colorOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>sword 9 dust</name>
+        <element>Earth_Dust</element>
+        <mode>Lit</mode>
+        <plane>Ground</plane>
+        <position>(-2.072,-1.27)</position>
+        <emitter>
+          <burst>4</burst>
+          <emitTime>1.84~1.89</emitTime>
+          <shape>ring(0.2)</shape>
+          <radial>true</radial>
+          <angle>-20~20</angle>
+          <speed>2~5</speed>
+          <drag>2</drag>
+          <life>0.8~1.3</life>
+          <size>0.5~0.9</size>
+          <rotation>0~360</rotation>
+          <opacityOverLife>0:0, 0.2:0.6, 0.7:0.5, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>sword 10 forming</name>
+        <element>Metal_Molten</element>
+        <time>0.45~0.85</time>
+        <position>(-1.054,7.659)</position>
+        <scale>0.45:0.3 outBack, 0.61:0.5</scale>
+        <opacity>0.45:1, 0.77:1, 0.85:0</opacity>
+        <glow>0.9</glow>
+      </li>
+      <li>
+        <name>sword 10</name>
+        <element>Metal_Sword</element>
+        <time>0.65~1.91</time>
+        <upright>true</upright>
+        <position>0.65:(-1.054,7.659), 1.63:(-1.054,7.659) inQuad, 1.91:(-1.917,0.455)</position>
+        <scale>0.65:0.3 outBack, 0.9:1</scale>
+        <glow>0.6</glow>
+        <frame>loop(20)</frame>
+      </li>
+      <li>
+        <name>sword 10 glint</name>
+        <element>Metal_Glint</element>
+        <mode>Add</mode>
+        <time>0.9~1.22</time>
+        <position>(-1.054,7.659)</position>
+        <scale>0.7</scale>
+        <glow>0.9</glow>
+      </li>
+      <li>
+        <name>sword 10 planted</name>
+        <element>Metal_SwordPlanted</element>
+        <time>1.91~4.4</time>
+        <upright>true</upright>
+        <position>(-1.917,0.455)</position>
+        <opacity>1.91:1, 3.6:1, 4.4:0</opacity>
+      </li>
+      <li>
+        <name>sword 10 flash</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>1.91~2.01</time>
+        <position>(-1.917,0.455)</position>
+        <scale>1.91:0.35 outExpo, 1.97:1.4</scale>
+        <opacity>1.91:1 outQuad, 2.01:0</opacity>
+        <color>#eef6ff</color>
+      </li>
+      <li>
+        <name>sword 10 sparks</name>
+        <element>Metal_Spark</element>
+        <mode>Add</mode>
+        <upright>true</upright>
+        <position>(-1.917,0.455)</position>
+        <emitter>
+          <burst>6</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>1.91~1.93</emitTime>
+          <shape>circle(0.1)</shape>
+          <angle>-75~75</angle>
+          <speed>2~5</speed>
+          <accel>(0,-16)</accel>
+          <life>0.3~0.7</life>
+          <size>0.4~0.8</size>
+          <align>true</align>
+          <stretch>0.06</stretch>
+          <opacityOverLife>0:1, 0.7:1, 1:0</opacityOverLife>
+          <colorOverLife>0:#ffffff, 0.3:#ffe08a, 1:#ff8a2a</colorOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>sword 10 dust</name>
+        <element>Earth_Dust</element>
+        <mode>Lit</mode>
+        <plane>Ground</plane>
+        <position>(-1.917,0.455)</position>
+        <emitter>
+          <burst>4</burst>
+          <emitTime>1.91~1.96</emitTime>
+          <shape>ring(0.2)</shape>
+          <radial>true</radial>
+          <angle>-20~20</angle>
+          <speed>2~5</speed>
+          <drag>2</drag>
+          <life>0.8~1.3</life>
+          <size>0.5~0.9</size>
+          <rotation>0~360</rotation>
+          <opacityOverLife>0:0, 0.2:0.6, 0.7:0.5, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>sword 11 forming</name>
+        <element>Metal_Molten</element>
+        <time>0.5~0.9</time>
+        <position>(-0.736,7.604)</position>
+        <scale>0.5:0.3 outBack, 0.66:0.5</scale>
+        <opacity>0.5:1, 0.82:1, 0.9:0</opacity>
+        <glow>0.9</glow>
+      </li>
+      <li>
+        <name>sword 11</name>
+        <element>Metal_Sword</element>
+        <time>0.7~1.98</time>
+        <upright>true</upright>
+        <position>0.7:(-0.736,7.604), 1.7:(-0.736,7.604) inQuad, 1.98:(-1.338,0.296)</position>
+        <scale>0.7:0.3 outBack, 0.95:1</scale>
+        <glow>0.6</glow>
+        <frame>loop(20)</frame>
+      </li>
+      <li>
+        <name>sword 11 glint</name>
+        <element>Metal_Glint</element>
+        <mode>Add</mode>
+        <time>0.95~1.27</time>
+        <position>(-0.736,7.604)</position>
+        <scale>0.7</scale>
+        <glow>0.9</glow>
+      </li>
+      <li>
+        <name>sword 11 planted</name>
+        <element>Metal_SwordPlanted</element>
+        <time>1.98~4.4</time>
+        <upright>true</upright>
+        <position>(-1.338,0.296)</position>
+        <opacity>1.98:1, 3.6:1, 4.4:0</opacity>
+      </li>
+      <li>
+        <name>sword 11 flash</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>1.98~2.08</time>
+        <position>(-1.338,0.296)</position>
+        <scale>1.98:0.35 outExpo, 2.04:1.4</scale>
+        <opacity>1.98:1 outQuad, 2.08:0</opacity>
+        <color>#eef6ff</color>
+      </li>
+      <li>
+        <name>sword 11 sparks</name>
+        <element>Metal_Spark</element>
+        <mode>Add</mode>
+        <upright>true</upright>
+        <position>(-1.338,0.296)</position>
+        <emitter>
+          <burst>6</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>1.98~2</emitTime>
+          <shape>circle(0.1)</shape>
+          <angle>-75~75</angle>
+          <speed>2~5</speed>
+          <accel>(0,-16)</accel>
+          <life>0.3~0.7</life>
+          <size>0.4~0.8</size>
+          <align>true</align>
+          <stretch>0.06</stretch>
+          <opacityOverLife>0:1, 0.7:1, 1:0</opacityOverLife>
+          <colorOverLife>0:#ffffff, 0.3:#ffe08a, 1:#ff8a2a</colorOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>sword 11 dust</name>
+        <element>Earth_Dust</element>
+        <mode>Lit</mode>
+        <plane>Ground</plane>
+        <position>(-1.338,0.296)</position>
+        <emitter>
+          <burst>4</burst>
+          <emitTime>1.98~2.03</emitTime>
+          <shape>ring(0.2)</shape>
+          <radial>true</radial>
+          <angle>-20~20</angle>
+          <speed>2~5</speed>
+          <drag>2</drag>
+          <life>0.8~1.3</life>
+          <size>0.5~0.9</size>
+          <rotation>0~360</rotation>
+          <opacityOverLife>0:0, 0.2:0.6, 0.7:0.5, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>sword 12 forming</name>
+        <element>Metal_Molten</element>
+        <time>0.55~0.95</time>
+        <position>(-0.596,8.092)</position>
+        <scale>0.55:0.3 outBack, 0.71:0.5</scale>
+        <opacity>0.55:1, 0.87:1, 0.95:0</opacity>
+        <glow>0.9</glow>
+      </li>
+      <li>
+        <name>sword 12</name>
+        <element>Metal_Sword</element>
+        <time>0.75~2.05</time>
+        <upright>true</upright>
+        <position>0.75:(-0.596,8.092), 1.77:(-0.596,8.092) inQuad, 2.05:(-1.084,1.692)</position>
+        <scale>0.75:0.3 outBack, 1:1</scale>
+        <glow>0.6</glow>
+        <frame>loop(20)</frame>
+      </li>
+      <li>
+        <name>sword 12 glint</name>
+        <element>Metal_Glint</element>
+        <mode>Add</mode>
+        <time>1~1.32</time>
+        <position>(-0.596,8.092)</position>
+        <scale>0.7</scale>
+        <glow>0.9</glow>
+      </li>
+      <li>
+        <name>sword 12 planted</name>
+        <element>Metal_SwordPlanted</element>
+        <time>2.05~4.4</time>
+        <upright>true</upright>
+        <position>(-1.084,1.692)</position>
+        <opacity>2.05:1, 3.6:1, 4.4:0</opacity>
+      </li>
+      <li>
+        <name>sword 12 flash</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>2.05~2.15</time>
+        <position>(-1.084,1.692)</position>
+        <scale>2.05:0.35 outExpo, 2.11:1.4</scale>
+        <opacity>2.05:1 outQuad, 2.15:0</opacity>
+        <color>#eef6ff</color>
+      </li>
+      <li>
+        <name>sword 12 sparks</name>
+        <element>Metal_Spark</element>
+        <mode>Add</mode>
+        <upright>true</upright>
+        <position>(-1.084,1.692)</position>
+        <emitter>
+          <burst>6</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>2.05~2.07</emitTime>
+          <shape>circle(0.1)</shape>
+          <angle>-75~75</angle>
+          <speed>2~5</speed>
+          <accel>(0,-16)</accel>
+          <life>0.3~0.7</life>
+          <size>0.4~0.8</size>
+          <align>true</align>
+          <stretch>0.06</stretch>
+          <opacityOverLife>0:1, 0.7:1, 1:0</opacityOverLife>
+          <colorOverLife>0:#ffffff, 0.3:#ffe08a, 1:#ff8a2a</colorOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>sword 12 dust</name>
+        <element>Earth_Dust</element>
+        <mode>Lit</mode>
+        <plane>Ground</plane>
+        <position>(-1.084,1.692)</position>
+        <emitter>
+          <burst>4</burst>
+          <emitTime>2.05~2.1</emitTime>
+          <shape>ring(0.2)</shape>
+          <radial>true</radial>
+          <angle>-20~20</angle>
+          <speed>2~5</speed>
+          <drag>2</drag>
+          <life>0.8~1.3</life>
+          <size>0.5~0.9</size>
+          <rotation>0~360</rotation>
+          <opacityOverLife>0:0, 0.2:0.6, 0.7:0.5, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>clangs</name>
+        <element>Metal_Clang</element>
+        <mode>Add</mode>
+        <glow>0.8</glow>
+        <emitter>
+          <burst>12</burst>
+          <emitTime>1.28~2.05</emitTime>
+          <shape>circle(2.6)</shape>
+          <life>0.4~0.45</life>
+          <size>0.5~0.6</size>
+          <frame>fit</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>frame ink</name>
+        <fromLevel>3</fromLevel>
+        <mode>Ink</mode>
+        <time>1.28~1.44</time>
+        <color>1.28:#0a0d14 hold, 1.33:#ffffff hold, 1.38:#0a0d14</color>
+      </li>
+      <li>
+        <name>frame paper</name>
+        <fromLevel>3</fromLevel>
+        <mode>Paper</mode>
+        <time>1.28~1.44</time>
+        <color>1.28:#ffffff hold, 1.33:#0a0d14 hold, 1.38:#4f7fd0</color>
+      </li>
+      <li>
+        <name>frame tone</name>
+        <fromLevel>3</fromLevel>
+        <element>Ink_Halftone</element>
+        <mode>Over</mode>
+        <time>1.28~1.44</time>
+        <rotation>20</rotation>
+        <color>1.28:#0a0d14 hold, 1.33:#ffffff hold, 1.38:#0a0d14</color>
+        <scale>1.28:1.54 outExpo, 1.44:2.1</scale>
+      </li>
+      <li>
+        <name>frame lines</name>
+        <fromLevel>3</fromLevel>
+        <element>Ink_Wedge</element>
+        <mode>Over</mode>
+        <color>1.28:#0a0d14 hold, 1.33:#ffffff hold, 1.38:#0a0d14</color>
+        <emitter>
+          <burst>44</burst>
+          <emitTime>1.28~1.285</emitTime>
+          <shape>ring(11)</shape>
+          <radial>true</radial>
+          <angle>177~183</angle>
+          <speed>1~3</speed>
+          <life>0.16~0.16</life>
+          <size>0.142~0.341</size>
+          <align>true</align>
+          <stretch>1.281</stretch>
+        </emitter>
+      </li>
+      <li>
+        <name>frame burst</name>
+        <fromLevel>3</fromLevel>
+        <element>Ink_Wedge</element>
+        <mode>Over</mode>
+        <color>1.28:#0a0d14 hold, 1.33:#ffffff hold, 1.38:#0a0d14</color>
+        <emitter>
+          <burst>30</burst>
+          <emitTime>1.28~1.285</emitTime>
+          <shape>ring(0.12)</shape>
+          <radial>true</radial>
+          <angle>-4~4</angle>
+          <speed>1~5</speed>
+          <drag>3</drag>
+          <life>0.16~0.16</life>
+          <size>0.189~0.473</size>
+          <align>true</align>
+          <stretch>0.244</stretch>
+        </emitter>
+      </li>
+
+      <li>
+        <name>ambient</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <scale>0:1 outQuad, 0.8:3, 1.3:4, 3:3.6</scale>
+        <opacity>0:0, 0.6:0.3, 1.3:0.5 outQuad, 3.4:0.2 outQuad, 4.4:0</opacity>
+        <color>#7fb2ff</color>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+       Iron Lotus: a lotus of blades closes on the target and blooms. Played at the
+       target; Metal_Lotus is the whole flower and its frame track is the story:
+         0.0  the blades come up out of the ground in a spiral round the target,
+              lying outward (nine steel outside, seven gold inside)
+         0.4  they rise and lean in, the two rings twisting opposite ways, faster
+              and faster, and SNAP shut at 1.3 s: a clang, an impact frame
+         1.3  the bud strains, shaking harder and harder, grinding a spiral of
+              sparks off itself, light leaking from its seams
+         2.62 it BLOOMS: the bud bursts open in a tenth of a second, three slashes
+              of light, slivers flung, a second impact frame
+         2.8  the blades sink back into the ground.
+       ══════════════════════════════════════════════════════════════════════ -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Metal_IronLotus</defName>
+    <label>iron lotus</label>
+    <duration>5.2</duration>
+    <shake>1.3:0.16:0.3, 1.35:0.02:1.2, 2.62:0.24:0.4</shake>
+    <layers>
+      <li>
+        <name>cracked ground</name>
+        <element>Ground_Crack</element>
+        <mode>Lit</mode>
+        <plane>Ground</plane>
+        <time>0~4.6</time>
+        <scale>2.2</scale>
+        <rotation>20</rotation>
+        <opacity>0:1, 3.68:1 inQuad, 4.6:0</opacity>
+        <frame>0:0 outExpo, 0.35:1</frame>
+      </li>
+      <li>
+        <name>cracked ground light</name>
+        <element>Ground_Crack_Heat</element>
+        <plane>Ground</plane>
+        <time>0~2.3</time>
+        <scale>2.2</scale>
+        <rotation>20</rotation>
+        <opacity>0:0.5, 0.5:0.25 outQuad, 1:0</opacity>
+        <color>0:#ffffff, 0.15:#b8c8e0, 0.6:#5a6a84</color>
+        <glow>0:0.4, 0.4:0</glow>
+        <glowColor>#c8dcff</glowColor>
+        <frame>0:0 outExpo, 0.35:1</frame>
+      </li>
+      <li>
+        <name>dust</name>
+        <element>Earth_Dust</element>
+        <mode>Lit</mode>
+        <plane>Ground</plane>
+        <emitter>
+          <burst>16</burst>
+          <emitTime>0~0.05</emitTime>
+          <shape>ring(1.6)</shape>
+          <radial>true</radial>
+          <angle>-20~20</angle>
+          <speed>1~3</speed>
+          <drag>2</drag>
+          <life>0.8~1.3</life>
+          <size>0.8~1.4</size>
+          <rotation>0~360</rotation>
+          <opacityOverLife>0:0, 0.2:0.6, 0.7:0.5, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>erupting</name>
+        <element>Metal_Spark</element>
+        <mode>Add</mode>
+        <upright>true</upright>
+        <emitter>
+          <rate>50</rate>
+          <emitTime>0~0.4</emitTime>
+          <shape>ring(1.5)</shape>
+          <angle>-60~60</angle>
+          <speed>2~5</speed>
+          <accel>(0,-14)</accel>
+          <life>0.3~0.5</life>
+          <size>0.3~0.6</size>
+          <align>true</align>
+          <colorOverLife>0:#ffffff, 0.3:#ffe08a, 1:#ff8a2a</colorOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>lotus</name>
+        <element>Metal_Lotus</element>
+        <time>0~3.7</time>
+        <scale>0:1, 1.3:1, 1.4:0.95, 2.57:0.92, 2.72:1.06</scale>
+        <rotation>0:0, 1.3:0, 1.55:4, 1.8:-5, 2:7, 2.18:-8, 2.33:10, 2.46:-12, 2.62:0</rotation>
+        <opacity>0:1, 3.4:1, 3.7:0</opacity>
+        <glow>0:0.5, 1.25:0.5, 1.5:0.25, 2.57:0.3, 2.62:1.2, 2.92:0.6</glow>
+        <frame>0:0, 0.4:0.22 inQuad, 1.3:0.999, 2.62:0.999 outExpo, 2.74:0.25, 2.82:0.25 inQuad, 3.6:0</frame>
+      </li>
+      <li>
+        <name>grinding</name>
+        <element>Metal_Spark</element>
+        <mode>Add</mode>
+        <emitter>
+          <rate>80</rate>
+          <perLevel>0.25</perLevel>
+          <emitTime>1.35~2.62</emitTime>
+          <shape>ring(0.7)</shape>
+          <radial>true</radial>
+          <angle>80~100</angle>
+          <speed>4~8</speed>
+          <drag>2.5</drag>
+          <life>0.25~0.45</life>
+          <size>0.35~0.7</size>
+          <align>true</align>
+          <opacityOverLife>0:1, 1:0</opacityOverLife>
+          <colorOverLife>0:#ffffff, 0.3:#ffe08a, 1:#ff8a2a</colorOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>light in the seams</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>1.3~2.77</time>
+        <scale>1.3:0.5, 2.57:1.4 inQuad, 2.72:3</scale>
+        <opacity>1.3:0.1, 2.62:0.4, 2.77:0</opacity>
+        <color>#bfe0ff</color>
+      </li>
+      <li>
+        <name>clang</name>
+        <element>Metal_Clang</element>
+        <mode>Add</mode>
+        <time>1.3~1.75</time>
+        <scale>2.2</scale>
+        <glow>1.3:1, 1.75:0</glow>
+      </li>
+      <li>
+        <name>clang flash</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>1.3~1.42</time>
+        <scale>1.3:0.99 outExpo, 1.372:3.96</scale>
+        <opacity>1.3:1 outQuad, 1.42:0</opacity>
+        <color>#eef6ff</color>
+      </li>
+      <li>
+        <name>clang sparks</name>
+        <element>Metal_Spark</element>
+        <mode>Add</mode>
+        <upright>true</upright>
+        <emitter>
+          <burst>26</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>1.3~1.32</emitTime>
+          <shape>circle(0.1)</shape>
+          <angle>-75~75</angle>
+          <speed>5.2~14.8</speed>
+          <accel>(0,-16)</accel>
+          <life>0.3~0.7</life>
+          <size>0.4~0.8</size>
+          <align>true</align>
+          <stretch>0.06</stretch>
+          <opacityOverLife>0:1, 0.7:1, 1:0</opacityOverLife>
+          <colorOverLife>0:#ffffff, 0.3:#ffe08a, 1:#ff8a2a</colorOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>clang glint</name>
+        <element>Metal_Glint</element>
+        <mode>Add</mode>
+        <time>1.32~1.64</time>
+        <scale>1.98</scale>
+        <glow>0.9</glow>
+      </li>
+      <li>
+        <name>frame ink</name>
+        <mode>Ink</mode>
+        <time>1.3~1.46</time>
+        <color>1.3:#0a0d14 hold, 1.35:#ffffff hold, 1.4:#0a0d14</color>
+      </li>
+      <li>
+        <name>frame paper</name>
+        <mode>Paper</mode>
+        <time>1.3~1.46</time>
+        <color>1.3:#ffffff hold, 1.35:#0a0d14 hold, 1.4:#4f7fd0</color>
+      </li>
+      <li>
+        <name>frame tone</name>
+        <element>Ink_Halftone</element>
+        <mode>Over</mode>
+        <time>1.3~1.46</time>
+        <rotation>20</rotation>
+        <color>1.3:#0a0d14 hold, 1.35:#ffffff hold, 1.4:#0a0d14</color>
+        <scale>1.3:1.54 outExpo, 1.46:2.1</scale>
+      </li>
+      <li>
+        <name>frame lines</name>
+        <element>Ink_Wedge</element>
+        <mode>Over</mode>
+        <color>1.3:#0a0d14 hold, 1.35:#ffffff hold, 1.4:#0a0d14</color>
+        <emitter>
+          <burst>44</burst>
+          <emitTime>1.3~1.305</emitTime>
+          <shape>ring(11)</shape>
+          <radial>true</radial>
+          <angle>177~183</angle>
+          <speed>1~3</speed>
+          <life>0.16~0.16</life>
+          <size>0.142~0.341</size>
+          <align>true</align>
+          <stretch>1.281</stretch>
+        </emitter>
+      </li>
+      <li>
+        <name>frame burst</name>
+        <element>Ink_Wedge</element>
+        <mode>Over</mode>
+        <color>1.3:#0a0d14 hold, 1.35:#ffffff hold, 1.4:#0a0d14</color>
+        <emitter>
+          <burst>30</burst>
+          <emitTime>1.3~1.305</emitTime>
+          <shape>ring(0.12)</shape>
+          <radial>true</radial>
+          <angle>-4~4</angle>
+          <speed>1~5</speed>
+          <drag>3</drag>
+          <life>0.16~0.16</life>
+          <size>0.189~0.473</size>
+          <align>true</align>
+          <stretch>0.244</stretch>
+        </emitter>
+      </li>
+
+      <li>
+        <name>glint on the bud</name>
+        <element>Metal_Glint</element>
+        <mode>Add</mode>
+        <time>1.6~1.92</time>
+        <position>(0.25,0.55)</position>
+        <scale>1.2</scale>
+        <glow>0.9</glow>
+      </li>
+      <li>
+        <name>second glint</name>
+        <element>Metal_Glint</element>
+        <mode>Add</mode>
+        <time>2.05~2.37</time>
+        <position>(-0.3,0.3)</position>
+        <scale>1</scale>
+        <glow>0.9</glow>
+      </li>
+      <li>
+        <name>flash</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>2.62~2.87</time>
+        <scale>2.62:2.25 outExpo, 2.77:9</scale>
+        <opacity>2.62:1 outQuad, 2.87:0</opacity>
+        <color>#eef6ff</color>
+      </li>
+      <li>
+        <name>slash one</name>
+        <element>Metal_Slash</element>
+        <time>2.62~3.02</time>
+        <scale>1.7</scale>
+        <rotation>10</rotation>
+        <glow>1</glow>
+      </li>
+      <li>
+        <name>slash two</name>
+        <element>Metal_Slash</element>
+        <time>2.65~3.05</time>
+        <scale>1.9</scale>
+        <rotation>130</rotation>
+        <glow>1</glow>
+      </li>
+      <li>
+        <name>slash three</name>
+        <element>Metal_Slash</element>
+        <time>2.68~3.08</time>
+        <scale>1.6</scale>
+        <rotation>250</rotation>
+        <glow>1</glow>
+      </li>
+      <li>
+        <name>slivers flung</name>
+        <element>Metal_Shard</element>
+        <emitter>
+          <burst>30</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>2.62~2.64</emitTime>
+          <shape>ring(0.8)</shape>
+          <radial>true</radial>
+          <angle>-30~30</angle>
+          <speed>6~13</speed>
+          <drag>3</drag>
+          <life>1.6~2.6</life>
+          <size>0.35~0.7</size>
+          <rotation>0~360</rotation>
+          <spin>-720~720</spin>
+          <opacityOverLife>0:1, 0.85:1, 1:0</opacityOverLife>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>bloom sparks</name>
+        <element>Metal_Spark</element>
+        <mode>Add</mode>
+        <upright>true</upright>
+        <emitter>
+          <burst>40</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>2.62~2.64</emitTime>
+          <shape>circle(0.6)</shape>
+          <angle>-90~90</angle>
+          <speed>6~12</speed>
+          <accel>(0,-16)</accel>
+          <life>0.3~0.7</life>
+          <size>0.4~0.8</size>
+          <align>true</align>
+          <stretch>0.06</stretch>
+          <opacityOverLife>0:1, 0.7:1, 1:0</opacityOverLife>
+          <colorOverLife>0:#ffffff, 0.3:#ffe08a, 1:#ff8a2a</colorOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>ring of air</name>
+        <element>Metal_Clang</element>
+        <mode>Add</mode>
+        <time>2.62~3.07</time>
+        <scale>4.5</scale>
+        <rotation>30</rotation>
+        <glow>0.8</glow>
+      </li>
+      <li>
+        <name>glint rays</name>
+        <element>Impact_Rays</element>
+        <mode>Add</mode>
+        <time>2.62~2.78</time>
+        <scale>2.62:1.4 outExpo, 2.756:4</scale>
+        <rotation>15</rotation>
+        <opacity>2.62:1, 2.692:1 outQuad, 2.78:0</opacity>
+        <color>#f2f8ff</color>
+        <frame>hold(2)</frame>
+      </li>
+      <li>
+        <name>frame ink</name>
+        <mode>Ink</mode>
+        <time>2.62~2.78</time>
+        <color>2.62:#0a0d14 hold, 2.67:#ffffff hold, 2.72:#0a0d14</color>
+      </li>
+      <li>
+        <name>frame paper</name>
+        <mode>Paper</mode>
+        <time>2.62~2.78</time>
+        <color>2.62:#ffffff hold, 2.67:#0a0d14 hold, 2.72:#4f7fd0</color>
+      </li>
+      <li>
+        <name>frame negative</name>
+        <mode>Invert</mode>
+        <time>2.78~2.84</time>
+      </li>
+      <li>
+        <name>frame tone</name>
+        <element>Ink_Halftone</element>
+        <mode>Over</mode>
+        <time>2.62~2.78</time>
+        <rotation>20</rotation>
+        <color>2.62:#0a0d14 hold, 2.67:#ffffff hold, 2.72:#0a0d14</color>
+        <scale>2.62:2.2 outExpo, 2.78:3</scale>
+      </li>
+      <li>
+        <name>frame lines</name>
+        <element>Ink_Wedge</element>
+        <mode>Over</mode>
+        <color>2.62:#0a0d14 hold, 2.67:#ffffff hold, 2.72:#0a0d14</color>
+        <emitter>
+          <burst>44</burst>
+          <emitTime>2.62~2.625</emitTime>
+          <shape>ring(14)</shape>
+          <radial>true</radial>
+          <angle>177~183</angle>
+          <speed>1~3</speed>
+          <life>0.16~0.16</life>
+          <size>0.17~0.407</size>
+          <align>true</align>
+          <stretch>1.385</stretch>
+        </emitter>
+      </li>
+      <li>
+        <name>frame burst</name>
+        <element>Ink_Wedge</element>
+        <mode>Over</mode>
+        <color>2.62:#0a0d14 hold, 2.67:#ffffff hold, 2.72:#0a0d14</color>
+        <emitter>
+          <burst>30</burst>
+          <emitTime>2.62~2.625</emitTime>
+          <shape>ring(0.12)</shape>
+          <radial>true</radial>
+          <angle>-4~4</angle>
+          <speed>1~5</speed>
+          <drag>3</drag>
+          <life>0.16~0.16</life>
+          <size>0.226~0.566</size>
+          <align>true</align>
+          <stretch>0.33</stretch>
+        </emitter>
+      </li>
+
+      <li>
+        <name>dust wall</name>
+        <element>Dust_Wave</element>
+        <mode>Lit</mode>
+        <plane>Ground</plane>
+        <time>2.64~4.02</time>
+        <scale>2.64:1.4 outQuad, 4.02:3</scale>
+        <opacity>0.85</opacity>
+      </li>
+      <li>
+        <name>sinking dust</name>
+        <element>Earth_Dust</element>
+        <mode>Lit</mode>
+        <plane>Ground</plane>
+        <emitter>
+          <burst>12</burst>
+          <emitTime>2.87~2.92</emitTime>
+          <shape>ring(1.4)</shape>
+          <radial>true</radial>
+          <angle>-20~20</angle>
+          <speed>0.5~1.5</speed>
+          <drag>2</drag>
+          <life>0.8~1.3</life>
+          <size>0.8~1.4</size>
+          <rotation>0~360</rotation>
+          <opacityOverLife>0:0, 0.2:0.6, 0.7:0.5, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>light on the ground</name>
+        <element>Glow_Soft</element>
+        <mode>Add</mode>
+        <plane>Ground</plane>
+        <time>2.62~3.82</time>
+        <scale>2.62:2.8 outExpo, 2.82:7</scale>
+        <opacity>2.62:0.7 outQuad, 3.82:0</opacity>
+        <color>#7fb2ff</color>
+      </li>
+      <li>
+        <name>ambient</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <scale>0:1 outQuad, 1.2:3 outExpo, 1.45:4.2, 2.57:4 outExpo, 2.82:7, 5:5</scale>
+        <opacity>0:0, 1.2:0.25, 1.3:0.6 outQuad, 2.52:0.4, 2.62:1 outQuad, 5:0</opacity>
+        <color>#7fb2ff</color>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+       Sword of Heaven: one sword, as big as the sky can hold, driven into the earth.
+       Played at the target.
+         0.0  the light goes; a pillar of pale light comes down through the clouds
+         0.5  a glint far up: the point of something catching the light
+         1.0  THE SWORD comes down out of the sky, already full size (thirty-eight
+              cells long: Metal_GreatSword at 2.4), faster and faster, its shadow
+              narrowing on the target; the air ahead of it pushes the dust out
+         3.0  it is driven into the ground. White, the impact frame and the negative,
+              a clang the width of the map, the ground split round it with cold
+              light in the cracks, stone and steel thrown, three shock rings
+         3.2  it stands (Metal_GreatSwordPlanted), runes glowing down its fuller,
+              glints running down it, points of light rising round it, for ten
+              seconds.
+       One idea on purpose: one sword.
+       ══════════════════════════════════════════════════════════════════════ -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Metal_SwordOfHeaven</defName>
+    <label>sword of heaven</label>
+    <duration>13</duration>
+    <shake>0.4:0.01:2.4, 3:0.4:1.2, 4:0.16, 5.2:0.06</shake>
+    <reach>70</reach>
+    <layers>
+      <li>
+        <name>dusk</name>
+        <element>Shadow_Blob</element>
+        <mode>Lit</mode>
+        <scale>0:10 outQuad, 2:30</scale>
+        <opacity>0:0, 1:0.7, 2.9:0.85, 3.4:0.45 outQuad, 9:0</opacity>
+      </li>
+      <li>
+        <name>the light through the clouds</name>
+        <element>Light_Pillar</element>
+        <mode>Add</mode>
+        <time>0.2~3.6</time>
+        <upright>true</upright>
+        <scale>0.2:(0.5,30) outQuad, 1.5:(3,30), 3:(5,30)</scale>
+        <opacity>0.2:0, 1:0.45, 3:0.6, 3.6:0</opacity>
+        <color>#eef6ff</color>
+      </li>
+      <li>
+        <name>a glint far up</name>
+        <element>Metal_Glint</element>
+        <mode>Add</mode>
+        <time>0.5~0.9</time>
+        <position>(0,40)</position>
+        <scale>4</scale>
+        <glow>1</glow>
+      </li>
+      <li>
+        <name>its shadow</name>
+        <element>Shadow_Blob</element>
+        <mode>Lit</mode>
+        <plane>Ground</plane>
+        <time>0.8~3.1</time>
+        <scale>0.8:(6,9) inQuad, 3:(1.6,2.5)</scale>
+        <opacity>0.8:0, 3:0.6</opacity>
+      </li>
+      <li>
+        <name>the air pushed ahead of it</name>
+        <element>Earth_Dust</element>
+        <mode>Lit</mode>
+        <plane>Ground</plane>
+        <emitter>
+          <rate>50</rate>
+          <emitTime>1.8~3</emitTime>
+          <shape>circle(2)</shape>
+          <radial>true</radial>
+          <angle>-20~20</angle>
+          <speed>4~9</speed>
+          <drag>1.5</drag>
+          <life>0.6~1</life>
+          <size>1~1.8</size>
+          <rotation>0~360</rotation>
+          <opacityOverLife>0:0, 0.2:0.5, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>lifted rock</name>
+        <element>Rock_Debris</element>
+        <mode>Lit</mode>
+        <upright>true</upright>
+        <emitter>
+          <rate>24</rate>
+          <perLevel>0.25</perLevel>
+          <emitTime>1.0~2.9</emitTime>
+          <shape>circle(8)</shape>
+          <angle>-8~8</angle>
+          <speed>0.4~1.2</speed>
+          <accel>(0,1.4)</accel>
+          <life>1.2~2</life>
+          <size>0.3~0.9</size>
+          <rotation>0~360</rotation>
+          <spin>-120~120</spin>
+          <opacityOverLife>0:0, 0.15:1, 0.85:1, 1:0</opacityOverLife>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>the point</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>1.8~3.05</time>
+        <scale>1.8:0.3 inQuad, 3:3.5</scale>
+        <opacity>1.8:0, 2.3:1</opacity>
+        <color>#eef6ff</color>
+      </li>
+      <li>
+        <name>light gathering</name>
+        <element>Metal_Ember</element>
+        <mode>Add</mode>
+        <emitter>
+          <rate>60</rate>
+          <emitTime>1.2~2.95</emitTime>
+          <shape>ring(7)</shape>
+          <radial>true</radial>
+          <angle>175~185</angle>
+          <speed>9~12</speed>
+          <life>0.6~0.7</life>
+          <size>0.12~0.26</size>
+          <opacityOverLife>0:0, 0.25:1, 0.9:1, 1:0</opacityOverLife>
+          <colorOverLife>0:#7fb2ff, 1:#ffffff</colorOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>the sword</name>
+        <element>Metal_GreatSword</element>
+        <time>1.0~3.05</time>
+        <upright>true</upright>
+        <position>1.0:(0,64) inQuad, 3:(0,-2.4)</position>
+        <scale>2.4</scale>
+        <glow>1</glow>
+        <frame>loop(16)</frame>
+      </li>
+      <li>
+        <name>wind off it</name>
+        <element>Metal_Spark</element>
+        <mode>Add</mode>
+        <position>1.0:(0,70) inQuad, 3:(0,4)</position>
+        <color>#cfe4ff</color>
+        <emitter>
+          <rate>60</rate>
+          <emitTime>1.2~3</emitTime>
+          <shape>box(3,30)</shape>
+          <angle>175~185</angle>
+          <speed>6~12</speed>
+          <life>0.15~0.3</life>
+          <size>0.6~1.2</size>
+          <align>true</align>
+          <opacityOverLife>0:0.6, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>planted</name>
+        <element>Metal_GreatSwordPlanted</element>
+        <time>3~13</time>
+        <upright>true</upright>
+        <scale>2.4</scale>
+        <opacity>3:1, 12.2:1, 13:0</opacity>
+        <glow>3:1.4, 5:0.9</glow>
+      </li>
+      <li>
+        <name>white</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>3~3.6</time>
+        <scale>3:16 outExpo, 3.12:70</scale>
+        <opacity>3:1, 3.15:0.85 outQuad, 3.6:0</opacity>
+        <color>#eef6ff</color>
+      </li>
+      <li>
+        <name>the clang</name>
+        <element>Metal_Clang</element>
+        <mode>Add</mode>
+        <time>3~3.6</time>
+        <scale>7</scale>
+        <glow>1</glow>
+      </li>
+      <li>
+        <name>second clang</name>
+        <element>Metal_Clang</element>
+        <mode>Add</mode>
+        <time>3.12~3.75</time>
+        <scale>12</scale>
+        <rotation>40</rotation>
+        <glow>0.8</glow>
+      </li>
+      <li>
+        <name>shock</name>
+        <element>Ring_Shock</element>
+        <mode>Add</mode>
+        <plane>Ground</plane>
+        <time>3~3.8</time>
+        <scale>3:4 outQuad, 3.8:14</scale>
+        <opacity>0.8</opacity>
+        <color>#eef6ff</color>
+      </li>
+      <li>
+        <name>far shock</name>
+        <element>Ring_Shock</element>
+        <mode>Add</mode>
+        <plane>Ground</plane>
+        <time>3.2~4.4</time>
+        <scale>3.2:8 outQuad, 4.4:26</scale>
+        <opacity>0.6</opacity>
+        <color>#7fb2ff</color>
+      </li>
+      <li>
+        <name>dust wall</name>
+        <element>Dust_Wave</element>
+        <mode>Lit</mode>
+        <plane>Ground</plane>
+        <time>3.05~6</time>
+        <scale>3.05:3 outQuad, 6:12</scale>
+        <opacity>0.9</opacity>
+      </li>
+      <li>
+        <name>wall of dust</name>
+        <element>Dust_Puff</element>
+        <mode>Lit</mode>
+        <emitter>
+          <burst>50</burst>
+          <emitTime>3.06~3.07</emitTime>
+          <shape>ring(4)</shape>
+          <radial>true</radial>
+          <angle>-10~10</angle>
+          <speed>10~16</speed>
+          <drag>1.5</drag>
+          <life>1.8~2.8</life>
+          <size>2~3.6</size>
+          <rotation>0~360</rotation>
+          <spin>-20~20</spin>
+        </emitter>
+      </li>
+      <li>
+        <name>the ground split</name>
+        <element>Ground_Crack</element>
+        <mode>Lit</mode>
+        <plane>Ground</plane>
+        <time>3~12</time>
+        <scale>4.5</scale>
+        <rotation>10</rotation>
+        <opacity>3:1, 10.2:1 inQuad, 12:0</opacity>
+        <frame>3:0 outExpo, 3.25:1</frame>
+      </li>
+      <li>
+        <name>the ground split light</name>
+        <element>Ground_Crack_Heat</element>
+        <plane>Ground</plane>
+        <time>3~7.5</time>
+        <scale>4.5</scale>
+        <rotation>10</rotation>
+        <opacity>3:0.5, 3.5:0.25 outQuad, 4:0</opacity>
+        <color>3:#ffffff, 3.15:#b8c8e0, 3.6:#5a6a84</color>
+        <glow>3:0.4, 3.4:0</glow>
+        <glowColor>#c8dcff</glowColor>
+        <frame>3:0 outExpo, 3.25:1</frame>
+      </li>
+      <li>
+        <name>crack east</name>
+        <element>Ground_Crack</element>
+        <mode>Lit</mode>
+        <plane>Ground</plane>
+        <time>3.06~11.06</time>
+        <position>(5,1.5)</position>
+        <scale>2.6</scale>
+        <rotation>130</rotation>
+        <opacity>3.06:1, 9.46:1 inQuad, 11.06:0</opacity>
+        <frame>3.06:0 outExpo, 3.24:1</frame>
+      </li>
+      <li>
+        <name>crack east light</name>
+        <element>Ground_Crack_Heat</element>
+        <plane>Ground</plane>
+        <time>3.06~7.06</time>
+        <position>(5,1.5)</position>
+        <scale>2.6</scale>
+        <rotation>130</rotation>
+        <opacity>3.06:0.5, 3.56:0.25 outQuad, 4.06:0</opacity>
+        <color>3.06:#ffffff, 3.21:#b8c8e0, 3.66:#5a6a84</color>
+        <glow>3.06:0.4, 3.46:0</glow>
+        <glowColor>#c8dcff</glowColor>
+        <frame>3.06:0 outExpo, 3.24:1</frame>
+      </li>
+      <li>
+        <name>crack west</name>
+        <element>Ground_Crack</element>
+        <mode>Lit</mode>
+        <plane>Ground</plane>
+        <time>3.1~11.1</time>
+        <position>(-5,-1)</position>
+        <scale>2.8</scale>
+        <rotation>250</rotation>
+        <opacity>3.1:1, 9.5:1 inQuad, 11.1:0</opacity>
+        <frame>3.1:0 outExpo, 3.28:1</frame>
+      </li>
+      <li>
+        <name>crack west light</name>
+        <element>Ground_Crack_Heat</element>
+        <plane>Ground</plane>
+        <time>3.1~7.1</time>
+        <position>(-5,-1)</position>
+        <scale>2.8</scale>
+        <rotation>250</rotation>
+        <opacity>3.1:0.5, 3.6:0.25 outQuad, 4.1:0</opacity>
+        <color>3.1:#ffffff, 3.25:#b8c8e0, 3.7:#5a6a84</color>
+        <glow>3.1:0.4, 3.5:0</glow>
+        <glowColor>#c8dcff</glowColor>
+        <frame>3.1:0 outExpo, 3.28:1</frame>
+      </li>
+      <li>
+        <name>crack south</name>
+        <element>Ground_Crack</element>
+        <mode>Lit</mode>
+        <plane>Ground</plane>
+        <time>3.14~11.14</time>
+        <position>(0.6,-5)</position>
+        <scale>2.4</scale>
+        <rotation>330</rotation>
+        <opacity>3.14:1, 9.54:1 inQuad, 11.14:0</opacity>
+        <frame>3.14:0 outExpo, 3.32:1</frame>
+      </li>
+      <li>
+        <name>crack south light</name>
+        <element>Ground_Crack_Heat</element>
+        <plane>Ground</plane>
+        <time>3.14~7.14</time>
+        <position>(0.6,-5)</position>
+        <scale>2.4</scale>
+        <rotation>330</rotation>
+        <opacity>3.14:0.5, 3.64:0.25 outQuad, 4.14:0</opacity>
+        <color>3.14:#ffffff, 3.29:#b8c8e0, 3.74:#5a6a84</color>
+        <glow>3.14:0.4, 3.54:0</glow>
+        <glowColor>#c8dcff</glowColor>
+        <frame>3.14:0 outExpo, 3.32:1</frame>
+      </li>
+      <li>
+        <name>thrown stone</name>
+        <element>Rock_Debris</element>
+        <mode>Lit</mode>
+        <emitter>
+          <burst>70</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>3~3.03</emitTime>
+          <shape>ring(1.5)</shape>
+          <radial>true</radial>
+          <angle>-24~24</angle>
+          <speed>9~22</speed>
+          <drag>2.4</drag>
+          <life>2.6~3.8</life>
+          <size>0.35~0.9</size>
+          <rotation>0~360</rotation>
+          <spin>-420~420</spin>
+          <opacityOverLife>0:1, 0.88:1, 1:0</opacityOverLife>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>steel thrown</name>
+        <element>Metal_Shard</element>
+        <emitter>
+          <burst>40</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>3~3.02</emitTime>
+          <shape>ring(1)</shape>
+          <radial>true</radial>
+          <angle>-30~30</angle>
+          <speed>6~14</speed>
+          <drag>3</drag>
+          <life>1.6~2.6</life>
+          <size>0.4~0.8</size>
+          <rotation>0~360</rotation>
+          <spin>-720~720</spin>
+          <opacityOverLife>0:1, 0.85:1, 1:0</opacityOverLife>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>sparks</name>
+        <element>Metal_Spark</element>
+        <mode>Add</mode>
+        <upright>true</upright>
+        <emitter>
+          <burst>120</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>3~3.02</emitTime>
+          <shape>circle(1)</shape>
+          <angle>-85~85</angle>
+          <speed>8~18</speed>
+          <accel>(0,-16)</accel>
+          <life>0.3~0.7</life>
+          <size>0.8~1.5</size>
+          <align>true</align>
+          <stretch>0.06</stretch>
+          <opacityOverLife>0:1, 0.7:1, 1:0</opacityOverLife>
+          <colorOverLife>0:#ffffff, 0.3:#ffe08a, 1:#ff8a2a</colorOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>light on the ground</name>
+        <element>Glow_Soft</element>
+        <mode>Add</mode>
+        <plane>Ground</plane>
+        <time>3~6</time>
+        <scale>3:7.2 outExpo, 3.2:18</scale>
+        <opacity>3:0.7 outQuad, 6:0</opacity>
+        <color>#7fb2ff</color>
+      </li>
+      <li>
+        <name>flash</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>3~3.4</time>
+        <scale>3:5 outExpo, 3.24:20</scale>
+        <opacity>3:1 outQuad, 3.4:0</opacity>
+        <color>#eef6ff</color>
+      </li>
+      <li>
+        <name>glint rays</name>
+        <element>Impact_Rays</element>
+        <mode>Add</mode>
+        <time>3~3.22</time>
+        <scale>3:4.9 outExpo, 3.187:14</scale>
+        <rotation>12</rotation>
+        <opacity>3:1, 3.099:1 outQuad, 3.22:0</opacity>
+        <color>#f2f8ff</color>
+        <frame>hold(0)</frame>
+      </li>
+      <li>
+        <name>second rays</name>
+        <element>Impact_Rays</element>
+        <mode>Add</mode>
+        <time>3.08~3.32</time>
+        <scale>3.08:6.3 outExpo, 3.284:18</scale>
+        <rotation>70</rotation>
+        <opacity>3.08:1, 3.188:1 outQuad, 3.32:0</opacity>
+        <color>#f2f8ff</color>
+        <frame>hold(3)</frame>
+      </li>
+      <li>
+        <name>frame ink</name>
+        <mode>Ink</mode>
+        <time>3~3.24</time>
+        <color>3:#0a0d14 hold, 3.06:#ffffff hold, 3.12:#0a0d14 hold, 3.19:#cfe4ff</color>
+      </li>
+      <li>
+        <name>frame paper</name>
+        <mode>Paper</mode>
+        <time>3~3.24</time>
+        <color>3:#ffffff hold, 3.06:#0a0d14 hold, 3.12:#4f7fd0 hold, 3.19:#0a0d14</color>
+      </li>
+      <li>
+        <name>frame negative</name>
+        <mode>Invert</mode>
+        <time>3.24~3.36</time>
+      </li>
+      <li>
+        <name>frame tone</name>
+        <element>Ink_Halftone</element>
+        <mode>Over</mode>
+        <time>3~3.24</time>
+        <rotation>20</rotation>
+        <color>3:#0a0d14 hold, 3.06:#ffffff hold, 3.12:#0a0d14 hold, 3.19:#cfe4ff</color>
+        <scale>3:5.5 outExpo, 3.24:7.5</scale>
+      </li>
+      <li>
+        <name>frame lines</name>
+        <element>Ink_Wedge</element>
+        <mode>Over</mode>
+        <color>3:#0a0d14 hold, 3.06:#ffffff hold, 3.12:#0a0d14 hold, 3.19:#cfe4ff</color>
+        <emitter>
+          <burst>44</burst>
+          <emitTime>3~3.005</emitTime>
+          <shape>ring(29)</shape>
+          <radial>true</radial>
+          <angle>177~183</angle>
+          <speed>1~3</speed>
+          <life>0.24~0.24</life>
+          <size>0.268~0.644</size>
+          <align>true</align>
+          <stretch>1.918</stretch>
+        </emitter>
+      </li>
+      <li>
+        <name>frame burst</name>
+        <element>Ink_Wedge</element>
+        <mode>Over</mode>
+        <color>3:#0a0d14 hold, 3.06:#ffffff hold, 3.12:#0a0d14 hold, 3.19:#cfe4ff</color>
+        <emitter>
+          <burst>30</burst>
+          <emitTime>3~3.005</emitTime>
+          <shape>ring(0.12)</shape>
+          <radial>true</radial>
+          <angle>-4~4</angle>
+          <speed>1~5</speed>
+          <drag>3</drag>
+          <life>0.24~0.24</life>
+          <size>0.358~0.894</size>
+          <align>true</align>
+          <stretch>0.639</stretch>
+        </emitter>
+      </li>
+
+      <li>
+        <name>glint on the guard</name>
+        <element>Metal_Glint</element>
+        <mode>Add</mode>
+        <time>4.2~4.52</time>
+        <position>(0.8,26)</position>
+        <scale>2.2</scale>
+        <glow>0.9</glow>
+      </li>
+      <li>
+        <name>glint down the blade</name>
+        <element>Metal_Glint</element>
+        <mode>Add</mode>
+        <time>5.4~5.72</time>
+        <position>(-0.4,18)</position>
+        <scale>1.8</scale>
+        <glow>0.9</glow>
+      </li>
+      <li>
+        <name>glint lower</name>
+        <element>Metal_Glint</element>
+        <mode>Add</mode>
+        <time>5.6~5.92</time>
+        <position>(0.3,12)</position>
+        <scale>1.6</scale>
+        <glow>0.9</glow>
+      </li>
+      <li>
+        <name>glint on the pommel</name>
+        <element>Metal_Glint</element>
+        <mode>Add</mode>
+        <time>7.5~7.82</time>
+        <position>(0,33)</position>
+        <scale>2.4</scale>
+        <glow>0.9</glow>
+      </li>
+      <li>
+        <name>late glint</name>
+        <element>Metal_Glint</element>
+        <mode>Add</mode>
+        <time>9.5~9.82</time>
+        <position>(-0.5,20)</position>
+        <scale>1.8</scale>
+        <glow>0.9</glow>
+      </li>
+      <li>
+        <name>motes rising</name>
+        <element>Metal_Ember</element>
+        <mode>Add</mode>
+        <upright>true</upright>
+        <emitter>
+          <rate>24</rate>
+          <emitTime>3.6~12</emitTime>
+          <shape>circle(5)</shape>
+          <angle>-10~10</angle>
+          <speed>0.3~0.8</speed>
+          <accel>(0,0.8)</accel>
+          <life>1.6~2.6</life>
+          <size>0.1~0.24</size>
+          <opacityOverLife>0:0, 0.2:1, 0.8:0.8, 1:0</opacityOverLife>
+          <colorOverLife>0:#ffffff, 1:#7fb2ff</colorOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>cold light round it</name>
+        <element>Glow_Soft</element>
+        <mode>Add</mode>
+        <plane>Ground</plane>
+        <time>3.3~12.6</time>
+        <scale>7</scale>
+        <opacity>3.3:0.5, 6:0.3, 12.6:0</opacity>
+        <color>#7fb2ff</color>
+      </li>
+      <li>
+        <name>ambient</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <scale>0:6 outQuad, 2:3, 2.95:2 outExpo, 3.3:20, 9:14, 12.5:10</scale>
+        <opacity>0:0.1, 1.5:0.2, 2.95:0.3, 3:1 outQuad, 4.5:0.5, 9:0.3 outQuad, 13:0</opacity>
+        <color>#7fb2ff</color>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+</Defs>

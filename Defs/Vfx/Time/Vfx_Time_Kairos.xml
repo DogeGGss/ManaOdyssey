@@ -1,0 +1,610 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Time effects, Tempo path: Kairos, the clockwork spirit of time (Saint).
+
+    MO_Time_Kairos_Summon   the spirit BUILT in the air, tick by tick (Time_KairosForm, its parts flying in as
+                            Time_KairosPart); there at 2.2 s
+    MO_Time_Spirit          the spirit as it stands (Time_Kairos), held; released, it rewinds itself out
+
+  The spirits are one family (elements/spirits.mjs): floating, two eyes of light, two hovering hands, no legs, no
+  mouth. Kairos: a golden watch case for a HEAD, its face teal enamel with two eyes of light; a mantle of see-through
+  time-light for a BODY, narrowing to a point, the watch's movement (two meshed wheels) turning inside it; and two
+  gold GAUNTLETS for hands, holding the hour hand and the minute hand like batons and beating time with them.
+
+  Sizes are for potency 1 at spell level 1. The game plays an effect larger
+  through its scale (potency, and 20% per spell level); <perLevel> on an
+  emitter throws that much more per level, and a layer with <fromLevel> only
+  exists from that level up.
+
+  Time is a SPECIAL affinity, the most overpowered of them: it changes how fast
+  things run, in what order they happen and whether they happened at all. Its
+  look (VfxForge/elements/lib/time_palette.mjs) is a luxury watch, polished gold
+  on deep teal enamel, and its magic is time-light, luminous gold, after the
+  time magic of Black Clover. Its hands TICK: a rotation that steps and holds is
+  written as a track of "t:a outBack, t+0.08:a+step hold" keys; a hand that
+  ticks through a loop has a <spin> AND a track (tools/scaffold_time.py,
+  loop_ticks). Stopped time is sepia.
+
+  Reading a layer:
+    <mode>   Lit  = alpha, darkened by night        (gears, dust: things)
+             Post = alpha, always full bright       (the bodies; the default)
+             Add  = additive light                  (glows, time-light, motes)
+             The game draws every Lit layer, then every Post, then every Add.
+    <plane>  Ground is under pawns and buildings, Overhead (default) above.
+    tracks   "time:value ease, time:value". The ease shapes the segment that
+             LEAVES its key. Times are seconds on the effect's own timeline.
+
+  First written by AManaOdyssey-Dev/VfxForge/tools/scaffold_time_<path>.py,
+  then edited by hand. This file is the source of truth, not the script.
+-->
+<Defs>
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+       Kairos, the summoning: Kairos is not called out of a flash, it is BUILT in
+       the air, tick by tick. It waits for the cast circle to go (0.5 s), the light
+       gathering on the ground; a great dial of light opens in the air
+       (Time_DialLight, upright, drawn on from twelve) and the case of the spirit,
+       its head, is drawn round inside it (0.7 to 1.0); its body, a mantle of
+       time-light, is poured down out of it (1.02, 1.06); the dial dims and its parts
+       FLY IN one at a time from outside, spinning in ticks, a streak behind each,
+       and snap onto their places with an overshoot (Time_KairosPart: the great
+       wheel 1.1, the small wheel 1.17, the left hand with its hour hand 1.24, the
+       right with its minute hand 1.31, the bow 1.38); the great dial CLOSES down
+       onto the case, its numerals un-drawn as it goes, and its rim lands on the
+       bezel with a click (1.5 to 1.68), a
+       polish runs down over it and the light turns to gold (1.66 to 1.88), and it
+       opens its eyes (1.95 to 2.11): the light pushes out and the hours are
+       thrown. It is there at 2.2 s, on the form's last frame, which is the
+       spirit's first: MO_Time_Spirit follows.
+       ══════════════════════════════════════════════════════════════════════ -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Time_Kairos_Summon</defName>
+    <label>kairos, the summoning</label>
+    <duration>3.1</duration>
+    <shake>1.62:0.06, 2.06:0.1</shake>
+    <layers>
+      <li>
+        <name>time-light gathering on the ground</name>
+        <element>Glow_Soft</element>
+        <mode>Add</mode>
+        <plane>Ground</plane>
+        <time>0~2.7</time>
+        <position>(0,-0.25)</position>
+        <scale>0:0.4 outQuad, 1.0:1.6, 2.2:2.2</scale>
+        <opacity>0:0, 0.5:0.2, 1.6:0.3, 2.2:0.36, 2.7:0</opacity>
+        <color>#ffb238</color>
+      </li>
+      <li>
+        <name>a dial opens in the air</name>
+        <element>Time_DialLight</element>
+        <mode>Add</mode>
+        <time>0.65~1.7</time>
+        <upright>true</upright>
+        <position>(0,0.9)</position>
+        <scale>0.65:0.55, 1.5:0.55 inCubic, 1.62:0.245 outQuad, 1.65:0.225, 1.68:0.245</scale>
+        <rotation>1.05:0 hold, 1.106:0 outBack, 1.166:6 hold, 1.219:6 outBack, 1.279:12 hold, 1.331:12 outBack, 1.391:18 hold, 1.444:18 outBack, 1.504:24 hold</rotation>
+        <opacity>0.65:0, 0.7:0.6, 1.05:0.6, 1.15:0.3, 1.5:0.3, 1.62:1, 1.66:1, 1.7:0</opacity>
+        <glow>0.65:0.5, 1.05:0.5, 1.15:0.25, 1.5:0.25, 1.62:1</glow>
+        <frame>0.65:0 outCubic, 1.02:0.999 hold, 1.5:0.999, 1.62:0.36 hold</frame>
+      </li>
+      <li>
+        <name>kairos, being made</name>
+        <element>Time_KairosForm</element>
+        <time>0.7~2.21</time>
+        <upright>true</upright>
+        <glow>0.7:0.8, 1.64:0.8, 1.66:1 outQuad, 1.88:0.85</glow>
+        <frame>0.7:0.021, 1:0.229 hold, 1.02:0.271 hold, 1.06:0.312 hold, 1.16:0.354 hold, 1.23:0.396 hold, 1.3:0.438 hold, 1.37:0.479 hold, 1.44:0.521 hold, 1.47:0.562 hold, 1.66:0.604, 1.88:0.812 hold, 1.95:0.854 hold, 2.01:0.896 hold, 2.05:0.938 hold, 2.11:0.979 hold</frame>
+      </li>
+      <li>
+        <name>part 1 flies in</name>
+        <element>Time_KairosPart</element>
+        <time>0.88~1.165</time>
+        <upright>true</upright>
+        <position>0.88:(-0.89,-0.35) outCubic, 1.08:(-0.17,0.145) outBack, 1.16:(-0.09,0.2)</position>
+        <rotation>0.88:-120 hold, 0.913:-120 outBack, 0.953:-80 hold, 0.98:-80 outBack, 1.02:-40 hold, 1.047:-40 outBack, 1.087:0 hold</rotation>
+        <opacity>0.88:0, 0.92:1, 1.16:1, 1.165:0</opacity>
+        <glow>0.9</glow>
+        <frame>hold(0)</frame>
+      </li>
+      <li>
+        <name>its streak 1</name>
+        <element>Time_Streak</element>
+        <mode>Add</mode>
+        <time>0.88~1.13</time>
+        <upright>true</upright>
+        <position>0.88:(-1.187,-0.554) outCubic, 1.08:(-0.467,-0.059)</position>
+        <scale>(1.4,0.9)</scale>
+        <rotation>55.491</rotation>
+        <opacity>0.88:0, 0.92:0.9, 1.07:0.7, 1.13:0</opacity>
+      </li>
+      <li>
+        <name>part 1 snaps in</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>1.1~1.2</time>
+        <position>(-0.09,0.2)</position>
+        <scale>1.1:0.087 outExpo, 1.16:0.35</scale>
+        <opacity>1.1:1 outQuad, 1.2:0</opacity>
+        <color>#fff0bd</color>
+      </li>
+      <li>
+        <name>part 2 flies in</name>
+        <element>Time_KairosPart</element>
+        <time>0.95~1.235</time>
+        <upright>true</upright>
+        <position>0.95:(0.895,-0.525) outCubic, 1.15:(0.22,0.015) outBack, 1.23:(0.145,0.075)</position>
+        <rotation>0.95:120 hold, 0.983:120 outBack, 1.023:80 hold, 1.05:80 outBack, 1.09:40 hold, 1.117:40 outBack, 1.157:0 hold</rotation>
+        <opacity>0.95:0, 0.99:1, 1.23:1, 1.235:0</opacity>
+        <glow>0.9</glow>
+        <frame>hold(1)</frame>
+      </li>
+      <li>
+        <name>its streak 2</name>
+        <element>Time_Streak</element>
+        <mode>Add</mode>
+        <time>0.95~1.2</time>
+        <upright>true</upright>
+        <position>0.95:(1.176,-0.75) outCubic, 1.15:(0.501,-0.21)</position>
+        <scale>(1.4,0.9)</scale>
+        <rotation>-51.34</rotation>
+        <opacity>0.95:0, 0.99:0.9, 1.14:0.7, 1.2:0</opacity>
+      </li>
+      <li>
+        <name>part 2 snaps in</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>1.17~1.27</time>
+        <position>(0.145,0.075)</position>
+        <scale>1.17:0.087 outExpo, 1.23:0.35</scale>
+        <opacity>1.17:1 outQuad, 1.27:0</opacity>
+        <color>#fff0bd</color>
+      </li>
+      <li>
+        <name>part 3 flies in</name>
+        <element>Time_KairosPart</element>
+        <time>1.02~1.305</time>
+        <upright>true</upright>
+        <position>1.02:(-1.7,0.76) outCubic, 1.22:(-0.89,0.49) outBack, 1.3:(-0.8,0.46)</position>
+        <rotation>1.02:120 hold, 1.053:120 outBack, 1.093:80 hold, 1.12:80 outBack, 1.16:40 hold, 1.187:40 outBack, 1.227:0 hold</rotation>
+        <opacity>1.02:0, 1.06:1, 1.3:1, 1.305:0</opacity>
+        <glow>0.9</glow>
+        <frame>hold(2)</frame>
+      </li>
+      <li>
+        <name>its streak 3</name>
+        <element>Time_Streak</element>
+        <mode>Add</mode>
+        <time>1.02~1.27</time>
+        <upright>true</upright>
+        <position>1.02:(-2.042,0.874) outCubic, 1.22:(-1.232,0.604)</position>
+        <scale>(1.4,0.9)</scale>
+        <rotation>108.435</rotation>
+        <opacity>1.02:0, 1.06:0.9, 1.21:0.7, 1.27:0</opacity>
+      </li>
+      <li>
+        <name>part 3 snaps in</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>1.24~1.34</time>
+        <position>(-0.8,0.46)</position>
+        <scale>1.24:0.087 outExpo, 1.3:0.35</scale>
+        <opacity>1.24:1 outQuad, 1.34:0</opacity>
+        <color>#fff0bd</color>
+      </li>
+      <li>
+        <name>part 4 flies in</name>
+        <element>Time_KairosPart</element>
+        <time>1.09~1.375</time>
+        <upright>true</upright>
+        <position>1.09:(1.7,0.76) outCubic, 1.29:(0.89,0.49) outBack, 1.37:(0.8,0.46)</position>
+        <rotation>1.09:-120 hold, 1.123:-120 outBack, 1.163:-80 hold, 1.19:-80 outBack, 1.23:-40 hold, 1.257:-40 outBack, 1.297:0 hold</rotation>
+        <opacity>1.09:0, 1.13:1, 1.37:1, 1.375:0</opacity>
+        <glow>0.9</glow>
+        <frame>hold(3)</frame>
+      </li>
+      <li>
+        <name>its streak 4</name>
+        <element>Time_Streak</element>
+        <mode>Add</mode>
+        <time>1.09~1.34</time>
+        <upright>true</upright>
+        <position>1.09:(2.042,0.874) outCubic, 1.29:(1.232,0.604)</position>
+        <scale>(1.4,0.9)</scale>
+        <rotation>-108.435</rotation>
+        <opacity>1.09:0, 1.13:0.9, 1.28:0.7, 1.34:0</opacity>
+      </li>
+      <li>
+        <name>part 4 snaps in</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>1.31~1.41</time>
+        <position>(0.8,0.46)</position>
+        <scale>1.31:0.087 outExpo, 1.37:0.35</scale>
+        <opacity>1.31:1 outQuad, 1.41:0</opacity>
+        <color>#fff0bd</color>
+      </li>
+      <li>
+        <name>part 5 flies in</name>
+        <element>Time_KairosPart</element>
+        <time>1.16~1.445</time>
+        <upright>true</upright>
+        <position>1.16:(0.1,2.35) outCubic, 1.36:(0.01,1.585) outBack, 1.44:(0,1.5)</position>
+        <rotation>1.16:-120 hold, 1.193:-120 outBack, 1.233:-80 hold, 1.26:-80 outBack, 1.3:-40 hold, 1.327:-40 outBack, 1.367:0 hold</rotation>
+        <opacity>1.16:0, 1.2:1, 1.44:1, 1.445:0</opacity>
+        <glow>0.9</glow>
+        <frame>hold(4)</frame>
+      </li>
+      <li>
+        <name>its streak 5</name>
+        <element>Time_Streak</element>
+        <mode>Add</mode>
+        <time>1.16~1.41</time>
+        <upright>true</upright>
+        <position>1.16:(0.142,2.708) outCubic, 1.36:(0.052,1.943)</position>
+        <scale>(1.4,0.9)</scale>
+        <rotation>-173.29</rotation>
+        <opacity>1.16:0, 1.2:0.9, 1.35:0.7, 1.41:0</opacity>
+      </li>
+      <li>
+        <name>part 5 snaps in</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>1.38~1.48</time>
+        <position>(0,1.5)</position>
+        <scale>1.38:0.087 outExpo, 1.44:0.35</scale>
+        <opacity>1.38:1 outQuad, 1.48:0</opacity>
+        <color>#fff0bd</color>
+      </li>
+      <li>
+        <name>gold at each tick</name>
+        <element>Time_Mote</element>
+        <mode>Add</mode>
+        <upright>true</upright>
+        <position>(0,0.45)</position>
+        <emitter>
+          <rate>30</rate>
+          <perLevel>0.25</perLevel>
+          <emitTime>1.08~1.45</emitTime>
+          <shape>circle(0.6)</shape>
+          <radial>true</radial>
+          <speed>0.6~1.6</speed>
+          <drag>2</drag>
+          <life>0.3~0.5</life>
+          <size>0.4~0.8</size>
+          <frame>fit</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>the dial shuts on it</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>1.62~1.74</time>
+        <position>(0,0.9)</position>
+        <scale>1.62:0.125 outExpo, 1.692:0.5</scale>
+        <opacity>1.62:1 outQuad, 1.74:0</opacity>
+        <color>#fff0bd</color>
+      </li>
+      <li>
+        <name>the polish</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>1.66~2.1</time>
+        <position>(0,0.6)</position>
+        <scale>1.66:0.9, 1.88:1.8</scale>
+        <opacity>1.66:0, 1.74:0.3, 1.88:0.18 outQuad, 2.1:0</opacity>
+        <color>#fff3cf</color>
+      </li>
+      <li>
+        <name>its eye opens 1</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>2.01~2.3</time>
+        <position>(-0.15,0.92)</position>
+        <scale>2.01:0.15 outExpo, 2.05:0.42, 2.3:0.46</scale>
+        <opacity>2.01:1, 2.08:0.9 outQuad, 2.3:0</opacity>
+        <color>#fff0bd</color>
+      </li>
+      <li>
+        <name>its eye opens 2</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>2.01~2.3</time>
+        <position>(0.15,0.92)</position>
+        <scale>2.01:0.15 outExpo, 2.05:0.42, 2.3:0.46</scale>
+        <opacity>2.01:1, 2.08:0.9 outQuad, 2.3:0</opacity>
+        <color>#fff0bd</color>
+      </li>
+      <li>
+        <name>the light pushes out</name>
+        <element>Glow_Soft</element>
+        <mode>Add</mode>
+        <time>2.04~2.4</time>
+        <upright>true</upright>
+        <position>(0,0.9)</position>
+        <scale>2.04:0.6 outExpo, 2.4:3.2</scale>
+        <opacity>2.04:0.55, 2.12:0.4 outQuad, 2.4:0</opacity>
+        <color>#ffb238</color>
+      </li>
+      <li>
+        <name>hours thrown</name>
+        <element>Time_Numeral</element>
+        <mode>Add</mode>
+        <upright>true</upright>
+        <position>(0,0.9)</position>
+        <emitter>
+          <burst>8</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>2.06~2.08</emitTime>
+          <shape>circle(0.55)</shape>
+          <radial>true</radial>
+          <speed>2~3.4</speed>
+          <drag>1.2</drag>
+          <life>0.35~0.55</life>
+          <size>0.45~0.7</size>
+          <sizeOverLife>0:0.6 outBack, 0.2:1, 1:0.8</sizeOverLife>
+          <opacityOverLife>0:1, 0.6:0.9, 1:0</opacityOverLife>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>the ground still lit</name>
+        <element>Glow_Soft</element>
+        <mode>Add</mode>
+        <plane>Ground</plane>
+        <time>2.07~3.1</time>
+        <scale>2.07:1.56 outQuad, 3.1:2.6</scale>
+        <opacity>2.07:0.28 outQuad, 3.1:0</opacity>
+        <color>#ffb238</color>
+      </li>
+      <li>
+        <name>gold motes rising</name>
+        <element>Time_Mote</element>
+        <mode>Add</mode>
+        <upright>true</upright>
+        <position>(0,0.9)</position>
+        <emitter>
+          <rate>10</rate>
+          <perLevel>0.25</perLevel>
+          <emitTime>2.05~2.9</emitTime>
+          <shape>circle(0.7)</shape>
+          <angle>-25~25</angle>
+          <speed>0.2~0.7</speed>
+          <accel>(0,0.5)</accel>
+          <life>0.9~1.6</life>
+          <size>0.5~1</size>
+          <frame>fit</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>ambient</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <scale>0:0.8 outQuad, 1.0:2.0, 1.62:2.2 outExpo, 1.7:2.8, 2.05:2.4 outExpo, 2.15:3.2, 3.1:2.6</scale>
+        <opacity>0:0, 1.0:0.16, 1.6:0.18, 1.64:0.3 outQuad, 2.0:0.18, 2.07:0.36 outQuad, 3.1:0</opacity>
+        <color>#ffb238</color>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+       Kairos, the clockwork spirit of time, as it stands once called (Time_Kairos):
+       a golden watch case for a head, its teal face with two eyes of light, a
+       mantle of time-light for a body with the watch's movement turning inside it,
+       and two gold gauntlets that hold the hour hand and the minute hand like
+       batons. It floats, bobbing; at each tick (0.6 and 1.4) both batons flick over
+       with a smear of light, the wheels in its body step round, a band of light
+       runs down its mantle, the whole spirit rocks a degree and a half and settles,
+       and the light breathes. 0 to 0.2 it stands on the summoning's last frame; 0.2
+       to 1.8 loops (one turn of its flipbook at 15 a second); released, it REWINDS
+       itself out: its making played backward in ticks (the eyes close, the gold goes
+       back to light, its parts fly back out the way they came, backward, in jumps,
+       the mantle is drawn back up and the case undrawn).
+       ══════════════════════════════════════════════════════════════════════ -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Time_Spirit</defName>
+    <label>time spirit (kairos)</label>
+    <duration>2.85</duration>
+    <loop>0.2~1.8</loop>
+    <layers>
+      <li>
+        <name>shadow</name>
+        <element>Shadow_Blob</element>
+        <mode>Lit</mode>
+        <plane>Ground</plane>
+        <position>(0,-0.32)</position>
+        <scale>0:0.7, 0.2:0.7 inOutSine, 1:0.6 inOutSine, 1.8:0.7, 2.2:0.7, 2.85:0.3</scale>
+        <opacity>0:0.28, 0.2:0.28 inOutSine, 1:0.2 inOutSine, 1.8:0.28, 2.2:0.28, 2.85:0</opacity>
+      </li>
+      <li>
+        <name>its light on the ground</name>
+        <element>Glow_Soft</element>
+        <mode>Add</mode>
+        <plane>Ground</plane>
+        <position>(0,-0.2)</position>
+        <scale>0:2.0, 2.1:2.0, 2.85:1</scale>
+        <opacity>0:0.26, 2.1:0.26, 2.85:0</opacity>
+        <color>#ffb238</color>
+      </li>
+      <li>
+        <name>float</name>
+        <position>0:(0,0), 0.2:(0,0) inOutSine, 1:(0,0.1) inOutSine, 1.8:(0,0)</position>
+        <rotation>0:0, 0.6:0 outBack, 0.66:1.5 outQuad, 0.8:0, 1.4:0 outBack, 1.46:-1.5 outQuad, 1.6:0</rotation>
+      </li>
+      <li>
+        <name>kairos (as it came)</name>
+        <element>Time_KairosForm</element>
+        <time>0~0.21</time>
+        <parent>float</parent>
+        <upright>true</upright>
+        <glow>0.9</glow>
+        <frame>hold(23)</frame>
+      </li>
+      <li>
+        <name>kairos</name>
+        <element>Time_Kairos</element>
+        <time>0.2~1.81</time>
+        <parent>float</parent>
+        <upright>true</upright>
+        <glow>0.9</glow>
+        <frame>loop(15)</frame>
+      </li>
+      <li>
+        <name>kairos, rewinding</name>
+        <element>Time_KairosForm</element>
+        <time>1.8~2.74</time>
+        <parent>float</parent>
+        <upright>true</upright>
+        <glow>1.8:0.9, 2.1:1</glow>
+        <frame>1.8:0.979 hold, 1.84:0.938 hold, 1.88:0.896 hold, 1.92:0.854, 1.94:0.812, 2.12:0.604 hold, 2.14:0.521 hold, 2.18:0.479 hold, 2.24:0.438 hold, 2.3:0.396 hold, 2.36:0.354 hold, 2.42:0.312 hold, 2.46:0.271 hold, 2.5:0.229, 2.7:0.021 hold</frame>
+      </li>
+      <li>
+        <name>part 5 rewinds out</name>
+        <element>Time_KairosPart</element>
+        <time>2.18~2.45</time>
+        <upright>true</upright>
+        <position>2.18:(0,1.5) hold, 2.21:(0,1.5) outBack, 2.25:(0.028,1.738) hold, 2.28:(0.028,1.738) outBack, 2.32:(0.06,2.01) hold, 2.35:(0.06,2.01) outBack, 2.39:(0.1,2.35) hold</position>
+        <rotation>2.209:0 hold, 2.21:0 outBack, 2.25:-40 hold, 2.28:-40 outBack, 2.32:-80 hold, 2.35:-80 outBack, 2.39:-120 hold</rotation>
+        <opacity>2.18:1, 2.39:1, 2.45:0</opacity>
+        <glow>0.9</glow>
+        <frame>hold(4)</frame>
+      </li>
+      <li>
+        <name>its streak back 5</name>
+        <element>Time_Streak</element>
+        <mode>Add</mode>
+        <time>2.18~2.43</time>
+        <upright>true</upright>
+        <position>2.18:(-0.035,1.202) hold, 2.21:(-0.035,1.202) outBack, 2.25:(-0.007,1.44) hold, 2.28:(-0.007,1.44) outBack, 2.32:(0.025,1.712) hold, 2.35:(0.025,1.712) outBack, 2.39:(0.065,2.052) hold</position>
+        <scale>(1.4,0.8)</scale>
+        <rotation>6.71</rotation>
+        <opacity>2.18:0, 2.21:0, 2.23:0.85, 2.28:0, 2.28:0, 2.3:0.85, 2.35:0, 2.35:0, 2.37:0.85, 2.42:0</opacity>
+      </li>
+      <li>
+        <name>part 4 rewinds out</name>
+        <element>Time_KairosPart</element>
+        <time>2.24~2.51</time>
+        <upright>true</upright>
+        <position>2.24:(0.8,0.46) hold, 2.27:(0.8,0.46) outBack, 2.31:(1.052,0.544) hold, 2.34:(1.052,0.544) outBack, 2.38:(1.34,0.64) hold, 2.41:(1.34,0.64) outBack, 2.45:(1.7,0.76) hold</position>
+        <rotation>2.269:0 hold, 2.27:0 outBack, 2.31:-40 hold, 2.34:-40 outBack, 2.38:-80 hold, 2.41:-80 outBack, 2.45:-120 hold</rotation>
+        <opacity>2.24:1, 2.45:1, 2.51:0</opacity>
+        <glow>0.9</glow>
+        <frame>hold(3)</frame>
+      </li>
+      <li>
+        <name>its streak back 4</name>
+        <element>Time_Streak</element>
+        <mode>Add</mode>
+        <time>2.24~2.49</time>
+        <upright>true</upright>
+        <position>2.24:(0.515,0.365) hold, 2.27:(0.515,0.365) outBack, 2.31:(0.767,0.449) hold, 2.34:(0.767,0.449) outBack, 2.38:(1.055,0.545) hold, 2.41:(1.055,0.545) outBack, 2.45:(1.415,0.665) hold</position>
+        <scale>(1.4,0.8)</scale>
+        <rotation>71.565</rotation>
+        <opacity>2.24:0, 2.27:0, 2.29:0.85, 2.34:0, 2.34:0, 2.36:0.85, 2.41:0, 2.41:0, 2.43:0.85, 2.48:0</opacity>
+      </li>
+      <li>
+        <name>part 3 rewinds out</name>
+        <element>Time_KairosPart</element>
+        <time>2.3~2.57</time>
+        <upright>true</upright>
+        <position>2.3:(-0.8,0.46) hold, 2.33:(-0.8,0.46) outBack, 2.37:(-1.052,0.544) hold, 2.4:(-1.052,0.544) outBack, 2.44:(-1.34,0.64) hold, 2.47:(-1.34,0.64) outBack, 2.51:(-1.7,0.76) hold</position>
+        <rotation>2.329:0 hold, 2.33:0 outBack, 2.37:40 hold, 2.4:40 outBack, 2.44:80 hold, 2.47:80 outBack, 2.51:120 hold</rotation>
+        <opacity>2.3:1, 2.51:1, 2.57:0</opacity>
+        <glow>0.9</glow>
+        <frame>hold(2)</frame>
+      </li>
+      <li>
+        <name>its streak back 3</name>
+        <element>Time_Streak</element>
+        <mode>Add</mode>
+        <time>2.3~2.55</time>
+        <upright>true</upright>
+        <position>2.3:(-0.515,0.365) hold, 2.33:(-0.515,0.365) outBack, 2.37:(-0.767,0.449) hold, 2.4:(-0.767,0.449) outBack, 2.44:(-1.055,0.545) hold, 2.47:(-1.055,0.545) outBack, 2.51:(-1.415,0.665) hold</position>
+        <scale>(1.4,0.8)</scale>
+        <rotation>-71.565</rotation>
+        <opacity>2.3:0, 2.33:0, 2.35:0.85, 2.4:0, 2.4:0, 2.42:0.85, 2.47:0, 2.47:0, 2.49:0.85, 2.54:0</opacity>
+      </li>
+      <li>
+        <name>part 2 rewinds out</name>
+        <element>Time_KairosPart</element>
+        <time>2.36~2.63</time>
+        <upright>true</upright>
+        <position>2.36:(0.145,0.075) hold, 2.39:(0.145,0.075) outBack, 2.43:(0.355,-0.093) hold, 2.46:(0.355,-0.093) outBack, 2.5:(0.595,-0.285) hold, 2.53:(0.595,-0.285) outBack, 2.57:(0.895,-0.525) hold</position>
+        <rotation>2.389:0 hold, 2.39:0 outBack, 2.43:40 hold, 2.46:40 outBack, 2.5:80 hold, 2.53:80 outBack, 2.57:120 hold</rotation>
+        <opacity>2.36:1, 2.57:1, 2.63:0</opacity>
+        <glow>0.9</glow>
+        <frame>hold(1)</frame>
+      </li>
+      <li>
+        <name>its streak back 2</name>
+        <element>Time_Streak</element>
+        <mode>Add</mode>
+        <time>2.36~2.61</time>
+        <upright>true</upright>
+        <position>2.36:(-0.089,0.262) hold, 2.39:(-0.089,0.262) outBack, 2.43:(0.121,0.094) hold, 2.46:(0.121,0.094) outBack, 2.5:(0.361,-0.098) hold, 2.53:(0.361,-0.098) outBack, 2.57:(0.661,-0.338) hold</position>
+        <scale>(1.4,0.8)</scale>
+        <rotation>128.66</rotation>
+        <opacity>2.36:0, 2.39:0, 2.41:0.85, 2.46:0, 2.46:0, 2.48:0.85, 2.53:0, 2.53:0, 2.55:0.85, 2.6:0</opacity>
+      </li>
+      <li>
+        <name>part 1 rewinds out</name>
+        <element>Time_KairosPart</element>
+        <time>2.42~2.69</time>
+        <upright>true</upright>
+        <position>2.42:(-0.09,0.2) hold, 2.45:(-0.09,0.2) outBack, 2.49:(-0.314,0.046) hold, 2.52:(-0.314,0.046) outBack, 2.56:(-0.57,-0.13) hold, 2.59:(-0.57,-0.13) outBack, 2.63:(-0.89,-0.35) hold</position>
+        <rotation>2.449:0 hold, 2.45:0 outBack, 2.49:-40 hold, 2.52:-40 outBack, 2.56:-80 hold, 2.59:-80 outBack, 2.63:-120 hold</rotation>
+        <opacity>2.42:1, 2.63:1, 2.69:0</opacity>
+        <glow>0.9</glow>
+        <frame>hold(0)</frame>
+      </li>
+      <li>
+        <name>its streak back 1</name>
+        <element>Time_Streak</element>
+        <mode>Add</mode>
+        <time>2.42~2.67</time>
+        <upright>true</upright>
+        <position>2.42:(0.157,0.37) hold, 2.45:(0.157,0.37) outBack, 2.49:(-0.067,0.216) hold, 2.52:(-0.067,0.216) outBack, 2.56:(-0.323,0.04) hold, 2.59:(-0.323,0.04) outBack, 2.63:(-0.643,-0.18) hold</position>
+        <scale>(1.4,0.8)</scale>
+        <rotation>-124.509</rotation>
+        <opacity>2.42:0, 2.45:0, 2.47:0.85, 2.52:0, 2.52:0, 2.54:0.85, 2.59:0, 2.59:0, 2.61:0.85, 2.66:0</opacity>
+      </li>
+      <li>
+        <name>gone</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>2.7~2.84</time>
+        <position>(0,0.9)</position>
+        <scale>2.7:0.2 outExpo, 2.784:0.8</scale>
+        <opacity>2.7:1 outQuad, 2.84:0</opacity>
+        <color>#fff0bd</color>
+      </li>
+      <li>
+        <name>gold falling from it</name>
+        <element>Time_Mote</element>
+        <mode>Add</mode>
+        <upright>true</upright>
+        <position>(0,-0.22)</position>
+        <emitter>
+          <rate>6</rate>
+          <perLevel>0.25</perLevel>
+          <emitTime>0~2</emitTime>
+          <shape>circle(0.08)</shape>
+          <angle>170~190</angle>
+          <speed>0.2~0.4</speed>
+          <life>0.6~1.0</life>
+          <size>0.3~0.6</size>
+          <frame>fit</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>ambient</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <position>(0,0.9)</position>
+        <scale>0:2.2, 2.1:2.2, 2.85:1.4</scale>
+        <opacity>0:0.16, 0.6:0.16, 0.62:0.3, 0.68:0.3 outQuad, 0.85:0.16, 1.4:0.16, 1.42:0.3, 1.48:0.3 outQuad, 1.65:0.16, 2.1:0.16, 2.85:0</opacity>
+        <color>#ffb238</color>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+</Defs>

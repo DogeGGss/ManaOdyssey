@@ -1,0 +1,975 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Time affinity, the Ages path: DUST OF AGES (Emperor). Everything hostile in a
+  great area ages a thousand years. Its bodies are elements/time_dust.mjs (the
+  colossal dial in six ages, from polished gold to dust, its hands, their blur,
+  the dial blown away, a sheet of the dust storm, a sheet of the great wind,
+  someone crumbling, the parched ground, bone-white dust settling, a flake).
+  Its look is age: polished gold going to tarnish and the DUST ramp; the one
+  light in it is the hands' blur.
+
+  Sizes are for potency 1 at spell level 1. The game plays an effect larger
+  through its scale (potency, and 20% per spell level); <perLevel> on an
+  emitter throws that much more per level, and a layer with <fromLevel> only
+  exists from that level up.
+
+  Time is a SPECIAL affinity, the most overpowered of them: it changes how fast
+  things run, in what order they happen and whether they happened at all. Its
+  look (VfxForge/elements/lib/time_palette.mjs) is a luxury watch, polished gold
+  on deep teal enamel, and its magic is time-light, luminous gold, after the
+  time magic of Black Clover. Its hands TICK: a rotation that steps and holds is
+  written as a track of "t:a outBack, t+0.08:a+step hold" keys; a hand that
+  ticks through a loop has a <spin> AND a track (tools/scaffold_time.py,
+  loop_ticks). Stopped time is sepia.
+
+  Reading a layer:
+    <mode>   Lit  = alpha, darkened by night        (gears, dust: things)
+             Post = alpha, always full bright       (the bodies; the default)
+             Add  = additive light                  (glows, time-light, motes)
+             The game draws every Lit layer, then every Post, then every Add.
+    <plane>  Ground is under pawns and buildings, Overhead (default) above.
+    tracks   "time:value ease, time:value". The ease shapes the segment that
+             LEAVES its key. Times are seconds on the effect's own timeline.
+
+  First written by AManaOdyssey-Dev/VfxForge/tools/scaffold_time_<path>.py,
+  then edited by hand. This file is the source of truth, not the script.
+-->
+<Defs>
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+       Dust of Ages: the Emperor spell of the Ages path. Everything hostile in a great
+       area ages a thousand years. The circle lets go at 0.6 s; a colossal dial in
+       polished gold lands over the area at 1.16 s (it flares, light runs off its rim,
+       dust rolls out); its hands tick, faster and faster, and at 3.38 s they blur: a
+       thousand turns (impact frame, shake, the light turns sepia). While the years
+       run the dial ages a step every 0.55 s, from gold to dust, the ground parches,
+       a storm of dust crosses in lanes, and the people in it dry into statues of
+       dust. At 6.38 s the hands brake and stop on XII (7.3 s): the climax, an
+       impact frame, a hit-stop, and the statues crumble, eyes first. At 7.55 s a
+       great wind from the west carries the dial and the heaps away, bone-white dust
+       settles, and at 9.3 s time comes back with a jolt: the sepia snaps off, a
+       soft shake, and the dust and the parched ground dissolve (10.1 s).
+       ══════════════════════════════════════════════════════════════════════ -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Time_DustOfAges</defName>
+    <label>dust of ages</label>
+    <duration>10.45</duration>
+    <shake>1.16:0.6:0.5, 1.66:0.08:0.12, 2.16:0.08:0.12, 2.58:0.08:0.12, 3.38:0.55:0.75, 3.88:0.1:0.15, 4.43:0.11:0.15, 4.98:0.12:0.15, 5.53:0.13:0.15, 6.08:0.14:0.15, 7.3:0.45:0.4, 7.55:0.32:1.2, 9.3:0.15:0.2</shake>
+    <reach>28</reach>
+    <layers>
+      <li>
+        <name>dusk</name>
+        <element>Shadow_Blob</element>
+        <mode>Lit</mode>
+        <plane>Ground</plane>
+        <scale>0:6 outExpo, 1.16:13</scale>
+        <opacity>0:0, 1.16:0.5, 7.3:0.62, 9.3:0.55, 9.38:0</opacity>
+      </li>
+      <li>
+        <name>shadow of the dial coming down</name>
+        <element>Shadow_Blob</element>
+        <mode>Lit</mode>
+        <plane>Ground</plane>
+        <time>0~1.26</time>
+        <scale>0:13 outQuad, 1.16:8.6</scale>
+        <opacity>0:0, 1:0.95, 1.16:1, 1.26:0</opacity>
+      </li>
+      <li>
+        <name>bleached ground</name>
+        <element>Glow_Soft</element>
+        <mode>Lit</mode>
+        <plane>Ground</plane>
+        <time>3.38~10.1</time>
+        <scale>3.38:6 outExpo, 4.88:11</scale>
+        <opacity>3.38:0, 3.88:0.18 hold, 4.43:0.24 hold, 4.98:0.3 hold, 5.53:0.36, 9.3:0.36 outQuad, 10.1:0</opacity>
+        <color>#cdb68f</color>
+      </li>
+      <li>
+        <name>the ground parched</name>
+        <element>Time_DustOfAgesParched</element>
+        <mode>Lit</mode>
+        <plane>Ground</plane>
+        <time>3.38~10.1</time>
+        <opacity>3.38:0, 3.43:1</opacity>
+        <frame>3.38:0.062 hold, 4.43:0.188 hold, 4.98:0.312 hold, 5.53:0.438 hold, 9.3:0.438, 10.1:0.999</frame>
+      </li>
+      <li>
+        <name>the dial</name>
+        <element>Time_DustOfAgesDial</element>
+        <mode>Lit</mode>
+        <plane>Ground</plane>
+        <time>1~7.3</time>
+        <scale>1:2.12 inQuad, 1.16:2 outQuad, 1.24:2.03 inOutQuad, 1.38:2</scale>
+        <opacity>1:0, 1.04:1</opacity>
+        <frame>1:0 hold, 3.88:0.167 hold, 4.43:0.334 hold, 4.98:0.5 hold, 5.53:0.667 hold, 6.08:0.834 hold, 7.3:0.8338</frame>
+      </li>
+      <li>
+        <name>hour hand</name>
+        <element>Time_DustOfAgesHands</element>
+        <mode>Lit</mode>
+        <plane>Ground</plane>
+        <time>1~3.38</time>
+        <scale>1:2.12 inQuad, 1.16:2 outQuad, 1.24:2.03 inOutQuad, 1.38:2</scale>
+        <rotation>1.659:304 hold, 1.66:304 outBack, 1.695:304.5 hold, 2.16:304.5 outBack, 2.195:305 hold, 2.58:305 outBack, 2.615:305.5 hold, 2.86:305.5 outBack, 2.9:306.5 hold, 3.05:306.5 outBack, 3.1:308.5 hold, 3.18:308.5 outBack, 3.25:312.5 hold, 3.27:312.5 outBack, 3.322:320.5 hold, 3.335:320.5 outBack, 3.425:335.5 hold</rotation>
+        <opacity>1:0, 1.04:1</opacity>
+        <frame>hold(0)</frame>
+      </li>
+      <li>
+        <name>minute hand</name>
+        <element>Time_DustOfAgesHands</element>
+        <mode>Lit</mode>
+        <plane>Ground</plane>
+        <time>1~3.38</time>
+        <scale>1:2.12 inQuad, 1.16:2 outQuad, 1.24:2.03 inOutQuad, 1.38:2</scale>
+        <rotation>1.659:48 hold, 1.66:48 outBack, 1.75:54 hold, 2.16:54 outBack, 2.25:60 hold, 2.58:60 outBack, 2.67:66 hold, 2.86:66 outBack, 2.95:78 hold, 3.05:78 outBack, 3.14:102 hold, 3.18:102 outBack, 3.252:150 hold, 3.27:150 outBack, 3.322:246 hold, 3.335:246 outBack, 3.425:426 hold</rotation>
+        <opacity>1:0, 1.04:1</opacity>
+        <frame>hold(1)</frame>
+      </li>
+      <li>
+        <name>hour hand, braking</name>
+        <element>Time_DustOfAgesHands</element>
+        <mode>Lit</mode>
+        <plane>Ground</plane>
+        <time>6.38~7.3</time>
+        <scale>2</scale>
+        <rotation>6.38:96 outCubic, 6.88:344 hold, 6.93:344 outBack, 7.01:350 hold, 7.06:350 outBack, 7.14:355 hold, 7.18:355 outBack, 7.26:358 hold, 7.299:358 outBack, 7.36:360</rotation>
+        <frame>hold(2)</frame>
+      </li>
+      <li>
+        <name>minute hand, braking</name>
+        <element>Time_DustOfAgesHands</element>
+        <mode>Lit</mode>
+        <plane>Ground</plane>
+        <time>6.38~7.3</time>
+        <scale>2</scale>
+        <rotation>6.38:-22 outCubic, 6.88:678 hold, 6.93:678 outBack, 7.01:696 hold, 7.06:696 outBack, 7.14:708 hold, 7.18:708 outBack, 7.26:714 hold</rotation>
+        <frame>hold(3)</frame>
+      </li>
+      <li>
+        <name>hour hand, dust</name>
+        <element>Time_DustOfAgesHands</element>
+        <mode>Lit</mode>
+        <plane>Ground</plane>
+        <time>7.3~7.997</time>
+        <scale>2</scale>
+        <rotation>0</rotation>
+        <frame>hold(4)</frame>
+      </li>
+      <li>
+        <name>minute hand, dust</name>
+        <element>Time_DustOfAgesHands</element>
+        <mode>Lit</mode>
+        <plane>Ground</plane>
+        <time>7.3~7.997</time>
+        <scale>2</scale>
+        <rotation>0</rotation>
+        <frame>hold(5)</frame>
+      </li>
+      <li>
+        <name>the dial blown away</name>
+        <element>Time_DustOfAgesGone</element>
+        <mode>Lit</mode>
+        <plane>Ground</plane>
+        <time>7.3~8.85</time>
+        <scale>2</scale>
+        <frame>7.3:0 hold, 7.55:0.1112, 8.85:0.999</frame>
+      </li>
+      <li>
+        <name>bone-white dust settling</name>
+        <element>Time_DustOfAgesDrift</element>
+        <mode>Lit</mode>
+        <plane>Ground</plane>
+        <time>8.1~10.45</time>
+        <position>(0.6,0)</position>
+        <scale>2.1</scale>
+        <frame>8.1:0 outQuad, 9:0.5, 9.3:0.5, 10.1:0.999</frame>
+      </li>
+      <li>
+        <name>the dial flaring as it lands</name>
+        <element>Time_DustOfAgesDial</element>
+        <mode>Add</mode>
+        <plane>Ground</plane>
+        <time>1.16~1.32</time>
+        <scale>2</scale>
+        <opacity>1.16:0.55 outQuad, 1.32:0</opacity>
+        <frame>hold(0)</frame>
+      </li>
+      <li>
+        <name>the rim struck</name>
+        <element>Ring_Shock</element>
+        <mode>Add</mode>
+        <plane>Ground</plane>
+        <time>1.16~1.48</time>
+        <scale>1.16:5.7 outQuad, 1.48:6.8</scale>
+        <opacity>0.85</opacity>
+        <color>#ffe2a0</color>
+        <frame>1.16:0.42, 1.48:0.999</frame>
+      </li>
+      <li>
+        <name>dust thrown out from under the rim</name>
+        <element>Time_Dust</element>
+        <mode>Lit</mode>
+        <upright>true</upright>
+        <position>(0,0)</position>
+        <color>#d8c3a0</color>
+        <emitter>
+          <burst>40</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>1.16~1.2</emitTime>
+          <shape>ring(7.6)</shape>
+          <radial>true</radial>
+          <angle>-25~25</angle>
+          <speed>1.5~3</speed>
+          <drag>1.2</drag>
+          <accel>(0,0.4)</accel>
+          <life>0.7~1.2</life>
+          <size>1.2~2.2</size>
+          <rotation>0~360</rotation>
+          <opacityOverLife>0:0.9, 0.6:0.7, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>dust rolling out from under it</name>
+        <element>Dust_Puff</element>
+        <mode>Lit</mode>
+        <plane>Ground</plane>
+        <color>#e6cfa6</color>
+        <emitter>
+          <burst>44</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>1.16~1.18</emitTime>
+          <shape>ring(7.7)</shape>
+          <radial>true</radial>
+          <angle>-8~8</angle>
+          <speed>4~7</speed>
+          <drag>1.6</drag>
+          <life>0.9~1.4</life>
+          <size>1.4~2.4</size>
+          <rotation>0~360</rotation>
+        </emitter>
+      </li>
+      <li>
+        <name>the hands racing</name>
+        <element>Time_DustOfAgesBlur</element>
+        <mode>Add</mode>
+        <plane>Ground</plane>
+        <time>3.38~6.58</time>
+        <scale>2</scale>
+        <opacity>3.38:0 outExpo, 3.43:1, 3.88:0.4, 6.38:0.4 inQuad, 6.58:0</opacity>
+        <glow>3.38:1, 3.98:0.6</glow>
+        <frame>loop(30)</frame>
+      </li>
+      <li>
+        <name>flash</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>3.38~3.6</time>
+        <scale>3.38:2.25 outExpo, 3.512:9</scale>
+        <opacity>3.38:1 outQuad, 3.6:0</opacity>
+        <color>#fff6e0</color>
+      </li>
+      <li>
+        <name>glint rays</name>
+        <element>Impact_Rays</element>
+        <mode>Add</mode>
+        <time>3.38~3.58</time>
+        <scale>3.38:2.45 outExpo, 3.55:7</scale>
+        <rotation>15</rotation>
+        <opacity>3.38:1, 3.47:1 outQuad, 3.58:0</opacity>
+        <color>#f6ead0</color>
+        <frame>hold(2)</frame>
+      </li>
+      <li>
+        <name>frame ink</name>
+        <mode>Ink</mode>
+        <time>3.38~3.54</time>
+        <color>3.38:#1d130b hold, 3.44:#cdb68f hold, 3.49:#0b0603</color>
+      </li>
+      <li>
+        <name>frame paper</name>
+        <mode>Paper</mode>
+        <time>3.38~3.54</time>
+        <color>3.38:#ece0c4 hold, 3.44:#0b0603 hold, 3.49:#b08a5a</color>
+      </li>
+      <li>
+        <name>frame tone</name>
+        <element>Ink_Halftone</element>
+        <mode>Over</mode>
+        <time>3.38~3.54</time>
+        <rotation>20</rotation>
+        <color>3.38:#1d130b hold, 3.44:#cdb68f hold, 3.49:#0b0603</color>
+        <scale>3.38:3.52 outExpo, 3.54:4.8</scale>
+      </li>
+      <li>
+        <name>frame lines</name>
+        <element>Ink_Wedge</element>
+        <mode>Over</mode>
+        <color>3.38:#1d130b hold, 3.44:#cdb68f hold, 3.49:#0b0603</color>
+        <emitter>
+          <burst>44</burst>
+          <emitTime>3.38~3.385</emitTime>
+          <shape>ring(20)</shape>
+          <radial>true</radial>
+          <angle>177~183</angle>
+          <speed>1~3</speed>
+          <life>0.16~0.16</life>
+          <size>0.215~0.515</size>
+          <align>true</align>
+          <stretch>1.608</stretch>
+        </emitter>
+      </li>
+      <li>
+        <name>frame burst</name>
+        <element>Ink_Wedge</element>
+        <mode>Over</mode>
+        <color>3.38:#1d130b hold, 3.44:#cdb68f hold, 3.49:#0b0603</color>
+        <emitter>
+          <burst>30</burst>
+          <emitTime>3.38~3.385</emitTime>
+          <shape>ring(0.12)</shape>
+          <radial>true</radial>
+          <angle>-4~4</angle>
+          <speed>1~5</speed>
+          <drag>3</drag>
+          <life>0.16~0.16</life>
+          <size>0.286~0.716</size>
+          <align>true</align>
+          <stretch>0.471</stretch>
+        </emitter>
+      </li>
+
+      <li>
+        <name>stopped time (sepia)</name>
+        <element>Glow_Ambient</element>
+        <mode>Post</mode>
+        <time>3.38~9.36</time>
+        <scale>7.5</scale>
+        <opacity>3.38:0 outExpo, 3.44:0.4, 9.3:0.4 outQuad, 9.36:0</opacity>
+        <color>#b08a5a</color>
+      </li>
+      <li>
+        <name>days going by</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <time>3.38~6.98</time>
+        <scale>6.5</scale>
+        <opacity>3.38:0, 3.44:0.1 hold, 3.88:0.24 outQuad, 4.2:0.1 hold, 4.43:0.24 outQuad, 4.75:0.1 hold, 4.98:0.24 outQuad, 5.3:0.1 hold, 5.53:0.24 outQuad, 5.85:0.1 hold, 6.08:0.24 outQuad, 6.33:0.1 hold, 6.38:0.1 outQuad, 6.98:0</opacity>
+        <color>#ffe2a8</color>
+      </li>
+      <li>
+        <name>dust shaken off the dial, 1</name>
+        <element>Time_Dust</element>
+        <mode>Lit</mode>
+        <upright>true</upright>
+        <position>(0,0)</position>
+        <color>#d8c3a0</color>
+        <emitter>
+          <burst>10</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>3.88~3.92</emitTime>
+          <shape>ring(6.6)</shape>
+          <radial>true</radial>
+          <angle>-30~30</angle>
+          <speed>0.6~1.4</speed>
+          <drag>1.2</drag>
+          <accel>(0,0.4)</accel>
+          <life>0.7~1.2</life>
+          <size>1.0~1.8</size>
+          <rotation>0~360</rotation>
+          <opacityOverLife>0:0.9, 0.6:0.7, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>dust shaken off the dial, 2</name>
+        <element>Time_Dust</element>
+        <mode>Lit</mode>
+        <upright>true</upright>
+        <position>(0,0)</position>
+        <color>#d8c3a0</color>
+        <emitter>
+          <burst>13</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>4.43~4.47</emitTime>
+          <shape>ring(6.6)</shape>
+          <radial>true</radial>
+          <angle>-30~30</angle>
+          <speed>0.6~1.4</speed>
+          <drag>1.2</drag>
+          <accel>(0,0.4)</accel>
+          <life>0.7~1.2</life>
+          <size>1.0~1.8</size>
+          <rotation>0~360</rotation>
+          <opacityOverLife>0:0.9, 0.6:0.7, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>dust shaken off the dial, 3</name>
+        <element>Time_Dust</element>
+        <mode>Lit</mode>
+        <upright>true</upright>
+        <position>(0,0)</position>
+        <color>#d8c3a0</color>
+        <emitter>
+          <burst>16</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>4.98~5.02</emitTime>
+          <shape>ring(6.6)</shape>
+          <radial>true</radial>
+          <angle>-30~30</angle>
+          <speed>0.6~1.4</speed>
+          <drag>1.2</drag>
+          <accel>(0,0.4)</accel>
+          <life>0.7~1.2</life>
+          <size>1.0~1.8</size>
+          <rotation>0~360</rotation>
+          <opacityOverLife>0:0.9, 0.6:0.7, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>dust shaken off the dial, 4</name>
+        <element>Time_Dust</element>
+        <mode>Lit</mode>
+        <upright>true</upright>
+        <position>(0,0)</position>
+        <color>#d8c3a0</color>
+        <emitter>
+          <burst>19</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>5.53~5.57</emitTime>
+          <shape>ring(6.6)</shape>
+          <radial>true</radial>
+          <angle>-30~30</angle>
+          <speed>0.6~1.4</speed>
+          <drag>1.2</drag>
+          <accel>(0,0.4)</accel>
+          <life>0.7~1.2</life>
+          <size>1.0~1.8</size>
+          <rotation>0~360</rotation>
+          <opacityOverLife>0:0.9, 0.6:0.7, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>dust shaken off the dial, 5</name>
+        <element>Time_Dust</element>
+        <mode>Lit</mode>
+        <upright>true</upright>
+        <position>(0,0)</position>
+        <color>#d8c3a0</color>
+        <emitter>
+          <burst>22</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>6.08~6.12</emitTime>
+          <shape>ring(6.6)</shape>
+          <radial>true</radial>
+          <angle>-30~30</angle>
+          <speed>0.6~1.4</speed>
+          <drag>1.2</drag>
+          <accel>(0,0.4)</accel>
+          <life>0.7~1.2</life>
+          <size>1.0~1.8</size>
+          <rotation>0~360</rotation>
+          <opacityOverLife>0:0.9, 0.6:0.7, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>the dial shedding its dust</name>
+        <element>Time_Dust</element>
+        <mode>Lit</mode>
+        <upright>true</upright>
+        <position>(0,0)</position>
+        <color>#d8c3a0</color>
+        <emitter>
+          <burst>30</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>7.4~7.44</emitTime>
+          <shape>circle(6.8)</shape>
+          <angle>-60~60</angle>
+          <speed>0.3~1</speed>
+          <drag>1.2</drag>
+          <accel>(0,0.4)</accel>
+          <life>0.7~1.2</life>
+          <size>1.0~1.9</size>
+          <rotation>0~360</rotation>
+          <opacityOverLife>0:0.9, 0.6:0.7, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>shadow of person 1</name>
+        <element>Shadow_Blob</element>
+        <mode>Lit</mode>
+        <plane>Ground</plane>
+        <time>1.41~8.288</time>
+        <position>(-3,1.83)</position>
+        <scale>(0.5,0.2)</scale>
+        <opacity>1.41:0, 1.61:0.9, 7.65:0.9, 7.75:0.6, 7.838:0.6, 8.238:0</opacity>
+        <fixedSize>true</fixedSize>
+      </li>
+      <li>
+        <name>person 1</name>
+        <element>Time_DustOfAgesCrumble</element>
+        <mode>Post</mode>
+        <time>1.41~8.388</time>
+        <upright>true</upright>
+        <position>(-3,2.3)</position>
+        <opacity>1.41:0, 1.61:1</opacity>
+        <fixedSize>true</fixedSize>
+        <frame>1.41:0.021 hold, 3.43:0.021, 4.37:0.271 hold, 7.4:0.271, 7.75:0.604, 7.82:0.646 hold, 7.838:0.646, 8.388:0.999</frame>
+      </li>
+      <li>
+        <name>person 1 crumbling</name>
+        <element>Time_Dust</element>
+        <mode>Lit</mode>
+        <upright>true</upright>
+        <position>(-3,2.45)</position>
+        <color>#d8c3a0</color>
+        <emitter>
+          <burst>6</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>7.4~7.44</emitTime>
+          <shape>circle(0.22)</shape>
+          <angle>-80~80</angle>
+          <speed>0.5~1.2</speed>
+          <drag>1.2</drag>
+          <accel>(0.2,-1.4)</accel>
+          <life>0.5~0.9</life>
+          <size>0.5~0.9</size>
+          <rotation>0~360</rotation>
+          <opacityOverLife>0:0.9, 0.6:0.7, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>the last of person 1</name>
+        <element>Time_DustOfAgesFlake</element>
+        <mode>Lit</mode>
+        <upright>true</upright>
+        <position>(-3,1.9)</position>
+        <emitter>
+          <burst>10</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>9.3~9.35</emitTime>
+          <shape>circle(0.4)</shape>
+          <angle>20~80</angle>
+          <speed>0.8~1.8</speed>
+          <drag>0.6</drag>
+          <accel>(1.4,0.4)</accel>
+          <life>0.7~1.1</life>
+          <size>0.9~1.4</size>
+          <opacityOverLife>0:0, 0.1:1, 0.75:0.9, 1:0</opacityOverLife>
+          <frame>loop(12)</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>shadow of person 2</name>
+        <element>Shadow_Blob</element>
+        <mode>Lit</mode>
+        <plane>Ground</plane>
+        <time>1.41~8.574</time>
+        <position>(2.4,2.03)</position>
+        <scale>(0.5,0.2)</scale>
+        <opacity>1.41:0, 1.61:0.9, 7.65:0.9, 7.75:0.6, 8.124:0.6, 8.524:0</opacity>
+        <fixedSize>true</fixedSize>
+      </li>
+      <li>
+        <name>person 2</name>
+        <element>Time_DustOfAgesCrumble</element>
+        <mode>Post</mode>
+        <time>1.41~8.674</time>
+        <upright>true</upright>
+        <position>(2.4,2.5)</position>
+        <opacity>1.41:0, 1.61:1</opacity>
+        <fixedSize>true</fixedSize>
+        <frame>1.41:0.021 hold, 3.68:0.021, 4.62:0.271 hold, 7.4:0.271, 7.75:0.604, 7.82:0.646 hold, 8.124:0.646, 8.674:0.999</frame>
+      </li>
+      <li>
+        <name>person 2 crumbling</name>
+        <element>Time_Dust</element>
+        <mode>Lit</mode>
+        <upright>true</upright>
+        <position>(2.4,2.65)</position>
+        <color>#d8c3a0</color>
+        <emitter>
+          <burst>6</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>7.4~7.44</emitTime>
+          <shape>circle(0.22)</shape>
+          <angle>-80~80</angle>
+          <speed>0.5~1.2</speed>
+          <drag>1.2</drag>
+          <accel>(0.2,-1.4)</accel>
+          <life>0.5~0.9</life>
+          <size>0.5~0.9</size>
+          <rotation>0~360</rotation>
+          <opacityOverLife>0:0.9, 0.6:0.7, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>the last of person 2</name>
+        <element>Time_DustOfAgesFlake</element>
+        <mode>Lit</mode>
+        <upright>true</upright>
+        <position>(2.4,2.1)</position>
+        <emitter>
+          <burst>10</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>9.3~9.35</emitTime>
+          <shape>circle(0.4)</shape>
+          <angle>20~80</angle>
+          <speed>0.8~1.8</speed>
+          <drag>0.6</drag>
+          <accel>(1.4,0.4)</accel>
+          <life>0.7~1.1</life>
+          <size>0.9~1.4</size>
+          <opacityOverLife>0:0, 0.1:1, 0.75:0.9, 1:0</opacityOverLife>
+          <frame>loop(12)</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>shadow of person 3</name>
+        <element>Shadow_Blob</element>
+        <mode>Lit</mode>
+        <plane>Ground</plane>
+        <time>1.41~8.621</time>
+        <position>(3.3,-2.57)</position>
+        <scale>(0.5,0.2)</scale>
+        <opacity>1.41:0, 1.61:0.9, 7.65:0.9, 7.75:0.6, 8.171:0.6, 8.571:0</opacity>
+        <fixedSize>true</fixedSize>
+      </li>
+      <li>
+        <name>person 3</name>
+        <element>Time_DustOfAgesCrumble</element>
+        <mode>Post</mode>
+        <time>1.41~8.721</time>
+        <upright>true</upright>
+        <position>(3.3,-2.1)</position>
+        <opacity>1.41:0, 1.61:1</opacity>
+        <fixedSize>true</fixedSize>
+        <frame>1.41:0.021 hold, 3.98:0.021, 4.92:0.271 hold, 7.4:0.271, 7.75:0.604, 7.82:0.646 hold, 8.171:0.646, 8.721:0.999</frame>
+      </li>
+      <li>
+        <name>person 3 crumbling</name>
+        <element>Time_Dust</element>
+        <mode>Lit</mode>
+        <upright>true</upright>
+        <position>(3.3,-1.95)</position>
+        <color>#d8c3a0</color>
+        <emitter>
+          <burst>6</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>7.4~7.44</emitTime>
+          <shape>circle(0.22)</shape>
+          <angle>-80~80</angle>
+          <speed>0.5~1.2</speed>
+          <drag>1.2</drag>
+          <accel>(0.2,-1.4)</accel>
+          <life>0.5~0.9</life>
+          <size>0.5~0.9</size>
+          <rotation>0~360</rotation>
+          <opacityOverLife>0:0.9, 0.6:0.7, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>the last of person 3</name>
+        <element>Time_DustOfAgesFlake</element>
+        <mode>Lit</mode>
+        <upright>true</upright>
+        <position>(3.3,-2.5)</position>
+        <emitter>
+          <burst>10</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>9.3~9.35</emitTime>
+          <shape>circle(0.4)</shape>
+          <angle>20~80</angle>
+          <speed>0.8~1.8</speed>
+          <drag>0.6</drag>
+          <accel>(1.4,0.4)</accel>
+          <life>0.7~1.1</life>
+          <size>0.9~1.4</size>
+          <opacityOverLife>0:0, 0.1:1, 0.75:0.9, 1:0</opacityOverLife>
+          <frame>loop(12)</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>shadow of person 4</name>
+        <element>Shadow_Blob</element>
+        <mode>Lit</mode>
+        <plane>Ground</plane>
+        <time>1.41~8.341</time>
+        <position>(-2,-2.77)</position>
+        <scale>(0.5,0.2)</scale>
+        <opacity>1.41:0, 1.61:0.9, 7.65:0.9, 7.75:0.6, 7.891:0.6, 8.291:0</opacity>
+        <fixedSize>true</fixedSize>
+      </li>
+      <li>
+        <name>person 4</name>
+        <element>Time_DustOfAgesCrumble</element>
+        <mode>Post</mode>
+        <time>1.41~8.441</time>
+        <upright>true</upright>
+        <position>(-2,-2.3)</position>
+        <opacity>1.41:0, 1.61:1</opacity>
+        <fixedSize>true</fixedSize>
+        <frame>1.41:0.021 hold, 4.23:0.021, 5.17:0.271 hold, 7.4:0.271, 7.75:0.604, 7.82:0.646 hold, 7.891:0.646, 8.441:0.999</frame>
+      </li>
+      <li>
+        <name>person 4 crumbling</name>
+        <element>Time_Dust</element>
+        <mode>Lit</mode>
+        <upright>true</upright>
+        <position>(-2,-2.15)</position>
+        <color>#d8c3a0</color>
+        <emitter>
+          <burst>6</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>7.4~7.44</emitTime>
+          <shape>circle(0.22)</shape>
+          <angle>-80~80</angle>
+          <speed>0.5~1.2</speed>
+          <drag>1.2</drag>
+          <accel>(0.2,-1.4)</accel>
+          <life>0.5~0.9</life>
+          <size>0.5~0.9</size>
+          <rotation>0~360</rotation>
+          <opacityOverLife>0:0.9, 0.6:0.7, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>the last of person 4</name>
+        <element>Time_DustOfAgesFlake</element>
+        <mode>Lit</mode>
+        <upright>true</upright>
+        <position>(-2,-2.7)</position>
+        <emitter>
+          <burst>10</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>9.3~9.35</emitTime>
+          <shape>circle(0.4)</shape>
+          <angle>20~80</angle>
+          <speed>0.8~1.8</speed>
+          <drag>0.6</drag>
+          <accel>(1.4,0.4)</accel>
+          <life>0.7~1.1</life>
+          <size>0.9~1.4</size>
+          <opacityOverLife>0:0, 0.1:1, 0.75:0.9, 1:0</opacityOverLife>
+          <frame>loop(12)</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>storm sheet 1</name>
+        <element>Time_DustOfAgesStorm</element>
+        <mode>Lit</mode>
+        <time>3.53~5.43</time>
+        <position>3.53:(-3.78,5.2), 5.43:(4.43,5.8)</position>
+        <scale>1.3</scale>
+        <opacity>0.85</opacity>
+        <frame>3.53:0, 5.43:0.999</frame>
+      </li>
+      <li>
+        <name>storm sheet 2</name>
+        <element>Time_DustOfAgesStorm</element>
+        <mode>Lit</mode>
+        <time>4.08~5.98</time>
+        <position>4.08:(-3.56,-5.2), 5.98:(4.235,-4.6)</position>
+        <scale>1.35</scale>
+        <opacity>0.85</opacity>
+        <frame>4.08:0, 5.98:0.999</frame>
+      </li>
+      <li>
+        <name>storm sheet 3</name>
+        <element>Time_DustOfAgesStorm</element>
+        <mode>Lit</mode>
+        <time>4.73~6.63</time>
+        <position>4.73:(-5.1,0), 6.63:(5.6,0.6)</position>
+        <scale>1</scale>
+        <opacity>0.85</opacity>
+        <frame>4.73:0, 6.63:0.999</frame>
+      </li>
+      <li>
+        <name>storm sheet 4</name>
+        <element>Time_DustOfAgesStorm</element>
+        <mode>Lit</mode>
+        <time>5.78~7.88</time>
+        <position>5.78:(-3.78,5.2), 7.3:(2.788,5.68) hold, 7.5:(2.788,5.68), 7.88:(4.43,5.8)</position>
+        <scale>1.3</scale>
+        <opacity>0.85</opacity>
+        <frame>5.78:0, 7.3:0.8 hold, 7.5:0.8, 7.88:0.999</frame>
+      </li>
+      <li>
+        <name>dust on the wind</name>
+        <element>Time_DustOfAgesFlake</element>
+        <mode>Lit</mode>
+        <upright>true</upright>
+        <position>(-3,0)</position>
+        <emitter>
+          <rate>40</rate>
+          <perLevel>0.25</perLevel>
+          <emitTime>3.48~7.3</emitTime>
+          <shape>box(14,13)</shape>
+          <angle>75~105</angle>
+          <speed>3~7</speed>
+          <accel>(1.5,0)</accel>
+          <life>0.9~1.6</life>
+          <size>0.8~1.5</size>
+          <opacityOverLife>0:0, 0.15:0.9, 0.8:0.8, 1:0</opacityOverLife>
+          <frame>loop(12)</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>great wind 1</name>
+        <element>Time_DustOfAgesGale</element>
+        <mode>Lit</mode>
+        <time>7.49~9.19</time>
+        <position>7.49:(-1,3.9), 9.19:(5,4.3)</position>
+        <scale>1.1</scale>
+        <opacity>0.95</opacity>
+        <frame>7.49:0, 9.19:0.999</frame>
+      </li>
+      <li>
+        <name>great wind 2</name>
+        <element>Time_DustOfAgesGale</element>
+        <mode>Lit</mode>
+        <time>7.57~9.27</time>
+        <position>7.57:(-1,-0.2), 9.27:(5,0.2)</position>
+        <scale>1.2</scale>
+        <opacity>0.95</opacity>
+        <frame>7.57:0, 9.27:0.999</frame>
+      </li>
+      <li>
+        <name>great wind 3</name>
+        <element>Time_DustOfAgesGale</element>
+        <mode>Lit</mode>
+        <time>7.63~9.33</time>
+        <position>7.63:(-1,-4.2), 9.33:(5,-3.8)</position>
+        <scale>1.05</scale>
+        <opacity>0.95</opacity>
+        <frame>7.63:0, 9.33:0.999</frame>
+      </li>
+      <li>
+        <name>streaks of the great wind</name>
+        <element>Time_Streak</element>
+        <mode>Add</mode>
+        <position>(-6,0)</position>
+        <color>#f2e2c0</color>
+        <emitter>
+          <rate>90</rate>
+          <perLevel>0.25</perLevel>
+          <emitTime>7.45~8.65</emitTime>
+          <shape>box(10,15)</shape>
+          <angle>88~92</angle>
+          <speed>18~26</speed>
+          <life>0.35~0.6</life>
+          <size>1.2~2.2</size>
+          <align>true</align>
+          <stretch>0.06</stretch>
+          <opacityOverLife>0:0, 0.15:0.6, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>bone-white flakes coming down</name>
+        <element>Time_DustOfAgesFlake</element>
+        <mode>Lit</mode>
+        <upright>true</upright>
+        <position>(0,4)</position>
+        <emitter>
+          <rate>34</rate>
+          <perLevel>0.25</perLevel>
+          <emitTime>8.2~8.4</emitTime>
+          <shape>box(17,6)</shape>
+          <angle>160~200</angle>
+          <speed>0.5~1.1</speed>
+          <accel>(0.4,-0.2)</accel>
+          <life>1.2~2.0</life>
+          <size>0.9~1.5</size>
+          <opacityOverLife>0:0, 0.15:1, 0.85:0.9, 1:0</opacityOverLife>
+          <frame>loop(8)</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>ambient</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <scale>0:3 outExpo, 1.16:9, 3.38:10</scale>
+        <opacity>0:0, 1.16:0.22 outQuad, 1.96:0.12, 3.37:0.12, 3.43:0.3 outQuad, 4.18:0.14, 7.55:0.14, 8.05:0.22 outQuad, 9.3:0.14, 9.36:0.08 outQuad, 10.45:0</opacity>
+        <color>#e0b878</color>
+      </li>
+      <li>
+        <name>the pivot catching the light</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <plane>Ground</plane>
+        <time>3.38~6.58</time>
+        <scale>1.6</scale>
+        <opacity>3.38:0, 3.43:0.7, 6.38:0.7, 6.58:0</opacity>
+        <color>#ffe7b0</color>
+      </li>
+      <li>
+        <name>frame ink</name>
+        <mode>Ink</mode>
+        <time>7.3~7.4</time>
+        <color>7.3:#cdb68f hold, 7.35:#0b0603</color>
+      </li>
+      <li>
+        <name>frame paper</name>
+        <mode>Paper</mode>
+        <time>7.3~7.4</time>
+        <color>7.3:#0b0603 hold, 7.35:#b08a5a</color>
+      </li>
+      <li>
+        <name>frame tone</name>
+        <element>Ink_Halftone</element>
+        <mode>Over</mode>
+        <time>7.3~7.4</time>
+        <rotation>20</rotation>
+        <color>7.3:#cdb68f hold, 7.35:#0b0603</color>
+        <scale>7.3:2.86 outExpo, 7.4:3.9</scale>
+      </li>
+      <li>
+        <name>frame lines</name>
+        <element>Ink_Wedge</element>
+        <mode>Over</mode>
+        <color>7.3:#cdb68f hold, 7.35:#0b0603</color>
+        <emitter>
+          <burst>44</burst>
+          <emitTime>7.3~7.305</emitTime>
+          <shape>ring(17)</shape>
+          <radial>true</radial>
+          <angle>177~183</angle>
+          <speed>1~3</speed>
+          <life>0.1~0.1</life>
+          <size>0.193~0.464</size>
+          <align>true</align>
+          <stretch>1.497</stretch>
+        </emitter>
+      </li>
+      <li>
+        <name>frame burst</name>
+        <element>Ink_Wedge</element>
+        <mode>Over</mode>
+        <color>7.3:#cdb68f hold, 7.35:#0b0603</color>
+        <emitter>
+          <burst>30</burst>
+          <emitTime>7.3~7.305</emitTime>
+          <shape>ring(0.12)</shape>
+          <radial>true</radial>
+          <angle>-4~4</angle>
+          <speed>1~5</speed>
+          <drag>3</drag>
+          <life>0.1~0.1</life>
+          <size>0.258~0.645</size>
+          <align>true</align>
+          <stretch>0.405</stretch>
+        </emitter>
+      </li>
+
+      <li>
+        <name>time back</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <time>9.3~9.38</time>
+        <scale>7.5</scale>
+        <opacity>9.3:0.25, 9.38:0</opacity>
+        <color>#f0e2c0</color>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+</Defs>

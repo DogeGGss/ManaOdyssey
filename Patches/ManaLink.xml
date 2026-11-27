@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The mana link's push (Core/ManaLink.cs): each level of the game's psylink pushes the mana core a stage on. -->
+<Patch>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/HediffDef[defName="PsychicAmplifier"]/comps</xpath>
+    <match Class="PatchOperationAdd">
+      <xpath>/Defs/HediffDef[defName="PsychicAmplifier"]/comps</xpath>
+      <value><li Class="ManaOdyssey.Core.HediffCompProperties_ManaLink" /></value>
+    </match>
+    <nomatch Class="PatchOperationConditional">
+      <xpath>/Defs/HediffDef[defName="PsychicAmplifier"]</xpath>
+      <match Class="PatchOperationAdd">
+        <xpath>/Defs/HediffDef[defName="PsychicAmplifier"]</xpath>
+        <value><comps><li Class="ManaOdyssey.Core.HediffCompProperties_ManaLink" /></comps></value>
+      </match>
+    </nomatch>
+  </Operation>
+</Patch>

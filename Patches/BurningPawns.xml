@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Patch>
+  <!-- Burning pawns keep fighting (ManaCast/BurningPawns.cs, setting "Burning pawns keep fighting"): the game's
+       BurningResponse root becomes a node that lets its panic run only with the setting off. Its children are kept. -->
+  <Operation Class="PatchOperationAttributeSet">
+    <xpath>/Defs/ThinkTreeDef[defName="BurningResponse"]/thinkRoot</xpath>
+    <attribute>Class</attribute>
+    <value>ManaOdyssey.ThinkNode_ConditionalBurningPanics</value>
+  </Operation>
+</Patch>

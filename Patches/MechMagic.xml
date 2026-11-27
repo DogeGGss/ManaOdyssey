@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Metal's Mechanist path (ManaOdyssey.StatPart_MechMagic, ManaCast/MechMagic.cs): a mechanitor mage's bandwidth and
+     control groups raised by the path's passives. Biotech only: without it neither stat exists and the operations do
+     nothing (success Always; a MayRequire on an Operation is not honoured). Neither stat has parts of its own. -->
+<Patch>
+  <Operation Class="PatchOperationConditional">
+    <success>Always</success>
+    <xpath>/Defs/StatDef[defName="MechBandwidth"]/parts</xpath>
+    <match Class="PatchOperationAdd">
+      <xpath>/Defs/StatDef[defName="MechBandwidth"]/parts</xpath>
+      <value><li Class="ManaOdyssey.StatPart_MechMagic"><stat>Bandwidth</stat></li></value>
+    </match>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/StatDef[defName="MechBandwidth"]</xpath>
+      <value><parts><li Class="ManaOdyssey.StatPart_MechMagic"><stat>Bandwidth</stat></li></parts></value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <success>Always</success>
+    <xpath>/Defs/StatDef[defName="MechControlGroups"]/parts</xpath>
+    <match Class="PatchOperationAdd">
+      <xpath>/Defs/StatDef[defName="MechControlGroups"]/parts</xpath>
+      <value><li Class="ManaOdyssey.StatPart_MechMagic"><stat>ControlGroups</stat></li></value>
+    </match>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/StatDef[defName="MechControlGroups"]</xpath>
+      <value><parts><li Class="ManaOdyssey.StatPart_MechMagic"><stat>ControlGroups</stat></li></parts></value>
+    </nomatch>
+  </Operation>
+</Patch>

@@ -1,0 +1,1515 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Star, Stellar path: a star's life, one tier a stage.
+
+    Novice   Stardust     MO_Star_Stardust (projectile), MO_Star_Stardust_Hit
+    Adept    Nebula       MO_Star_Nebula (held)
+    Expert   Protostar    MO_Star_Protostar (it catches at 1.2 s)
+    Saint    Red Giant    MO_Star_RedGiant (it falls in at 2.2 s, the dwarf blinds at 2.7 s)
+    King     Pulsar       MO_Star_Pulsar (held; its beams sweep round)
+    Emperor  Binary Star  MO_Star_Binary (they merge at 2.5 s)
+    God      Supernova    MO_Star_Supernova (silence at 3.6 s, it dies at 3.75 s)
+
+  Sizes are for potency 1 at spell level 1. The game plays an effect larger
+  through its scale (potency, and 20% per spell level); <perLevel> on an
+  emitter throws that much more per level, and a layer with <fromLevel> only
+  exists from that level up.
+
+  Star is a SPECIAL affinity, the night sky made a weapon. Every Star spell
+  has a body made for it (VfxForge/elements/star.mjs, star_constellations.mjs,
+  star_marks.mjs, star_great.mjs): points of light and straight lines between
+  them, bodies bright at their edge and night inside with stars in the night,
+  nebulae in teal and magenta, a stipple between every two tones. A body that
+  is a constellation is one flipbook in three acts: 0 to 0.333 its stars are
+  set and its lines drawn, 0.333 to 0.666 it stands and STRIKES, 0.666 to 0.999
+  what is left breaks into dust.
+
+  Reading a layer:
+    <mode>   Lit  = alpha, darkened by night        (shadows, the dusk)
+             Post = alpha, always full bright       (the bodies; the default)
+             Add  = additive light                  (glows, flares, sparks, the night sky)
+             The game draws every Lit layer, then every Post, then every Add.
+    <plane>  Ground is under pawns and buildings, Overhead (default) above.
+    tracks   "time:value ease, time:value". The ease shapes the segment that
+             LEAVES its key. Times are seconds on the effect's own timeline.
+
+  First written by AManaOdyssey-Dev/VfxForge/tools/scaffold_star.py, then
+  edited by hand. This file is the source of truth, not the script.
+-->
+<Defs>
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+       Stardust, in flight: a pinch of stardust thrown, a hard four-point star at its
+       head and a fan of glitter streaming behind it (Star_Stardust). Projectile,
+       forward is +y; 0.12 to 0.5 loops in flight.
+       ══════════════════════════════════════════════════════════════════════ -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Star_Stardust</defName>
+    <label>stardust</label>
+    <duration>0.75</duration>
+    <loop>0.12~0.5</loop>
+    <layers>
+      <li>
+        <name>halo</name>
+        <element>Glow_Soft</element>
+        <mode>Add</mode>
+        <position>(0,-0.5)</position>
+        <scale>0:(0.3,0.4) outBack, 0.12:(1,2.2), 0.5:(1,2.2) outQuad, 0.66:(0.2,0.4)</scale>
+        <opacity>0:0, 0.08:0.3, 0.5:0.3, 0.66:0</opacity>
+        <color>#7f8cff</color>
+      </li>
+      <li>
+        <name>stardust</name>
+        <element>Star_Stardust</element>
+        <scale>0:(0.5,0.3) overshoot, 0.12:(1,1), 0.5:(1,1) inQuad, 0.62:(0.4,0.6)</scale>
+        <glow>1</glow>
+        <frame>loop(16)</frame>
+      </li>
+      <li>
+        <name>glitter left behind</name>
+        <element>Star_Mote</element>
+        <position>(0,-1.2)</position>
+        <emitter>
+          <rate>26</rate>
+          <emitTime>0.05~0.5</emitTime>
+          <shape>circle(0.25)</shape>
+          <angle>160~200</angle>
+          <speed>0.4~1.4</speed>
+          <drag>2</drag>
+          <life>0.3~0.6</life>
+          <size>0.25~0.5</size>
+          <frame>fit</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>ambient</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <scale>0:0.4 outBack, 0.12:1.6, 0.5:1.6 outQuad, 0.66:0.4</scale>
+        <opacity>0:0, 0.08:0.22, 0.5:0.22, 0.66:0</opacity>
+        <color>#7f8cff</color>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+       Where the stardust lands: it scatters, and five little stars burst one after
+       another round the spot. A ring of glitter, motes going up. An impact frame
+       from level 3.
+       ══════════════════════════════════════════════════════════════════════ -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Star_Stardust_Hit</defName>
+    <label>stardust hit</label>
+    <duration>1.8</duration>
+    <shake>0:0.05</shake>
+    <layers>
+      <li>
+        <name>the ground still lit</name>
+        <element>Glow_Soft</element>
+        <mode>Add</mode>
+        <plane>Ground</plane>
+        <time>0~1.2</time>
+        <scale>0:0.96 outQuad, 1.2:1.6</scale>
+        <opacity>0:0.34 outQuad, 1.2:0</opacity>
+        <color>#7f8cff</color>
+      </li>
+      <li>
+        <name>flare</name>
+        <element>Star_Flare</element>
+        <mode>Add</mode>
+        <time>0~0.4</time>
+        <scale>0.55</scale>
+        <rotation>10</rotation>
+      </li>
+      <li>
+        <name>flash</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>0~0.16</time>
+        <scale>0:0.4 outExpo, 0.096:1.6</scale>
+        <opacity>0:1 outQuad, 0.16:0</opacity>
+        <color>#eef2ff</color>
+      </li>
+      <li>
+        <name>a star bursts 1</name>
+        <element>Star_Burst</element>
+        <time>0.02~0.57</time>
+        <position>(-0.5,0.25)</position>
+        <scale>0.85</scale>
+        <frame>0.02:0, 0.57:0.999</frame>
+      </li>
+      <li>
+        <name>a star bursts 2</name>
+        <element>Star_Burst</element>
+        <time>0.08~0.63</time>
+        <position>(0.42,0.38)</position>
+        <scale>0.85</scale>
+        <frame>0.08:0, 0.63:0.999</frame>
+      </li>
+      <li>
+        <name>a star bursts 3</name>
+        <element>Star_Burst</element>
+        <time>0.13~0.68</time>
+        <position>(0.05,-0.4)</position>
+        <scale>0.85</scale>
+        <frame>0.13:0, 0.68:0.999</frame>
+      </li>
+      <li>
+        <name>a star bursts 4</name>
+        <element>Star_Burst</element>
+        <time>0.18~0.73</time>
+        <position>(-0.32,-0.2)</position>
+        <scale>0.85</scale>
+        <frame>0.18:0, 0.73:0.999</frame>
+      </li>
+      <li>
+        <name>a star bursts 5</name>
+        <element>Star_Burst</element>
+        <time>0.22~0.77</time>
+        <position>(0.55,-0.15)</position>
+        <scale>0.85</scale>
+        <frame>0.22:0, 0.77:0.999</frame>
+      </li>
+      <li>
+        <name>frame ink</name>
+        <fromLevel>3</fromLevel>
+        <mode>Ink</mode>
+        <time>0~0.16</time>
+        <color>0:#0b0e38 hold, 0.06:#a6b4ff hold, 0.11:#1a1f72</color>
+      </li>
+      <li>
+        <name>frame paper</name>
+        <fromLevel>3</fromLevel>
+        <mode>Paper</mode>
+        <time>0~0.16</time>
+        <color>0:#ffffff hold, 0.06:#05061a hold, 0.11:#eef2ff</color>
+      </li>
+      <li>
+        <name>frame tone</name>
+        <fromLevel>3</fromLevel>
+        <element>Ink_Halftone</element>
+        <mode>Over</mode>
+        <time>0~0.16</time>
+        <rotation>20</rotation>
+        <color>0:#0b0e38 hold, 0.06:#a6b4ff hold, 0.11:#1a1f72</color>
+        <scale>0:0.77 outExpo, 0.16:1.05</scale>
+      </li>
+      <li>
+        <name>frame lines</name>
+        <fromLevel>3</fromLevel>
+        <element>Ink_Wedge</element>
+        <mode>Over</mode>
+        <color>0:#0b0e38 hold, 0.06:#a6b4ff hold, 0.11:#1a1f72</color>
+        <emitter>
+          <burst>44</burst>
+          <emitTime>0~0.005</emitTime>
+          <shape>ring(7.5)</shape>
+          <radial>true</radial>
+          <angle>177~183</angle>
+          <speed>1~3</speed>
+          <life>0.16~0.16</life>
+          <size>0.1~0.241</size>
+          <align>true</align>
+          <stretch>1.223</stretch>
+        </emitter>
+      </li>
+      <li>
+        <name>frame burst</name>
+        <fromLevel>3</fromLevel>
+        <element>Ink_Wedge</element>
+        <mode>Over</mode>
+        <color>0:#0b0e38 hold, 0.06:#a6b4ff hold, 0.11:#1a1f72</color>
+        <emitter>
+          <burst>30</burst>
+          <emitTime>0~0.005</emitTime>
+          <shape>ring(0.12)</shape>
+          <radial>true</radial>
+          <angle>-4~4</angle>
+          <speed>1~5</speed>
+          <drag>3</drag>
+          <life>0.16~0.16</life>
+          <size>0.134~0.335</size>
+          <align>true</align>
+          <stretch>0.114</stretch>
+        </emitter>
+      </li>
+
+      <li>
+        <name>motes rising</name>
+        <element>Star_Mote</element>
+        <upright>true</upright>
+        <position>(0,0.2)</position>
+        <emitter>
+          <rate>10</rate>
+          <perLevel>0.25</perLevel>
+          <emitTime>0.1~0.9</emitTime>
+          <shape>circle(0.6)</shape>
+          <angle>-25~25</angle>
+          <speed>0.3~1.0</speed>
+          <accel>(0,0.6)</accel>
+          <life>0.9~1.6</life>
+          <size>0.4~0.8</size>
+          <frame>fit</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>ambient</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <scale>0:0.5 outExpo, 0.15:1.6, 1.0:1.9</scale>
+        <opacity>0:0.3 outQuad, 1.0:0</opacity>
+        <color>#7f8cff</color>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+       Nebula: a cloud of gas spreads over the area out of nothing, teal and
+       magenta and lit from inside (Star_Nebula, three acts: it spreads, it drifts
+       and turns over the effect's loop, it thins away). Stars kindle in it and
+       burst one by one wherever they are; sparks open in it. Held: 1.2 to 2.8 loops.
+       ══════════════════════════════════════════════════════════════════════ -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Star_Nebula</defName>
+    <label>nebula</label>
+    <duration>4.2</duration>
+    <loop>1.2~2.8</loop>
+    <layers>
+      <li>
+        <name>starlight gathering on the ground</name>
+        <element>Glow_Soft</element>
+        <mode>Add</mode>
+        <plane>Ground</plane>
+        <time>0~1.2</time>
+        <scale>0:1 outQuad, 1.2:5</scale>
+        <opacity>0:0, 0.6:0.224, 1.2:0.32</opacity>
+        <color>#7a6cff</color>
+      </li>
+      <li>
+        <name>nebula</name>
+        <element>Star_Nebula</element>
+        <time>0~4</time>
+        <scale>0:0.7 outCubic, 1.2:1.15</scale>
+        <glow>0.7</glow>
+        <frame>0:0, 1.2:0.3334, 2.8:0.6666, 4:0.999</frame>
+      </li>
+      <li>
+        <name>stars kindling and bursting</name>
+        <element>Star_Burst</element>
+        <emitter>
+          <rate>5</rate>
+          <perLevel>0.25</perLevel>
+          <emitTime>0.9~3.2</emitTime>
+          <shape>box(4.4,2.8)</shape>
+          <life>0.45~0.6</life>
+          <size>0.6~1.1</size>
+          <frame>fit</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>sparks</name>
+        <element>Star_Spark</element>
+        <mode>Add</mode>
+        <upright>true</upright>
+        <position>(0,0)</position>
+        <emitter>
+          <rate>8</rate>
+          <perLevel>0.25</perLevel>
+          <emitTime>0.8~3.4</emitTime>
+          <shape>circle(2)</shape>
+          <life>0.3~0.6</life>
+          <size>0.5~1.1</size>
+          <frame>fit</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>flashes in the gas</name>
+        <element>Star_Flare</element>
+        <mode>Add</mode>
+        <emitter>
+          <rate>2.5</rate>
+          <emitTime>1.0~3.2</emitTime>
+          <shape>box(4,2.4)</shape>
+          <life>0.3~0.4</life>
+          <size>0.3~0.5</size>
+          <frame>fit</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>the ground still lit</name>
+        <element>Glow_Soft</element>
+        <mode>Add</mode>
+        <plane>Ground</plane>
+        <time>3.2~4.2</time>
+        <scale>3.2:2.4 outQuad, 4.2:4</scale>
+        <opacity>3.2:0.2 outQuad, 4.2:0</opacity>
+        <color>#7a6cff</color>
+      </li>
+      <li>
+        <name>ambient</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <scale>0:1 outQuad, 1.2:4, 2.8:4 outQuad, 4.2:3</scale>
+        <opacity>0:0, 1.0:0.22, 2.8:0.22 outQuad, 4.2:0</opacity>
+        <color>#8a7cff</color>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+       Protostar: light is drawn in to a point over the target and catches. Gas
+       winds inward on a spiral round a heart that swells, and at 1.2 s it
+       catches: a flash, an impact frame, a ring of star dust on the ground, and
+       the young star stands a moment, bright at its edge and night inside, four
+       long arms of light, throwing off the last of its gas. Then it goes out.
+       ══════════════════════════════════════════════════════════════════════ -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Star_Protostar</defName>
+    <label>protostar</label>
+    <duration>3.2</duration>
+    <shake>1.2:0.12:0.25</shake>
+    <layers>
+      <li>
+        <name>starlight gathering on the ground</name>
+        <element>Glow_Soft</element>
+        <mode>Add</mode>
+        <plane>Ground</plane>
+        <time>0~1.2</time>
+        <scale>0:0.6 outQuad, 1.2:3</scale>
+        <opacity>0:0, 0.6:0.28, 1.2:0.4</opacity>
+        <color>#7f8cff</color>
+      </li>
+      <li>
+        <name>light drawn in</name>
+        <element>Star_Mote</element>
+        <position>(0,1.2)</position>
+        <emitter>
+          <rate>30</rate>
+          <emitTime>0.05~1.05</emitTime>
+          <shape>ring(2.4)</shape>
+          <radial>true</radial>
+          <angle>170~190</angle>
+          <speed>3~4.5</speed>
+          <life>0.5~0.65</life>
+          <size>0.3~0.6</size>
+          <frame>fit</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>protostar</name>
+        <element>Star_Protostar</element>
+        <time>0~2.6</time>
+        <position>(0,1.2)</position>
+        <scale>0:1.1, 1.2:1.3 outCubic, 2.6:1.45</scale>
+        <glow>1</glow>
+        <frame>0:0, 2.6:0.999</frame>
+      </li>
+      <li>
+        <name>flash</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>1.2~1.36</time>
+        <scale>1.2:1.05 outExpo, 1.296:4.2</scale>
+        <opacity>1.2:1 outQuad, 1.36:0</opacity>
+        <color>#eef2ff</color>
+      </li>
+      <li>
+        <name>flare</name>
+        <element>Star_Flare</element>
+        <mode>Add</mode>
+        <time>1.2~1.7</time>
+        <position>(0,1.2)</position>
+        <scale>1.6</scale>
+        <rotation>0</rotation>
+      </li>
+      <li>
+        <name>glint rays</name>
+        <element>Impact_Rays</element>
+        <mode>Add</mode>
+        <time>1.2~1.36</time>
+        <scale>1.2:0.7 outExpo, 1.336:2</scale>
+        <rotation>45</rotation>
+        <opacity>1.2:1, 1.272:1 outQuad, 1.36:0</opacity>
+        <color>#eef2ff</color>
+        <frame>hold(1)</frame>
+      </li>
+      <li>
+        <name>ring of star dust</name>
+        <element>Star_Ring</element>
+        <plane>Ground</plane>
+        <time>1.2~2.1</time>
+        <scale>1.3</scale>
+        <rotation>10</rotation>
+      </li>
+      <li>
+        <name>frame ink</name>
+        <mode>Ink</mode>
+        <time>1.2~1.36</time>
+        <color>1.2:#0b0e38 hold, 1.26:#a6b4ff hold, 1.31:#1a1f72</color>
+      </li>
+      <li>
+        <name>frame paper</name>
+        <mode>Paper</mode>
+        <time>1.2~1.36</time>
+        <color>1.2:#ffffff hold, 1.26:#05061a hold, 1.31:#eef2ff</color>
+      </li>
+      <li>
+        <name>frame tone</name>
+        <element>Ink_Halftone</element>
+        <mode>Over</mode>
+        <time>1.2~1.36</time>
+        <rotation>20</rotation>
+        <color>1.2:#0b0e38 hold, 1.26:#a6b4ff hold, 1.31:#1a1f72</color>
+        <scale>1.2:1.43 outExpo, 1.36:1.95</scale>
+      </li>
+      <li>
+        <name>frame lines</name>
+        <element>Ink_Wedge</element>
+        <mode>Over</mode>
+        <color>1.2:#0b0e38 hold, 1.26:#a6b4ff hold, 1.31:#1a1f72</color>
+        <emitter>
+          <burst>44</burst>
+          <emitTime>1.2~1.205</emitTime>
+          <shape>ring(10.5)</shape>
+          <radial>true</radial>
+          <angle>177~183</angle>
+          <speed>1~3</speed>
+          <life>0.16~0.16</life>
+          <size>0.137~0.328</size>
+          <align>true</align>
+          <stretch>1.265</stretch>
+        </emitter>
+      </li>
+      <li>
+        <name>frame burst</name>
+        <element>Ink_Wedge</element>
+        <mode>Over</mode>
+        <color>1.2:#0b0e38 hold, 1.26:#a6b4ff hold, 1.31:#1a1f72</color>
+        <emitter>
+          <burst>30</burst>
+          <emitTime>1.2~1.205</emitTime>
+          <shape>ring(0.12)</shape>
+          <radial>true</radial>
+          <angle>-4~4</angle>
+          <speed>1~5</speed>
+          <drag>3</drag>
+          <life>0.16~0.16</life>
+          <size>0.182~0.456</size>
+          <align>true</align>
+          <stretch>0.228</stretch>
+        </emitter>
+      </li>
+
+      <li>
+        <name>the ground still lit</name>
+        <element>Glow_Soft</element>
+        <mode>Add</mode>
+        <plane>Ground</plane>
+        <time>1.25~3</time>
+        <scale>1.25:2.04 outQuad, 3:3.4</scale>
+        <opacity>1.25:0.34 outQuad, 3:0</opacity>
+        <color>#7f8cff</color>
+      </li>
+      <li>
+        <name>sparks</name>
+        <element>Star_Spark</element>
+        <mode>Add</mode>
+        <upright>true</upright>
+        <position>(0,1.2)</position>
+        <emitter>
+          <rate>10</rate>
+          <perLevel>0.25</perLevel>
+          <emitTime>1.3~2.4</emitTime>
+          <shape>circle(1)</shape>
+          <life>0.3~0.6</life>
+          <size>0.5~1.1</size>
+          <frame>fit</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>motes rising</name>
+        <element>Star_Mote</element>
+        <upright>true</upright>
+        <position>(0,0.2)</position>
+        <emitter>
+          <rate>12</rate>
+          <perLevel>0.25</perLevel>
+          <emitTime>1.3~2.6</emitTime>
+          <shape>circle(1.2)</shape>
+          <angle>-25~25</angle>
+          <speed>0.3~1.0</speed>
+          <accel>(0,0.6)</accel>
+          <life>0.9~1.6</life>
+          <size>0.4~0.8</size>
+          <frame>fit</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>ambient</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <scale>0:1 outQuad, 1.2:2.4 outExpo, 1.4:4.2, 2.6:3.2 outQuad, 3.2:2.6</scale>
+        <opacity>0:0, 1.1:0.2, 1.2:0.55 outQuad, 2.0:0.26 outQuad, 3.2:0</opacity>
+        <color>#7f8cff</color>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+       Red Giant: a star swells over the area, red and vast (Star_Giant), mottled
+       with the cells of its burning; the ground under it glows crimson. At 2.2 s it
+       shudders and falls in on itself, heating white, and at 2.7 s what is left is a
+       white dwarf: one small star, too bright to look at (a white flash, impact
+       frames: the blinding). The dwarf hangs a second and goes out.
+       ══════════════════════════════════════════════════════════════════════ -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Star_RedGiant</defName>
+    <label>red giant</label>
+    <duration>5</duration>
+    <shake>2.7:0.18:0.35</shake>
+    <layers>
+      <li>
+        <name>dusk</name>
+        <element>Shadow_Blob</element>
+        <mode>Lit</mode>
+        <scale>0:5 outExpo, 0.8:12</scale>
+        <opacity>0:0, 0.8:0.5, 3.6:0.5 outQuad, 4.6:0</opacity>
+      </li>
+      <li>
+        <name>the ground burning under it</name>
+        <element>Glow_Soft</element>
+        <mode>Add</mode>
+        <plane>Ground</plane>
+        <time>0.2~3.2</time>
+        <scale>0.2:1.5 outCubic, 2.2:6.5, 2.7:2 inQuad, 3.2:0.5</scale>
+        <opacity>0.2:0, 1.2:0.45, 2.2:0.5 outQuad, 2.7:0.2, 3.2:0</opacity>
+        <color>#ff5a6e</color>
+      </li>
+      <li>
+        <name>giant</name>
+        <element>Star_Giant</element>
+        <time>0~3.7</time>
+        <position>(0,0.9)</position>
+        <scale>0:0.9, 2.2:1.25 outCubic</scale>
+        <glow>0.8</glow>
+        <frame>0:0, 3.7:0.999</frame>
+      </li>
+      <li>
+        <name>heat haze over it</name>
+        <element>Glow_Soft</element>
+        <mode>Add</mode>
+        <time>0.3~2.7</time>
+        <position>(0,0.9)</position>
+        <scale>0.3:2, 2.2:8, 2.7:1</scale>
+        <opacity>0.3:0, 1.4:0.3, 2.2:0.32, 2.7:0</opacity>
+        <color>#ff5a6e</color>
+      </li>
+      <li>
+        <name>flash</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>2.7~3</time>
+        <scale>2.7:1.75 outExpo, 2.88:7</scale>
+        <opacity>2.7:1 outQuad, 3:0</opacity>
+        <color>#eef2ff</color>
+      </li>
+      <li>
+        <name>flare</name>
+        <element>Star_Flare</element>
+        <mode>Add</mode>
+        <time>2.7~3.3</time>
+        <position>(0,0.9)</position>
+        <scale>2.6</scale>
+        <rotation>0</rotation>
+      </li>
+      <li>
+        <name>glint rays</name>
+        <element>Impact_Rays</element>
+        <mode>Add</mode>
+        <time>2.7~2.92</time>
+        <scale>2.7:1.26 outExpo, 2.887:3.6</scale>
+        <rotation>45</rotation>
+        <opacity>2.7:1, 2.799:1 outQuad, 2.92:0</opacity>
+        <color>#eef2ff</color>
+        <frame>hold(0)</frame>
+      </li>
+      <li>
+        <name>ring of star dust</name>
+        <element>Star_Ring</element>
+        <plane>Ground</plane>
+        <time>2.7~3.8</time>
+        <scale>2.6</scale>
+        <rotation>20</rotation>
+      </li>
+      <li>
+        <name>outer ring of star dust</name>
+        <element>Star_Twinkle</element>
+        <mode>Add</mode>
+        <plane>Ground</plane>
+        <emitter>
+          <burst>90</burst>
+          <emitTime>2.8~2.82</emitTime>
+          <shape>ring(0.6)</shape>
+          <radial>true</radial>
+          <angle>-4~4</angle>
+          <speed>10~12</speed>
+          <drag>1.1</drag>
+          <life>0.9~1.3</life>
+          <size>0.7~1.3</size>
+          <frame>fit</frame>
+        </emitter>
+      </li>      <li>
+        <name>frame ink</name>
+        <mode>Ink</mode>
+        <time>2.7~2.86</time>
+        <color>2.7:#0b0e38 hold, 2.76:#a6b4ff hold, 2.81:#1a1f72</color>
+      </li>
+      <li>
+        <name>frame paper</name>
+        <mode>Paper</mode>
+        <time>2.7~2.86</time>
+        <color>2.7:#ffffff hold, 2.76:#05061a hold, 2.81:#eef2ff</color>
+      </li>
+      <li>
+        <name>frame negative</name>
+        <mode>Invert</mode>
+        <time>2.86~2.91</time>
+      </li>
+      <li>
+        <name>frame tone</name>
+        <element>Ink_Halftone</element>
+        <mode>Over</mode>
+        <time>2.7~2.86</time>
+        <rotation>20</rotation>
+        <color>2.7:#0b0e38 hold, 2.76:#a6b4ff hold, 2.81:#1a1f72</color>
+        <scale>2.7:2.42 outExpo, 2.86:3.3</scale>
+      </li>
+      <li>
+        <name>frame lines</name>
+        <element>Ink_Wedge</element>
+        <mode>Over</mode>
+        <color>2.7:#0b0e38 hold, 2.76:#a6b4ff hold, 2.81:#1a1f72</color>
+        <emitter>
+          <burst>44</burst>
+          <emitTime>2.7~2.705</emitTime>
+          <shape>ring(15)</shape>
+          <radial>true</radial>
+          <angle>177~183</angle>
+          <speed>1~3</speed>
+          <life>0.16~0.16</life>
+          <size>0.178~0.427</size>
+          <align>true</align>
+          <stretch>1.422</stretch>
+        </emitter>
+      </li>
+      <li>
+        <name>frame burst</name>
+        <element>Ink_Wedge</element>
+        <mode>Over</mode>
+        <color>2.7:#0b0e38 hold, 2.76:#a6b4ff hold, 2.81:#1a1f72</color>
+        <emitter>
+          <burst>30</burst>
+          <emitTime>2.7~2.705</emitTime>
+          <shape>ring(0.12)</shape>
+          <radial>true</radial>
+          <angle>-4~4</angle>
+          <speed>1~5</speed>
+          <drag>3</drag>
+          <life>0.16~0.16</life>
+          <size>0.237~0.593</size>
+          <align>true</align>
+          <stretch>0.356</stretch>
+        </emitter>
+      </li>
+
+      <li>
+        <name>sparks</name>
+        <element>Star_Spark</element>
+        <mode>Add</mode>
+        <upright>true</upright>
+        <position>(0,0.9)</position>
+        <emitter>
+          <rate>12</rate>
+          <perLevel>0.25</perLevel>
+          <emitTime>2.8~3.8</emitTime>
+          <shape>circle(2)</shape>
+          <life>0.3~0.6</life>
+          <size>0.5~1.1</size>
+          <frame>fit</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>stardust coming down</name>
+        <element>Star_Mote</element>
+        <upright>true</upright>
+        <position>(0,2.4)</position>
+        <emitter>
+          <rate>12</rate>
+          <perLevel>0.25</perLevel>
+          <emitTime>2.9~4.3</emitTime>
+          <shape>circle(2.4)</shape>
+          <angle>160~200</angle>
+          <speed>0.4~1.1</speed>
+          <life>1.2~2.2</life>
+          <size>0.35~0.7</size>
+          <frame>fit</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>ambient</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <scale>0:1.5 outQuad, 2.2:6 outQuad, 2.7:8 outExpo, 3.0:10, 4.2:8</scale>
+        <opacity>0:0, 1.2:0.22, 2.6:0.3, 2.7:0.75 outQuad, 3.4:0.3 outQuad, 4.8:0</opacity>
+        <color>#ff8a8a</color>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+       Pulsar: a dead star spins over the target (Star_Pulsar) and its two beams
+       (Star_Beam, ten cells long each, on the ground) sweep round it like a
+       lighthouse's, a turn every 2.4 s, for as long as the caster channels it; it
+       flashes as it spins. Held: 1.2 to 4.4 loops. Then the beams draw in and it
+       goes out.
+       ══════════════════════════════════════════════════════════════════════ -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Star_Pulsar</defName>
+    <label>pulsar</label>
+    <duration>6</duration>
+    <loop>1.2~4.4</loop>
+    <layers>
+      <li>
+        <name>dusk</name>
+        <element>Shadow_Blob</element>
+        <mode>Lit</mode>
+        <scale>0:4 outExpo, 0.6:9</scale>
+        <opacity>0:0, 0.6:0.4, 4.6:0.4 outQuad, 5.6:0</opacity>
+      </li>
+      <li>
+        <name>pulsar</name>
+        <element>Star_Pulsar</element>
+        <time>0.1~5.8</time>
+        <position>(0,0.6)</position>
+        <scale>0.1:0 overshoot, 0.6:1.3, 4.8:1.3 inQuad, 5.8:0</scale>
+        <glow>1</glow>
+        <frame>loop(12)</frame>
+      </li>
+      <li>
+        <name>beam 1</name>
+        <element>Star_Beam</element>
+        <plane>Ground</plane>
+        <time>0.5~5.6</time>
+        <position>(0,0.2)</position>
+        <scale>0.5:(0.4,0) outCubic, 1.1:(1,1.05), 4.6:(1,1.05) inQuad, 5.4:(0.2,0)</scale>
+        <rotation>0</rotation>
+        <spin>150</spin>
+        <glow>1</glow>
+        <frame>loop(12)</frame>
+      </li>
+      <li>
+        <name>beam 2</name>
+        <element>Star_Beam</element>
+        <plane>Ground</plane>
+        <time>0.5~5.6</time>
+        <position>(0,0.2)</position>
+        <scale>0.5:(0.4,0) outCubic, 1.1:(1,1.05), 4.6:(1,1.05) inQuad, 5.4:(0.2,0)</scale>
+        <rotation>180</rotation>
+        <spin>150</spin>
+        <glow>1</glow>
+        <frame>loop(12)</frame>
+      </li>
+      <li>
+        <name>pulse 1</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>1.2~1.4</time>
+        <scale>1.2:0.65 outExpo, 1.32:2.6</scale>
+        <opacity>1.2:1 outQuad, 1.4:0</opacity>
+        <color>#eef2ff</color>
+      </li>
+      <li>
+        <name>pulse 2</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>1.6~1.8</time>
+        <scale>1.6:0.65 outExpo, 1.72:2.6</scale>
+        <opacity>1.6:1 outQuad, 1.8:0</opacity>
+        <color>#eef2ff</color>
+      </li>
+      <li>
+        <name>pulse 3</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>2~2.2</time>
+        <scale>2:0.65 outExpo, 2.12:2.6</scale>
+        <opacity>2:1 outQuad, 2.2:0</opacity>
+        <color>#eef2ff</color>
+      </li>
+      <li>
+        <name>pulse 4</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>2.4~2.6</time>
+        <scale>2.4:0.65 outExpo, 2.52:2.6</scale>
+        <opacity>2.4:1 outQuad, 2.6:0</opacity>
+        <color>#eef2ff</color>
+      </li>
+      <li>
+        <name>pulse 5</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>2.8~3</time>
+        <scale>2.8:0.65 outExpo, 2.92:2.6</scale>
+        <opacity>2.8:1 outQuad, 3:0</opacity>
+        <color>#eef2ff</color>
+      </li>
+      <li>
+        <name>pulse 6</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>3.2~3.4</time>
+        <scale>3.2:0.65 outExpo, 3.32:2.6</scale>
+        <opacity>3.2:1 outQuad, 3.4:0</opacity>
+        <color>#eef2ff</color>
+      </li>
+      <li>
+        <name>pulse 7</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>3.6~3.8</time>
+        <scale>3.6:0.65 outExpo, 3.72:2.6</scale>
+        <opacity>3.6:1 outQuad, 3.8:0</opacity>
+        <color>#eef2ff</color>
+      </li>
+      <li>
+        <name>pulse 8</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>4~4.2</time>
+        <scale>4:0.65 outExpo, 4.12:2.6</scale>
+        <opacity>4:1 outQuad, 4.2:0</opacity>
+        <color>#eef2ff</color>
+      </li>
+      <li>
+        <name>the ground lit where the beams pass</name>
+        <element>Glow_Soft</element>
+        <mode>Add</mode>
+        <plane>Ground</plane>
+        <time>0.6~5.4</time>
+        <scale>0.6:2, 1.2:9</scale>
+        <opacity>0.6:0, 1.2:0.24, 4.6:0.24, 5.4:0</opacity>
+        <color>#7f8cff</color>
+      </li>
+      <li>
+        <name>sparks</name>
+        <element>Star_Spark</element>
+        <mode>Add</mode>
+        <upright>true</upright>
+        <position>(0,0.6)</position>
+        <emitter>
+          <rate>8</rate>
+          <perLevel>0.25</perLevel>
+          <emitTime>1~4.6</emitTime>
+          <shape>circle(0.6)</shape>
+          <life>0.3~0.6</life>
+          <size>0.5~1.1</size>
+          <frame>fit</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>stardust coming down</name>
+        <element>Star_Mote</element>
+        <upright>true</upright>
+        <position>(0,1.8)</position>
+        <emitter>
+          <rate>10</rate>
+          <perLevel>0.25</perLevel>
+          <emitTime>1.2~4.8</emitTime>
+          <shape>circle(3.5)</shape>
+          <angle>160~200</angle>
+          <speed>0.4~1.1</speed>
+          <life>1.2~2.2</life>
+          <size>0.35~0.7</size>
+          <frame>fit</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>ambient</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <scale>0:1 outQuad, 1:3.5, 4.6:3.5 outQuad, 6:2</scale>
+        <opacity>0:0, 0.8:0.26, 4.6:0.26 outQuad, 6:0</opacity>
+        <color>#7f8cff</color>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+       Binary Star: two stars circle each other over the target, closer and faster,
+       each drawing a trail of light along the spiral it runs, the gas between
+       them torn and wound (Star_Binary). At 2.5 s they merge: a flash, impact
+       frames, two rings, the arms of one great star thrown out, and it bursts.
+       ══════════════════════════════════════════════════════════════════════ -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Star_Binary</defName>
+    <label>binary star</label>
+    <duration>4.4</duration>
+    <shake>2.5:0.18:0.4</shake>
+    <layers>
+      <li>
+        <name>dusk</name>
+        <element>Shadow_Blob</element>
+        <mode>Lit</mode>
+        <scale>0:5 outExpo, 0.8:11</scale>
+        <opacity>0:0, 0.8:0.45, 2.6:0.45 outQuad, 3.6:0</opacity>
+      </li>
+      <li>
+        <name>starlight gathering on the ground</name>
+        <element>Glow_Soft</element>
+        <mode>Add</mode>
+        <plane>Ground</plane>
+        <time>0~2.5</time>
+        <scale>0:0.88 outQuad, 2.5:4.4</scale>
+        <opacity>0:0, 1.25:0.28, 2.5:0.4</opacity>
+        <color>#7f8cff</color>
+      </li>
+      <li>
+        <name>binary</name>
+        <element>Star_Binary</element>
+        <time>0~3.2</time>
+        <position>(0,1)</position>
+        <scale>0:1.1, 2.4:1.35 outCubic</scale>
+        <glow>1</glow>
+        <frame>0:0, 3.2:0.999</frame>
+      </li>
+      <li>
+        <name>flash</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>2.5~2.74</time>
+        <scale>2.5:2 outExpo, 2.644:8</scale>
+        <opacity>2.5:1 outQuad, 2.74:0</opacity>
+        <color>#eef2ff</color>
+      </li>
+      <li>
+        <name>flare</name>
+        <element>Star_Flare</element>
+        <mode>Add</mode>
+        <time>2.5~3</time>
+        <position>(0,1)</position>
+        <scale>2.4</scale>
+        <rotation>0</rotation>
+      </li>
+      <li>
+        <name>second flare</name>
+        <element>Star_Flare</element>
+        <mode>Add</mode>
+        <time>2.53~2.98</time>
+        <position>(0,1)</position>
+        <scale>1.7</scale>
+        <rotation>45</rotation>
+      </li>
+      <li>
+        <name>glint rays</name>
+        <element>Impact_Rays</element>
+        <mode>Add</mode>
+        <time>2.5~2.7</time>
+        <scale>2.5:1.19 outExpo, 2.67:3.4</scale>
+        <rotation>10</rotation>
+        <opacity>2.5:1, 2.59:1 outQuad, 2.7:0</opacity>
+        <color>#eef2ff</color>
+        <frame>hold(0)</frame>
+      </li>
+      <li>
+        <name>ring of star dust</name>
+        <element>Star_Ring</element>
+        <plane>Ground</plane>
+        <time>2.5~3.4</time>
+        <scale>2.1</scale>
+        <rotation>30</rotation>
+      </li>
+      <li>
+        <name>outer ring of star dust</name>
+        <element>Star_Twinkle</element>
+        <mode>Add</mode>
+        <plane>Ground</plane>
+        <emitter>
+          <burst>80</burst>
+          <emitTime>2.58~2.6</emitTime>
+          <shape>ring(0.6)</shape>
+          <radial>true</radial>
+          <angle>-4~4</angle>
+          <speed>9~11</speed>
+          <drag>1.1</drag>
+          <life>0.9~1.3</life>
+          <size>0.7~1.3</size>
+          <frame>fit</frame>
+        </emitter>
+      </li>      <li>
+        <name>frame ink</name>
+        <mode>Ink</mode>
+        <time>2.5~2.66</time>
+        <color>2.5:#0b0e38 hold, 2.56:#a6b4ff hold, 2.61:#1a1f72</color>
+      </li>
+      <li>
+        <name>frame paper</name>
+        <mode>Paper</mode>
+        <time>2.5~2.66</time>
+        <color>2.5:#ffffff hold, 2.56:#05061a hold, 2.61:#eef2ff</color>
+      </li>
+      <li>
+        <name>frame negative</name>
+        <mode>Invert</mode>
+        <time>2.66~2.71</time>
+      </li>
+      <li>
+        <name>frame tone</name>
+        <element>Ink_Halftone</element>
+        <mode>Over</mode>
+        <time>2.5~2.66</time>
+        <rotation>20</rotation>
+        <color>2.5:#0b0e38 hold, 2.56:#a6b4ff hold, 2.61:#1a1f72</color>
+        <scale>2.5:2.42 outExpo, 2.66:3.3</scale>
+      </li>
+      <li>
+        <name>frame lines</name>
+        <element>Ink_Wedge</element>
+        <mode>Over</mode>
+        <color>2.5:#0b0e38 hold, 2.56:#a6b4ff hold, 2.61:#1a1f72</color>
+        <emitter>
+          <burst>44</burst>
+          <emitTime>2.5~2.505</emitTime>
+          <shape>ring(15)</shape>
+          <radial>true</radial>
+          <angle>177~183</angle>
+          <speed>1~3</speed>
+          <life>0.16~0.16</life>
+          <size>0.178~0.427</size>
+          <align>true</align>
+          <stretch>1.422</stretch>
+        </emitter>
+      </li>
+      <li>
+        <name>frame burst</name>
+        <element>Ink_Wedge</element>
+        <mode>Over</mode>
+        <color>2.5:#0b0e38 hold, 2.56:#a6b4ff hold, 2.61:#1a1f72</color>
+        <emitter>
+          <burst>30</burst>
+          <emitTime>2.5~2.505</emitTime>
+          <shape>ring(0.12)</shape>
+          <radial>true</radial>
+          <angle>-4~4</angle>
+          <speed>1~5</speed>
+          <drag>3</drag>
+          <life>0.16~0.16</life>
+          <size>0.237~0.593</size>
+          <align>true</align>
+          <stretch>0.356</stretch>
+        </emitter>
+      </li>
+
+      <li>
+        <name>the ground still lit</name>
+        <element>Glow_Soft</element>
+        <mode>Add</mode>
+        <plane>Ground</plane>
+        <time>2.6~4.2</time>
+        <scale>2.6:3.3 outQuad, 4.2:5.5</scale>
+        <opacity>2.6:0.4 outQuad, 4.2:0</opacity>
+        <color>#7f8cff</color>
+      </li>
+      <li>
+        <name>sparks</name>
+        <element>Star_Spark</element>
+        <mode>Add</mode>
+        <upright>true</upright>
+        <position>(0,1)</position>
+        <emitter>
+          <rate>16</rate>
+          <perLevel>0.25</perLevel>
+          <emitTime>2.6~3.6</emitTime>
+          <shape>circle(2.4)</shape>
+          <life>0.3~0.6</life>
+          <size>0.5~1.1</size>
+          <frame>fit</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>stardust coming down</name>
+        <element>Star_Mote</element>
+        <upright>true</upright>
+        <position>(0,2.6)</position>
+        <emitter>
+          <rate>14</rate>
+          <perLevel>0.25</perLevel>
+          <emitTime>2.7~4</emitTime>
+          <shape>circle(2.6)</shape>
+          <angle>160~200</angle>
+          <speed>0.4~1.1</speed>
+          <life>1.2~2.2</life>
+          <size>0.35~0.7</size>
+          <frame>fit</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>ambient</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <scale>0:2 outQuad, 2.4:5, 2.5:6 outExpo, 2.7:10, 3.6:8 outQuad, 4.4:6</scale>
+        <opacity>0:0, 2.3:0.26, 2.5:0.7 outQuad, 3.2:0.3 outQuad, 4.4:0</opacity>
+        <color>#7f8cff</color>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+       Supernova: the God spell of the Stellar path. A star is born over the field
+       (Star_Nova: gas winds in round a heart that catches), swells into a giant,
+       night inside a bright edge (to 2.4 s), shudders and draws the light of the
+       field in (to 2.9 s), falls in on itself (to 3.4 s) and is one point, too
+       bright to look at. At 3.6 s, silence: the screen goes black. At 3.75 s it dies:
+       white impact frames, a flash over everything, flares, and its shock goes out
+       over the ground (Star_Shell, about nineteen cells), a second ring after it.
+       What stays is its remnant (Star_Remnant, eighteen cells of torn gas, the dead
+       star at its heart), in which small stars keep forming and bursting until 8 s,
+       and stardust comes down over all of it.
+       ══════════════════════════════════════════════════════════════════════ -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Star_Supernova</defName>
+    <label>supernova</label>
+    <duration>10</duration>
+    <shake>3.75:0.4:0.7</shake>
+    <reach>30</reach>
+    <layers>
+      <li>
+        <name>dusk</name>
+        <element>Shadow_Blob</element>
+        <mode>Lit</mode>
+        <scale>0:8 outExpo, 1.5:22</scale>
+        <opacity>0:0, 1.5:0.62, 3.6:0.82, 3.75:0.4 outQuad, 8.5:0.5, 10:0</opacity>
+      </li>
+      <li>
+        <name>starlight gathering on the ground</name>
+        <element>Glow_Soft</element>
+        <mode>Add</mode>
+        <plane>Ground</plane>
+        <time>0~3.6</time>
+        <scale>0:1.2 outQuad, 3.6:6</scale>
+        <opacity>0:0, 1.8:0.35, 3.6:0.5</opacity>
+        <color>#7f8cff</color>
+      </li>
+      <li>
+        <name>light drawn in</name>
+        <element>Star_Mote</element>
+        <position>(0,2.6)</position>
+        <emitter>
+          <rate>40</rate>
+          <perLevel>0.25</perLevel>
+          <emitTime>0.4~3.4</emitTime>
+          <shape>ring(6)</shape>
+          <radial>true</radial>
+          <angle>170~190</angle>
+          <speed>6~9</speed>
+          <life>0.6~0.8</life>
+          <size>0.4~0.8</size>
+          <frame>fit</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>star</name>
+        <element>Star_Nova</element>
+        <time>0~4.3</time>
+        <position>(0,2.6)</position>
+        <scale>0:1.2, 2.4:1.6 outCubic</scale>
+        <glow>0:0.6, 2.4:1, 3.4:1</glow>
+        <frame>0:0, 4.3:0.999</frame>
+      </li>
+      <li>
+        <name>frame ink</name>
+        <mode>Ink</mode>
+        <time>3.6~3.75</time>
+        <color>#020309</color>
+      </li>
+      <li>
+        <name>frame paper</name>
+        <mode>Paper</mode>
+        <time>3.6~3.75</time>
+        <color>#020309</color>
+      </li>
+      <li>
+        <name>frame tone</name>
+        <element>Ink_Halftone</element>
+        <mode>Over</mode>
+        <time>3.6~3.75</time>
+        <rotation>20</rotation>
+        <color>#020309</color>
+        <scale>3.6:0.11 outExpo, 3.75:0.15</scale>
+      </li>
+      <li>
+        <name>frame lines</name>
+        <element>Ink_Wedge</element>
+        <mode>Over</mode>
+        <color>#020309</color>
+        <emitter>
+          <burst>44</burst>
+          <emitTime>3.6~3.605</emitTime>
+          <shape>ring(4.5)</shape>
+          <radial>true</radial>
+          <angle>177~183</angle>
+          <speed>1~3</speed>
+          <life>0.15~0.15</life>
+          <size>0.038~0.091</size>
+          <align>true</align>
+          <stretch>2.137</stretch>
+        </emitter>
+      </li>
+      <li>
+        <name>frame burst</name>
+        <element>Ink_Wedge</element>
+        <mode>Over</mode>
+        <color>#020309</color>
+        <emitter>
+          <burst>30</burst>
+          <emitTime>3.6~3.605</emitTime>
+          <shape>ring(0.12)</shape>
+          <radial>true</radial>
+          <angle>-4~4</angle>
+          <speed>1~5</speed>
+          <drag>3</drag>
+          <life>0.15~0.15</life>
+          <size>0.051~0.126</size>
+          <align>true</align>
+          <stretch>0.1</stretch>
+        </emitter>
+      </li>
+
+      <li>
+        <name>flash</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>3.75~4.11</time>
+        <scale>3.75:4 outExpo, 3.966:16</scale>
+        <opacity>3.75:1 outQuad, 4.11:0</opacity>
+        <color>#eef2ff</color>
+      </li>
+      <li>
+        <name>flare</name>
+        <element>Star_Flare</element>
+        <mode>Add</mode>
+        <time>3.75~4.45</time>
+        <position>(0,2.6)</position>
+        <scale>6</scale>
+        <rotation>0</rotation>
+      </li>
+      <li>
+        <name>second flare</name>
+        <element>Star_Flare</element>
+        <mode>Add</mode>
+        <time>3.8~4.4</time>
+        <position>(0,2.6)</position>
+        <scale>4</scale>
+        <rotation>45</rotation>
+      </li>
+      <li>
+        <name>glint rays</name>
+        <element>Impact_Rays</element>
+        <mode>Add</mode>
+        <time>3.75~4.01</time>
+        <scale>3.75:2.8 outExpo, 3.971:8</scale>
+        <rotation>0</rotation>
+        <opacity>3.75:1, 3.867:1 outQuad, 4.01:0</opacity>
+        <color>#eef2ff</color>
+        <frame>hold(0)</frame>
+      </li>
+      <li>
+        <name>second rays</name>
+        <element>Impact_Rays</element>
+        <mode>Add</mode>
+        <time>3.82~4.06</time>
+        <scale>3.82:2.1 outExpo, 4.024:6</scale>
+        <rotation>45</rotation>
+        <opacity>3.82:1, 3.928:1 outQuad, 4.06:0</opacity>
+        <color>#eef2ff</color>
+        <frame>hold(3)</frame>
+      </li>
+      <li>
+        <name>frame ink</name>
+        <mode>Ink</mode>
+        <time>3.75~3.91</time>
+        <color>3.75:#0b0e38 hold, 3.81:#a6b4ff hold, 3.86:#1a1f72</color>
+      </li>
+      <li>
+        <name>frame paper</name>
+        <mode>Paper</mode>
+        <time>3.75~3.91</time>
+        <color>3.75:#ffffff hold, 3.81:#05061a hold, 3.86:#eef2ff</color>
+      </li>
+      <li>
+        <name>frame negative</name>
+        <mode>Invert</mode>
+        <time>3.91~3.99</time>
+      </li>
+      <li>
+        <name>frame tone</name>
+        <element>Ink_Halftone</element>
+        <mode>Over</mode>
+        <time>3.75~3.91</time>
+        <rotation>20</rotation>
+        <color>3.75:#0b0e38 hold, 3.81:#a6b4ff hold, 3.86:#1a1f72</color>
+        <scale>3.75:4.4 outExpo, 3.91:6</scale>
+      </li>
+      <li>
+        <name>frame lines</name>
+        <element>Ink_Wedge</element>
+        <mode>Over</mode>
+        <color>3.75:#0b0e38 hold, 3.81:#a6b4ff hold, 3.86:#1a1f72</color>
+        <emitter>
+          <burst>44</burst>
+          <emitTime>3.75~3.755</emitTime>
+          <shape>ring(24)</shape>
+          <radial>true</radial>
+          <angle>177~183</angle>
+          <speed>1~3</speed>
+          <life>0.16~0.16</life>
+          <size>0.24~0.576</size>
+          <align>true</align>
+          <stretch>1.75</stretch>
+        </emitter>
+      </li>
+      <li>
+        <name>frame burst</name>
+        <element>Ink_Wedge</element>
+        <mode>Over</mode>
+        <color>3.75:#0b0e38 hold, 3.81:#a6b4ff hold, 3.86:#1a1f72</color>
+        <emitter>
+          <burst>30</burst>
+          <emitTime>3.75~3.755</emitTime>
+          <shape>ring(0.12)</shape>
+          <radial>true</radial>
+          <angle>-4~4</angle>
+          <speed>1~5</speed>
+          <drag>3</drag>
+          <life>0.16~0.16</life>
+          <size>0.32~0.8</size>
+          <align>true</align>
+          <stretch>0.55</stretch>
+        </emitter>
+      </li>
+
+      <li>
+        <name>shock</name>
+        <element>Star_Shell</element>
+        <plane>Ground</plane>
+        <time>3.75~5.7</time>
+        <scale>5</scale>
+        <glow>0.8</glow>
+        <frame>3.75:0, 5.7:0.999</frame>
+      </li>
+      <li>
+        <name>second ring of star dust</name>
+        <element>Star_Twinkle</element>
+        <mode>Add</mode>
+        <plane>Ground</plane>
+        <emitter>
+          <burst>180</burst>
+          <emitTime>3.85~3.87</emitTime>
+          <shape>ring(0.6)</shape>
+          <radial>true</radial>
+          <angle>-4~4</angle>
+          <speed>16~19</speed>
+          <drag>1.1</drag>
+          <life>1.3~1.8</life>
+          <size>0.8~1.6</size>
+          <frame>fit</frame>
+        </emitter>
+      </li>      <li>
+        <name>remnant</name>
+        <element>Star_Remnant</element>
+        <time>4.1~9.6</time>
+        <scale>4.1:1.6 outCubic, 5.2:2.2</scale>
+        <glow>0.6</glow>
+        <frame>4.1:0, 5.2:0.3334, 7.8:0.6666, 9.6:0.999</frame>
+      </li>
+      <li>
+        <name>small stars forming and bursting</name>
+        <element>Star_Burst</element>
+        <emitter>
+          <rate>7</rate>
+          <perLevel>0.25</perLevel>
+          <emitTime>5.0~8.0</emitTime>
+          <shape>circle(6.5)</shape>
+          <life>0.45~0.6</life>
+          <size>0.8~1.5</size>
+          <frame>fit</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>flashes in the remnant</name>
+        <element>Star_Flare</element>
+        <mode>Add</mode>
+        <emitter>
+          <rate>4</rate>
+          <emitTime>5.0~8.0</emitTime>
+          <shape>circle(6)</shape>
+          <life>0.3~0.45</life>
+          <size>0.4~0.8</size>
+          <frame>fit</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>the ground still lit</name>
+        <element>Glow_Soft</element>
+        <mode>Add</mode>
+        <plane>Ground</plane>
+        <time>3.9~9</time>
+        <scale>3.9:8.4 outQuad, 9:14</scale>
+        <opacity>3.9:0.4 outQuad, 9:0</opacity>
+        <color>#9a7cff</color>
+      </li>
+      <li>
+        <name>sparks</name>
+        <element>Star_Spark</element>
+        <mode>Add</mode>
+        <upright>true</upright>
+        <position>(0,2.6)</position>
+        <emitter>
+          <rate>20</rate>
+          <perLevel>0.25</perLevel>
+          <emitTime>4~7</emitTime>
+          <shape>circle(5)</shape>
+          <life>0.3~0.6</life>
+          <size>0.5~1.1</size>
+          <frame>fit</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>stardust coming down</name>
+        <element>Star_Mote</element>
+        <upright>true</upright>
+        <position>(0,6)</position>
+        <emitter>
+          <rate>26</rate>
+          <perLevel>0.25</perLevel>
+          <emitTime>4.4~9.2</emitTime>
+          <shape>circle(8)</shape>
+          <angle>160~200</angle>
+          <speed>0.4~1.1</speed>
+          <life>1.2~2.2</life>
+          <size>0.4~0.9</size>
+          <frame>fit</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>ambient</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <scale>0:2 outQuad, 2.4:7 inQuad, 3.6:3, 3.75:14 outExpo, 4.2:20, 8:16 outQuad, 10:12</scale>
+        <opacity>0:0, 2.4:0.32, 3.55:0.12, 3.6:0, 3.75:0.85 outQuad, 4.6:0.4, 8:0.3 outQuad, 10:0</opacity>
+        <color>#8f8cff</color>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+</Defs>

@@ -1,0 +1,161 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+  <!-- The DARK affinity tree, AUTHORED (first written by AManaOdyssey-Dev/UI/gen_tree_dark.py). A node opens
+       when it is linked to a learned node BELOW it; the two lowest (Black Vortex, Dark Ember) are linked to
+       the core. x, y in pixels of the tree (y down, the core at 0, 336). Every number of every passive is a
+       PLACEHOLDER. Design notes: the head of gen_tree_dark.py. -->
+
+  <ManaOdyssey.MagicTreeDef>
+    <defName>MO_Tree_Dark</defName>
+    <affinity>Dark</affinity>
+    <tierHeight>560</tierHeight>
+    <core>0,336</core>
+    <nav>
+      <li>Grasp</li>
+      <li>Hollow</li>
+      <li>Abyss</li>
+      <li>Shade</li>
+    </nav>
+    <nodes>
+      <li><id>vortex</id><spell>MO_Spell_Dark_BlackVortex</spell><pos>-225,-98</pos></li>
+      <li><id>ember</id><spell>MO_Spell_Dark_DarkEmber</spell><pos>225,-98</pos></li>
+      <li><id>devour</id><spell>MO_Spell_Dark_Devour</spell><pos>0,-322</pos></li>
+      <li><id>claw</id><spell>MO_Spell_Dark_ShadowClaw</spell><pos>-600,-756</pos></li>
+      <li><id>shadowbind</id><spell>MO_Spell_Dark_ShadowBind</spell><pos>-330,-700</pos></li>
+      <li><id>hoard</id><spell>MO_Spell_Dark_Hoard</spell><pos>-135,-784</pos></li>
+      <li><id>blacktide</id><spell>MO_Spell_Dark_BlackTide</spell><pos>330,-700</pos></li>
+      <li><id>nightcloak</id><spell>MO_Spell_Dark_Nightcloak</spell><pos>600,-756</pos></li>
+      <li><id>nightfall</id><spell>MO_Spell_Dark_Nightfall</spell><pos>-360,-1302</pos></li>
+      <li><id>gravitywell</id><spell>MO_Spell_Dark_GravityWell</spell><pos>360,-1302</pos></li>
+      <li><id>heavyground</id><spell>MO_Spell_Dark_HeavyGround</spell><pos>-810,-1862</pos></li>
+      <li><id>oblivion</id><spell>MO_Spell_Dark_Oblivion</spell><pos>-450,-1848</pos></li>
+      <li><id>blacksun</id><spell>MO_Spell_Dark_BlackSun</spell><pos>450,-1848</pos></li>
+      <li><id>nyx</id><spell>MO_Spell_Dark_Nyx</spell><pos>810,-1862</pos></li>
+      <li><id>eventhorizon</id><spell>MO_Spell_Dark_EventHorizon</spell><pos>-750,-2436</pos></li>
+      <li><id>liberation</id><spell>MO_Spell_Dark_Liberation</spell><pos>450,-2380</pos></li>
+      <li><id>shadowstep</id><spell>MO_Spell_Dark_Shadowstep</spell><pos>780,-2436</pos></li>
+      <li><id>eclipse</id><spell>MO_Spell_Dark_Eclipse</spell><pos>330,-2968</pos></li>
+      <li><id>hollowing</id><spell>MO_Spell_Dark_Hollowing</spell><pos>-195,-3472</pos></li>
+      <li><id>blackhole</id><spell>MO_Spell_Dark_BlackHole</spell><pos>195,-3486</pos></li>
+      <li><id>coldhands</id><passive>Notable</passive><label>cold hands</label><path>Grasp</path><pos>-450,-280</pos><effects><li><stat>Duration</stat><value>10</value><path>Grasp</path></li></effects></li>
+      <li><id>smoulder</id><passive>Notable</passive><label>smoulder</label><path>Abyss</path><pos>450,-280</pos><effects><li><stat>Potency</stat><value>6</value><path>Abyss</path></li></effects></li>
+      <li><id>shackles</id><passive>Notable</passive><label>shackles</label><path>Grasp</path><pos>-480,-1022</pos><effects><li><stat>Stun</stat><value>15</value></li><li><stat>Duration</stat><value>10</value><path>Grasp</path></li></effects></li>
+      <li><id>hunger</id><passive>Notable</passive><label>hunger</label><path>Hollow</path><pos>-165,-1036</pos><effects><li><stat>Leech</stat><value>5</value></li><li><stat>Cost</stat><value>-10</value><path>Hollow</path></li></effects></li>
+      <li><id>ashfall</id><passive>Notable</passive><label>ashfall</label><path>Abyss</path><pos>210,-1036</pos><effects><li><stat>Area</stat><value>10</value><path>Abyss</path></li><li><stat>Potency</stat><value>6</value><path>Abyss</path></li></effects></li>
+      <li><id>veil</id><passive>Notable</passive><label>veil</label><path>Shade</path><pos>630,-1022</pos><effects><li><stat>Duration</stat><value>15</value><path>Shade</path></li><li><stat>Cooldown</stat><value>-10</value><path>Shade</path></li></effects></li>
+      <li><id>irongrip</id><passive>Notable</passive><label>iron grip</label><path>Grasp</path><pos>-720,-1484</pos><effects><li><stat>Knockback</stat><value>20</value></li><li><stat>Stun</stat><value>10</value></li></effects></li>
+      <li><id>forgetting</id><passive>Notable</passive><label>forgetting</label><path>Hollow</path><pos>-300,-1568</pos><effects><li><stat>Duration</stat><value>20</value><path>Hollow</path></li><li><stat>CastTime</stat><value>-10</value><path>Hollow</path></li></effects></li>
+      <li><id>singularity</id><passive>Notable</passive><label>singularity</label><path>Abyss</path><pos>300,-1568</pos><effects><li><stat>Potency</stat><value>12</value><path>Abyss</path></li><li><stat>Area</stat><value>8</value><path>Abyss</path></li></effects></li>
+      <li><id>embrace</id><passive>Notable</passive><label>night's embrace</label><path>Shade</path><pos>720,-1484</pos><effects><li><stat>Ward</stat><value>15</value></li><li><stat>Duration</stat><value>10</value><path>Shade</path></li></effects></li>
+      <li><id>hollowcrown</id><passive>Notable</passive><label>hollow crown</label><path>Hollow</path><pos>-330,-2702</pos><effects><li><stat>Leech</stat><value>8</value></li><li><stat>MaxMana</stat><value>10</value></li></effects></li>
+      <li><id>umbra</id><passive>Notable</passive><label>umbra</label><path>Shade</path><pos>600,-2702</pos><effects><li><stat>Range</stat><value>15</value><path>Shade</path></li><li><stat>Regen</stat><value>10</value></li></effects></li>
+      <li><id>absence</id><passive>Notable</passive><label>absence</label><path>Hollow</path><pos>-300,-3024</pos><effects><li><stat>Duration</stat><value>15</value></li><li><stat>CastTime</stat><value>-10</value></li></effects></li>
+      <li><id>accretion</id><passive>Notable</passive><label>accretion</label><path>Abyss</path><pos>270,-3206</pos><effects><li><stat>Potency</stat><value>10</value></li><li><stat>Area</stat><value>10</value></li></effects></li>
+      <li><id>chains</id><passive>Keystone</passive><label>chains of night</label><path>Grasp</path><pos>-630,-2100</pos><effects><li><stat>Stun</stat><value>35</value></li><li><stat>Range</stat><value>-30</value></li></effects></li>
+      <li><id>void</id><passive>Keystone</passive><label>the void</label><path>Hollow</path><pos>0,-2100</pos><effects><li><stat>Potency</stat><value>30</value></li><li><stat>Regen</stat><value>-40</value></li></effects></li>
+      <li><id>eclipsed</id><passive>Keystone</passive><label>eclipsed</label><path>Shade</path><pos>630,-2100</pos><effects><li><stat>Cooldown</stat><value>-30</value></li><li><stat>Duration</stat><value>-30</value></li></effects></li>
+      <li><id>p_coldhands_claw_1</id><passive>Small</passive><path>Grasp</path><pos>-509,-468</pos><effects><li><stat>Stun</stat><value>8</value></li></effects></li>
+      <li><id>p_vortex_shadowbind_1</id><passive>Small</passive><path>Grasp</path><pos>-278,-399</pos><effects><li><stat>Duration</stat><value>8</value><path>Grasp</path></li></effects></li>
+      <li><id>p_devour_hoard_1</id><passive>Small</passive><path>Hollow</path><pos>-82,-602</pos><effects><li><stat>Duration</stat><value>10</value><path>Hollow</path></li></effects></li>
+      <li><id>p_smoulder_blacktide_1</id><passive>Small</passive><path>Abyss</path><pos>398,-461</pos><effects><li><stat>Potency</stat><value>4</value><path>Abyss</path></li></effects></li>
+      <li><id>p_smoulder_nightcloak_1</id><passive>Small</passive><path>Shade</path><pos>509,-468</pos><effects><li><stat>Duration</stat><value>10</value><path>Shade</path></li></effects></li>
+      <li><id>p_devour_ashfall_1</id><passive>Small</passive><path>Abyss</path><pos>105,-679</pos><effects><li><stat>Area</stat><value>5</value><path>Abyss</path></li></effects></li>
+      <li><id>p_hunger_nightfall_1</id><passive>Small</passive><path>Hollow</path><pos>-262,-1169</pos><effects><li><stat>Leech</stat><value>3</value></li></effects></li>
+      <li><id>p_shadowbind_nightfall_1</id><passive>Small</passive><path>Grasp</path><pos>-345,-1001</pos><effects><li><stat>Knockback</stat><value>8</value></li></effects></li>
+      <li><id>p_shackles_irongrip_1</id><passive>Small</passive><path>Grasp</path><pos>-600,-1253</pos><effects><li><stat>Stun</stat><value>8</value></li></effects></li>
+      <li><id>p_ashfall_gravitywell_1</id><passive>Small</passive><path>Abyss</path><pos>285,-1169</pos><effects><li><stat>Range</stat><value>5</value><path>Abyss</path></li></effects></li>
+      <li><id>p_blacktide_gravitywell_1</id><passive>Small</passive><path>Abyss</path><pos>345,-1001</pos><effects><li><stat>Potency</stat><value>4</value><path>Abyss</path></li></effects></li>
+      <li><id>p_veil_embrace_1</id><passive>Small</passive><path>Shade</path><pos>675,-1253</pos><effects><li><stat>Cooldown</stat><value>-6</value><path>Shade</path></li></effects></li>
+      <li><id>p_irongrip_heavyground_1</id><passive>Small</passive><path>Grasp</path><pos>-778,-1726</pos><effects><li><stat>Duration</stat><value>8</value><path>Grasp</path></li></effects></li>
+      <li><id>p_embrace_nyx_1</id><passive>Small</passive><path>Shade</path><pos>778,-1726</pos><effects><li><stat>Ward</stat><value>5</value></li></effects></li>
+      <li><id>p_heavyground_eventhorizon_1</id><passive>Small</passive><path>Grasp</path><pos>-780,-2149</pos><effects><li><stat>Knockback</stat><value>8</value></li></effects></li>
+      <li><id>p_blacksun_liberation_1</id><passive>Small</passive><path>Abyss</path><pos>450,-2114</pos><effects><li><stat>Area</stat><value>5</value><path>Abyss</path></li></effects></li>
+      <li><id>p_nyx_shadowstep_1</id><passive>Small</passive><path>Shade</path><pos>795,-2149</pos><effects><li><stat>Duration</stat><value>10</value><path>Shade</path></li></effects></li>
+      <li><id>p_oblivion_hollowcrown_1</id><passive>Small</passive><path>Hollow</path><pos>-386,-2305</pos><effects><li><stat>Cost</stat><value>-8</value><path>Hollow</path></li></effects></li>
+      <li><id>p_umbra_eclipse_1</id><passive>Small</passive><path>Abyss</path><pos>456,-2844</pos><effects><li><stat>Range</stat><value>5</value><path>Abyss</path></li></effects></li>
+      <li><id>p_liberation_eclipse_1</id><passive>Small</passive><path>Abyss</path><pos>390,-2674</pos><effects><li><stat>Potency</stat><value>4</value><path>Abyss</path></li></effects></li>
+      <li><id>shaderats</id><spell>MO_Spell_Dark_ShadeRats</spell><pos>690,-140</pos></li>
+      <li><id>nightmare</id><spell>MO_Spell_Dark_Nightmare</spell><pos>1080,-2408</pos></li>
+      <li><id>panther</id><spell>MO_Spell_Dark_UmbralPanther</spell><pos>900,-2968</pos></li>
+      <li><id>umbralbehemoth</id><spell>MO_Spell_Dark_UmbralBehemoth</spell><pos>660,-3486</pos></li>
+    </nodes>
+    <links>
+      <li>core vortex</li>
+      <li>core ember</li>
+      <li>vortex devour</li>
+      <li>ember devour</li>
+      <li>vortex coldhands</li>
+      <li>ember smoulder</li>
+      <li>coldhands p_coldhands_claw_1</li>
+      <li>p_coldhands_claw_1 claw</li>
+      <li>vortex p_vortex_shadowbind_1</li>
+      <li>p_vortex_shadowbind_1 shadowbind</li>
+      <li>devour p_devour_hoard_1</li>
+      <li>p_devour_hoard_1 hoard</li>
+      <li>smoulder p_smoulder_blacktide_1</li>
+      <li>p_smoulder_blacktide_1 blacktide</li>
+      <li>smoulder p_smoulder_nightcloak_1</li>
+      <li>p_smoulder_nightcloak_1 nightcloak</li>
+      <li>claw shackles</li>
+      <li>shadowbind shackles</li>
+      <li>hoard hunger</li>
+      <li>blacktide ashfall</li>
+      <li>devour p_devour_ashfall_1</li>
+      <li>p_devour_ashfall_1 ashfall</li>
+      <li>nightcloak veil</li>
+      <li>hunger p_hunger_nightfall_1</li>
+      <li>p_hunger_nightfall_1 nightfall</li>
+      <li>shadowbind p_shadowbind_nightfall_1</li>
+      <li>p_shadowbind_nightfall_1 nightfall</li>
+      <li>shackles p_shackles_irongrip_1</li>
+      <li>p_shackles_irongrip_1 irongrip</li>
+      <li>ashfall p_ashfall_gravitywell_1</li>
+      <li>p_ashfall_gravitywell_1 gravitywell</li>
+      <li>blacktide p_blacktide_gravitywell_1</li>
+      <li>p_blacktide_gravitywell_1 gravitywell</li>
+      <li>veil p_veil_embrace_1</li>
+      <li>p_veil_embrace_1 embrace</li>
+      <li>nightfall forgetting</li>
+      <li>gravitywell singularity</li>
+      <li>irongrip p_irongrip_heavyground_1</li>
+      <li>p_irongrip_heavyground_1 heavyground</li>
+      <li>forgetting oblivion</li>
+      <li>irongrip oblivion</li>
+      <li>singularity blacksun</li>
+      <li>embrace blacksun</li>
+      <li>embrace p_embrace_nyx_1</li>
+      <li>p_embrace_nyx_1 nyx</li>
+      <li>heavyground chains</li>
+      <li>oblivion chains</li>
+      <li>oblivion void</li>
+      <li>blacksun void</li>
+      <li>blacksun eclipsed</li>
+      <li>nyx eclipsed</li>
+      <li>heavyground p_heavyground_eventhorizon_1</li>
+      <li>p_heavyground_eventhorizon_1 eventhorizon</li>
+      <li>blacksun p_blacksun_liberation_1</li>
+      <li>p_blacksun_liberation_1 liberation</li>
+      <li>nyx p_nyx_shadowstep_1</li>
+      <li>p_nyx_shadowstep_1 shadowstep</li>
+      <li>oblivion p_oblivion_hollowcrown_1</li>
+      <li>p_oblivion_hollowcrown_1 hollowcrown</li>
+      <li>eventhorizon hollowcrown</li>
+      <li>liberation umbra</li>
+      <li>shadowstep umbra</li>
+      <li>hollowcrown absence</li>
+      <li>umbra p_umbra_eclipse_1</li>
+      <li>p_umbra_eclipse_1 eclipse</li>
+      <li>liberation p_liberation_eclipse_1</li>
+      <li>p_liberation_eclipse_1 eclipse</li>
+      <li>eclipse accretion</li>
+      <li>absence hollowing</li>
+      <li>accretion blackhole</li>
+      <li>ember shaderats</li>
+      <li>nyx nightmare</li>
+      <li>nightmare panther</li>
+      <li>panther umbralbehemoth</li>
+    </links>
+  </ManaOdyssey.MagicTreeDef>
+
+</Defs>

@@ -1,0 +1,2349 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Cloud, Cumulus path: direct force.
+
+    Novice   Cloud Shot    MO_Cloud_CloudShot (projectile), MO_Cloud_CloudShot_Hit
+    Adept    Cloudburst    MO_Cloud_CloudBomb (projectile), MO_Cloud_Cloudburst
+    Expert   Cloud Fist    MO_Cloud_CloudFist (projectile), MO_Cloud_CloudFist_Impact
+    Saint    Downburst     MO_Cloud_Downburst (the column strikes at 1.6 s)
+    King     Hailstorm     MO_Cloud_Hailstorm (hail from 0.9 to 3.5 s)
+    Emperor  Cloud Titan   MO_Cloud_CloudTitan (held; fists land at 1.68 s, 2.48 s and every 0.8 s)
+    God      Heavenfall    MO_Cloud_Heavenfall (the sky lands at 5.2 s)
+
+  Sizes are for potency 1 at spell level 1. The game plays an effect larger
+  through its scale (potency, and 20% per spell level); <perLevel> on an
+  emitter throws that much more per level, and a layer with <fromLevel> only
+  exists from that level up.
+
+  Every Cloud spell has a body made for it (VfxForge/elements/cloud.mjs and
+  cloud_works.mjs): a heap of puffs lit as a solid, in six tones with every
+  boundary a stipple, a lining of warm light on its lit edge. A cloud that
+  is HELD is one flipbook in three acts: frames 0 to 0.333 form it puff by
+  puff with a band of light crossing it, 0.333 to 0.666 are one seamless
+  cycle of its billowing (the effect's own loop), 0.666 to 0.999 break it
+  up into stipple. Nothing in Cloud fades in or out. What is overhead is
+  drawn up the screen from the spot it is over. Nothing here draws the edge
+  of a zone or marks a target.
+
+  Reading a layer:
+    <mode>   Lit  = alpha, darkened by night        (shadows, dust, stones, hail lying)
+             Post = alpha, always full bright       (the clouds; the default)
+             Add  = additive light                  (glows, shafts of sun, the light sweeps)
+             The game draws every Lit layer, then every Post, then every Add.
+    <plane>  Ground is under pawns and buildings, Overhead (default) above.
+    tracks   "time:value ease, time:value". The ease shapes the segment that
+             LEAVES its key. Times are seconds on the effect's own timeline.
+
+  First written by AManaOdyssey-Dev/VfxForge/tools/scaffold_cloud.py, then
+  edited by hand. This file is the source of truth, not the script.
+-->
+<Defs>
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+       Cloud Shot: a knot of dense cloud, thrown, with a tail that sways behind it.
+       Projectile, forward is +y; 0.1 to 0.3 loops in flight. It pops out of the
+       hand a little too big and settles (the overshoot is the throw).
+       ══════════════════════════════════════════════════════════════════════ -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Cloud_CloudShot</defName>
+    <label>cloud shot</label>
+    <duration>0.5</duration>
+    <loop>0.1~0.3</loop>
+    <layers>
+      <li>
+        <name>halo</name>
+        <element>Glow_Soft</element>
+        <mode>Add</mode>
+        <scale>0:0.2 outBack, 0.1:0.9, 0.3:0.9 outQuad, 0.42:0.1</scale>
+        <opacity>0:0, 0.05:0.1, 0.3:0.1, 0.42:0</opacity>
+        <color>#bcd0ff</color>
+      </li>
+      <li>
+        <name>shed puffs</name>
+        <element>Cloud_Puff</element>
+        <emitter>
+          <rate>14</rate>
+          <emitTime>0.03~0.3</emitTime>
+          <shape>circle(0.15)</shape>
+          <angle>165~195</angle>
+          <speed>0.4~1.4</speed>
+          <drag>2</drag>
+          <life>0.3~0.45</life>
+          <size>0.25~0.45</size>
+          <sizeOverLife>0:0.5, 0.3:1, 1:0</sizeOverLife>
+          <rotation>0~360</rotation>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>shot</name>
+        <element>Cloud_Shot</element>
+        <scale>0:(0.3,0.2) overshoot, 0.1:(1,1), 0.3:(1,1) inQuad, 0.4:(0.3,0.5)</scale>
+        <glow>0.9</glow>
+        <frame>loop(16)</frame>
+      </li>
+      <li>
+        <name>ambient</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <scale>0:0.3 outBack, 0.1:1.1, 0.3:1.1 outQuad, 0.42:0.3</scale>
+        <opacity>0:0, 0.05:0.12, 0.3:0.12, 0.42:0</opacity>
+        <color>#bcd0ff</color>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+       Where the shot lands: it bursts into cloudlets that break up, and wisps.
+       ══════════════════════════════════════════════════════════════════════ -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Cloud_CloudShot_Hit</defName>
+    <label>cloud shot hit</label>
+    <duration>1.4</duration>
+    <layers>
+      <li>
+        <name>burst</name>
+        <element>Cloud_Pop</element>
+        <time>0~0.6</time>
+        <scale>0.55</scale>
+        <rotation>14</rotation>
+        <glow>0:1, 0.36:0</glow>
+      </li>
+      <li>
+        <name>puffs</name>
+        <element>Cloud_Puff</element>
+        <emitter>
+          <burst>5</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>0~0.05</emitTime>
+          <shape>circle(0.1)</shape>
+          <radial>true</radial>
+          <angle>-40~40</angle>
+          <speed>1.5~4</speed>
+          <drag>2.6</drag>
+          <life>0.5~0.8</life>
+          <size>0.3~0.5</size>
+          <sizeOverLife>0:0.3 outBack, 0.25:1, 0.7:0.85 inQuad, 1:0</sizeOverLife>
+          <rotation>-25~25</rotation>
+          <spin>-40~40</spin>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>torn cloud</name>
+        <element>Cloud_Wisp</element>
+        <emitter>
+          <burst>6</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>0~0.01</emitTime>
+          <shape>ring(0.05)</shape>
+          <radial>true</radial>
+          <angle>-14~14</angle>
+          <speed>4~7</speed>
+          <drag>3.5</drag>
+          <life>0.25~0.45</life>
+          <size>0.35~0.6</size>
+          <sizeOverLife>0:1, 0.6:1, 1:0</sizeOverLife>
+          <align>true</align>
+        </emitter>
+      </li>
+      <li>
+        <name>flash</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>0~0.14</time>
+        <scale>0:0.325 outExpo, 0.084:1.3</scale>
+        <opacity>0:1 outQuad, 0.14:0</opacity>
+        <color>#fff8e0</color>
+      </li>
+      <li>
+        <name>ambient</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <time>0~0.7</time>
+        <scale>0:0.5 outExpo, 0.15:1.5, 0.7:1.8</scale>
+        <opacity>0:0.22 outQuad, 0.6:0</opacity>
+        <color>#bcd0ff</color>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+       Cloudburst, in flight: a ball of cloud wound tight, turning as it goes.
+       Projectile; 0.2 to 0.6 loops in flight.
+       ══════════════════════════════════════════════════════════════════════ -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Cloud_CloudBomb</defName>
+    <label>cloud bomb</label>
+    <duration>0.8</duration>
+    <loop>0.2~0.6</loop>
+    <layers>
+      <li>
+        <name>halo</name>
+        <element>Glow_Soft</element>
+        <mode>Add</mode>
+        <scale>0:0.3 outBack, 0.2:1.3, 0.6:1.3 outQuad, 0.74:0.2</scale>
+        <opacity>0:0, 0.08:0.1, 0.6:0.1, 0.74:0</opacity>
+        <color>#bcd0ff</color>
+      </li>
+      <li>
+        <name>shed puffs</name>
+        <element>Cloud_Puff</element>
+        <emitter>
+          <rate>14</rate>
+          <perLevel>0.25</perLevel>
+          <emitTime>0.06~0.6</emitTime>
+          <shape>circle(0.25)</shape>
+          <angle>160~200</angle>
+          <speed>0.6~2</speed>
+          <drag>2.5</drag>
+          <life>0.3~0.5</life>
+          <size>0.3~0.55</size>
+          <sizeOverLife>0:0.5, 0.3:1, 1:0</sizeOverLife>
+          <rotation>0~360</rotation>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>ball</name>
+        <element>Cloud_Bomb</element>
+        <scale>0:(0.2,0.2) overshoot, 0.2:(1.05,1.05), 0.6:(1.05,1.05) inQuad, 0.7:(0.4,0.4)</scale>
+        <glow>0.9</glow>
+        <frame>loop(16)</frame>
+      </li>
+      <li>
+        <name>ambient</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <scale>0:0.4 outBack, 0.2:1.6, 0.6:1.6 outQuad, 0.74:0.4</scale>
+        <opacity>0:0, 0.08:0.14, 0.6:0.14, 0.74:0</opacity>
+        <color>#bcd0ff</color>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+       Where the ball lands: it bursts, and a ring of cloud rolls out over the
+       ground from it with a band of light crossing the whole thing. Nothing is left
+       on the ground but dust. From level 4 it earns an impact frame.
+       ══════════════════════════════════════════════════════════════════════ -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Cloud_Cloudburst</defName>
+    <label>cloudburst</label>
+    <duration>3.2</duration>
+    <shake>0:0.09</shake>
+    <layers>
+      <li>
+        <name>ground dust</name>
+        <element>Earth_Dust</element>
+        <mode>Lit</mode>
+        <plane>Ground</plane>
+        <emitter>
+          <burst>8</burst>
+          <emitTime>0~0.06</emitTime>
+          <shape>ring(0.4)</shape>
+          <radial>true</radial>
+          <angle>-20~20</angle>
+          <speed>3~6</speed>
+          <drag>2</drag>
+          <life>0.7~1.1</life>
+          <size>0.8~1.5</size>
+          <rotation>0~360</rotation>
+          <opacityOverLife>0:0, 0.2:0.6, 0.7:0.5, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>ring of cloud</name>
+        <element>Cloud_Ring</element>
+        <plane>Ground</plane>
+        <time>0~0.85</time>
+        <scale>0.92</scale>
+        <rotation>14</rotation>
+      </li>
+      <li>
+        <name>burst</name>
+        <element>Cloud_Pop</element>
+        <time>0~0.75</time>
+        <scale>1.15</scale>
+        <rotation>3</rotation>
+        <glow>0:1, 0.45:0</glow>
+      </li>
+      <li>
+        <name>puffs</name>
+        <element>Cloud_Puff</element>
+        <emitter>
+          <burst>11</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>0~0.05</emitTime>
+          <shape>circle(0.345)</shape>
+          <radial>true</radial>
+          <angle>-40~40</angle>
+          <speed>3.15~8.45</speed>
+          <drag>2.6</drag>
+          <life>0.6~1.1</life>
+          <size>0.4~0.8</size>
+          <sizeOverLife>0:0.3 outBack, 0.25:1, 0.7:0.85 inQuad, 1:0</sizeOverLife>
+          <rotation>-25~25</rotation>
+          <spin>-40~40</spin>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>torn cloud</name>
+        <element>Cloud_Wisp</element>
+        <emitter>
+          <burst>16</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>0~0.01</emitTime>
+          <shape>ring(0.172)</shape>
+          <radial>true</radial>
+          <angle>-14~14</angle>
+          <speed>7.3~13.6</speed>
+          <drag>3.5</drag>
+          <life>0.25~0.45</life>
+          <size>0.5~0.9</size>
+          <sizeOverLife>0:1, 0.6:1, 1:0</sizeOverLife>
+          <align>true</align>
+        </emitter>
+      </li>
+      <li>
+        <name>flash</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>0~0.18</time>
+        <scale>0:0.69 outExpo, 0.108:2.76</scale>
+        <opacity>0:1 outQuad, 0.18:0</opacity>
+        <color>#fff8e0</color>
+      </li>
+      <li>
+        <name>glint rays</name>
+        <element>Impact_Rays</element>
+        <mode>Add</mode>
+        <time>0~0.16</time>
+        <scale>0:0.604 outExpo, 0.136:1.725</scale>
+        <rotation>30</rotation>
+        <opacity>0:1, 0.072:1 outQuad, 0.16:0</opacity>
+        <color>#fff8e0</color>
+        <frame>hold(2)</frame>
+      </li>
+      <li>
+        <name>burst light</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <time>0~1.2</time>
+        <scale>0:0.69 outExpo, 0.18:2.53, 1.2:2.99</scale>
+        <opacity>0:0.26 outQuad, 1.2:0</opacity>
+        <color>#bcd0ff</color>
+      </li>
+      <li>
+        <name>outer ring</name>
+        <element>Cloud_Ring</element>
+        <plane>Ground</plane>
+        <time>0.08~1.18</time>
+        <fromLevel>3</fromLevel>
+        <scale>1.35</scale>
+        <rotation>-14</rotation>
+      </li>
+      <li>
+        <name>frame ink</name>
+        <fromLevel>4</fromLevel>
+        <mode>Ink</mode>
+        <time>0~0.16</time>
+        <color>0:#101633 hold, 0.06:#ffffff hold, 0.11:#101633</color>
+      </li>
+      <li>
+        <name>frame paper</name>
+        <fromLevel>4</fromLevel>
+        <mode>Paper</mode>
+        <time>0~0.16</time>
+        <color>0:#ffffff hold, 0.06:#101633 hold, 0.11:#a9c4ff</color>
+      </li>
+      <li>
+        <name>frame tone</name>
+        <fromLevel>4</fromLevel>
+        <element>Ink_Halftone</element>
+        <mode>Over</mode>
+        <time>0~0.16</time>
+        <rotation>20</rotation>
+        <color>0:#101633 hold, 0.06:#ffffff hold, 0.11:#101633</color>
+        <scale>0:1.1 outExpo, 0.16:1.5</scale>
+      </li>
+      <li>
+        <name>frame lines</name>
+        <fromLevel>4</fromLevel>
+        <element>Ink_Wedge</element>
+        <mode>Over</mode>
+        <color>0:#101633 hold, 0.06:#ffffff hold, 0.11:#101633</color>
+        <emitter>
+          <burst>44</burst>
+          <emitTime>0~0.005</emitTime>
+          <shape>ring(9)</shape>
+          <radial>true</radial>
+          <angle>177~183</angle>
+          <speed>1~3</speed>
+          <life>0.16~0.16</life>
+          <size>0.12~0.288</size>
+          <align>true</align>
+          <stretch>1.229</stretch>
+        </emitter>
+      </li>
+      <li>
+        <name>frame burst</name>
+        <fromLevel>4</fromLevel>
+        <element>Ink_Wedge</element>
+        <mode>Over</mode>
+        <color>0:#101633 hold, 0.06:#ffffff hold, 0.11:#101633</color>
+        <emitter>
+          <burst>30</burst>
+          <emitTime>0~0.005</emitTime>
+          <shape>ring(0.12)</shape>
+          <radial>true</radial>
+          <angle>-4~4</angle>
+          <speed>1~5</speed>
+          <drag>3</drag>
+          <life>0.16~0.16</life>
+          <size>0.16~0.4</size>
+          <align>true</align>
+          <stretch>0.175</stretch>
+        </emitter>
+      </li>
+
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+       Cloud Fist: a fist of cumulus the size of a cart, thrown knuckles first with
+       its arm of cloud trailing behind it. Projectile, forward is +y; 0.15 to 0.55
+       loops in flight. It draws back for an instant before it goes (the first
+       frames are small and short), then is full size at once.
+       ══════════════════════════════════════════════════════════════════════ -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Cloud_CloudFist</defName>
+    <label>cloud fist</label>
+    <duration>0.9</duration>
+    <loop>0.15~0.55</loop>
+    <layers>
+      <li>
+        <name>halo</name>
+        <element>Glow_Soft</element>
+        <mode>Add</mode>
+        <scale>0:0.4 outBack, 0.15:2.2, 0.55:2.2 outQuad, 0.75:0.4</scale>
+        <opacity>0:0, 0.08:0.1, 0.55:0.1, 0.75:0</opacity>
+        <color>#bcd0ff</color>
+      </li>
+      <li>
+        <name>shed puffs</name>
+        <element>Cloud_Puff</element>
+        <position>(0,-1)</position>
+        <emitter>
+          <rate>26</rate>
+          <perLevel>0.25</perLevel>
+          <emitTime>0.06~0.6</emitTime>
+          <shape>circle(0.5)</shape>
+          <angle>160~200</angle>
+          <speed>1~3</speed>
+          <drag>2.5</drag>
+          <life>0.35~0.6</life>
+          <size>0.4~0.8</size>
+          <sizeOverLife>0:0.5, 0.3:1, 1:0</sizeOverLife>
+          <rotation>0~360</rotation>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>fist</name>
+        <element>Cloud_Fist</element>
+        <scale>0:(0.6,0.35) overshoot, 0.15:(1.15,1.15), 0.55:(1.15,1.15) inQuad, 0.7:(0.5,0.7)</scale>
+        <glow>0.9</glow>
+        <frame>loop(20)</frame>
+      </li>
+      <li>
+        <name>ambient</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <scale>0:0.6 outBack, 0.15:2.6, 0.55:2.6 outQuad, 0.75:0.6</scale>
+        <opacity>0:0, 0.08:0.15, 0.55:0.15, 0.75:0</opacity>
+        <color>#bcd0ff</color>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+       Where the fist lands: the blow itself (a burst twice the size of a
+       cloudburst), two rings of cloud rolling out, dust and stones thrown, and an
+       impact frame from level 3.
+       ══════════════════════════════════════════════════════════════════════ -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Cloud_CloudFist_Impact</defName>
+    <label>cloud fist impact</label>
+    <duration>3.4</duration>
+    <shake>0:0.16:0.2</shake>
+    <layers>
+      <li>
+        <name>ground dust</name>
+        <element>Earth_Dust</element>
+        <mode>Lit</mode>
+        <plane>Ground</plane>
+        <emitter>
+          <burst>12</burst>
+          <emitTime>0~0.06</emitTime>
+          <shape>ring(0.5)</shape>
+          <radial>true</radial>
+          <angle>-20~20</angle>
+          <speed>4~8</speed>
+          <drag>2</drag>
+          <life>0.7~1.1</life>
+          <size>1~1.8</size>
+          <rotation>0~360</rotation>
+          <opacityOverLife>0:0, 0.2:0.6, 0.7:0.5, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>thrown stone</name>
+        <element>Rock_Debris</element>
+        <mode>Lit</mode>
+        <emitter>
+          <burst>8</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>0~0.04</emitTime>
+          <shape>ring(0.4)</shape>
+          <radial>true</radial>
+          <angle>-24~24</angle>
+          <speed>4~9</speed>
+          <drag>2.4</drag>
+          <life>3~4.2</life>
+          <size>0.3~0.6</size>
+          <rotation>0~360</rotation>
+          <spin>-420~420</spin>
+          <opacityOverLife>0:1, 0.88:1, 1:0</opacityOverLife>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>ring of cloud</name>
+        <element>Cloud_Ring</element>
+        <plane>Ground</plane>
+        <time>0~0.95</time>
+        <scale>1.5</scale>
+        <rotation>-3</rotation>
+      </li>
+      <li>
+        <name>outer ring</name>
+        <element>Cloud_Ring</element>
+        <plane>Ground</plane>
+        <time>0.07~1.27</time>
+        <scale>2.1</scale>
+        <rotation>17</rotation>
+      </li>
+      <li>
+        <name>burst</name>
+        <element>Cloud_Pop</element>
+        <time>0~0.8</time>
+        <scale>1.7</scale>
+        <rotation>-15</rotation>
+        <glow>0:1, 0.48:0</glow>
+      </li>
+      <li>
+        <name>puffs</name>
+        <element>Cloud_Puff</element>
+        <emitter>
+          <burst>16</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>0~0.05</emitTime>
+          <shape>circle(0.6)</shape>
+          <radial>true</radial>
+          <angle>-40~40</angle>
+          <speed>4~10</speed>
+          <drag>2.6</drag>
+          <life>0.7~1.2</life>
+          <size>0.5~1.0</size>
+          <sizeOverLife>0:0.3 outBack, 0.25:1, 0.7:0.85 inQuad, 1:0</sizeOverLife>
+          <rotation>-25~25</rotation>
+          <spin>-40~40</spin>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>torn cloud</name>
+        <element>Cloud_Wisp</element>
+        <emitter>
+          <burst>22</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>0~0.01</emitTime>
+          <shape>ring(0.3)</shape>
+          <radial>true</radial>
+          <angle>-14~14</angle>
+          <speed>9~16</speed>
+          <drag>3.5</drag>
+          <life>0.25~0.45</life>
+          <size>0.5~0.9</size>
+          <sizeOverLife>0:1, 0.6:1, 1:0</sizeOverLife>
+          <align>true</align>
+        </emitter>
+      </li>
+      <li>
+        <name>flash</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>0~0.16</time>
+        <scale>0:1.05 outExpo, 0.096:4.2</scale>
+        <opacity>0:1 outQuad, 0.16:0</opacity>
+        <color>#fff8e0</color>
+      </li>
+      <li>
+        <name>glint rays</name>
+        <element>Impact_Rays</element>
+        <mode>Add</mode>
+        <time>0~0.16</time>
+        <scale>0:0.98 outExpo, 0.136:2.8</scale>
+        <rotation>15</rotation>
+        <opacity>0:1, 0.072:1 outQuad, 0.16:0</opacity>
+        <color>#fff8e0</color>
+        <frame>hold(1)</frame>
+      </li>
+      <li>
+        <name>frame ink</name>
+        <fromLevel>3</fromLevel>
+        <mode>Ink</mode>
+        <time>0~0.16</time>
+        <color>0:#101633 hold, 0.06:#ffffff hold, 0.11:#101633</color>
+      </li>
+      <li>
+        <name>frame paper</name>
+        <fromLevel>3</fromLevel>
+        <mode>Paper</mode>
+        <time>0~0.16</time>
+        <color>0:#ffffff hold, 0.06:#101633 hold, 0.11:#a9c4ff</color>
+      </li>
+      <li>
+        <name>frame tone</name>
+        <fromLevel>3</fromLevel>
+        <element>Ink_Halftone</element>
+        <mode>Over</mode>
+        <time>0~0.16</time>
+        <rotation>20</rotation>
+        <color>0:#101633 hold, 0.06:#ffffff hold, 0.11:#101633</color>
+        <scale>0:1.76 outExpo, 0.16:2.4</scale>
+      </li>
+      <li>
+        <name>frame lines</name>
+        <fromLevel>3</fromLevel>
+        <element>Ink_Wedge</element>
+        <mode>Over</mode>
+        <color>0:#101633 hold, 0.06:#ffffff hold, 0.11:#101633</color>
+        <emitter>
+          <burst>44</burst>
+          <emitTime>0~0.005</emitTime>
+          <shape>ring(12)</shape>
+          <radial>true</radial>
+          <angle>177~183</angle>
+          <speed>1~3</speed>
+          <life>0.16~0.16</life>
+          <size>0.152~0.364</size>
+          <align>true</align>
+          <stretch>1.314</stretch>
+        </emitter>
+      </li>
+      <li>
+        <name>frame burst</name>
+        <fromLevel>3</fromLevel>
+        <element>Ink_Wedge</element>
+        <mode>Over</mode>
+        <color>0:#101633 hold, 0.06:#ffffff hold, 0.11:#101633</color>
+        <emitter>
+          <burst>30</burst>
+          <emitTime>0~0.005</emitTime>
+          <shape>ring(0.12)</shape>
+          <radial>true</radial>
+          <angle>-4~4</angle>
+          <speed>1~5</speed>
+          <drag>3</drag>
+          <life>0.16~0.16</life>
+          <size>0.202~0.506</size>
+          <align>true</align>
+          <stretch>0.274</stretch>
+        </emitter>
+      </li>
+
+      <li>
+        <name>ambient</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <time>0~1.4</time>
+        <scale>0:1 outExpo, 0.2:4.4, 1.4:5</scale>
+        <opacity>0:0.34 outQuad, 1.4:0</opacity>
+        <color>#bcd0ff</color>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+       Downburst: nothing marks the spot but a shadow that deepens. A deck of heavy
+       cloud gathers overhead (five cells up the screen), and at 1.6 s a column of
+       it comes straight down and strikes: the ground under it disappears in a ring
+       of rolling cloud. The column breaks up; the deck follows it.
+       ══════════════════════════════════════════════════════════════════════ -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Cloud_Downburst</defName>
+    <label>downburst</label>
+    <duration>4.6</duration>
+    <shake>0.5:0.02:1.0, 1.6:0.18:0.3</shake>
+    <layers>
+      <li>
+        <name>shadow</name>
+        <element>Shadow_Blob</element>
+        <mode>Lit</mode>
+        <plane>Ground</plane>
+        <time>0~3.6</time>
+        <position>(0,-0.2)</position>
+        <scale>0:1.36 outQuad, 0.7:3.4</scale>
+        <opacity>0:0, 0.6:0.5, 3:0.5 outQuad, 3.6:0</opacity>
+      </li>
+      <li>
+        <name>drawn up</name>
+        <element>Cloud_Wisp</element>
+        <upright>true</upright>
+        <emitter>
+          <rate>12</rate>
+          <emitTime>0.3~1.3</emitTime>
+          <shape>circle(1.2)</shape>
+          <angle>-8~8</angle>
+          <speed>5~8</speed>
+          <life>0.5~0.7</life>
+          <size>0.4~0.7</size>
+          <sizeOverLife>0:0, 0.2:1, 0.8:1, 1:0</sizeOverLife>
+          <align>true</align>
+        </emitter>
+      </li>
+      <li>
+        <name>column</name>
+        <element>Cloud_Column</element>
+        <time>1.12~2.72</time>
+        <upright>true</upright>
+        <position>(0,0.1)</position>
+        <scale>1.25</scale>
+        <glow>1.12:0.3, 1.6:1 outQuad, 2.4:0.2</glow>
+        <frame>1.12:0, 2.72:0.999</frame>
+      </li>
+      <li>
+        <name>deck</name>
+        <element>Cloud_Deck</element>
+        <time>0.1~3.9</time>
+        <position>(0,6)</position>
+        <scale>0.1:(1.25,0.95), 3.9:(1.4,1.05)</scale>
+        <frame>0.1:0, 1.1:0.3334, 1.9:0.6666, 1.901:0.3334, 2.7:0.6666, 3.9:0.999</frame>
+      </li>
+      <li>
+        <name>ground dust</name>
+        <element>Earth_Dust</element>
+        <mode>Lit</mode>
+        <plane>Ground</plane>
+        <emitter>
+          <burst>12</burst>
+          <emitTime>1.6~1.66</emitTime>
+          <shape>ring(0.5)</shape>
+          <radial>true</radial>
+          <angle>-20~20</angle>
+          <speed>4~8</speed>
+          <drag>2</drag>
+          <life>0.7~1.1</life>
+          <size>1~1.8</size>
+          <rotation>0~360</rotation>
+          <opacityOverLife>0:0, 0.2:0.6, 0.7:0.5, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>thrown stone</name>
+        <element>Rock_Debris</element>
+        <mode>Lit</mode>
+        <emitter>
+          <burst>10</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>1.6~1.64</emitTime>
+          <shape>ring(0.4)</shape>
+          <radial>true</radial>
+          <angle>-24~24</angle>
+          <speed>4~9</speed>
+          <drag>2.4</drag>
+          <life>3~4.2</life>
+          <size>0.3~0.6</size>
+          <rotation>0~360</rotation>
+          <spin>-420~420</spin>
+          <opacityOverLife>0:1, 0.88:1, 1:0</opacityOverLife>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>ring of cloud</name>
+        <element>Cloud_Ring</element>
+        <plane>Ground</plane>
+        <time>1.6~2.6</time>
+        <position>(0,-0.3)</position>
+        <scale>1.7</scale>
+        <rotation>-15</rotation>
+      </li>
+      <li>
+        <name>outer ring</name>
+        <element>Cloud_Ring</element>
+        <plane>Ground</plane>
+        <time>1.68~2.98</time>
+        <fromLevel>3</fromLevel>
+        <position>(0,-0.3)</position>
+        <scale>2.4</scale>
+        <rotation>-19</rotation>
+      </li>
+      <li>
+        <name>puffs</name>
+        <element>Cloud_Puff</element>
+        <emitter>
+          <burst>14</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>1.6~1.65</emitTime>
+          <shape>circle(0.6)</shape>
+          <radial>true</radial>
+          <angle>-40~40</angle>
+          <speed>4~9</speed>
+          <drag>2.6</drag>
+          <life>0.7~1.2</life>
+          <size>0.5~1.0</size>
+          <sizeOverLife>0:0.3 outBack, 0.25:1, 0.7:0.85 inQuad, 1:0</sizeOverLife>
+          <rotation>-25~25</rotation>
+          <spin>-40~40</spin>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>torn cloud</name>
+        <element>Cloud_Wisp</element>
+        <emitter>
+          <burst>22</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>1.6~1.61</emitTime>
+          <shape>ring(0.3)</shape>
+          <radial>true</radial>
+          <angle>-14~14</angle>
+          <speed>9~16</speed>
+          <drag>3.5</drag>
+          <life>0.25~0.45</life>
+          <size>0.5~0.9</size>
+          <sizeOverLife>0:1, 0.6:1, 1:0</sizeOverLife>
+          <align>true</align>
+        </emitter>
+      </li>
+      <li>
+        <name>flash</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>1.6~1.82</time>
+        <scale>1.6:1.15 outExpo, 1.732:4.6</scale>
+        <opacity>1.6:1 outQuad, 1.82:0</opacity>
+        <color>#fff8e0</color>
+      </li>
+      <li>
+        <name>glint rays</name>
+        <element>Impact_Rays</element>
+        <mode>Add</mode>
+        <time>1.6~1.76</time>
+        <scale>1.6:0.98 outExpo, 1.736:2.8</scale>
+        <rotation>15</rotation>
+        <opacity>1.6:1, 1.672:1 outQuad, 1.76:0</opacity>
+        <color>#fff8e0</color>
+        <frame>hold(1)</frame>
+      </li>
+      <li>
+        <name>frame ink</name>
+        <mode>Ink</mode>
+        <time>1.6~1.76</time>
+        <color>1.6:#101633 hold, 1.66:#ffffff hold, 1.71:#101633</color>
+      </li>
+      <li>
+        <name>frame paper</name>
+        <mode>Paper</mode>
+        <time>1.6~1.76</time>
+        <color>1.6:#ffffff hold, 1.66:#101633 hold, 1.71:#a9c4ff</color>
+      </li>
+      <li>
+        <name>frame tone</name>
+        <element>Ink_Halftone</element>
+        <mode>Over</mode>
+        <time>1.6~1.76</time>
+        <rotation>20</rotation>
+        <color>1.6:#101633 hold, 1.66:#ffffff hold, 1.71:#101633</color>
+        <scale>1.6:1.87 outExpo, 1.76:2.55</scale>
+      </li>
+      <li>
+        <name>frame lines</name>
+        <element>Ink_Wedge</element>
+        <mode>Over</mode>
+        <color>1.6:#101633 hold, 1.66:#ffffff hold, 1.71:#101633</color>
+        <emitter>
+          <burst>44</burst>
+          <emitTime>1.6~1.605</emitTime>
+          <shape>ring(12.5)</shape>
+          <radial>true</radial>
+          <angle>177~183</angle>
+          <speed>1~3</speed>
+          <life>0.16~0.16</life>
+          <size>0.156~0.376</size>
+          <align>true</align>
+          <stretch>1.331</stretch>
+        </emitter>
+      </li>
+      <li>
+        <name>frame burst</name>
+        <element>Ink_Wedge</element>
+        <mode>Over</mode>
+        <color>1.6:#101633 hold, 1.66:#ffffff hold, 1.71:#101633</color>
+        <emitter>
+          <burst>30</burst>
+          <emitTime>1.6~1.605</emitTime>
+          <shape>ring(0.12)</shape>
+          <radial>true</radial>
+          <angle>-4~4</angle>
+          <speed>1~5</speed>
+          <drag>3</drag>
+          <life>0.16~0.16</life>
+          <size>0.209~0.522</size>
+          <align>true</align>
+          <stretch>0.289</stretch>
+        </emitter>
+      </li>
+
+      <li>
+        <name>ambient</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <scale>0:1.5 outQuad, 1.6:2.5 outExpo, 1.8:5.5, 3.2:4.5 outQuad, 4.4:3</scale>
+        <opacity>0:0, 1.5:0.12, 1.6:0.4 outQuad, 2.3:0.2, 3.2:0.14 outQuad, 4.4:0</opacity>
+        <color>#bcd0ff</color>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+       Hailstorm: a deck of heavy cloud closes over seven cells of ground and hail
+       comes down out of it from 0.9 to 3.5 s: stones the size of a fist, each with
+       the streak of its fall, each bursting where it strikes. The stones lie where
+       they fell for a few seconds after the cloud has gone.
+       ══════════════════════════════════════════════════════════════════════ -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Cloud_Hailstorm</defName>
+    <label>hailstorm</label>
+    <duration>6</duration>
+    <shake>0.9:0.03:2.6</shake>
+    <layers>
+      <li>
+        <name>dusk</name>
+        <element>Shadow_Blob</element>
+        <mode>Lit</mode>
+        <scale>0:6 outExpo, 0.8:14</scale>
+        <opacity>0:0, 0.8:0.55, 3.6:0.55 outQuad, 4.6:0</opacity>
+      </li>
+      <li>
+        <name>shadow</name>
+        <element>Shadow_Blob</element>
+        <mode>Lit</mode>
+        <plane>Ground</plane>
+        <time>0~4.4</time>
+        <position>(0,-0.3)</position>
+        <scale>0:3.2 outQuad, 0.7:8</scale>
+        <opacity>0:0, 0.6:0.45, 3.8:0.45 outQuad, 4.4:0</opacity>
+      </li>
+      <li>
+        <name>deck 1</name>
+        <element>Cloud_Deck</element>
+        <time>0.05~4.6</time>
+        <position>(0,6.3)</position>
+        <scale>0.05:(1.5,1.17), 4.6:(1.65,1.275)</scale>
+        <rotation>-20</rotation>
+        <frame>0.05:0, 1:0.3334, 1.8:0.6666, 1.801:0.3334, 2.6:0.6666, 2.601:0.3334, 3.4:0.6666, 4.6:0.999</frame>
+      </li>
+      <li>
+        <name>deck 2</name>
+        <element>Cloud_Deck</element>
+        <time>0.15~4.6</time>
+        <position>(-3.3,5.7)</position>
+        <scale>0.15:(1.35,1.053), 4.6:(1.485,1.147)</scale>
+        <rotation>19</rotation>
+        <frame>0.15:0, 1:0.3334, 1.8:0.6666, 1.801:0.3334, 2.6:0.6666, 2.601:0.3334, 3.4:0.6666, 4.6:0.999</frame>
+      </li>
+      <li>
+        <name>deck 3</name>
+        <element>Cloud_Deck</element>
+        <time>0.25~4.6</time>
+        <position>(3.4,5.9)</position>
+        <scale>0.25:(1.4,1.092), 4.6:(1.54,1.19)</scale>
+        <rotation>17</rotation>
+        <frame>0.25:0, 1:0.3334, 1.8:0.6666, 1.801:0.3334, 2.6:0.6666, 2.601:0.3334, 3.4:0.6666, 4.6:0.999</frame>
+      </li>
+      <li>
+        <name>deck 4</name>
+        <element>Cloud_Deck</element>
+        <time>0.35~4.6</time>
+        <position>(-1.7,8)</position>
+        <scale>0.35:(1.4,1.092), 4.6:(1.54,1.19)</scale>
+        <rotation>15</rotation>
+        <frame>0.35:0, 1:0.3334, 1.8:0.6666, 1.801:0.3334, 2.6:0.6666, 2.601:0.3334, 3.4:0.6666, 4.6:0.999</frame>
+      </li>
+      <li>
+        <name>deck 5</name>
+        <element>Cloud_Deck</element>
+        <time>0.45~4.6</time>
+        <position>(1.9,7.8)</position>
+        <scale>0.45:(1.35,1.053), 4.6:(1.485,1.147)</scale>
+        <rotation>13</rotation>
+        <frame>0.45:0, 1:0.3334, 1.8:0.6666, 1.801:0.3334, 2.6:0.6666, 2.601:0.3334, 3.4:0.6666, 4.6:0.999</frame>
+      </li>
+      <li>
+        <name>deck 6</name>
+        <element>Cloud_Deck</element>
+        <time>0.55~4.6</time>
+        <position>(-5.6,7.2)</position>
+        <scale>0.55:(1.2,0.936), 4.6:(1.32,1.02)</scale>
+        <rotation>11</rotation>
+        <frame>0.55:0, 1:0.3334, 1.8:0.6666, 1.801:0.3334, 2.6:0.6666, 2.601:0.3334, 3.4:0.6666, 4.6:0.999</frame>
+      </li>
+      <li>
+        <name>deck 7</name>
+        <element>Cloud_Deck</element>
+        <time>0.65~4.6</time>
+        <position>(5.7,7.4)</position>
+        <scale>0.65:(1.2,0.936), 4.6:(1.32,1.02)</scale>
+        <rotation>9</rotation>
+        <frame>0.65:0, 1:0.3334, 1.8:0.6666, 1.801:0.3334, 2.6:0.6666, 2.601:0.3334, 3.4:0.6666, 4.6:0.999</frame>
+      </li>
+      <li>
+        <name>hail</name>
+        <element>Cloud_HailStreak</element>
+        <upright>true</upright>
+        <position>(0,5.2)</position>
+        <emitter>
+          <rate>150</rate>
+          <perLevel>0.25</perLevel>
+          <emitTime>0.75~3.4</emitTime>
+          <shape>circle(3.4)</shape>
+          <angle>176~184</angle>
+          <speed>15~18</speed>
+          <life>0.3~0.33</life>
+          <size>1.1~1.9</size>
+          <align>true</align>
+        </emitter>
+      </li>
+      <li>
+        <name>where it strikes</name>
+        <element>Cloud_Puff</element>
+        <emitter>
+          <rate>80</rate>
+          <perLevel>0.25</perLevel>
+          <emitTime>0.95~3.6</emitTime>
+          <shape>circle(3.5)</shape>
+          <speed>0.3~1.5</speed>
+          <life>0.3~0.45</life>
+          <size>0.45~0.9</size>
+          <sizeOverLife>0:0.3 outBack, 0.3:1, 1:0</sizeOverLife>
+          <rotation>0~360</rotation>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>stones lying</name>
+        <element>Cloud_Hail</element>
+        <mode>Lit</mode>
+        <plane>Ground</plane>
+        <emitter>
+          <rate>45</rate>
+          <perLevel>0.25</perLevel>
+          <emitTime>0.95~3.6</emitTime>
+          <shape>circle(3.5)</shape>
+          <speed>0.5~2.5</speed>
+          <drag>5</drag>
+          <life>2.4~3.6</life>
+          <size>0.3~0.55</size>
+          <rotation>0~360</rotation>
+          <spin>-200~200</spin>
+          <opacityOverLife>0:1, 0.85:1, 1:0</opacityOverLife>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>thrown dust</name>
+        <element>Earth_Dust</element>
+        <mode>Lit</mode>
+        <plane>Ground</plane>
+        <emitter>
+          <rate>14</rate>
+          <emitTime>0.95~3.6</emitTime>
+          <shape>circle(3.5)</shape>
+          <speed>0.3~1.2</speed>
+          <life>0.6~0.9</life>
+          <size>0.6~1.1</size>
+          <rotation>0~360</rotation>
+          <opacityOverLife>0:0, 0.3:0.45, 0.7:0.35, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>flash</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>0.95~1.15</time>
+        <scale>0.95:1.25 outExpo, 1.07:5</scale>
+        <opacity>0.95:1 outQuad, 1.15:0</opacity>
+        <color>#fff8e0</color>
+      </li>
+      <li>
+        <name>glint rays</name>
+        <element>Impact_Rays</element>
+        <mode>Add</mode>
+        <time>0.95~1.13</time>
+        <scale>0.95:1.26 outExpo, 1.103:3.6</scale>
+        <rotation>20</rotation>
+        <opacity>0.95:1, 1.031:1 outQuad, 1.13:0</opacity>
+        <color>#fff8e0</color>
+        <frame>hold(1)</frame>
+      </li>
+      <li>
+        <name>frame ink</name>
+        <mode>Ink</mode>
+        <time>0.95~1.11</time>
+        <color>0.95:#101633 hold, 1.01:#ffffff hold, 1.06:#101633</color>
+      </li>
+      <li>
+        <name>frame paper</name>
+        <mode>Paper</mode>
+        <time>0.95~1.11</time>
+        <color>0.95:#ffffff hold, 1.01:#101633 hold, 1.06:#a9c4ff</color>
+      </li>
+      <li>
+        <name>frame tone</name>
+        <element>Ink_Halftone</element>
+        <mode>Over</mode>
+        <time>0.95~1.11</time>
+        <rotation>20</rotation>
+        <color>0.95:#101633 hold, 1.01:#ffffff hold, 1.06:#101633</color>
+        <scale>0.95:2.42 outExpo, 1.11:3.3</scale>
+      </li>
+      <li>
+        <name>frame lines</name>
+        <element>Ink_Wedge</element>
+        <mode>Over</mode>
+        <color>0.95:#101633 hold, 1.01:#ffffff hold, 1.06:#101633</color>
+        <emitter>
+          <burst>44</burst>
+          <emitTime>0.95~0.955</emitTime>
+          <shape>ring(15)</shape>
+          <radial>true</radial>
+          <angle>177~183</angle>
+          <speed>1~3</speed>
+          <life>0.16~0.16</life>
+          <size>0.178~0.427</size>
+          <align>true</align>
+          <stretch>1.422</stretch>
+        </emitter>
+      </li>
+      <li>
+        <name>frame burst</name>
+        <element>Ink_Wedge</element>
+        <mode>Over</mode>
+        <color>0.95:#101633 hold, 1.01:#ffffff hold, 1.06:#101633</color>
+        <emitter>
+          <burst>30</burst>
+          <emitTime>0.95~0.955</emitTime>
+          <shape>ring(0.12)</shape>
+          <radial>true</radial>
+          <angle>-4~4</angle>
+          <speed>1~5</speed>
+          <drag>3</drag>
+          <life>0.16~0.16</life>
+          <size>0.237~0.593</size>
+          <align>true</align>
+          <stretch>0.356</stretch>
+        </emitter>
+      </li>
+
+      <li>
+        <name>ambient</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <scale>0:2 outQuad, 0.9:7, 3.6:7 outQuad, 4.8:5</scale>
+        <opacity>0:0, 0.9:0.18, 0.95:0.36 outQuad, 1.5:0.18, 3.6:0.18 outQuad, 4.8:0</opacity>
+        <color>#bcd0ff</color>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+       Cloud Titan: you never see it. A ceiling of cloud closes far up the screen,
+       and two forearms of cumulus as thick as a house come down through it. For as
+       long as the caster holds them (2.0 to 3.6 loops: one turn of the arms'
+       flipbook, which is why the loop is 1.6 s and must stay 1.6 s) their fists
+       pound the target in turn. The blows are layers, not particles, so they land
+       with the fists every turn:
+         1.27  the left fist, for the first time (impact frame, thrown stone)
+         2.07  the right fist   } inside the loop: these two
+         2.87  the left fist    } repeat for as long as it is held
+         3.67  the right fist, once more, after release
+       On release the arms are drawn back up into the sky, and only when they are
+       gone does the ceiling break up (it hides where the arms come from).
+       The arms layer starts at 0.77 s because the fist's first landing is 0.5 s
+       into the flipbook: move one and move the other.
+       ══════════════════════════════════════════════════════════════════════ -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Cloud_CloudTitan</defName>
+    <label>cloud titan</label>
+    <duration>5.7</duration>
+    <loop>2.0~3.6</loop>
+    <shake>0.5:0.03:0.6, 1.27:0.18:0.15, 2.07:0.14:0.1, 2.87:0.14:0.1</shake>
+    <layers>
+      <li>
+        <name>dusk</name>
+        <element>Shadow_Blob</element>
+        <mode>Lit</mode>
+        <scale>0:7 outExpo, 0.8:15</scale>
+        <opacity>0:0, 0.8:0.6, 3.6:0.6 outQuad, 5.2:0</opacity>
+      </li>
+      <li>
+        <name>shadow</name>
+        <element>Shadow_Blob</element>
+        <mode>Lit</mode>
+        <plane>Ground</plane>
+        <time>0.2~5.2</time>
+        <position>(0,-0.3)</position>
+        <scale>0.2:2 outQuad, 0.9:5</scale>
+        <opacity>0.2:0, 0.8:0.5, 4.6:0.5 outQuad, 5.2:0</opacity>
+      </li>
+      <li>
+        <name>arms</name>
+        <element>Cloud_Titan</element>
+        <time>0.77~4.6</time>
+        <upright>true</upright>
+        <position>0.77:(0,9) outExpo, 1.12:(0,0.2), 3.85:(0,0.2) inQuad, 4.6:(0,11)</position>
+        <scale>1.5</scale>
+        <glow>0.4</glow>
+        <frame>loop(10)</frame>
+      </li>
+      <li>
+        <name>ceiling 1</name>
+        <element>Cloud_Deck</element>
+        <time>0.08~5.5</time>
+        <position>(-1.9,7.7)</position>
+        <scale>(1.5,1.11)</scale>
+        <rotation>-20</rotation>
+        <frame>0.08:0, 0.8:0.3334, 2:0.6666, 2.001:0.3334, 3.6:0.6666, 3.601:0.3334, 4.55:0.6666, 5.5:0.999</frame>
+      </li>
+      <li>
+        <name>ceiling 2</name>
+        <element>Cloud_Deck</element>
+        <time>0.15~5.5</time>
+        <position>(2,7.8)</position>
+        <scale>(1.5,1.11)</scale>
+        <rotation>19</rotation>
+        <frame>0.15:0, 0.8:0.3334, 2:0.6666, 2.001:0.3334, 3.6:0.6666, 3.601:0.3334, 4.55:0.6666, 5.5:0.999</frame>
+      </li>
+      <li>
+        <name>ceiling 3</name>
+        <element>Cloud_Deck</element>
+        <time>0.22~5.5</time>
+        <position>(-4.6,8.3)</position>
+        <scale>(1.3,0.962)</scale>
+        <rotation>17</rotation>
+        <frame>0.22:0, 0.8:0.3334, 2:0.6666, 2.001:0.3334, 3.6:0.6666, 3.601:0.3334, 4.55:0.6666, 5.5:0.999</frame>
+      </li>
+      <li>
+        <name>ceiling 4</name>
+        <element>Cloud_Deck</element>
+        <time>0.29~5.5</time>
+        <position>(4.7,8.2)</position>
+        <scale>(1.3,0.962)</scale>
+        <rotation>15</rotation>
+        <frame>0.29:0, 0.8:0.3334, 2:0.6666, 2.001:0.3334, 3.6:0.6666, 3.601:0.3334, 4.55:0.6666, 5.5:0.999</frame>
+      </li>
+      <li>
+        <name>ceiling 5</name>
+        <element>Cloud_Deck</element>
+        <time>0.36~5.5</time>
+        <position>(0,9.6)</position>
+        <scale>(1.5,1.11)</scale>
+        <rotation>13</rotation>
+        <frame>0.36:0, 0.8:0.3334, 2:0.6666, 2.001:0.3334, 3.6:0.6666, 3.601:0.3334, 4.55:0.6666, 5.5:0.999</frame>
+      </li>
+      <li>
+        <name>ceiling 6</name>
+        <element>Cloud_Deck</element>
+        <time>0.43~5.5</time>
+        <position>(-2.8,10.2)</position>
+        <scale>(1.3,0.962)</scale>
+        <rotation>11</rotation>
+        <frame>0.43:0, 0.8:0.3334, 2:0.6666, 2.001:0.3334, 3.6:0.6666, 3.601:0.3334, 4.55:0.6666, 5.5:0.999</frame>
+      </li>
+      <li>
+        <name>ceiling 7</name>
+        <element>Cloud_Deck</element>
+        <time>0.5~5.5</time>
+        <position>(2.9,10.3)</position>
+        <scale>(1.3,0.962)</scale>
+        <rotation>9</rotation>
+        <frame>0.5:0, 0.8:0.3334, 2:0.6666, 2.001:0.3334, 3.6:0.6666, 3.601:0.3334, 4.55:0.6666, 5.5:0.999</frame>
+      </li>
+      <li>
+        <name>pounded dust</name>
+        <element>Earth_Dust</element>
+        <mode>Lit</mode>
+        <plane>Ground</plane>
+        <position>(0,-0.3)</position>
+        <emitter>
+          <rate>16</rate>
+          <emitTime>1.3~3.7</emitTime>
+          <shape>ring(1.2)</shape>
+          <radial>true</radial>
+          <angle>-25~25</angle>
+          <speed>3~6</speed>
+          <drag>2</drag>
+          <life>0.7~1.0</life>
+          <size>0.9~1.6</size>
+          <rotation>0~360</rotation>
+          <opacityOverLife>0:0, 0.2:0.6, 0.7:0.5, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>thrown stone</name>
+        <element>Rock_Debris</element>
+        <mode>Lit</mode>
+        <position>(0,-0.3)</position>
+        <emitter>
+          <rate>5</rate>
+          <perLevel>0.25</perLevel>
+          <emitTime>1.3~3.7</emitTime>
+          <shape>ring(1.0)</shape>
+          <radial>true</radial>
+          <angle>-24~24</angle>
+          <speed>4~8</speed>
+          <drag>2.4</drag>
+          <life>2.4~3.2</life>
+          <size>0.3~0.55</size>
+          <rotation>0~360</rotation>
+          <spin>-420~420</spin>
+          <opacityOverLife>0:1, 0.88:1, 1:0</opacityOverLife>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>thrown cloud</name>
+        <element>Cloud_Puff</element>
+        <position>(0,-0.3)</position>
+        <emitter>
+          <rate>14</rate>
+          <perLevel>0.25</perLevel>
+          <emitTime>1.3~3.7</emitTime>
+          <shape>ring(1.1)</shape>
+          <radial>true</radial>
+          <angle>-30~30</angle>
+          <speed>3~7</speed>
+          <drag>2.6</drag>
+          <life>0.5~0.9</life>
+          <size>0.4~0.8</size>
+          <sizeOverLife>0:0.3 outBack, 0.25:1, 0.7:0.85 inQuad, 1:0</sizeOverLife>
+          <rotation>0~360</rotation>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>first blow: ring</name>
+        <element>Cloud_Ring</element>
+        <plane>Ground</plane>
+        <time>1.27~1.99</time>
+        <position>(-0.93,-0.3)</position>
+        <scale>1</scale>
+        <rotation>-3</rotation>
+      </li>
+      <li>
+        <name>first blow: burst</name>
+        <element>Cloud_Pop</element>
+        <time>1.27~1.82</time>
+        <position>(-0.93,-0.3)</position>
+        <scale>0.8</scale>
+        <rotation>-10</rotation>
+        <glow>1.27:1, 1.6:0</glow>
+      </li>
+      <li>
+        <name>first blow: flash</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>1.27~1.47</time>
+        <position>(-0.93,-0.3)</position>
+        <scale>1.27:0.9 outExpo, 1.39:3.4</scale>
+        <opacity>1.27:1 outQuad, 1.47:0</opacity>
+        <color>#fff8e0</color>
+      </li>
+      <li>
+        <name>right fist: ring</name>
+        <element>Cloud_Ring</element>
+        <plane>Ground</plane>
+        <time>2.07~2.79</time>
+        <position>(0.93,-0.3)</position>
+        <scale>0.9</scale>
+        <rotation>-12</rotation>
+      </li>
+      <li>
+        <name>right fist: burst</name>
+        <element>Cloud_Pop</element>
+        <time>2.07~2.62</time>
+        <position>(0.93,-0.3)</position>
+        <scale>0.72</scale>
+        <rotation>-19</rotation>
+        <glow>2.07:1, 2.4:0</glow>
+      </li>
+      <li>
+        <name>right fist: flash</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>2.07~2.27</time>
+        <position>(0.93,-0.3)</position>
+        <scale>2.07:0.81 outExpo, 2.19:3.06</scale>
+        <opacity>2.07:1 outQuad, 2.27:0</opacity>
+        <color>#fff8e0</color>
+      </li>
+      <li>
+        <name>left fist: ring</name>
+        <element>Cloud_Ring</element>
+        <plane>Ground</plane>
+        <time>2.87~3.59</time>
+        <position>(-0.93,-0.3)</position>
+        <scale>0.9</scale>
+        <rotation>8</rotation>
+      </li>
+      <li>
+        <name>left fist: burst</name>
+        <element>Cloud_Pop</element>
+        <time>2.87~3.42</time>
+        <position>(-0.93,-0.3)</position>
+        <scale>0.72</scale>
+        <rotation>1</rotation>
+        <glow>2.87:1, 3.2:0</glow>
+      </li>
+      <li>
+        <name>left fist: flash</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>2.87~3.07</time>
+        <position>(-0.93,-0.3)</position>
+        <scale>2.87:0.81 outExpo, 2.99:3.06</scale>
+        <opacity>2.87:1 outQuad, 3.07:0</opacity>
+        <color>#fff8e0</color>
+      </li>
+      <li>
+        <name>last blow: ring</name>
+        <element>Cloud_Ring</element>
+        <plane>Ground</plane>
+        <time>3.67~4.39</time>
+        <position>(0.93,-0.3)</position>
+        <scale>0.9</scale>
+        <rotation>14</rotation>
+      </li>
+      <li>
+        <name>last blow: burst</name>
+        <element>Cloud_Pop</element>
+        <time>3.67~4.22</time>
+        <position>(0.93,-0.3)</position>
+        <scale>0.72</scale>
+        <rotation>7</rotation>
+        <glow>3.67:1, 4:0</glow>
+      </li>
+      <li>
+        <name>last blow: flash</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>3.67~3.87</time>
+        <position>(0.93,-0.3)</position>
+        <scale>3.67:0.81 outExpo, 3.79:3.06</scale>
+        <opacity>3.67:1 outQuad, 3.87:0</opacity>
+        <color>#fff8e0</color>
+      </li>
+      <li>
+        <name>first blow: cloud</name>
+        <element>Cloud_Puff</element>
+        <position>(-0.93,-0.3)</position>
+        <emitter>
+          <burst>12</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>1.27~1.32</emitTime>
+          <shape>circle(0.6)</shape>
+          <radial>true</radial>
+          <angle>-40~40</angle>
+          <speed>4~9</speed>
+          <drag>2.6</drag>
+          <life>0.6~1.1</life>
+          <size>0.4~0.8</size>
+          <sizeOverLife>0:0.3 outBack, 0.25:1, 0.7:0.85 inQuad, 1:0</sizeOverLife>
+          <rotation>-25~25</rotation>
+          <spin>-40~40</spin>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>first blow: wisps</name>
+        <element>Cloud_Wisp</element>
+        <position>(-0.93,-0.3)</position>
+        <emitter>
+          <burst>18</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>1.27~1.28</emitTime>
+          <shape>ring(0.3)</shape>
+          <radial>true</radial>
+          <angle>-14~14</angle>
+          <speed>9~15</speed>
+          <drag>3.5</drag>
+          <life>0.25~0.45</life>
+          <size>0.5~0.9</size>
+          <sizeOverLife>0:1, 0.6:1, 1:0</sizeOverLife>
+          <align>true</align>
+        </emitter>
+      </li>
+      <li>
+        <name>first blow: stone</name>
+        <element>Rock_Debris</element>
+        <mode>Lit</mode>
+        <position>(-0.93,-0.3)</position>
+        <emitter>
+          <burst>8</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>1.27~1.31</emitTime>
+          <shape>ring(0.5)</shape>
+          <radial>true</radial>
+          <angle>-24~24</angle>
+          <speed>4~9</speed>
+          <drag>2.4</drag>
+          <life>3~4.2</life>
+          <size>0.3~0.6</size>
+          <rotation>0~360</rotation>
+          <spin>-420~420</spin>
+          <opacityOverLife>0:1, 0.88:1, 1:0</opacityOverLife>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>glint rays</name>
+        <element>Impact_Rays</element>
+        <mode>Add</mode>
+        <time>1.27~1.43</time>
+        <position>(-0.93,-0.3)</position>
+        <scale>1.27:1.12 outExpo, 1.406:3.2</scale>
+        <rotation>20</rotation>
+        <opacity>1.27:1, 1.342:1 outQuad, 1.43:0</opacity>
+        <color>#fff8e0</color>
+        <frame>hold(1)</frame>
+      </li>
+      <li>
+        <name>frame ink</name>
+        <mode>Ink</mode>
+        <time>1.27~1.43</time>
+        <color>1.27:#101633 hold, 1.33:#ffffff hold, 1.38:#101633</color>
+      </li>
+      <li>
+        <name>frame paper</name>
+        <mode>Paper</mode>
+        <time>1.27~1.43</time>
+        <color>1.27:#ffffff hold, 1.33:#101633 hold, 1.38:#a9c4ff</color>
+      </li>
+      <li>
+        <name>frame tone</name>
+        <element>Ink_Halftone</element>
+        <mode>Over</mode>
+        <time>1.27~1.43</time>
+        <rotation>20</rotation>
+        <color>1.27:#101633 hold, 1.33:#ffffff hold, 1.38:#101633</color>
+        <scale>1.27:2.2 outExpo, 1.43:3</scale>
+      </li>
+      <li>
+        <name>frame lines</name>
+        <element>Ink_Wedge</element>
+        <mode>Over</mode>
+        <color>1.27:#101633 hold, 1.33:#ffffff hold, 1.38:#101633</color>
+        <emitter>
+          <burst>44</burst>
+          <emitTime>1.27~1.275</emitTime>
+          <shape>ring(14)</shape>
+          <radial>true</radial>
+          <angle>177~183</angle>
+          <speed>1~3</speed>
+          <life>0.16~0.16</life>
+          <size>0.17~0.407</size>
+          <align>true</align>
+          <stretch>1.385</stretch>
+        </emitter>
+      </li>
+      <li>
+        <name>frame burst</name>
+        <element>Ink_Wedge</element>
+        <mode>Over</mode>
+        <color>1.27:#101633 hold, 1.33:#ffffff hold, 1.38:#101633</color>
+        <emitter>
+          <burst>30</burst>
+          <emitTime>1.27~1.275</emitTime>
+          <shape>ring(0.12)</shape>
+          <radial>true</radial>
+          <angle>-4~4</angle>
+          <speed>1~5</speed>
+          <drag>3</drag>
+          <life>0.16~0.16</life>
+          <size>0.226~0.566</size>
+          <align>true</align>
+          <stretch>0.33</stretch>
+        </emitter>
+      </li>
+
+      <li>
+        <name>wisps left behind</name>
+        <element>Cloud_Wisp</element>
+        <upright>true</upright>
+        <position>(0,3)</position>
+        <emitter>
+          <rate>20</rate>
+          <emitTime>3.9~4.6</emitTime>
+          <shape>box(4,5)</shape>
+          <angle>-8~8</angle>
+          <speed>6~10</speed>
+          <life>0.5~0.7</life>
+          <size>0.5~0.9</size>
+          <sizeOverLife>0:0, 0.2:1, 0.8:1, 1:0</sizeOverLife>
+          <align>true</align>
+        </emitter>
+      </li>
+      <li>
+        <name>ambient</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <scale>0:2 outQuad, 1.2:6, 3.6:6 outQuad, 4.8:5</scale>
+        <opacity>0:0, 1.1:0.16, 1.27:0.38 outQuad, 1.8:0.2, 3.6:0.2 outQuad, 4.8:0</opacity>
+        <color>#bcd0ff</color>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+       Heavenfall: the sky comes down. One effect, played at the target; it lands
+       at 5.2 s, which is when its damage belongs.
+         0.0  a shadow closes over the field, and the light goes
+         1.0  the air goes up to meet it: wisps and dust lift off the ground
+         2.4  it is in sight: a front of cumulus forty cells wide (three masses of
+              it, the middle one in front), slate under and sunlit on top, coming
+              down from far up the screen at its full size
+         5.2  it lands. Impact frames (the masses are cut on them: they are there
+              before, and after there is a wall of cloud rolling out to the edge of
+              sight and a sea of cloud spreading from where it hit)
+         7.0  the sky that is left opens: shafts of sunlight come down through it
+              and drift, and the light comes back warm
+        10.2  the cloud on the ground breaks up, and it is a clear day
+       It is one idea on purpose: the sky, falling.
+       ══════════════════════════════════════════════════════════════════════ -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Cloud_Heavenfall</defName>
+    <label>heavenfall</label>
+    <duration>13</duration>
+    <shake>0.5:0.02:2.0, 3.0:0.05:2.2, 5.2:0.2:1.0, 6.4:0.1</shake>
+    <reach>44</reach>
+    <layers>
+      <li>
+        <name>dusk</name>
+        <element>Shadow_Blob</element>
+        <mode>Lit</mode>
+        <scale>0:12 outQuad, 2:38</scale>
+        <opacity>0:0, 1.6:0.85, 5.6:0.85 outQuad, 8.4:0</opacity>
+      </li>
+      <li>
+        <name>ground dust</name>
+        <element>Earth_Dust</element>
+        <mode>Lit</mode>
+        <plane>Ground</plane>
+        <emitter>
+          <rate>30</rate>
+          <emitTime>0.8~5.2</emitTime>
+          <shape>circle(13)</shape>
+          <speed>0.4~2</speed>
+          <life>0.8~1.2</life>
+          <size>1.2~2.2</size>
+          <rotation>0~360</rotation>
+          <opacityOverLife>0:0, 0.3:0.5, 0.7:0.4, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>the air going up</name>
+        <element>Cloud_Wisp</element>
+        <upright>true</upright>
+        <emitter>
+          <rate>80</rate>
+          <perLevel>0.2</perLevel>
+          <emitTime>1.0~5.0</emitTime>
+          <shape>circle(13)</shape>
+          <angle>-6~6</angle>
+          <speed>8~14</speed>
+          <life>0.5~0.8</life>
+          <size>0.7~1.3</size>
+          <sizeOverLife>0:0, 0.2:1, 0.8:1, 1:0</sizeOverLife>
+          <align>true</align>
+        </emitter>
+      </li>
+      <li>
+        <name>the sky: left</name>
+        <element>Cloud_Heaven</element>
+        <time>2.4~5.3</time>
+        <upright>true</upright>
+        <position>2.4:(-13.5,48.5) inQuad, 5.2:(-13.5,2.5)</position>
+        <scale>2.4:(1.35,1.35), 5.2:(1.35,1.35) outExpo, 5.3:(1.688,0.945)</scale>
+        <glow>0.5</glow>
+        <frame>loop(4)</frame>
+      </li>
+      <li>
+        <name>the sky: right</name>
+        <element>Cloud_Heaven</element>
+        <time>2.4~5.3</time>
+        <upright>true</upright>
+        <position>2.4:(13,49.5) inQuad, 5.2:(13,3.5)</position>
+        <scale>2.4:(1.4,1.4), 5.2:(1.4,1.4) outExpo, 5.3:(1.75,0.98)</scale>
+        <glow>0.5</glow>
+        <frame>loop(6)</frame>
+      </li>
+      <li>
+        <name>the sky: middle</name>
+        <element>Cloud_Heaven</element>
+        <time>2.4~5.3</time>
+        <upright>true</upright>
+        <position>2.4:(0,46) inQuad, 5.2:(0,0)</position>
+        <scale>2.4:(1.7,1.7), 5.2:(1.7,1.7) outExpo, 5.3:(2.125,1.19)</scale>
+        <glow>0.5</glow>
+        <frame>loop(5)</frame>
+      </li>
+      <li>
+        <name>ring of cloud</name>
+        <element>Cloud_Ring</element>
+        <plane>Ground</plane>
+        <time>5.2~6.5</time>
+        <scale>3</scale>
+        <rotation>-3</rotation>
+      </li>
+      <li>
+        <name>burst</name>
+        <element>Cloud_Pop</element>
+        <time>5.2~6.2</time>
+        <scale>4.2</scale>
+        <rotation>-15</rotation>
+        <glow>5.2:1, 5.8:0</glow>
+      </li>
+      <li>
+        <name>the front</name>
+        <element>Cloud_Puff</element>
+        <emitter>
+          <burst>170</burst>
+          <perLevel>0.2</perLevel>
+          <emitTime>5.2~5.25</emitTime>
+          <shape>ring(2.5)</shape>
+          <radial>true</radial>
+          <angle>-5~5</angle>
+          <speed>15~19</speed>
+          <drag>1.1</drag>
+          <life>1.7~2.3</life>
+          <size>2.8~4.4</size>
+          <sizeOverLife>0:0.3 outBack, 0.18:1, 0.6:0.9 inQuad, 1:0</sizeOverLife>
+          <rotation>-25~25</rotation>
+          <spin>-25~25</spin>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>thrown cloud</name>
+        <element>Cloud_Puff</element>
+        <emitter>
+          <burst>70</burst>
+          <perLevel>0.2</perLevel>
+          <emitTime>5.2~5.3</emitTime>
+          <shape>ring(2)</shape>
+          <radial>true</radial>
+          <angle>-20~20</angle>
+          <speed>8~22</speed>
+          <drag>1.6</drag>
+          <life>1.0~1.8</life>
+          <size>1.0~2.2</size>
+          <sizeOverLife>0:0.3 outBack, 0.2:1, 0.7:0.85 inQuad, 1:0</sizeOverLife>
+          <rotation>-25~25</rotation>
+          <spin>-40~40</spin>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>torn cloud</name>
+        <element>Cloud_Wisp</element>
+        <emitter>
+          <burst>90</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>5.2~5.21</emitTime>
+          <shape>ring(1.5)</shape>
+          <radial>true</radial>
+          <angle>-14~14</angle>
+          <speed>16~30</speed>
+          <drag>3.5</drag>
+          <life>0.5~0.8</life>
+          <size>0.9~1.8</size>
+          <sizeOverLife>0:1, 0.6:1, 1:0</sizeOverLife>
+          <align>true</align>
+        </emitter>
+      </li>
+      <li>
+        <name>wall of dust</name>
+        <element>Earth_Dust</element>
+        <mode>Lit</mode>
+        <emitter>
+          <burst>40</burst>
+          <emitTime>5.2~5.3</emitTime>
+          <shape>ring(2)</shape>
+          <radial>true</radial>
+          <angle>-20~20</angle>
+          <speed>5~12</speed>
+          <drag>1.6</drag>
+          <life>1.3~2.0</life>
+          <size>1.8~3.2</size>
+          <rotation>0~360</rotation>
+        </emitter>
+      </li>
+      <li>
+        <name>thrown stone</name>
+        <element>Rock_Debris</element>
+        <mode>Lit</mode>
+        <emitter>
+          <burst>22</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>5.2~5.24</emitTime>
+          <shape>ring(1.5)</shape>
+          <radial>true</radial>
+          <angle>-24~24</angle>
+          <speed>6~14</speed>
+          <drag>2.4</drag>
+          <life>3~4.2</life>
+          <size>0.3~0.6</size>
+          <rotation>0~360</rotation>
+          <spin>-420~420</spin>
+          <opacityOverLife>0:1, 0.88:1, 1:0</opacityOverLife>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>sea of cloud 1</name>
+        <element>Cloud_Sea</element>
+        <time>5.26~10.2</time>
+        <position>(0,0)</position>
+        <scale>(2,1.91)</scale>
+        <rotation>-20</rotation>
+        <frame>5.26:0, 6.4:0.3334, 7.5:0.6666, 7.501:0.3334, 8.6:0.6666, 10.2:0.999</frame>
+      </li>
+      <li>
+        <name>sea of cloud 2</name>
+        <element>Cloud_Sea</element>
+        <time>5.422~10.2</time>
+        <position>(0.815,3.426)</position>
+        <scale>(2.2,2.07)</scale>
+        <rotation>-19</rotation>
+        <frame>5.422:0, 6.54:0.3334, 7.57:0.6666, 7.571:0.3334, 8.6:0.6666, 10.2:0.999</frame>
+      </li>
+      <li>
+        <name>sea of cloud 3</name>
+        <element>Cloud_Sea</element>
+        <time>5.434~10.2</time>
+        <position>(6.443,1.643)</position>
+        <scale>(2.4,1.75)</scale>
+        <rotation>-18</rotation>
+        <frame>5.434:0, 6.54:0.3334, 7.57:0.6666, 7.571:0.3334, 8.6:0.6666, 10.2:0.999</frame>
+      </li>
+      <li>
+        <name>sea of cloud 4</name>
+        <element>Cloud_Sea</element>
+        <time>5.446~10.2</time>
+        <position>(2.625,-2.815)</position>
+        <scale>(2,1.91)</scale>
+        <rotation>-17</rotation>
+        <frame>5.446:0, 6.54:0.3334, 7.57:0.6666, 7.571:0.3334, 8.6:0.6666, 10.2:0.999</frame>
+      </li>
+      <li>
+        <name>sea of cloud 5</name>
+        <element>Cloud_Sea</element>
+        <time>5.458~10.2</time>
+        <position>(-1.787,-3.758)</position>
+        <scale>(2.2,2.07)</scale>
+        <rotation>-16</rotation>
+        <frame>5.458:0, 6.54:0.3334, 7.57:0.6666, 7.571:0.3334, 8.6:0.6666, 10.2:0.999</frame>
+      </li>
+      <li>
+        <name>sea of cloud 6</name>
+        <element>Cloud_Sea</element>
+        <time>5.41~10.2</time>
+        <position>(-5.793,-1.419)</position>
+        <scale>(2.4,1.75)</scale>
+        <rotation>-15</rotation>
+        <frame>5.41:0, 6.54:0.3334, 7.57:0.6666, 7.571:0.3334, 8.6:0.6666, 10.2:0.999</frame>
+      </li>
+      <li>
+        <name>sea of cloud 7</name>
+        <element>Cloud_Sea</element>
+        <time>5.422~10.2</time>
+        <position>(-3.702,3.405)</position>
+        <scale>(2,1.91)</scale>
+        <rotation>-14</rotation>
+        <frame>5.422:0, 6.54:0.3334, 7.57:0.6666, 7.571:0.3334, 8.6:0.6666, 10.2:0.999</frame>
+      </li>
+      <li>
+        <name>sea of cloud 8</name>
+        <element>Cloud_Sea</element>
+        <time>5.584~10.2</time>
+        <position>(0.279,9.619)</position>
+        <scale>(2.2,2.07)</scale>
+        <rotation>-13</rotation>
+        <frame>5.584:0, 6.68:0.3334, 7.64:0.6666, 7.641:0.3334, 8.6:0.6666, 10.2:0.999</frame>
+      </li>
+      <li>
+        <name>sea of cloud 9</name>
+        <element>Cloud_Sea</element>
+        <time>5.596~10.2</time>
+        <position>(6.952,8.678)</position>
+        <scale>(2.4,1.75)</scale>
+        <rotation>-12</rotation>
+        <frame>5.596:0, 6.68:0.3334, 7.64:0.6666, 7.641:0.3334, 8.6:0.6666, 10.2:0.999</frame>
+      </li>
+      <li>
+        <name>sea of cloud 10</name>
+        <element>Cloud_Sea</element>
+        <time>5.608~10.2</time>
+        <position>(10.292,5.081)</position>
+        <scale>(2,1.91)</scale>
+        <rotation>-11</rotation>
+        <frame>5.608:0, 6.68:0.3334, 7.64:0.6666, 7.641:0.3334, 8.6:0.6666, 10.2:0.999</frame>
+      </li>
+      <li>
+        <name>sea of cloud 11</name>
+        <element>Cloud_Sea</element>
+        <time>5.56~10.2</time>
+        <position>(11.058,0.201)</position>
+        <scale>(2.2,2.07)</scale>
+        <rotation>-10</rotation>
+        <frame>5.56:0, 6.68:0.3334, 7.64:0.6666, 7.641:0.3334, 8.6:0.6666, 10.2:0.999</frame>
+      </li>
+      <li>
+        <name>sea of cloud 12</name>
+        <element>Cloud_Sea</element>
+        <time>5.572~10.2</time>
+        <position>(8.674,-4.946)</position>
+        <scale>(2.4,1.75)</scale>
+        <rotation>-9</rotation>
+        <frame>5.572:0, 6.68:0.3334, 7.64:0.6666, 7.641:0.3334, 8.6:0.6666, 10.2:0.999</frame>
+      </li>
+      <li>
+        <name>sea of cloud 13</name>
+        <element>Cloud_Sea</element>
+        <time>5.584~10.2</time>
+        <position>(5.445,-8.95)</position>
+        <scale>(2,1.91)</scale>
+        <rotation>-8</rotation>
+        <frame>5.584:0, 6.68:0.3334, 7.64:0.6666, 7.641:0.3334, 8.6:0.6666, 10.2:0.999</frame>
+      </li>
+      <li>
+        <name>sea of cloud 14</name>
+        <element>Cloud_Sea</element>
+        <time>5.596~10.2</time>
+        <position>(-0.42,-10.08)</position>
+        <scale>(2.2,2.07)</scale>
+        <rotation>-7</rotation>
+        <frame>5.596:0, 6.68:0.3334, 7.64:0.6666, 7.641:0.3334, 8.6:0.6666, 10.2:0.999</frame>
+      </li>
+      <li>
+        <name>sea of cloud 15</name>
+        <element>Cloud_Sea</element>
+        <time>5.608~10.2</time>
+        <position>(-6.416,-8.426)</position>
+        <scale>(2.4,1.75)</scale>
+        <rotation>-6</rotation>
+        <frame>5.608:0, 6.68:0.3334, 7.64:0.6666, 7.641:0.3334, 8.6:0.6666, 10.2:0.999</frame>
+      </li>
+      <li>
+        <name>sea of cloud 16</name>
+        <element>Cloud_Sea</element>
+        <time>5.56~10.2</time>
+        <position>(-10.099,-2.993)</position>
+        <scale>(2,1.91)</scale>
+        <rotation>-5</rotation>
+        <frame>5.56:0, 6.68:0.3334, 7.64:0.6666, 7.641:0.3334, 8.6:0.6666, 10.2:0.999</frame>
+      </li>
+      <li>
+        <name>sea of cloud 17</name>
+        <element>Cloud_Sea</element>
+        <time>5.572~10.2</time>
+        <position>(-11.109,0.591)</position>
+        <scale>(2.2,2.07)</scale>
+        <rotation>-4</rotation>
+        <frame>5.572:0, 6.68:0.3334, 7.64:0.6666, 7.641:0.3334, 8.6:0.6666, 10.2:0.999</frame>
+      </li>
+      <li>
+        <name>sea of cloud 18</name>
+        <element>Cloud_Sea</element>
+        <time>5.584~10.2</time>
+        <position>(-10.231,6.479)</position>
+        <scale>(2.4,1.75)</scale>
+        <rotation>-3</rotation>
+        <frame>5.584:0, 6.68:0.3334, 7.64:0.6666, 7.641:0.3334, 8.6:0.6666, 10.2:0.999</frame>
+      </li>
+      <li>
+        <name>sea of cloud 19</name>
+        <element>Cloud_Sea</element>
+        <time>5.596~10.2</time>
+        <position>(-4.53,7.645)</position>
+        <scale>(2,1.91)</scale>
+        <rotation>-2</rotation>
+        <frame>5.596:0, 6.68:0.3334, 7.64:0.6666, 7.641:0.3334, 8.6:0.6666, 10.2:0.999</frame>
+      </li>
+      <li>
+        <name>sea of cloud 20</name>
+        <element>Cloud_Sea</element>
+        <time>5.758~10.2</time>
+        <position>(2.089,13.726)</position>
+        <scale>(2.2,2.07)</scale>
+        <rotation>-1</rotation>
+        <frame>5.758:0, 6.82:0.3334, 7.71:0.6666, 7.711:0.3334, 8.6:0.6666, 10.2:0.999</frame>
+      </li>
+      <li>
+        <name>sea of cloud 21</name>
+        <element>Cloud_Sea</element>
+        <time>5.71~10.2</time>
+        <position>(7.796,10.894)</position>
+        <scale>(2.4,1.75)</scale>
+        <rotation>0</rotation>
+        <frame>5.71:0, 6.82:0.3334, 7.71:0.6666, 7.711:0.3334, 8.6:0.6666, 10.2:0.999</frame>
+      </li>
+      <li>
+        <name>sea of cloud 22</name>
+        <element>Cloud_Sea</element>
+        <time>5.722~10.2</time>
+        <position>(12.859,8.901)</position>
+        <scale>(2,1.91)</scale>
+        <rotation>1</rotation>
+        <frame>5.722:0, 6.82:0.3334, 7.71:0.6666, 7.711:0.3334, 8.6:0.6666, 10.2:0.999</frame>
+      </li>
+      <li>
+        <name>sea of cloud 23</name>
+        <element>Cloud_Sea</element>
+        <time>5.734~10.2</time>
+        <position>(15.443,4.136)</position>
+        <scale>(2.2,2.07)</scale>
+        <rotation>2</rotation>
+        <frame>5.734:0, 6.82:0.3334, 7.71:0.6666, 7.711:0.3334, 8.6:0.6666, 10.2:0.999</frame>
+      </li>
+      <li>
+        <name>sea of cloud 24</name>
+        <element>Cloud_Sea</element>
+        <time>5.746~10.2</time>
+        <position>(17.288,-1.624)</position>
+        <scale>(2.4,1.75)</scale>
+        <rotation>3</rotation>
+        <frame>5.746:0, 6.82:0.3334, 7.71:0.6666, 7.711:0.3334, 8.6:0.6666, 10.2:0.999</frame>
+      </li>
+      <li>
+        <name>sea of cloud 25</name>
+        <element>Cloud_Sea</element>
+        <time>5.758~10.2</time>
+        <position>(14.711,-7.006)</position>
+        <scale>(2,1.91)</scale>
+        <rotation>4</rotation>
+        <frame>5.758:0, 6.82:0.3334, 7.71:0.6666, 7.711:0.3334, 8.6:0.6666, 10.2:0.999</frame>
+      </li>
+      <li>
+        <name>sea of cloud 26</name>
+        <element>Cloud_Sea</element>
+        <time>5.71~10.2</time>
+        <position>(11.112,-10.784)</position>
+        <scale>(2.2,2.07)</scale>
+        <rotation>5</rotation>
+        <frame>5.71:0, 6.82:0.3334, 7.71:0.6666, 7.711:0.3334, 8.6:0.6666, 10.2:0.999</frame>
+      </li>
+      <li>
+        <name>sea of cloud 27</name>
+        <element>Cloud_Sea</element>
+        <time>5.722~10.2</time>
+        <position>(5.961,-12.829)</position>
+        <scale>(2.4,1.75)</scale>
+        <rotation>6</rotation>
+        <frame>5.722:0, 6.82:0.3334, 7.71:0.6666, 7.711:0.3334, 8.6:0.6666, 10.2:0.999</frame>
+      </li>
+      <li>
+        <name>sea of cloud 28</name>
+        <element>Cloud_Sea</element>
+        <time>5.734~10.2</time>
+        <position>(0.047,-15.034)</position>
+        <scale>(2,1.91)</scale>
+        <rotation>7</rotation>
+        <frame>5.734:0, 6.82:0.3334, 7.71:0.6666, 7.711:0.3334, 8.6:0.6666, 10.2:0.999</frame>
+      </li>
+      <li>
+        <name>sea of cloud 29</name>
+        <element>Cloud_Sea</element>
+        <time>5.746~10.2</time>
+        <position>(-5.884,-13.849)</position>
+        <scale>(2.2,2.07)</scale>
+        <rotation>8</rotation>
+        <frame>5.746:0, 6.82:0.3334, 7.71:0.6666, 7.711:0.3334, 8.6:0.6666, 10.2:0.999</frame>
+      </li>
+      <li>
+        <name>sea of cloud 30</name>
+        <element>Cloud_Sea</element>
+        <time>5.758~10.2</time>
+        <position>(-11.404,-9.382)</position>
+        <scale>(2.4,1.75)</scale>
+        <rotation>9</rotation>
+        <frame>5.758:0, 6.82:0.3334, 7.71:0.6666, 7.711:0.3334, 8.6:0.6666, 10.2:0.999</frame>
+      </li>
+      <li>
+        <name>sea of cloud 31</name>
+        <element>Cloud_Sea</element>
+        <time>5.71~10.2</time>
+        <position>(-13.818,-6.51)</position>
+        <scale>(2,1.91)</scale>
+        <rotation>10</rotation>
+        <frame>5.71:0, 6.82:0.3334, 7.71:0.6666, 7.711:0.3334, 8.6:0.6666, 10.2:0.999</frame>
+      </li>
+      <li>
+        <name>sea of cloud 32</name>
+        <element>Cloud_Sea</element>
+        <time>5.722~10.2</time>
+        <position>(-15.654,-1.023)</position>
+        <scale>(2.2,2.07)</scale>
+        <rotation>11</rotation>
+        <frame>5.722:0, 6.82:0.3334, 7.71:0.6666, 7.711:0.3334, 8.6:0.6666, 10.2:0.999</frame>
+      </li>
+      <li>
+        <name>sea of cloud 33</name>
+        <element>Cloud_Sea</element>
+        <time>5.734~10.2</time>
+        <position>(-16.407,3.376)</position>
+        <scale>(2.4,1.75)</scale>
+        <rotation>12</rotation>
+        <frame>5.734:0, 6.82:0.3334, 7.71:0.6666, 7.711:0.3334, 8.6:0.6666, 10.2:0.999</frame>
+      </li>
+      <li>
+        <name>sea of cloud 34</name>
+        <element>Cloud_Sea</element>
+        <time>5.746~10.2</time>
+        <position>(-12.471,8.297)</position>
+        <scale>(2,1.91)</scale>
+        <rotation>13</rotation>
+        <frame>5.746:0, 6.82:0.3334, 7.71:0.6666, 7.711:0.3334, 8.6:0.6666, 10.2:0.999</frame>
+      </li>
+      <li>
+        <name>sea of cloud 35</name>
+        <element>Cloud_Sea</element>
+        <time>5.758~10.2</time>
+        <position>(-8.169,11.234)</position>
+        <scale>(2.2,2.07)</scale>
+        <rotation>14</rotation>
+        <frame>5.758:0, 6.82:0.3334, 7.71:0.6666, 7.711:0.3334, 8.6:0.6666, 10.2:0.999</frame>
+      </li>
+      <li>
+        <name>sea of cloud 36</name>
+        <element>Cloud_Sea</element>
+        <time>5.71~10.2</time>
+        <position>(-1.892,14.602)</position>
+        <scale>(2.4,1.75)</scale>
+        <rotation>15</rotation>
+        <frame>5.71:0, 6.82:0.3334, 7.71:0.6666, 7.711:0.3334, 8.6:0.6666, 10.2:0.999</frame>
+      </li>
+      <li>
+        <name>sunshafts 1</name>
+        <element>Cloud_Rays</element>
+        <mode>Add</mode>
+        <time>7~11.4</time>
+        <upright>true</upright>
+        <position>(-3,12.5)</position>
+        <scale>7:(0.816,2.38) outExpo, 7.6:(2.72,3.4), 10.8:(2.72,3.4) inQuad, 11.4:(0.816,3.4)</scale>
+        <opacity>7:0, 7.5:0.7, 10.8:0.7 outQuad, 11.4:0</opacity>
+        <frame>loop(8)</frame>
+      </li>
+      <li>
+        <name>sunshafts 2</name>
+        <element>Cloud_Rays</element>
+        <mode>Add</mode>
+        <time>7.3~11.55</time>
+        <upright>true</upright>
+        <position>(6,13.5)</position>
+        <scale>7.3:(0.768,2.24) outExpo, 7.9:(2.56,3.2), 10.95:(2.56,3.2) inQuad, 11.55:(0.768,3.2)</scale>
+        <opacity>7.3:0, 7.8:0.7, 10.95:0.7 outQuad, 11.55:0</opacity>
+        <frame>loop(8)</frame>
+      </li>
+      <li>
+        <name>sunshafts 3</name>
+        <element>Cloud_Rays</element>
+        <mode>Add</mode>
+        <time>7.6~11.7</time>
+        <upright>true</upright>
+        <position>(-10,13)</position>
+        <scale>7.6:(0.744,2.17) outExpo, 8.2:(2.48,3.1), 11.1:(2.48,3.1) inQuad, 11.7:(0.744,3.1)</scale>
+        <opacity>7.6:0, 8.1:0.7, 11.1:0.7 outQuad, 11.7:0</opacity>
+        <frame>loop(8)</frame>
+      </li>
+      <li>
+        <name>sunshafts 4</name>
+        <element>Cloud_Rays</element>
+        <mode>Add</mode>
+        <time>7.9~11.85</time>
+        <upright>true</upright>
+        <position>(1.5,16)</position>
+        <scale>7.9:(0.96,2.8) outExpo, 8.5:(3.2,4), 11.25:(3.2,4) inQuad, 11.85:(0.96,4)</scale>
+        <opacity>7.9:0, 8.4:0.7, 11.25:0.7 outQuad, 11.85:0</opacity>
+        <frame>loop(8)</frame>
+      </li>
+      <li>
+        <name>sunshafts 5</name>
+        <element>Cloud_Rays</element>
+        <mode>Add</mode>
+        <time>8.2~12</time>
+        <upright>true</upright>
+        <position>(-15,11)</position>
+        <scale>8.2:(0.648,1.89) outExpo, 8.8:(2.16,2.7), 11.4:(2.16,2.7) inQuad, 12:(0.648,2.7)</scale>
+        <opacity>8.2:0, 8.7:0.7, 11.4:0.7 outQuad, 12:0</opacity>
+        <frame>loop(8)</frame>
+      </li>
+      <li>
+        <name>sunshafts 6</name>
+        <element>Cloud_Rays</element>
+        <mode>Add</mode>
+        <time>8.5~12.15</time>
+        <upright>true</upright>
+        <position>(12.5,10.5)</position>
+        <scale>8.5:(0.672,1.96) outExpo, 9.1:(2.24,2.8), 11.55:(2.24,2.8) inQuad, 12.15:(0.672,2.8)</scale>
+        <opacity>8.5:0, 9:0.7, 11.55:0.7 outQuad, 12.15:0</opacity>
+        <frame>loop(8)</frame>
+      </li>
+      <li>
+        <name>motes of sunlight</name>
+        <element>Cloud_Mote</element>
+        <mode>Add</mode>
+        <upright>true</upright>
+        <emitter>
+          <rate>80</rate>
+          <perLevel>0.2</perLevel>
+          <emitTime>7.2~11</emitTime>
+          <shape>circle(12)</shape>
+          <angle>-30~30</angle>
+          <speed>0.3~1</speed>
+          <life>0.9~1.5</life>
+          <size>0.14~0.34</size>
+          <opacityOverLife>0:0, 0.3:1, 0.5:0.3, 0.7:1, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>flash</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>5.2~5.56</time>
+        <scale>5.2:5.5 outExpo, 5.416:22</scale>
+        <opacity>5.2:1 outQuad, 5.56:0</opacity>
+        <color>#fff8e0</color>
+      </li>
+      <li>
+        <name>glint rays</name>
+        <element>Impact_Rays</element>
+        <mode>Add</mode>
+        <time>5.2~5.4</time>
+        <scale>5.2:3.15 outExpo, 5.37:9</scale>
+        <rotation>12</rotation>
+        <opacity>5.2:1, 5.29:1 outQuad, 5.4:0</opacity>
+        <color>#fff8e0</color>
+        <frame>hold(0)</frame>
+      </li>
+      <li>
+        <name>second rays</name>
+        <element>Impact_Rays</element>
+        <mode>Add</mode>
+        <time>5.27~5.49</time>
+        <scale>5.27:4.2 outExpo, 5.457:12</scale>
+        <rotation>70</rotation>
+        <opacity>5.27:1, 5.369:1 outQuad, 5.49:0</opacity>
+        <color>#fff8e0</color>
+        <frame>hold(3)</frame>
+      </li>
+      <li>
+        <name>frame ink</name>
+        <mode>Ink</mode>
+        <time>5.2~5.36</time>
+        <color>5.2:#101633 hold, 5.26:#ffffff hold, 5.31:#101633</color>
+      </li>
+      <li>
+        <name>frame paper</name>
+        <mode>Paper</mode>
+        <time>5.2~5.36</time>
+        <color>5.2:#ffffff hold, 5.26:#101633 hold, 5.31:#a9c4ff</color>
+      </li>
+      <li>
+        <name>frame negative</name>
+        <mode>Invert</mode>
+        <time>5.36~5.44</time>
+      </li>
+      <li>
+        <name>frame tone</name>
+        <element>Ink_Halftone</element>
+        <mode>Over</mode>
+        <time>5.2~5.36</time>
+        <rotation>20</rotation>
+        <color>5.2:#101633 hold, 5.26:#ffffff hold, 5.31:#101633</color>
+        <scale>5.2:5.5 outExpo, 5.36:7.5</scale>
+      </li>
+      <li>
+        <name>frame lines</name>
+        <element>Ink_Wedge</element>
+        <mode>Over</mode>
+        <color>5.2:#101633 hold, 5.26:#ffffff hold, 5.31:#101633</color>
+        <emitter>
+          <burst>44</burst>
+          <emitTime>5.2~5.205</emitTime>
+          <shape>ring(29)</shape>
+          <radial>true</radial>
+          <angle>177~183</angle>
+          <speed>1~3</speed>
+          <life>0.16~0.16</life>
+          <size>0.268~0.644</size>
+          <align>true</align>
+          <stretch>1.918</stretch>
+        </emitter>
+      </li>
+      <li>
+        <name>frame burst</name>
+        <element>Ink_Wedge</element>
+        <mode>Over</mode>
+        <color>5.2:#101633 hold, 5.26:#ffffff hold, 5.31:#101633</color>
+        <emitter>
+          <burst>30</burst>
+          <emitTime>5.2~5.205</emitTime>
+          <shape>ring(0.12)</shape>
+          <radial>true</radial>
+          <angle>-4~4</angle>
+          <speed>1~5</speed>
+          <drag>3</drag>
+          <life>0.16~0.16</life>
+          <size>0.358~0.894</size>
+          <align>true</align>
+          <stretch>0.639</stretch>
+        </emitter>
+      </li>
+
+      <li>
+        <name>ambient</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <scale>0:4 outQuad, 2:9, 5.2:10 outExpo, 5.4:19, 7:14</scale>
+        <opacity>0:0, 2:0.14, 5.1:0.18, 5.2:0.6 outQuad, 6:0.26, 7:0.18 outQuad, 8.4:0</opacity>
+        <color>#bcd0ff</color>
+      </li>
+      <li>
+        <name>the sun comes back</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <time>7~12.4</time>
+        <scale>7:8 outQuad, 8.5:17, 12.4:18</scale>
+        <opacity>7:0, 8.4:0.26, 10.6:0.22 outQuad, 12.4:0</opacity>
+        <color>#ffe9b0</color>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+</Defs>

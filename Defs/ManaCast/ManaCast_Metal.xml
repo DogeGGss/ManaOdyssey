@@ -1,0 +1,354 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  MANA CAST, Metal: what the Metal spells leave on people and in the world. Every number is a first placeholder.
+  (Hammer Blow's mark, MO_Metal_Sundered, is in ManaCast_Melee.xml with the other blows struck by hand. Everything
+  that hurts a Sundered target hurts it more, so the Blade path benefits from it without a rule of its own.)
+
+  Armour and holds. A hediff given by SpellEffect_Hediff lasts the time its spell says; the ones in stages are set
+  to the spell's level (severityByLevel: stage 1 is level 1).
+
+    MO_Metal_IronSkin     Iron Skin, on an ally: skin of steel (armour a stage a level, a little slower)
+    MO_Metal_Aegis        Aegis, on an ally: a round shield that takes the blows meant for them (the mod's Ward);
+                          its picture, the shield hanging by them, is kept on them while it holds
+    MO_Metal_Juggernaut   Juggernaut, on the caster: a suit of plate (armour, less taken, nothing staggers them,
+                          dulled pain; slow); its picture, the plates, is kept on them while it lasts
+    MO_Metal_Wrenched     Disarm, on the one disarmed: the field wrenched their hands, they fumble for a while
+    MO_Metal_Caught       Iron Lotus's zone: caught in the closing blades, held where they stand while in them
+    MO_Metal_BladeHeld    Conjure Blade: what keeps the forged sword (HediffComp_ManaBlade)
+
+  And one thing, a spirit: MO_Metal_Mercury (Mercury: living chrome, throws Chakrams).
+-->
+<Defs>
+
+  <!-- ═══ Armour ═══════════════════════════════════════════════════════════════════════════════════════════════ -->
+
+  <!-- Iron Skin: the Novice armour. Steel turns edges better than it turns blows; a little heavier to move in. Its
+       picture (the band of light and the scales) plays once, when it is cast: nothing of it loops, so no SpellFx. -->
+  <HediffDef>
+    <defName>MO_Metal_IronSkin</defName>
+    <label>iron skin</label>
+    <description>This person's skin has been turned to steel by a spell. Until it passes, blades turn aside far more often and blows somewhat more often, and they move a little slower under the weight.</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(0.75, 0.82, 0.9)</defaultLabelColor>
+    <isBad>false</isBad>
+    <initialSeverity>1</initialSeverity>
+    <maxSeverity>5</maxSeverity>
+    <comps>
+      <li Class="HediffCompProperties_Disappears">
+        <disappearsAfterTicks>3600</disappearsAfterTicks>
+        <showRemainingTime>true</showRemainingTime>
+      </li>
+    </comps>
+    <stages>
+      <li>
+        <minSeverity>1</minSeverity>
+        <statOffsets>
+          <ArmorRating_Sharp>0.20</ArmorRating_Sharp>
+          <ArmorRating_Blunt>0.12</ArmorRating_Blunt>
+        </statOffsets>
+        <statFactors>
+          <MoveSpeed>0.95</MoveSpeed>
+        </statFactors>
+      </li>
+      <li>
+        <minSeverity>2</minSeverity>
+        <statOffsets>
+          <ArmorRating_Sharp>0.26</ArmorRating_Sharp>
+          <ArmorRating_Blunt>0.16</ArmorRating_Blunt>
+        </statOffsets>
+        <statFactors>
+          <MoveSpeed>0.95</MoveSpeed>
+        </statFactors>
+      </li>
+      <li>
+        <minSeverity>3</minSeverity>
+        <statOffsets>
+          <ArmorRating_Sharp>0.32</ArmorRating_Sharp>
+          <ArmorRating_Blunt>0.20</ArmorRating_Blunt>
+        </statOffsets>
+        <statFactors>
+          <MoveSpeed>0.95</MoveSpeed>
+        </statFactors>
+      </li>
+      <li>
+        <minSeverity>4</minSeverity>
+        <statOffsets>
+          <ArmorRating_Sharp>0.38</ArmorRating_Sharp>
+          <ArmorRating_Blunt>0.24</ArmorRating_Blunt>
+        </statOffsets>
+        <statFactors>
+          <MoveSpeed>0.95</MoveSpeed>
+        </statFactors>
+      </li>
+      <li>
+        <minSeverity>5</minSeverity>
+        <statOffsets>
+          <ArmorRating_Sharp>0.45</ArmorRating_Sharp>
+          <ArmorRating_Blunt>0.28</ArmorRating_Blunt>
+        </statOffsets>
+        <statFactors>
+          <MoveSpeed>0.95</MoveSpeed>
+        </statFactors>
+      </li>
+    </stages>
+  </HediffDef>
+
+  <!-- Aegis: a round shield hanging by an ally. The Ward takes the blows meant for them (any, shots or hands; nine in
+       ten) until it has taken <points> of damage in all (it grows with the spell), then it breaks and the hediff goes
+       with it: the picture rings once and is gone. Its picture is a loop, kept on them while it holds. -->
+  <HediffDef>
+    <defName>MO_Metal_Aegis</defName>
+    <label>aegis</label>
+    <description>A shield of forged steel hangs in the air by this person and turns to meet what comes. It takes most of the blows meant for them until it has taken enough, then it breaks.</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(0.75, 0.82, 0.9)</defaultLabelColor>
+    <isBad>false</isBad>
+    <comps>
+      <li Class="HediffCompProperties_Disappears">
+        <disappearsAfterTicks>1500</disappearsAfterTicks>
+        <showRemainingTime>true</showRemainingTime>
+      </li>
+      <li Class="ManaOdyssey.HediffCompProperties_SpellFx">
+        <fx>MO_Metal_Aegis</fx>
+      </li>
+      <li Class="ManaOdyssey.HediffCompProperties_Ward">
+        <points>70</points>
+        <chance>0.9</chance>
+      </li>
+    </comps>
+  </HediffDef>
+
+  <!-- Juggernaut: the King armour, on the mage. Plate turns edges and blows alike, what gets through does less,
+       nothing knocks them off their feet and pain is dulled; they move at four fifths of their pace. A stage a level.
+       The plates of its picture (a loop) are worn while it lasts. -->
+  <HediffDef>
+    <defName>MO_Metal_Juggernaut</defName>
+    <label>juggernaut</label>
+    <description>A suit of steel plate has closed on this mage. Until it opens, blades and blows turn aside far more often, what gets through does less, nothing staggers them and pain is dulled, but they move at four fifths of their pace.</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(0.75, 0.82, 0.9)</defaultLabelColor>
+    <isBad>false</isBad>
+    <initialSeverity>1</initialSeverity>
+    <maxSeverity>5</maxSeverity>
+    <comps>
+      <li Class="HediffCompProperties_Disappears">
+        <disappearsAfterTicks>2700</disappearsAfterTicks>
+        <showRemainingTime>true</showRemainingTime>
+      </li>
+      <li Class="ManaOdyssey.HediffCompProperties_SpellFx">
+        <fx>MO_Metal_Juggernaut</fx>
+      </li>
+    </comps>
+    <stages>
+      <li>
+        <minSeverity>1</minSeverity>
+        <painFactor>0.8</painFactor>
+        <statOffsets>
+          <ArmorRating_Sharp>0.45</ArmorRating_Sharp>
+          <ArmorRating_Blunt>0.35</ArmorRating_Blunt>
+          <ArmorRating_Heat>0.10</ArmorRating_Heat>
+        </statOffsets>
+        <statFactors>
+          <IncomingDamageFactor>0.85</IncomingDamageFactor>
+          <StaggerDurationFactor>0</StaggerDurationFactor>
+          <MoveSpeed>0.8</MoveSpeed>
+        </statFactors>
+      </li>
+      <li>
+        <minSeverity>2</minSeverity>
+        <painFactor>0.75</painFactor>
+        <statOffsets>
+          <ArmorRating_Sharp>0.52</ArmorRating_Sharp>
+          <ArmorRating_Blunt>0.41</ArmorRating_Blunt>
+          <ArmorRating_Heat>0.12</ArmorRating_Heat>
+        </statOffsets>
+        <statFactors>
+          <IncomingDamageFactor>0.82</IncomingDamageFactor>
+          <StaggerDurationFactor>0</StaggerDurationFactor>
+          <MoveSpeed>0.8</MoveSpeed>
+        </statFactors>
+      </li>
+      <li>
+        <minSeverity>3</minSeverity>
+        <painFactor>0.7</painFactor>
+        <statOffsets>
+          <ArmorRating_Sharp>0.59</ArmorRating_Sharp>
+          <ArmorRating_Blunt>0.47</ArmorRating_Blunt>
+          <ArmorRating_Heat>0.14</ArmorRating_Heat>
+        </statOffsets>
+        <statFactors>
+          <IncomingDamageFactor>0.79</IncomingDamageFactor>
+          <StaggerDurationFactor>0</StaggerDurationFactor>
+          <MoveSpeed>0.8</MoveSpeed>
+        </statFactors>
+      </li>
+      <li>
+        <minSeverity>4</minSeverity>
+        <painFactor>0.65</painFactor>
+        <statOffsets>
+          <ArmorRating_Sharp>0.66</ArmorRating_Sharp>
+          <ArmorRating_Blunt>0.53</ArmorRating_Blunt>
+          <ArmorRating_Heat>0.16</ArmorRating_Heat>
+        </statOffsets>
+        <statFactors>
+          <IncomingDamageFactor>0.76</IncomingDamageFactor>
+          <StaggerDurationFactor>0</StaggerDurationFactor>
+          <MoveSpeed>0.8</MoveSpeed>
+        </statFactors>
+      </li>
+      <li>
+        <minSeverity>5</minSeverity>
+        <painFactor>0.6</painFactor>
+        <statOffsets>
+          <ArmorRating_Sharp>0.75</ArmorRating_Sharp>
+          <ArmorRating_Blunt>0.60</ArmorRating_Blunt>
+          <ArmorRating_Heat>0.18</ArmorRating_Heat>
+        </statOffsets>
+        <statFactors>
+          <IncomingDamageFactor>0.72</IncomingDamageFactor>
+          <StaggerDurationFactor>0</StaggerDurationFactor>
+          <MoveSpeed>0.8</MoveSpeed>
+        </statFactors>
+      </li>
+    </stages>
+  </HediffDef>
+
+  <!-- ═══ Holds and marks ═══════════════════════════════════════════════════════════════════════════════════════ -->
+
+  <!-- Disarm: the field wrenched the hands as it tore the weapon out of them. They fumble for eight seconds, whether
+       they held a weapon or not. -->
+  <HediffDef>
+    <defName>MO_Metal_Wrenched</defName>
+    <label>wrenched grip</label>
+    <description>A field of force tore at this person's hands. They can hardly grip or aim for a few seconds.</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(0.75, 0.82, 0.9)</defaultLabelColor>
+    <isBad>true</isBad>
+    <initialSeverity>1</initialSeverity>
+    <comps>
+      <li Class="HediffCompProperties_Disappears">
+        <disappearsAfterTicks>480</disappearsAfterTicks>
+        <showRemainingTime>true</showRemainingTime>
+      </li>
+    </comps>
+    <stages>
+      <li>
+        <statFactors>
+          <AimingDelayFactor>1.5</AimingDelayFactor>
+        </statFactors>
+        <capMods>
+          <li>
+            <capacity>Manipulation</capacity>
+            <offset>-0.4</offset>
+          </li>
+        </capMods>
+      </li>
+    </stages>
+  </HediffDef>
+
+  <!-- Iron Lotus: caught in the blades. The zone adds to it every interval while someone stands in the lotus; it
+       runs out in under a second after they are out (-1200 a day is 0.02 a tick). Held where they stand, not downed:
+       MoveSpeed 0 (never Moving or Consciousness at 0, which would put them down). -->
+  <HediffDef>
+    <defName>MO_Metal_Caught</defName>
+    <label>caught in the blades</label>
+    <description>Blades of steel have closed round this person. They cannot move while they are in them, and a moment after.</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(0.75, 0.82, 0.9)</defaultLabelColor>
+    <isBad>true</isBad>
+    <initialSeverity>0.6</initialSeverity>
+    <maxSeverity>1</maxSeverity>
+    <comps>
+      <li Class="HediffCompProperties_SeverityPerDay">
+        <severityPerDay>-1200</severityPerDay>
+      </li>
+    </comps>
+    <stages>
+      <li>
+        <statFactors>
+          <MoveSpeed>0</MoveSpeed>
+        </statFactors>
+      </li>
+    </stages>
+  </HediffDef>
+
+  <!-- ═══ Conjure Blade ═════════════════════════════════════════════════════════════════════════════════════════ -->
+
+  <!-- What keeps the forged sword: it is the game's own longsword, made of steel (a variant makes it of something
+       else), in the mage's hand for a day (60000 ticks) or until it leaves their hand; then it is gone and what they
+       put away to hold it comes back. See HediffComp_ManaBlade. -->
+  <HediffDef>
+    <defName>MO_Metal_BladeHeld</defName>
+    <label>forged blade</label>
+    <description>This person holds a blade forged by a spell. It is theirs for the day, or until it leaves their hand; then it is gone, and what they put away to hold it comes back to them.</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(0.75, 0.82, 0.9)</defaultLabelColor>
+    <isBad>false</isBad>
+    <comps>
+      <li Class="HediffCompProperties_Disappears">
+        <disappearsAfterTicks>60000</disappearsAfterTicks>
+        <showRemainingTime>true</showRemainingTime>
+      </li>
+      <li Class="ManaOdyssey.HediffCompProperties_ManaBlade" />
+    </comps>
+  </HediffDef>
+
+  <!-- ═══ The spirit ═══════════════════════════════════════════════════════════════════════════════════════════ -->
+
+  <!-- Mercury: the spirit of living metal. What it throws (Chakram), how far it senses, how often, and how much the
+       enemy wants to attack it (<threat>) are in the spell that calls it. Built as the Salamander and the Golem are (a
+       building to the game, so its summoner's enemies attack it and can destroy it; destroyed it leaves nothing),
+       not in the way (Standable), and liquid: blades and bullets go through it half the time, but a pulse of EMP
+       tears the field that holds it (twice the damage). No graphic: what shows is its effect. -->
+  <ThingDef>
+    <defName>MO_Metal_Mercury</defName>
+    <label>mercury</label>
+    <description>A spirit of living metal, called by a mage: a drop of chrome that will not fall. It throws spinning rings of steel at every enemy it can see, and draws the enemy's eye, until its time is up or it is broken. Blades and bullets go through it half the time; a pulse of EMP hurts it twice as much.</description>
+    <thingClass>ManaOdyssey.Spirit</thingClass>
+    <category>Building</category>
+    <tickerType>Normal</tickerType>
+    <drawerType>None</drawerType>
+    <altitudeLayer>Building</altitudeLayer>
+    <selectable>true</selectable>
+    <useHitPoints>true</useHitPoints>
+    <passability>Standable</passability>
+    <rotatable>false</rotatable>
+    <statBases>
+      <MaxHitPoints>250</MaxHitPoints>
+      <Flammability>0</Flammability>
+    </statBases>
+    <damageMultipliers>
+      <li>
+        <damageDef>Cut</damageDef>
+        <multiplier>0.5</multiplier>
+      </li>
+      <li>
+        <damageDef>Stab</damageDef>
+        <multiplier>0.5</multiplier>
+      </li>
+      <li>
+        <damageDef>Scratch</damageDef>
+        <multiplier>0.5</multiplier>
+      </li>
+      <li>
+        <damageDef>Bullet</damageDef>
+        <multiplier>0.5</multiplier>
+      </li>
+      <li>
+        <damageDef>EMP</damageDef>
+        <multiplier>2</multiplier>
+      </li>
+    </damageMultipliers>
+    <building>
+      <isEdifice>false</isEdifice>
+      <neverBuildable>true</neverBuildable>
+      <deconstructible>false</deconstructible>
+      <claimable>false</claimable>
+      <repairable>false</repairable>
+      <expandHomeArea>false</expandHomeArea>
+      <artificialForMeditationPurposes>false</artificialForMeditationPurposes>
+      <ai_chillDestination>false</ai_chillDestination>
+    </building>
+  </ThingDef>
+
+</Defs>

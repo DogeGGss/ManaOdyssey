@@ -1,0 +1,317 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  The SPELLFORGE's words (Forge/Spellforge.cs): the page's (AManaOdyssey-Dev/VfxForge/studio/spellforge.html), all MINE.
+  The window's own words are in Spellforge_Window.xml.
+-->
+<LanguageData>
+
+  <!-- The forms -->
+  <MO_Forge_Form_Bolt>bolt</MO_Forge_Form_Bolt>
+  <MO_Forge_Form_Burst>burst</MO_Forge_Form_Burst>
+  <MO_Forge_Form_Beam>beam</MO_Forge_Form_Beam>
+  <MO_Forge_Form_Cone>cone</MO_Forge_Form_Cone>
+  <MO_Forge_Form_Wall>wall</MO_Forge_Form_Wall>
+  <MO_Forge_Form_Zone>zone</MO_Forge_Form_Zone>
+  <MO_Forge_Form_Rain>rain</MO_Forge_Form_Rain>
+  <MO_Forge_Form_Strike>strike</MO_Forge_Form_Strike>
+  <MO_Forge_Form_Dash>dash</MO_Forge_Form_Dash>
+  <MO_Forge_Form_Aura>aura</MO_Forge_Form_Aura>
+
+  <MO_Forge_FormNote_Bolt>single target</MO_Forge_FormNote_Bolt>
+  <MO_Forge_FormNote_Burst>area at a spot</MO_Forge_FormNote_Burst>
+  <MO_Forge_FormNote_Beam>channeled line</MO_Forge_FormNote_Beam>
+  <MO_Forge_FormNote_Cone>channeled cone</MO_Forge_FormNote_Cone>
+  <MO_Forge_FormNote_Wall>damaging wall</MO_Forge_FormNote_Wall>
+  <MO_Forge_FormNote_Zone>lingering area</MO_Forge_FormNote_Zone>
+  <MO_Forge_FormNote_Rain>hits over an area</MO_Forge_FormNote_Rain>
+  <MO_Forge_FormNote_Strike>melee</MO_Forge_FormNote_Strike>
+  <MO_Forge_FormNote_Dash>move and hit</MO_Forge_FormNote_Dash>
+  <MO_Forge_FormNote_Aura>self buff</MO_Forge_FormNote_Aura>
+
+  <MO_Forge_FormThen_Bolt>splits into bolts</MO_Forge_FormThen_Bolt>
+  <MO_Forge_FormThen_Burst>explodes on hit</MO_Forge_FormThen_Burst>
+  <MO_Forge_FormThen_Beam>chains to others</MO_Forge_FormThen_Beam>
+  <MO_Forge_FormThen_Cone>sprays past it</MO_Forge_FormThen_Cone>
+  <MO_Forge_FormThen_Wall>wall on hit</MO_Forge_FormThen_Wall>
+  <MO_Forge_FormThen_Zone>lingering area on hit</MO_Forge_FormThen_Zone>
+  <MO_Forge_FormThen_Rain>hits around it</MO_Forge_FormThen_Rain>
+  <MO_Forge_FormThen_Strike>first step only</MO_Forge_FormThen_Strike>
+  <MO_Forge_FormThen_Dash>first step only</MO_Forge_FormThen_Dash>
+  <MO_Forge_FormThen_Aura>then buffs the caster</MO_Forge_FormThen_Aura>
+
+  <!-- A form's dial: its label and its two ends -->
+  <MO_Forge_Dial_Bolt>count</MO_Forge_Dial_Bolt>
+  <MO_Forge_Dial_Bolt_Lo>one</MO_Forge_Dial_Bolt_Lo>
+  <MO_Forge_Dial_Bolt_Hi>many</MO_Forge_Dial_Bolt_Hi>
+  <MO_Forge_Dial_Burst>repeats</MO_Forge_Dial_Burst>
+  <MO_Forge_Dial_Burst_Lo>once</MO_Forge_Dial_Burst_Lo>
+  <MO_Forge_Dial_Burst_Hi>5 times</MO_Forge_Dial_Burst_Hi>
+  <MO_Forge_Dial_Beam>duration</MO_Forge_Dial_Beam>
+  <MO_Forge_Dial_Beam_Lo>short</MO_Forge_Dial_Beam_Lo>
+  <MO_Forge_Dial_Beam_Hi>long</MO_Forge_Dial_Beam_Hi>
+  <MO_Forge_Dial_Cone>duration</MO_Forge_Dial_Cone>
+  <MO_Forge_Dial_Cone_Lo>short</MO_Forge_Dial_Cone_Lo>
+  <MO_Forge_Dial_Cone_Hi>long</MO_Forge_Dial_Cone_Hi>
+  <MO_Forge_Dial_Wall>length</MO_Forge_Dial_Wall>
+  <MO_Forge_Dial_Wall_Lo>short</MO_Forge_Dial_Wall_Lo>
+  <MO_Forge_Dial_Wall_Hi>long</MO_Forge_Dial_Wall_Hi>
+  <MO_Forge_Dial_Zone>duration</MO_Forge_Dial_Zone>
+  <MO_Forge_Dial_Zone_Lo>short</MO_Forge_Dial_Zone_Lo>
+  <MO_Forge_Dial_Zone_Hi>long</MO_Forge_Dial_Zone_Hi>
+  <MO_Forge_Dial_Rain>hits</MO_Forge_Dial_Rain>
+  <MO_Forge_Dial_Rain_Lo>few</MO_Forge_Dial_Rain_Lo>
+  <MO_Forge_Dial_Rain_Hi>many</MO_Forge_Dial_Rain_Hi>
+  <MO_Forge_Dial_Strike>hits</MO_Forge_Dial_Strike>
+  <MO_Forge_Dial_Strike_Lo>one</MO_Forge_Dial_Strike_Lo>
+  <MO_Forge_Dial_Strike_Hi>many</MO_Forge_Dial_Strike_Hi>
+  <MO_Forge_Dial_Dash>distance</MO_Forge_Dial_Dash>
+  <MO_Forge_Dial_Dash_Lo>short</MO_Forge_Dial_Dash_Lo>
+  <MO_Forge_Dial_Dash_Hi>long</MO_Forge_Dial_Dash_Hi>
+  <MO_Forge_Dial_Aura>duration</MO_Forge_Dial_Aura>
+  <MO_Forge_Dial_Aura_Lo>short</MO_Forge_Dial_Aura_Lo>
+  <MO_Forge_Dial_Aura_Hi>long</MO_Forge_Dial_Aura_Hi>
+  <MO_Forge_Dial_Split>split into</MO_Forge_Dial_Split>
+  <MO_Forge_Dial_Split_Lo>few</MO_Forge_Dial_Split_Lo>
+  <MO_Forge_Dial_Split_Hi>many</MO_Forge_Dial_Split_Hi>
+  <MO_Forge_Dial_Fork>chains</MO_Forge_Dial_Fork>
+  <MO_Forge_Dial_Fork_Lo>one</MO_Forge_Dial_Fork_Lo>
+  <MO_Forge_Dial_Fork_Hi>many</MO_Forge_Dial_Fork_Hi>
+  <MO_Forge_Unit_Seconds>{N} s</MO_Forge_Unit_Seconds>
+  <MO_Forge_Unit_SecondsF>{N} s</MO_Forge_Unit_SecondsF>
+  <MO_Forge_Unit_Cells>{N} cells</MO_Forge_Unit_Cells>
+
+  <!-- The first link's styles; an aura's gifts -->
+  <MO_Forge_Style_Bolt_0>thrown</MO_Forge_Style_Bolt_0>
+  <MO_Forge_Style_Bolt_1>from above</MO_Forge_Style_Bolt_1>
+  <MO_Forge_Style_Bolt_2>surround</MO_Forge_Style_Bolt_2>
+  <MO_Forge_Style_Burst_0>at target</MO_Forge_Style_Burst_0>
+  <MO_Forge_Style_Burst_1>around caster</MO_Forge_Style_Burst_1>
+  <MO_Forge_Style_Aura_0>damage</MO_Forge_Style_Aura_0>
+  <MO_Forge_Style_Aura_1>size</MO_Forge_Style_Aura_1>
+  <MO_Forge_Style_Aura_2>speed</MO_Forge_Style_Aura_2>
+  <MO_Forge_Style_Aura_3>shield</MO_Forge_Style_Aura_3>
+  <MO_Forge_AuraStat_0>magic damage</MO_Forge_AuraStat_0>
+  <MO_Forge_AuraStat_1>spell size</MO_Forge_AuraStat_1>
+  <MO_Forge_AuraStat_2>casting speed</MO_Forge_AuraStat_2>
+  <MO_Forge_AuraText_0>more magic damage</MO_Forge_AuraText_0>
+  <MO_Forge_AuraText_1>larger spells</MO_Forge_AuraText_1>
+  <MO_Forge_AuraText_2>quicker casting</MO_Forge_AuraText_2>
+  <MO_Forge_AuraText_3>a shield that absorbs damage</MO_Forge_AuraText_3>
+
+  <!-- What it does, in numbers -->
+  <MO_Forge_N_Times>{HIT} × {N}</MO_Forge_N_Times>
+  <MO_Forge_N_PerSecond>{HIT}/s</MO_Forge_N_PerSecond>
+  <MO_Forge_N_CellsOut>{N} cells</MO_Forge_N_CellsOut>
+  <MO_Forge_N_Circles>{N} circles</MO_Forge_N_Circles>
+  <MO_Forge_N_Radius>radius {N}</MO_Forge_N_Radius>
+  <MO_Forge_N_Cells>{N} cells</MO_Forge_N_Cells>
+  <MO_Forge_N_Long>{N} cells long</MO_Forge_N_Long>
+  <MO_Forge_N_Across>{N} cells across</MO_Forge_N_Across>
+  <MO_Forge_N_ByHand>melee</MO_Forge_N_ByHand>
+  <MO_Forge_N_Ward>shield {N}</MO_Forge_N_Ward>
+  <MO_Forge_N_AuraGain>+{N}% {STAT}</MO_Forge_N_AuraGain>
+  <MO_Forge_N_Twice>, twice</MO_Forge_N_Twice>
+  <MO_Forge_N_Held>{N} + {HELD}/s</MO_Forge_N_Held>
+  <MO_Forge_Row_Mana>mana</MO_Forge_Row_Mana>
+  <MO_Forge_Row_Cast>cast time</MO_Forge_Row_Cast>
+  <MO_Forge_Row_Cooldown>cooldown</MO_Forge_Row_Cooldown>
+  <MO_Forge_Row_Range>range</MO_Forge_Row_Range>
+  <!-- Why it costs what it does (Spellforge.PriceLine): how much stronger than its shapes at their standard, then its speed and its chain. -->
+  <MO_Forge_Row_Price>price</MO_Forge_Row_Price>
+  <MO_Forge_Price_Power>power ×{N}</MO_Forge_Price_Power>
+  <MO_Forge_Price_Quick>quick ×{N}</MO_Forge_Price_Quick>
+  <MO_Forge_Price_Heavy>heavy ×{N}</MO_Forge_Price_Heavy>
+  <MO_Forge_Price_Chain>steps ×{N}</MO_Forge_Price_Chain>
+  <MO_Forge_Row_Link>{I} · {FORM} · {AFFINITY}</MO_Forge_Row_Link>
+
+  <!-- The spell in one sentence -->
+  <MO_Forge_RawMana>raw mana</MO_Forge_RawMana>
+  <MO_Forge_Then1>; {PART}</MO_Forge_Then1>
+  <MO_Forge_Then2>; then {PART}</MO_Forge_Then2>
+  <MO_Forge_ReactionAside>({REACTION}: {TEXT})</MO_Forge_ReactionAside>
+  <MO_Forge_Riders>Targets hit are {RIDERS}.</MO_Forge_Riders>
+  <MO_Forge_And>and</MO_Forge_And>
+  <MO_Forge_Says_SkyMany>calls {N} bolts of {A} down onto a target</MO_Forge_Says_SkyMany>
+  <MO_Forge_Says_SkyOne>calls a bolt of {A} down onto a target</MO_Forge_Says_SkyOne>
+  <MO_Forge_Says_Ring>surrounds a target with {N} circles, each firing a bolt of {A}</MO_Forge_Says_Ring>
+  <MO_Forge_Says_ThrownCurving>fires {N} bolts of {A} at a target, curving in</MO_Forge_Says_ThrownCurving>
+  <MO_Forge_Says_ThrownMany>fires {N} bolts of {A} at a target</MO_Forge_Says_ThrownMany>
+  <MO_Forge_Says_ThrownOne>fires a bolt of {A} at a target</MO_Forge_Says_ThrownOne>
+  <MO_Forge_Says_AroundMany>{A} explodes around the caster {N} times</MO_Forge_Says_AroundMany>
+  <MO_Forge_Says_AroundOne>{A} explodes around the caster</MO_Forge_Says_AroundOne>
+  <MO_Forge_Says_PlacedMany>{A} explodes at a spot {N} times</MO_Forge_Says_PlacedMany>
+  <MO_Forge_Says_PlacedOne>{A} explodes at a spot</MO_Forge_Says_PlacedOne>
+  <MO_Forge_Says_Beam>channels a beam of {A} for up to {N} seconds, piercing everyone in line</MO_Forge_Says_Beam>
+  <MO_Forge_Says_Cone>channels a cone of {A} for up to {N} seconds</MO_Forge_Says_Cone>
+  <MO_Forge_Says_Wall>places a wall of {A}, {N} cells long</MO_Forge_Says_Wall>
+  <MO_Forge_Says_Zone>creates an area of {A} for {N} seconds</MO_Forge_Says_Zone>
+  <MO_Forge_Says_Rain>{N} strikes of {A} fall over an area</MO_Forge_Says_Rain>
+  <MO_Forge_Says_StrikeMany>hits {N} times in melee with {A}</MO_Forge_Says_StrikeMany>
+  <MO_Forge_Says_StrikeOne>hits once in melee with {A}</MO_Forge_Says_StrikeOne>
+  <MO_Forge_Says_Dash>dashes {N} cells as a streak of {A}</MO_Forge_Says_Dash>
+  <MO_Forge_Says_Aura>buffs the caster with {A} for {N} seconds: {GIFT}</MO_Forge_Says_Aura>
+  <MO_Forge_Says_ThenBolt>on hit, splits into {N} bolts of {A}</MO_Forge_Says_ThenBolt>
+  <MO_Forge_Says_ThenBurstMany>on hit, {A} explodes {N} times</MO_Forge_Says_ThenBurstMany>
+  <MO_Forge_Says_ThenBurstOne>on hit, {A} explodes</MO_Forge_Says_ThenBurstOne>
+  <MO_Forge_Says_ThenBeamMany>chains to {N} more enemies with {A}</MO_Forge_Says_ThenBeamMany>
+  <MO_Forge_Says_ThenBeamOne>chains to one more enemy with {A}</MO_Forge_Says_ThenBeamOne>
+  <MO_Forge_Says_ThenCone>{A} sprays past it for up to {N} seconds</MO_Forge_Says_ThenCone>
+  <MO_Forge_Says_ThenWall>a wall of {A}, {N} cells long, rises on hit</MO_Forge_Says_ThenWall>
+  <MO_Forge_Says_ThenZone>leaves an area of {A} for {N} seconds</MO_Forge_Says_ThenZone>
+  <MO_Forge_Says_ThenRain>{N} strikes of {A} fall around it</MO_Forge_Says_ThenRain>
+  <MO_Forge_Says_ThenAura>then buffs the caster with {A} for {N} seconds: {GIFT}</MO_Forge_Says_ThenAura>
+
+  <!-- Reactions where two links meet: what each adds to the chain, short, and the word it gives a name -->
+  <MO_Forge_ReactionText_Melt>the next step deals 50% more damage and leaves steam</MO_Forge_ReactionText_Melt>
+  <MO_Forge_ReactionText_Vaporize>50% more damage and a blinding burst of steam</MO_Forge_ReactionText_Vaporize>
+  <MO_Forge_ReactionText_Conduct>stuns every wet enemy within 3 cells</MO_Forge_ReactionText_Conduct>
+  <MO_Forge_ReactionText_Overload>a second explosion knocks them back</MO_Forge_ReactionText_Overload>
+  <MO_Forge_ReactionText_Superconduct>lowers their armour for 8 seconds</MO_Forge_ReactionText_Superconduct>
+  <MO_Forge_ReactionText_Freeze>freezes them for 3 seconds</MO_Forge_ReactionText_Freeze>
+  <MO_Forge_ReactionText_Swirl>spreads the other element in a 4-cell ring</MO_Forge_ReactionText_Swirl>
+  <MO_Forge_ReactionText_Crystallize>gives the caster a crystal shield</MO_Forge_ReactionText_Crystallize>
+  <MO_Forge_ReactionText_Wildfire>sets the ground on fire, and it spreads</MO_Forge_ReactionText_Wildfire>
+  <MO_Forge_ReactionText_Bloom>plants seeds that explode a moment later</MO_Forge_ReactionText_Bloom>
+  <MO_Forge_ReactionText_Eclipse>double damage, and blinds them</MO_Forge_ReactionText_Eclipse>
+  <MO_Forge_ReactionText_Echo>the next step happens again 1 second later</MO_Forge_ReactionText_Echo>
+  <MO_Forge_ReactionText_Resonance>the next step is 25% larger</MO_Forge_ReactionText_Resonance>
+  <MO_Forge_ReactionShort_Melt>×1.5, steam</MO_Forge_ReactionShort_Melt>
+  <MO_Forge_ReactionShort_Vaporize>×1.5, blinding steam</MO_Forge_ReactionShort_Vaporize>
+  <MO_Forge_ReactionShort_Conduct>stuns wet enemies</MO_Forge_ReactionShort_Conduct>
+  <MO_Forge_ReactionShort_Overload>second blast</MO_Forge_ReactionShort_Overload>
+  <MO_Forge_ReactionShort_Superconduct>armour down</MO_Forge_ReactionShort_Superconduct>
+  <MO_Forge_ReactionShort_Freeze>frozen 3 s</MO_Forge_ReactionShort_Freeze>
+  <MO_Forge_ReactionShort_Swirl>spreads in a ring</MO_Forge_ReactionShort_Swirl>
+  <MO_Forge_ReactionShort_Crystallize>shield on caster</MO_Forge_ReactionShort_Crystallize>
+  <MO_Forge_ReactionShort_Wildfire>fire spreads</MO_Forge_ReactionShort_Wildfire>
+  <MO_Forge_ReactionShort_Bloom>seeds explode</MO_Forge_ReactionShort_Bloom>
+  <MO_Forge_ReactionShort_Eclipse>×2, blinds</MO_Forge_ReactionShort_Eclipse>
+  <MO_Forge_ReactionShort_Echo>happens twice</MO_Forge_ReactionShort_Echo>
+  <MO_Forge_ReactionShort_Resonance>+25% size</MO_Forge_ReactionShort_Resonance>
+  <MO_Forge_ReactionAdj_Melt>Melting</MO_Forge_ReactionAdj_Melt>
+  <MO_Forge_ReactionAdj_Vaporize>Boiling</MO_Forge_ReactionAdj_Vaporize>
+  <MO_Forge_ReactionAdj_Conduct>Charged</MO_Forge_ReactionAdj_Conduct>
+  <MO_Forge_ReactionAdj_Overload>Overloaded</MO_Forge_ReactionAdj_Overload>
+  <MO_Forge_ReactionAdj_Superconduct>Shattering</MO_Forge_ReactionAdj_Superconduct>
+  <MO_Forge_ReactionAdj_Freeze>Frozen</MO_Forge_ReactionAdj_Freeze>
+  <MO_Forge_ReactionAdj_Swirl>Swirling</MO_Forge_ReactionAdj_Swirl>
+  <MO_Forge_ReactionAdj_Crystallize>Crystal</MO_Forge_ReactionAdj_Crystallize>
+  <MO_Forge_ReactionAdj_Wildfire>Wild</MO_Forge_ReactionAdj_Wildfire>
+  <MO_Forge_ReactionAdj_Bloom>Blooming</MO_Forge_ReactionAdj_Bloom>
+  <MO_Forge_ReactionAdj_Eclipse>Eclipsed</MO_Forge_ReactionAdj_Eclipse>
+  <MO_Forge_ReactionAdj_Echo>Echoing</MO_Forge_ReactionAdj_Echo>
+  <MO_Forge_ReactionAdj_Resonance>Resonant</MO_Forge_ReactionAdj_Resonance>
+
+  <!-- Riders: what a link does to whoever it strikes, besides harm (two an affinity) -->
+  <MO_Forge_RiderNone>none</MO_Forge_RiderNone>
+  <MO_Forge_Rider_Mana_1>silenced</MO_Forge_Rider_Mana_1>
+  <MO_Forge_RiderText_Mana_1>cannot cast for a moment</MO_Forge_RiderText_Mana_1>
+  <MO_Forge_Rider_Mana_2>drained</MO_Forge_Rider_Mana_2>
+  <MO_Forge_RiderText_Mana_2>steals their mana</MO_Forge_RiderText_Mana_2>
+  <MO_Forge_Rider_Fire_1>burning</MO_Forge_Rider_Fire_1>
+  <MO_Forge_RiderText_Fire_1>set alight</MO_Forge_RiderText_Fire_1>
+  <MO_Forge_Rider_Fire_2>seared</MO_Forge_Rider_Fire_2>
+  <MO_Forge_RiderText_Fire_2>wounds that burn on</MO_Forge_RiderText_Fire_2>
+  <MO_Forge_Rider_Water_1>soaked</MO_Forge_Rider_Water_1>
+  <MO_Forge_RiderText_Water_1>slowed, and easier to chill</MO_Forge_RiderText_Water_1>
+  <MO_Forge_Rider_Water_2>drowning</MO_Forge_Rider_Water_2>
+  <MO_Forge_RiderText_Water_2>cannot breathe for a moment</MO_Forge_RiderText_Water_2>
+  <MO_Forge_Rider_Earth_1>staggered</MO_Forge_Rider_Earth_1>
+  <MO_Forge_RiderText_Earth_1>knocked off balance</MO_Forge_RiderText_Earth_1>
+  <MO_Forge_Rider_Earth_2>stunned</MO_Forge_Rider_Earth_2>
+  <MO_Forge_RiderText_Earth_2>stopped for a moment</MO_Forge_RiderText_Earth_2>
+  <MO_Forge_Rider_Wind_1>thrown back</MO_Forge_Rider_Wind_1>
+  <MO_Forge_RiderText_Wind_1>pushed away</MO_Forge_RiderText_Wind_1>
+  <MO_Forge_Rider_Wind_2>cut</MO_Forge_Rider_Wind_2>
+  <MO_Forge_RiderText_Wind_2>they bleed</MO_Forge_RiderText_Wind_2>
+  <MO_Forge_Rider_Wood_1>rooted</MO_Forge_Rider_Wood_1>
+  <MO_Forge_RiderText_Wood_1>held where they stand</MO_Forge_RiderText_Wood_1>
+  <MO_Forge_Rider_Wood_2>poisoned</MO_Forge_Rider_Wood_2>
+  <MO_Forge_RiderText_Wood_2>thorns that sicken</MO_Forge_RiderText_Wood_2>
+  <MO_Forge_Rider_Lightning_1>stunned</MO_Forge_Rider_Lightning_1>
+  <MO_Forge_RiderText_Lightning_1>stopped for a moment</MO_Forge_RiderText_Lightning_1>
+  <MO_Forge_Rider_Lightning_2>arcing</MO_Forge_Rider_Lightning_2>
+  <MO_Forge_RiderText_Lightning_2>it jumps to one more</MO_Forge_RiderText_Lightning_2>
+  <MO_Forge_Rider_Cloud_1>lulled</MO_Forge_Rider_Cloud_1>
+  <MO_Forge_RiderText_Cloud_1>drowsy, slow to act</MO_Forge_RiderText_Cloud_1>
+  <MO_Forge_Rider_Cloud_2>blinded</MO_Forge_Rider_Cloud_2>
+  <MO_Forge_RiderText_Cloud_2>cannot see to aim</MO_Forge_RiderText_Cloud_2>
+  <MO_Forge_Rider_Explosion_1>thrown back</MO_Forge_Rider_Explosion_1>
+  <MO_Forge_RiderText_Explosion_1>blown away</MO_Forge_RiderText_Explosion_1>
+  <MO_Forge_Rider_Explosion_2>deafened</MO_Forge_Rider_Explosion_2>
+  <MO_Forge_RiderText_Explosion_2>dazed for a moment</MO_Forge_RiderText_Explosion_2>
+  <MO_Forge_Rider_Metal_1>sundered</MO_Forge_Rider_Metal_1>
+  <MO_Forge_RiderText_Metal_1>their armour gives</MO_Forge_RiderText_Metal_1>
+  <MO_Forge_Rider_Metal_2>bleeding</MO_Forge_Rider_Metal_2>
+  <MO_Forge_RiderText_Metal_2>cut by shards</MO_Forge_RiderText_Metal_2>
+  <MO_Forge_Rider_Ice_1>chilled</MO_Forge_Rider_Ice_1>
+  <MO_Forge_RiderText_Ice_1>slowed</MO_Forge_RiderText_Ice_1>
+  <MO_Forge_Rider_Ice_2>frozen</MO_Forge_Rider_Ice_2>
+  <MO_Forge_RiderText_Ice_2>stopped in ice</MO_Forge_RiderText_Ice_2>
+  <MO_Forge_Rider_Blood_1>leeched</MO_Forge_Rider_Blood_1>
+  <MO_Forge_RiderText_Blood_1>heals the caster for part of the damage</MO_Forge_RiderText_Blood_1>
+  <MO_Forge_Rider_Blood_2>bleeding</MO_Forge_Rider_Blood_2>
+  <MO_Forge_RiderText_Blood_2>they bleed on</MO_Forge_RiderText_Blood_2>
+  <MO_Forge_Rider_Light_1>dazzled</MO_Forge_Rider_Light_1>
+  <MO_Forge_RiderText_Light_1>cannot see to aim</MO_Forge_RiderText_Light_1>
+  <MO_Forge_Rider_Light_2>purged</MO_Forge_Rider_Light_2>
+  <MO_Forge_RiderText_Light_2>their wards come off</MO_Forge_RiderText_Light_2>
+  <MO_Forge_Rider_Dark_1>sapped</MO_Forge_Rider_Dark_1>
+  <MO_Forge_RiderText_Dark_1>weaker for a while</MO_Forge_RiderText_Dark_1>
+  <MO_Forge_Rider_Dark_2>cursed</MO_Forge_Rider_Dark_2>
+  <MO_Forge_RiderText_Dark_2>they heal less</MO_Forge_RiderText_Dark_2>
+  <MO_Forge_Rider_Star_1>marked</MO_Forge_Rider_Star_1>
+  <MO_Forge_RiderText_Star_1>stars strike them harder</MO_Forge_RiderText_Star_1>
+  <MO_Forge_Rider_Star_2>starfall</MO_Forge_Rider_Star_2>
+  <MO_Forge_RiderText_Star_2>a second star falls on them</MO_Forge_RiderText_Star_2>
+  <MO_Forge_Rider_Time_1>slowed</MO_Forge_Rider_Time_1>
+  <MO_Forge_RiderText_Time_1>they move and act slower</MO_Forge_RiderText_Time_1>
+  <MO_Forge_Rider_Time_2>aged</MO_Forge_Rider_Time_2>
+  <MO_Forge_RiderText_Time_2>a year older</MO_Forge_RiderText_Time_2>
+  <MO_Forge_Rider_Death_1>chilled</MO_Forge_Rider_Death_1>
+  <MO_Forge_RiderText_Death_1>they move slower</MO_Forge_RiderText_Death_1>
+  <MO_Forge_Rider_Death_2>dread</MO_Forge_Rider_Death_2>
+  <MO_Forge_RiderText_Death_2>they may break and run</MO_Forge_RiderText_Death_2>
+  <MO_Forge_Rider_AntiMagic_1>stripped</MO_Forge_Rider_AntiMagic_1>
+  <MO_Forge_RiderText_AntiMagic_1>their wards and blessings come off</MO_Forge_RiderText_AntiMagic_1>
+  <MO_Forge_Rider_AntiMagic_2>silenced</MO_Forge_Rider_AntiMagic_2>
+  <MO_Forge_RiderText_AntiMagic_2>they cannot cast for a while</MO_Forge_RiderText_AntiMagic_2>
+
+  <!-- The name: three words, as in Arcane Odyssey (an adjective, a word of the magic, a noun) -->
+  <MO_Forge_Words_Tier>Lesser,Bright,Fierce,Sacred,Royal,Imperial,Divine</MO_Forge_Words_Tier>
+  <MO_Forge_Words_Adj>Swift,Heavy,Twin,Triple,Hundred,Great,Piercing,Silent,Falling,Rising,Wild,Endless,Hidden,Last</MO_Forge_Words_Adj>
+  <MO_Forge_Words_Mana>Mana,Arcane,Azure,Gem,Aether,Rune</MO_Forge_Words_Mana>
+  <MO_Forge_Words_Fire>Ember,Flame,Cinder,Blaze,Ash,Pyre</MO_Forge_Words_Fire>
+  <MO_Forge_Words_Water>Tide,Brine,Rain,Wave,Mist,Spring</MO_Forge_Words_Water>
+  <MO_Forge_Words_Earth>Stone,Granite,Clay,Quake,Dust,Boulder</MO_Forge_Words_Earth>
+  <MO_Forge_Words_Wind>Gale,Zephyr,Gust,Squall,Breeze,Tempest</MO_Forge_Words_Wind>
+  <MO_Forge_Words_Wood>Thorn,Oak,Bramble,Root,Leaf,Briar</MO_Forge_Words_Wood>
+  <MO_Forge_Words_Lightning>Thunder,Spark,Arc,Volt,Static,Storm</MO_Forge_Words_Lightning>
+  <MO_Forge_Words_Cloud>Cloud,Nimbus,Fog,Haze,Cirrus,Drizzle</MO_Forge_Words_Cloud>
+  <MO_Forge_Words_Explosion>Blast,Powder,Shock,Fuse,Crimson,Ruin</MO_Forge_Words_Explosion>
+  <MO_Forge_Words_Metal>Steel,Iron,Chrome,Silver,Forge,Razor</MO_Forge_Words_Metal>
+  <MO_Forge_Words_Ice>Frost,Rime,Glacier,Hail,Winter,Crystal</MO_Forge_Words_Ice>
+  <MO_Forge_Words_Blood>Blood,Crimson,Vein,Scarlet,Heart,Ruby</MO_Forge_Words_Blood>
+  <MO_Forge_Words_Light>Dawn,Radiant,Gold,Halo,Sun,Gleam</MO_Forge_Words_Light>
+  <MO_Forge_Words_Dark>Shadow,Night,Hollow,Abyss,Umbral,Void</MO_Forge_Words_Dark>
+  <MO_Forge_Words_Star>Star,Astral,Comet,Zodiac,Celestial,Polar</MO_Forge_Words_Star>
+  <MO_Forge_Words_Time>Hour,Clock,Moment,Age,Second,Chrono</MO_Forge_Words_Time>
+  <MO_Forge_Words_Death>Grave,Soul,Shade,Ash,Reaper,Requiem</MO_Forge_Words_Death>
+  <MO_Forge_Words_AntiMagic>Null,Hollow,Rift,Silent,Zero,Severed</MO_Forge_Words_AntiMagic>
+  <MO_Forge_Words_Bolt>Bolt,Volley,Scatter,Shot,Arrow,Dart,Comet,Spear</MO_Forge_Words_Bolt>
+  <MO_Forge_Words_Burst>Burst,Bloom,Blast,Bell,Crown,Heart</MO_Forge_Words_Burst>
+  <MO_Forge_Words_Beam>Lance,Fork,Ray,Line,Thread,Spear</MO_Forge_Words_Beam>
+  <MO_Forge_Words_Cone>Breath,Fan,Spray,Wing,Roar</MO_Forge_Words_Cone>
+  <MO_Forge_Words_Wall>Wall,Rampart,Hedge,Curtain,Line</MO_Forge_Words_Wall>
+  <MO_Forge_Words_Zone>Field,Garden,Pool,Circle,Ground</MO_Forge_Words_Zone>
+  <MO_Forge_Words_Rain>Rain,Storm,Barrage,Hail,Fall</MO_Forge_Words_Rain>
+  <MO_Forge_Words_Strike>Fist,Palm,Edge,Blow,Flurry</MO_Forge_Words_Strike>
+  <MO_Forge_Words_Dash>Step,Dash,Stride,Flight,Leap</MO_Forge_Words_Dash>
+  <MO_Forge_Words_Aura>Mantle,Veil,Heart,Crown,Cloak</MO_Forge_Words_Aura>
+
+  <!-- Why it cannot be inscribed -->
+  <MO_Forge_No_NotMage>{0} is not a mage.</MO_Forge_No_NotMage>
+  <MO_Forge_No_Tier>Can't be higher than the highest tier this mage knows.</MO_Forge_No_Tier>
+  <MO_Forge_No_Points>Creating it takes {N} spell points.</MO_Forge_No_Points>
+  <MO_Forge_No_Look>One of its visuals no longer exists.</MO_Forge_No_Look>
+</LanguageData>

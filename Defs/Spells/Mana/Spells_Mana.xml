@@ -1,0 +1,942 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  RAW MANA spells: the basic tree every mage has, with or without an
+  affinity. Same format as Defs/Spells/Fire/Spells_Fire.xml, where every
+  field of a step is explained. Their affinity is "Mana": that is what puts
+  them under their own chip in the Forge studio's library.
+
+  Thirty-three spells in six paths: Force (combat), Motion (movement),
+  Ward (protection), Mind (sight and utility), Weave (mana itself), Body
+  (reinforcement of the mage's own body, added on 2026-10-13). They cost
+  more mana than an affinity's spells: raw mana is not the efficient way to
+  cast. IN THE GAME since 2026-10-13 (not seen in game): all thirty-three have
+  a <cast> block and do what the comment above it says.
+  WHO IS AIMED AT (2026-10-13, settled over the first run in game). A spell
+  whose business is ONE person is cast ON them, by clicking them: Mana Bolt,
+  Mana Missiles, Swap, Mana Armor, Dispel, Counterspell, Bind, Invisibility,
+  Mana Transfer, Empower, Mana Drain. A spell that strikes a PLACE is aimed at
+  the place and does not snap to anyone ("if you miss you miss its part of the
+  gameplay"): Mana Burst, Force Push and Force Lance (a direction), and Hurl,
+  which takes whoever is nearest its spot within its <detect> (1.6 cells, more
+  with level and potency, drawn while aiming) when it is let go, or no one.
+  THEY COST MANA (so does every spell with a <cast>): by tier 6, 10, 16, 26,
+  40, 60, 90 from Novice to God, and a quarter more for raw mana, which makes
+  8, 13, 20, 33, 50, 75, 113 here. <mana> in a cast block writes another
+  cost. A held spell also costs three tenths of that a second while held. Names, tiers and what each one does
+  are a proposal. Haste, Slow and Time Stop are not here on purpose: time
+  belongs to a Time affinity.
+
+  REACH (2026-10-15, the user: "they need more reach"): the same bands as
+  Fire's (see the head of Spells_Fire.xml): thrown and enemy spells 20 to 26,
+  allies and placed utility 14 to 22, Blink 12, Teleport and Gate 40, Far
+  Sight 45; Force Push (a shove, 5 cells: what its slab covers once drawn half as large
+  again, <scale> 1.5) and Force Lance (a lance thrust out, now ten cells, its
+  picture also <scale> 1.5) stay close.
+
+  WHERE A SPELL'S CIRCLE IS depends on the spell (2026-10-13; the user: "the
+  circle always appear below the pawn, but it kinda depends on the spell, in a
+  magic logic"). Three places, by what the spell does:
+
+    UNDER THE CASTER   the magic is the mage's own, or stays tied to them:
+                       Blink, Recall, Levitate, Swap, Teleport, Gate,
+                       Mana Shield, Mana Sense, Mana Transfer, Mana Blade,
+                       Mana Drain, Mana Unbound. Nothing written: it is where
+                       a cast circle is unless told otherwise.
+    IN FRONT           something is THROWN out of it: Mana Bolt, Force Push,
+                       Mana Missiles, Force Lance. The cast step has <stand>
+                       (upright, facing the target) and <ahead>; what is
+                       thrown has the same <ahead>, so it leaves the circle.
+                       About as tall as the caster, a little larger a tier
+                       (<scale> 0.75 Novice, 0.62 Adept, 0.54 Expert).
+    AT THE TARGET      INSTANCED: mana cast straight at a point or on someone,
+                       nothing travels there ("the circle should appear where
+                       the user aimed and not below the pawn"): Hurl,
+                       Mana Burst, Mana Armor, Dispel, Mana Dome,
+                       Counterspell, Mage Hand, Far Sight, Seal, Bind,
+                       Invisibility, Empower, Arcane Servant. The cast step
+                       has <at>Target</at>, and <follow> when the spell is
+                       cast ON someone: the circle then stays under them as
+                       they move (and so does the spell's own picture). Cast for real, the
+                       circle is under the cursor while the player aims.
+  Which spell goes where is a first sorting, not reviewed.
+
+  First written by AManaOdyssey-Dev/VfxForge/tools/scaffold_mana.py.
+  This file is the source of truth, not the script.
+-->
+<Defs>
+
+  <!-- ══ Force ══ -->
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Mana_ManaBolt</defName>
+    <label>mana bolt</label>
+    <description>A plain bolt of force thrown at one target: no fire in it, no cold, nothing but mana. The attack every mage has.</description>
+    <affinity>Mana</affinity>
+    <path>Force</path>
+    <tier>Novice</tier>
+    <target>Pawn</target>
+    <range>20</range>
+    <steps>
+      <li><fx>MO_Mana_Cast_Novice</fx><id>cast</id><stand>true</stand><ahead>0.8</ahead><scale>0.75</scale></li>
+      <li><fx>MO_Mana_Bolt</fx><id>bolt</id><after>cast</after><to>Target</to><flight>0.3</flight><ahead>0.8</ahead></li>
+      <li><fx>MO_Mana_Bolt_Hit</fx><after>bolt</after><at>Target</at></li>
+    </steps>
+    <!-- Thrown AT someone (the user: "mana bolt should be as well"), toward where they are when the cast ends. It flies straight: it strikes the first enemy in its way, which need not be the one it was meant for. -->
+    <cast>
+      <aim>Thing</aim>
+      <who>Enemies</who>
+      <cooldown>1.5</cooldown>
+      <flights>
+        <li><step>bolt</step><speed>30</speed></li>
+      </flights>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Strike"><on>bolt</on><damage>11</damage><damageDef>Blunt</damageDef><armorPenetration>0.15</armorPenetration></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Mana_ForcePush</defName>
+    <label>force push</label>
+    <description>A slab of force thrown flat side first: whoever it meets is thrown back.</description>
+    <affinity>Mana</affinity>
+    <path>Force</path>
+    <tier>Novice</tier>
+    <target>Pawn</target>
+    <range>5</range>
+    <steps>
+      <li><fx>MO_Mana_Cast_Novice</fx><id>cast</id><stand>true</stand><ahead>0.8</ahead><scale>0.75</scale></li>
+      <li><fx>MO_Mana_ForcePush</fx><scale>1.5</scale><id>push</id><after>cast</after><aim>true</aim><ahead>0.8</ahead><mark>0.22</mark></li>
+    </steps>
+    <!-- Aimed in a DIRECTION. When the slab arrives (0.22 s in) EVERYONE in front of the caster (<enemiesOnly>false</enemiesOnly>, as for Force Lance), four cells deep and forty degrees wide, is thrown back five cells, less if they are heavy, -->
+    <!-- and stunned if a wall stops them short. -->
+    <cast>
+      <aim>Direction</aim>
+      <length>5</length>
+      <cooldown>5</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Sweep"><on>push</on><angle>40</angle><enemiesOnly>false</enemiesOnly><damage>5</damage><damageDef>Blunt</damageDef></li>
+        <li Class="ManaOdyssey.SpellEffect_Knockback"><on>push</on><flyer>MO_SpellShove</flyer><angle>40</angle><enemiesOnly>false</enemiesOnly><distance>5</distance><wallStun>1.5</wallStun></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Mana_ManaMissiles</defName>
+    <label>mana missiles</label>
+    <description>Guided missiles, for as long as the spell is held: one after another they leave the mage, swing out to one side or the other and come in on whoever they were thrown at, wherever that one has got to.</description>
+    <affinity>Mana</affinity>
+    <path>Force</path>
+    <tier>Adept</tier>
+    <target>Pawn</target>
+    <range>22</range>
+    <!-- "missile" is a STREAM (<every>): ONE flight, launched again about ten times a second for as long as the
+         step is held, each on its own CURVE (<curve>: how far it swings out, as a share of its length, left and
+         right in turn; <curveAt> 0.25: it swings out at once and comes in almost straight) and each landing a
+         little off the last (<scatter>). The hit plays once for every one that arrives, where it arrived.
+         <hold> is how long the studio and a looks-only cast keep it up; cast for real, it lasts as long as it
+         is held.
+         ITS CIRCLE IS NOT UNDER THE CASTER'S FEET: the mage holds it out IN FRONT of their hands and the
+         missiles come out of it. <stand> plays an effect upright, facing the target (it is drawn flattened
+         along the aim, and turns with it); <ahead> puts it that many cells toward the target; the cast circle
+         and the circle that stays while the spell is held have both, at the same <scale>, so one takes the
+         other's place. The missiles leave from the same spot (<ahead>), anywhere across the circle (<spread>). -->
+    <steps>
+      <li><fx>MO_Mana_Cast_Adept</fx><id>cast</id><stand>true</stand><ahead>0.85</ahead><scale>0.62</scale></li>
+      <li><fx>MO_Mana_Missiles</fx><after>cast</after><hold>2.4</hold><stand>true</stand><ahead>0.85</ahead><scale>0.62</scale></li>
+      <li><fx>MO_Mana_Missile</fx><id>missile</id><after>cast</after><delay>0.15</delay><to>Target</to><flight>0.5</flight><hold>2.4</hold><every>0.1</every><curve>0.06~0.42</curve><curveAt>0.3</curveAt><scatter>0.3</scatter><ahead>0.85</ahead><spread>0.42</spread></li>
+      <li><fx>MO_Mana_Missile_Hit</fx><after>missile</after><at>Target</at></li>
+    </steps>
+    <!-- The first raw mana spell that does something in the game. HELD (up to 4 s, or until the player stops
+         it or the target is dead) and GUIDED (<homing>): nothing in a missile's way stops it and it cannot
+         miss, it follows the one it was thrown at. Each is one small blow. Every number is a placeholder. -->
+    <cast>
+      <aim>Thing</aim>
+      <who>Enemies</who>
+      <cooldown>6</cooldown>
+      <channel>4</channel>
+      <flights>
+        <li><step>missile</step><speed>17</speed><homing>true</homing></li>
+      </flights>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Strike"><on>missile</on><damage>2.5</damage><damageDef>Blunt</damageDef><armorPenetration>0.3</armorPenetration></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Mana_ForceLance</defName>
+    <label>force lance</label>
+    <description>One gem of force ten cells long, thrust out of the hand: it goes through everything on its line.</description>
+    <affinity>Mana</affinity>
+    <path>Force</path>
+    <tier>Expert</tier>
+    <target>Pawn</target>
+    <range>10</range>
+    <steps>
+      <li><fx>MO_Mana_Cast_Expert</fx><id>cast</id><stand>true</stand><ahead>0.95</ahead><scale>0.54</scale></li>
+      <li><fx>MO_Mana_ForceLance</fx><scale>1.5</scale><id>lance</id><after>cast</after><aim>true</aim><ahead>0.95</ahead><mark>0.1</mark></li>
+    </steps>
+    <!-- Aimed in a direction. A tenth of a second after it is cast, EVERYONE on a LANE six cells long and one wide is -->
+    <!-- run through (not the caster). A <width> makes the sweep a straight lane. (It was an arc of 14 degrees, which is -->
+    <!-- not a line: anywhere but along a row or a diagonal it left out most of the cells the lance crosses.) -->
+    <!-- EVERYONE: <enemiesOnly>false</enemiesOnly>. A sweep spares whoever is not hostile unless told otherwise, which is -->
+    <!-- right for a blade swung in a melee and wrong here: a wild animal that is not attacking anyone is not "hostile", so -->
+    <!-- the lance went through it and did nothing. Fire's ranged cone and beam hit everything in their way too. -->
+    <cast>
+      <aim>Direction</aim>
+      <length>10</length>
+      <cooldown>8</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Sweep"><on>lance</on><width>1</width><enemiesOnly>false</enemiesOnly><damage>24</damage><damageDef>Stab</damageDef><armorPenetration>0.5</armorPenetration></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Mana_Hurl</defName>
+    <label>hurl</label>
+    <description>Six gems close on someone, or on a rock, lift it, and throw it at whatever the mage points to. Both are hurt.</description>
+    <affinity>Mana</affinity>
+    <path>Force</path>
+    <tier>Saint</tier>
+    <target>Pawn</target>
+    <range>22</range>
+    <steps>
+      <li><fx>MO_Mana_Cast_Saint</fx><id>cast</id><at>Target</at></li>
+      <li><fx>MO_Mana_Hurl</fx><id>hurl</id><after>cast</after><at>Target</at><mark>0.62</mark></li>
+    </steps>
+    <!-- Aimed at a SPOT. SIMPLER THAN ITS DESCRIPTION for now: whoever is nearest it when the circle lets go is hurt, stunned and thrown eight cells straight -->
+    <!-- away from the caster when the gems let go (0.62 s in). Throwing them AT a second target is not built. -->
+    <cast>
+      <aim>Point</aim>
+      <detect>1.6</detect>
+      <cooldown>20</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Strike"><on>hurl</on><damage>18</damage><damageDef>Blunt</damageDef><stun>1.5</stun></li>
+        <li Class="ManaOdyssey.SpellEffect_Knockback"><on>hurl</on><flyer>MO_SpellShove</flyer><distance>8</distance><wallStun>2.5</wallStun></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Mana_ManaBurst</defName>
+    <label>mana burst</label>
+    <description>Too much mana for one stone: a great gem stands up where the mage points and flies apart. The more mana given to it, the bigger.</description>
+    <affinity>Mana</affinity>
+    <path>Force</path>
+    <tier>King</tier>
+    <target>Pawn</target>
+    <range>26</range>
+    <steps>
+      <li><fx>MO_Mana_Cast_King</fx><id>cast</id><at>Target</at></li>
+      <li><fx>MO_Mana_Burst</fx><id>burst</id><after>cast</after><at>Target</at><mark>0.34</mark></li>
+    </steps>
+    <!-- Aimed at a spot. When the great gem flies apart (0.34 s in) it is a blast of force: it spares no one in it, -->
+    <!-- and breaks what stands there. -->
+    <cast>
+      <aim>Point</aim>
+      <cooldown>40</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Burst"><on>burst</on><radius>3.2</radius><damage>34</damage><damageDef>Bomb</damageDef></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <!-- ══ Motion ══ -->
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Mana_Blink</defName>
+    <label>blink</label>
+    <description>The mage is gone from where they stand and is at a spot they can see, a few steps away.</description>
+    <affinity>Mana</affinity>
+    <path>Motion</path>
+    <tier>Novice</tier>
+    <target>Cell</target>
+    <range>12</range>
+    <steps>
+      <li><fx>MO_Mana_Cast_Novice</fx><id>cast</id></li>
+      <li><fx>MO_Mana_Blink</fx><id>leave</id><after>cast</after></li>
+      <li><fx>MO_Mana_Blink_Arrive</fx><after>cast</after><delay>0.14</delay><at>Target</at></li>
+    </steps>
+    <!-- Aimed at a spot in sight that they can stand on: they are there a moment after the circle lets go. -->
+    <cast>
+      <aim>Point</aim>
+      <landing>true</landing>
+      <quick>true</quick>
+      <castTime>0.4</castTime>
+      <cooldown>8</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Teleport"><delay>0.12</delay></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Mana_Recall</defName>
+    <label>recall</label>
+    <description>The mage leaves an anchor where they stand. Cast again, from anywhere on the map, it brings them back to it.</description>
+    <affinity>Mana</affinity>
+    <path>Motion</path>
+    <tier>Adept</tier>
+    <target>Self</target>
+    <steps>
+      <li><fx>MO_Mana_Cast_Adept</fx><id>cast</id></li>
+      <li><fx>MO_Mana_Recall</fx><id>anchor</id><after>cast</after><hold>2</hold></li>
+    </steps>
+    <!-- One spell, two halves. With no anchor on the map, the mage leaves one where they stand: it waits ten minutes. -->
+    <!-- With one, they are brought back to it from wherever they are, and it is used up. Each half is a cast and costs. -->
+    <cast>
+      <aim>Self</aim>
+      <cooldown>4</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Recall"><thing>MO_ManaAnchor</thing><step>anchor</step><duration>600</duration><leaveFx>MO_Mana_Blink</leaveFx><arriveFx>MO_Mana_Blink_Arrive</arriveFx></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Mana_Levitate</defName>
+    <label>levitate</label>
+    <description>The mage leaves the ground: over water, mud, traps and low walls, at the pace they walk.</description>
+    <affinity>Mana</affinity>
+    <path>Motion</path>
+    <tier>Expert</tier>
+    <target>Self</target>
+    <steps>
+      <li><fx>MO_Mana_Cast_Expert</fx><id>cast</id></li>
+      <li><fx>MO_Mana_Levitate</fx><id>float</id><after>cast</after><hold>3</hold></li>
+    </steps>
+    <!-- For forty-five seconds (longer a level) the mage FLIES, with the game's own flight: drawn off the ground with -->
+    <!-- their shadow under them, about 1.7 times as fast, over water, mud and what is low. When they stop they dip and -->
+    <!-- rise. When it ends they come down, and if they are over water they are first set on the nearest ground. -->
+    <cast>
+      <aim>Self</aim>
+      <cooldown>60</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Hediff"><at>Caster</at><step>float</step><hediff>MO_Mana_Levitating</hediff><duration>45</duration><byLevel>true</byLevel></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Mana_Swap</defName>
+    <label>swap</label>
+    <description>The mage and someone they can see change places.</description>
+    <affinity>Mana</affinity>
+    <path>Motion</path>
+    <tier>Expert</tier>
+    <target>Pawn</target>
+    <range>20</range>
+    <steps>
+      <li><fx>MO_Mana_Cast_Expert</fx><id>cast</id></li>
+      <li><fx>MO_Mana_Swap</fx><after>cast</after><to>Target</to><span>true</span></li>
+      <li><fx>MO_Mana_Blink</fx><after>cast</after></li>
+      <li><fx>MO_Mana_Blink_Arrive</fx><after>cast</after><delay>0.05</delay><at>Target</at></li>
+    </steps>
+    <!-- Cast ON someone in sight: the caster and they change places, friend or enemy. -->
+    <cast>
+      <aim>Thing</aim>
+      <cooldown>20</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Teleport"><swap>true</swap><delay>0.05</delay></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Mana_Teleport</defName>
+    <label>teleport</label>
+    <description>A great gem is built round the mage, and they are somewhere else: anywhere on the map they have seen, in sight or not.</description>
+    <affinity>Mana</affinity>
+    <path>Motion</path>
+    <tier>Saint</tier>
+    <target>Cell</target>
+    <range>40</range>
+    <steps>
+      <li><fx>MO_Mana_Cast_Saint</fx><id>cast</id></li>
+      <li><fx>MO_Mana_Teleport</fx><id>leave</id><after>cast</after></li>
+      <li><fx>MO_Mana_Teleport_Arrive</fx><after>cast</after><delay>0.9</delay><at>Target</at></li>
+    </steps>
+    <!-- Aimed at any spot within reach that they can stand on and have seen (not under the fog): it need not be in -->
+    <!-- sight. They are there 0.9 s after the circle lets go, the time the gem takes to close on them. -->
+    <cast>
+      <aim>Point</aim>
+      <landing>true</landing>
+      <lineOfSight>false</lineOfSight>
+      <cooldown>60</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Teleport"><delay>0.9</delay></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Mana_Gate</defName>
+    <label>gate</label>
+    <description>Two doorways, one beside the mage and one where they point: whoever walks into one comes out of the other, for as long as they stand.</description>
+    <affinity>Mana</affinity>
+    <path>Motion</path>
+    <tier>Emperor</tier>
+    <target>Cell</target>
+    <range>40</range>
+    <steps>
+      <li><fx>MO_Mana_Cast_Emperor</fx><id>cast</id></li>
+      <li><fx>MO_Mana_Gate</fx><id>near</id><after>cast</after><hold>4</hold></li>
+      <li><fx>MO_Mana_Gate</fx><id>far</id><after>cast</after><delay>0.2</delay><at>Target</at><hold>4</hold></li>
+    </steps>
+    <!-- Aimed at a spot they can stand on, in sight or not. For thirty seconds a doorway stands where the caster is -->
+    <!-- and another on the spot: whoever steps onto one is on the other, anyone, either way. They have to walk onto -->
+    <!-- it: nobody is sent through by themselves. -->
+    <cast>
+      <aim>Point</aim>
+      <landing>true</landing>
+      <lineOfSight>false</lineOfSight>
+      <cooldown>120</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Gate"><thing>MO_ManaGate</thing><step>near</step><duration>30</duration></li>
+        <li Class="ManaOdyssey.SpellEffect_Owns"><step>far</step></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <!-- ══ Ward ══ -->
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Mana_ManaShield</defName>
+    <label>mana shield</label>
+    <description>A gem closes round the mage: what is thrown at them is paid for in mana and not in blood, for as long as it holds.</description>
+    <affinity>Mana</affinity>
+    <path>Ward</path>
+    <tier>Novice</tier>
+    <target>Self</target>
+    <steps>
+      <li><fx>MO_Mana_Cast_Novice</fx><id>cast</id></li>
+      <li><fx>MO_Mana_Shield</fx><id>shield</id><after>cast</after><hold>3</hold></li>
+    </steps>
+    <!-- For a minute, what would hurt the mage is paid out of their mana instead (1.5 mana a point of damage). -->
+    <!-- A hit they cannot pay for in full takes what mana they have left and breaks the shield. -->
+    <cast>
+      <aim>Self</aim>
+      <cooldown>60</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Hediff"><at>Caster</at><step>shield</step><hediff>MO_Mana_Shielded</hediff><duration>60</duration></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Mana_ManaArmor</defName>
+    <label>mana armor</label>
+    <description>Five plates of force set on an ally: chest, shoulders, arms.</description>
+    <affinity>Mana</affinity>
+    <path>Ward</path>
+    <tier>Expert</tier>
+    <target>Pawn</target>
+    <range>14</range>
+    <steps>
+      <li><fx>MO_Mana_Cast_Expert</fx><id>cast</id><at>Target</at><follow>true</follow></li>
+      <li><fx>MO_Mana_Armor</fx><id>armor</id><after>cast</after><at>Target</at><follow>true</follow><hold>2.5</hold></li>
+    </steps>
+    <!-- A BUFF, so it is cast ON someone (or on the caster): armour of force for a minute. How much is in the hediff, a stage a level. -->
+    <cast>
+      <aim>Thing</aim>
+      <who>Allies</who>
+      <cooldown>45</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Hediff"><step>armor</step><hediff>MO_Mana_Armored</hediff><duration>60</duration><severityByLevel>true</severityByLevel></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Mana_Dispel</defName>
+    <label>dispel</label>
+    <description>A hexagon closes on someone and passes through them. What magic was on them is taken off.</description>
+    <affinity>Mana</affinity>
+    <path>Ward</path>
+    <tier>Expert</tier>
+    <target>Pawn</target>
+    <range>20</range>
+    <steps>
+      <li><fx>MO_Mana_Cast_Expert</fx><id>cast</id><at>Target</at><follow>true</follow></li>
+      <li><fx>MO_Mana_Dispel</fx><after>cast</after><at>Target</at><follow>true</follow></li>
+    </steps>
+    <!-- Cast ON someone (or on the caster): every mark a spell of this mod has left on them is taken off, good and bad alike. -->
+    <cast>
+      <aim>Thing</aim>
+      <cooldown>15</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Dispel" />
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Mana_ManaDome</defName>
+    <label>mana dome</label>
+    <description>A dome of mana over a place: over a squad, a house, a whole colony for a mage strong enough. While it stands, nothing inside it takes damage.</description>
+    <affinity>Mana</affinity>
+    <path>Ward</path>
+    <tier>Saint</tier>
+    <target>Cell</target>
+    <range>22</range>
+    <steps>
+      <li><fx>MO_Mana_Cast_Saint</fx><id>cast</id><at>Target</at></li>
+      <li><fx>MO_Mana_Dome</fx><id>dome</id><after>cast</after><at>Target</at><hold>4</hold></li>
+    </steps>
+    <!-- Aimed at a spot. For thirty seconds NOTHING inside the dome takes damage: no pawn and no building, friend or -->
+    <!-- enemy, whatever the damage comes from. Seven cells round at spell level 1, wider with level and potency. -->
+    <!-- Plants and loose items are not covered (they have nothing the game lets a mod stop damage with). -->
+    <cast>
+      <aim>Point</aim>
+      <cooldown>180</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Dome"><thing>MO_ManaDome</thing><step>dome</step><radius>7</radius><duration>30</duration></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Mana_Counterspell</defName>
+    <label>counterspell</label>
+    <description>Two halves of a gem shut on someone who is casting. Their spell is broken, and their magic is locked for a while.</description>
+    <affinity>Mana</affinity>
+    <path>Ward</path>
+    <tier>King</tier>
+    <target>Pawn</target>
+    <range>26</range>
+    <steps>
+      <li><fx>MO_Mana_Cast_King</fx><id>cast</id><at>Target</at><follow>true</follow></li>
+      <li><fx>MO_Mana_Counterspell</fx><after>cast</after><at>Target</at><follow>true</follow></li>
+    </steps>
+    <!-- Cast ON a mage: the spell they are casting or holding is lost, and for twelve seconds (longer a level) they -->
+    <!-- can cast nothing. -->
+    <cast>
+      <aim>Thing</aim>
+      <who>Enemies</who>
+      <cooldown>45</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Counterspell"><hediff>MO_Mana_Silenced</hediff><duration>12</duration><byLevel>true</byLevel></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <!-- ══ Mind ══ -->
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Mana_ManaSense</defName>
+    <label>mana sense</label>
+    <description>The mage listens. For a while they know where every living thing is within twenty cells, walls or not.</description>
+    <affinity>Mana</affinity>
+    <path>Mind</path>
+    <tier>Novice</tier>
+    <target>Self</target>
+    <steps>
+      <li><fx>MO_Mana_Cast_Novice</fx><id>cast</id></li>
+      <li><fx>MO_Mana_Sense</fx><after>cast</after></li>
+    </steps>
+    <!-- For twelve seconds every living thing within twenty cells of the mage is marked with a square, through walls -->
+    <!-- and through the fog: blue, or orange for what is hostile to the player. -->
+    <cast>
+      <aim>Self</aim>
+      <cooldown>30</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Sense"><radius>20</radius><duration>12</duration></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Mana_MageHand</defName>
+    <label>mage hand</label>
+    <description>Three small gems take hold of something far off and bring it where the mage points.</description>
+    <affinity>Mana</affinity>
+    <path>Mind</path>
+    <tier>Novice</tier>
+    <target>Cell</target>
+    <range>16</range>
+    <steps>
+      <li><fx>MO_Mana_Cast_Novice</fx><id>cast</id><at>Target</at></li>
+      <li><fx>MO_Mana_MageHand</fx><after>cast</after><at>Target</at></li>
+    </steps>
+    <!-- Aimed at a spot in sight: the first thing lying there that can be hauled is set down beside the mage. -->
+    <cast>
+      <aim>Point</aim>
+      <cooldown>3</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_MageHand" />
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Mana_FarSight</defName>
+    <label>far sight</label>
+    <description>An eye opens over a far place, and for a few seconds the mage sees what is there.</description>
+    <affinity>Mana</affinity>
+    <path>Mind</path>
+    <tier>Adept</tier>
+    <target>Cell</target>
+    <range>45</range>
+    <steps>
+      <li><fx>MO_Mana_Cast_Adept</fx><id>cast</id><at>Target</at></li>
+      <li><fx>MO_Mana_FarSight</fx><after>cast</after><at>Target</at></li>
+    </steps>
+    <!-- Aimed anywhere within reach, in sight or not: the fog is lifted seven cells round the spot. What it shows -->
+    <!-- stays seen (the game cannot fog a place again), so it does not last 'a few seconds' as its description says. -->
+    <cast>
+      <aim>Point</aim>
+      <lineOfSight>false</lineOfSight>
+      <cooldown>30</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Reveal"><radius>7</radius></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Mana_Seal</defName>
+    <label>seal</label>
+    <description>A bar across a door and a pin through the bar. It will not open for anyone; or, set on a locked one, it opens.</description>
+    <affinity>Mana</affinity>
+    <path>Mind</path>
+    <tier>Adept</tier>
+    <target>Cell</target>
+    <range>14</range>
+    <steps>
+      <li><fx>MO_Mana_Cast_Adept</fx><id>cast</id><at>Target</at></li>
+      <li><fx>MO_Mana_Seal</fx><id>seal</id><after>cast</after><at>Target</at></li>
+    </steps>
+    <!-- Aimed at a door. A door locked against hacking is opened. A door with a seal on it has the seal taken off. -->
+    <!-- Any other door is sealed for a minute: nobody can pass it, friend or enemy (it can still be broken down). -->
+    <cast>
+      <aim>Point</aim>
+      <cooldown>10</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Seal"><thing>MO_ManaSeal</thing><step>seal</step><duration>60</duration></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Mana_Bind</defName>
+    <label>bind</label>
+    <description>Four gems stand round someone and the frame between them is drawn tight. They cannot move for as long as it holds.</description>
+    <affinity>Mana</affinity>
+    <path>Mind</path>
+    <tier>Expert</tier>
+    <target>Pawn</target>
+    <range>20</range>
+    <steps>
+      <li><fx>MO_Mana_Cast_Expert</fx><id>cast</id><at>Target</at><follow>true</follow></li>
+      <li><fx>MO_Mana_Bind</fx><id>bind</id><after>cast</after><at>Target</at><follow>true</follow><hold>2.5</hold></li>
+    </steps>
+    <!-- Cast ON someone: for six seconds (longer a level) they cannot move from where they stand. They can still -->
+    <!-- strike what is in reach, and shoot. -->
+    <cast>
+      <aim>Thing</aim>
+      <who>Enemies</who>
+      <cooldown>25</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Hediff"><step>bind</step><hediff>MO_Mana_Bound</hediff><duration>6</duration><byLevel>true</byLevel></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Mana_Invisibility</defName>
+    <label>invisibility</label>
+    <description>The outline of a gem is drawn round an ally, breaks, and is gone, and so are they: unseen, until they strike.</description>
+    <affinity>Mana</affinity>
+    <path>Mind</path>
+    <tier>Saint</tier>
+    <target>Pawn</target>
+    <range>14</range>
+    <steps>
+      <li><fx>MO_Mana_Cast_Saint</fx><id>cast</id><at>Target</at><follow>true</follow></li>
+      <li><fx>MO_Mana_Invisibility</fx><after>cast</after><at>Target</at><follow>true</follow></li>
+    </steps>
+    <!-- A BUFF, so it is cast ON someone (or on the caster): the game's own invisibility for twenty seconds, longer a level. -->
+    <!-- It does not end when they strike: that part of its description is not built. -->
+    <cast>
+      <aim>Thing</aim>
+      <who>Allies</who>
+      <cooldown>90</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Hediff"><hediff>MO_Mana_Unseen</hediff><duration>20</duration><byLevel>true</byLevel></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <!-- ══ Weave ══ -->
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Mana_ManaTransfer</defName>
+    <label>mana transfer</label>
+    <description>The mage's own mana, handed to another mage.</description>
+    <affinity>Mana</affinity>
+    <path>Weave</path>
+    <tier>Novice</tier>
+    <target>Pawn</target>
+    <range>14</range>
+    <steps>
+      <li><fx>MO_Mana_Cast_Novice</fx><id>cast</id></li>
+      <!-- The thread that joins the two, the gem on the giver's chest emptying, and the gem on the taker's filling. -->
+      <!-- (The thread's loop is 0.8 s and it lets go at the end of a turn: a <hold> of 0.7 gives it two turns, 1.75 s. More, and it is still there after the last gem.) -->
+      <li><fx>MO_Mana_Transfer</fx><after>cast</after><to>Target</to><span>true</span><hold>0.7</hold></li>
+      <li><fx>MO_Mana_Transfer_Give</fx><after>cast</after></li>
+      <li><fx>MO_Mana_Transfer_Take</fx><after>cast</after><delay>0.3</delay><at>Target</at><follow>true</follow></li>
+      <!-- The gems: one every 0.13 s for 1.3 s (eleven), each half a second on its way, each on its own curve, left and right in turn. -->
+      <li><fx>MO_Mana_Transfer_Gem</fx><id>gem</id><after>cast</after><to>Target</to><flight>0.5</flight><hold>1.3</hold><every>0.13</every><curve>0.1~0.28</curve><curveAt>0.5</curveAt></li>
+      <li><fx>MO_Mana_Transfer_Land</fx><after>gem</after><at>Target</at><follow>true</follow></li>
+    </steps>
+    <!-- A gift, so it is cast ON another mage: forty of the caster's mana is theirs (no more than the caster has, or they can hold). -->
+    <!-- It changes hands at once, when the spell is let go: the gems that then cross are the picture of it. They are GUIDED (they -->
+    <!-- follow the one who takes, who may walk) and take the step's own half second whatever the distance (<speed> 0). -->
+    <cast>
+      <aim>Thing</aim>
+      <who>Allies</who>
+      <cooldown>10</cooldown>
+      <flights>
+        <li><step>gem</step><speed>0</speed><homing>true</homing></li>
+      </flights>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_ManaFlow"><amount>40</amount></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Mana_Empower</defName>
+    <label>empower</label>
+    <description>Chevrons stand over an ally: for a while their spells are stronger than they are.</description>
+    <affinity>Mana</affinity>
+    <path>Weave</path>
+    <tier>Adept</tier>
+    <target>Pawn</target>
+    <range>14</range>
+    <steps>
+      <li><fx>MO_Mana_Cast_Adept</fx><id>cast</id><at>Target</at><follow>true</follow></li>
+      <li><fx>MO_Mana_Empower</fx><id>power</id><after>cast</after><at>Target</at><follow>true</follow><hold>2.5</hold></li>
+    </steps>
+    <!-- A BUFF, so it is cast ON a mage (or on the caster): for forty-five seconds their potency is multiplied, by 1.3 at spell level 1 -->
+    <!-- and 0.15 more a level. Potency is what makes a spell stronger and wider. -->
+    <cast>
+      <aim>Thing</aim>
+      <who>Allies</who>
+      <cooldown>60</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Hediff"><step>power</step><hediff>MO_Mana_Empowered</hediff><duration>45</duration><severityByLevel>true</severityByLevel></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Mana_ManaBlade</defName>
+    <label>mana blade</label>
+    <description>A longsword of mana summoned into the mage's hand. What they were holding is put away until it goes.</description>
+    <affinity>Mana</affinity>
+    <path>Weave</path>
+    <tier>Adept</tier>
+    <target>Self</target>
+    <steps>
+      <li><fx>MO_Mana_Cast_Adept</fx><id>cast</id></li>
+      <li><fx>MO_Mana_Blade</fx><id>blade</id><after>cast</after><mark>0.2</mark></li>
+    </steps>
+    <!-- No aiming. As the blade is drawn (0.2 s in) the game's own longsword, made of mana, is in the caster's hand for -->
+    <!-- ninety seconds: normal quality at spell level 1, legendary at 5. What they held goes into their pack and comes -->
+    <!-- back to their hand when the sword goes. Dropped, taken off them or outlasted, the sword is gone. -->
+    <cast>
+      <aim>Self</aim>
+      <cooldown>120</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_SummonWeapon"><on>blade</on><weapon>MeleeWeapon_LongSword</weapon><stuff>MO_ManaStuff</stuff><hediff>MO_Mana_BladeHeld</hediff><duration>90</duration></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Mana_ManaDrain</defName>
+    <label>mana drain</label>
+    <description>A tether from the mage to another mage, and their mana comes back along it.</description>
+    <affinity>Mana</affinity>
+    <path>Weave</path>
+    <tier>Expert</tier>
+    <target>Pawn</target>
+    <range>16</range>
+    <steps>
+      <li><fx>MO_Mana_Cast_Expert</fx><id>cast</id></li>
+      <!-- The tether (its loop is half a second and it lets go at the end of a turn: a <hold> of 1.4 is four turns, 2.2 s), -->
+      <!-- the clamp on the gem of the one drained, and the mage's own gem rising. -->
+      <li><fx>MO_Mana_Drain</fx><after>cast</after><to>Target</to><span>true</span><hold>1.4</hold></li>
+      <li><fx>MO_Mana_Drain_Seize</fx><after>cast</after><at>Target</at><follow>true</follow></li>
+      <li><fx>MO_Mana_Drain_Take</fx><after>cast</after><delay>0.3</delay></li>
+      <!-- The pieces: one every 0.19 s for 1.4 s (eight, one a jolt), FROM them TO the mage, each on its own curve. -->
+      <li><fx>MO_Mana_Drain_Gem</fx><id>gem</id><after>cast</after><delay>0.32</delay><from>Target</from><to>Caster</to><flight>0.45</flight><hold>1.4</hold><every>0.19</every><curve>0.12~0.32</curve><curveAt>0.35</curveAt></li>
+      <li><fx>MO_Mana_Drain_Land</fx><after>gem</after></li>
+    </steps>
+    <!-- Cast ON another mage: thirty of their mana is the caster's (no more than they have, or the caster can hold). -->
+    <cast>
+      <aim>Thing</aim>
+      <who>Enemies</who>
+      <cooldown>15</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_ManaFlow"><drain>true</drain><amount>30</amount></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Mana_ArcaneServant</defName>
+    <label>arcane servant</label>
+    <description>Something that works and is not seen: one gem and two small ones for hands. It hauls and it cleans, for a time.</description>
+    <affinity>Mana</affinity>
+    <path>Weave</path>
+    <tier>Saint</tier>
+    <target>Cell</target>
+    <range>16</range>
+    <steps>
+      <li><fx>MO_Mana_Cast_Saint</fx><id>cast</id><at>Target</at></li>
+      <li><fx>MO_Mana_Servant</fx><id>servant</id><after>cast</after><at>Target</at><hold>3</hold></li>
+    </steps>
+    <!-- Aimed at a spot. For two minutes unseen hands tidy twelve cells round it: about once a second a patch of filth -->
+    <!-- is gone, or something lying about is in the best stockpile there is for it, at once. It is not a pawn: it -->
+    <!-- carries nothing and can be neither hurt nor ordered. It is shown at whatever it is working on. -->
+    <cast>
+      <aim>Point</aim>
+      <cooldown>180</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Spawn"><thing>MO_ArcaneServant</thing><step>servant</step><duration>120</duration><radius>12</radius></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Mana_ManaUnbound</defName>
+    <label>mana unbound</label>
+    <description>For a short while the mage's mana has no bottom: every spell is free and none has to be waited for. When it ends they fall, spent.</description>
+    <affinity>Mana</affinity>
+    <path>Weave</path>
+    <tier>God</tier>
+    <target>Self</target>
+    <steps>
+      <li><fx>MO_Mana_Cast_God</fx><id>cast</id></li>
+      <li><fx>MO_Mana_Unbound</fx><id>unbound</id><after>cast</after><hold>5</hold></li>
+    </steps>
+    <!-- No aiming, and it costs nothing to cast: its price comes after. For twenty seconds the caster's mana is full -->
+    <!-- and every spell they cast costs nothing and has no cooldown (this one excepted: <noWaiver>). When it ends -->
+    <!-- their mana is empty and they are down for thirty seconds (MO_Mana_Spent). -->
+    <cast>
+      <aim>Self</aim>
+      <cooldown>600</cooldown>
+      <mana>0</mana>
+      <noWaiver>true</noWaiver>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Hediff"><at>Caster</at><step>unbound</step><hediff>MO_Mana_Unbound</hediff><duration>20</duration></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <!-- ══ Body ══ -->
+  <!-- Mana turned on the mage's own body: reinforcement. Asked for on 2026-10-13. All four are cast on oneself,
+       so their circle is under the caster. -->
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Mana_LegReinforcement</defName>
+    <label>leg reinforcement</label>
+    <description>Mana drawn down into the legs: for a time the mage runs faster than a body should.</description>
+    <affinity>Mana</affinity>
+    <path>Body</path>
+    <tier>Novice</tier>
+    <target>Self</target>
+    <steps>
+      <li><fx>MO_Mana_Cast_Novice</fx><id>cast</id></li>
+      <li><fx>MO_Mana_Legs</fx><id>legs</id><after>cast</after><hold>3</hold></li>
+    </steps>
+    <!-- No aiming. For forty seconds the caster moves faster. How much is in the hediff, a stage a level. -->
+    <cast>
+      <aim>Self</aim>
+      <cooldown>60</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Hediff"><at>Caster</at><step>legs</step><hediff>MO_Mana_LegReinforcement</hediff><duration>40</duration><severityByLevel>true</severityByLevel></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Mana_ArmReinforcement</defName>
+    <label>arm reinforcement</label>
+    <description>Mana drawn into the arms: for a time the mage strikes harder and carries more.</description>
+    <affinity>Mana</affinity>
+    <path>Body</path>
+    <tier>Novice</tier>
+    <target>Self</target>
+    <steps>
+      <li><fx>MO_Mana_Cast_Novice</fx><id>cast</id></li>
+      <li><fx>MO_Mana_Arms</fx><id>arms</id><after>cast</after><hold>3</hold></li>
+    </steps>
+    <!-- No aiming. For forty seconds the caster's blows by hand or weapon do more, and they carry more. -->
+    <cast>
+      <aim>Self</aim>
+      <cooldown>60</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Hediff"><at>Caster</at><step>arms</step><hediff>MO_Mana_ArmReinforcement</hediff><duration>40</duration><severityByLevel>true</severityByLevel></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Mana_ManaJump</defName>
+    <label>mana jump</label>
+    <description>The mage gathers mana in their legs and leaps: over what is in the way, to a spot they can see.</description>
+    <affinity>Mana</affinity>
+    <path>Body</path>
+    <tier>Adept</tier>
+    <target>Cell</target>
+    <range>16</range>
+    <steps>
+      <li><fx>MO_Mana_Cast_Adept</fx><id>cast</id></li>
+      <li><fx>MO_Mana_Jump</fx><after>cast</after></li>
+      <!-- The flight. In the game it is played on the mage as they leap, and its moment is their landing. -->
+      <li><fx>MO_Mana_Jump_Flight</fx><id>leap</id><after>cast</after><to>Target</to><flight>0.55</flight></li>
+      <li><fx>MO_Mana_Jump_Land</fx><after>leap</after><at>Target</at></li>
+    </steps>
+    <!-- Aimed at a spot in sight that they can stand on. A quick cast, then they leap there: the game's own jump,
+         so they pass over people, low things and gaps. It hurts no one. -->
+    <cast>
+      <aim>Point</aim>
+      <landing>true</landing>
+      <quick>true</quick>
+      <castTime>0.4</castTime>
+      <cooldown>12</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Leap"><flyer>MO_SpellLeap</flyer><step>leap</step></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Mana_BodyReinforcement</defName>
+    <label>body reinforcement</label>
+    <description>Mana through the whole body, hardening it: for a time blows turn aside, what gets through does less, and pain is dulled.</description>
+    <affinity>Mana</affinity>
+    <path>Body</path>
+    <tier>Adept</tier>
+    <target>Self</target>
+    <steps>
+      <li><fx>MO_Mana_Cast_Adept</fx><id>cast</id></li>
+      <li><fx>MO_Mana_Body</fx><id>body</id><after>cast</after><hold>3</hold></li>
+    </steps>
+    <!-- No aiming. For forty seconds the caster has more armour, takes less from what gets through, and feels
+         less pain. How much is in the hediff, a stage a level. -->
+    <cast>
+      <aim>Self</aim>
+      <cooldown>75</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Hediff"><at>Caster</at><step>body</step><hediff>MO_Mana_BodyReinforcement</hediff><duration>40</duration><severityByLevel>true</severityByLevel></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+</Defs>

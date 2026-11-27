@@ -1,0 +1,189 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+  <!-- The DEATH affinity tree, AUTHORED (first written by AManaOdyssey-Dev/UI/gen_tree_death.py): an ANKH. A
+       node opens when it is linked to a learned node BELOW it; the two lowest (Raise Dead, Death Orb) are linked
+       to the core. x, y in pixels of the tree (y down, the core at 0, 336). Every number of every passive is a
+       PLACEHOLDER. Design notes: the head of gen_tree_death.py. -->
+
+  <ManaOdyssey.MagicTreeDef>
+    <defName>MO_Tree_Death</defName>
+    <affinity>Death</affinity>
+    <tierHeight>560</tierHeight>
+    <core>0,336</core>
+    <nav>
+      <li>Reaper</li>
+      <li>Arise</li>
+      <li>Undeath</li>
+      <li>Ankhseram</li>
+      <li>Souls</li>
+    </nav>
+    <nodes>
+      <li><id>raise</id><spell>MO_Spell_Death_RaiseDead</spell><pos>-180,-98</pos></li>
+      <li><id>orb</id><spell>MO_Spell_Death_DeathOrb</spell><pos>180,-98</pos></li>
+      <li><id>numb</id><spell>MO_Spell_Death_Numb</spell><pos>0,-336</pos></li>
+      <li><id>touch</id><spell>MO_Spell_Death_DeathsTouch</spell><pos>-480,-308</pos></li>
+      <li><id>harvest</id><spell>MO_Spell_Death_SoulHarvest</spell><pos>480,-308</pos></li>
+      <li><id>scythe</id><spell>MO_Spell_Death_Scythe</spell><pos>-390,-742</pos></li>
+      <li><id>grasp</id><spell>MO_Spell_Death_GraveGrasp</spell><pos>-195,-784</pos></li>
+      <li><id>bone</id><spell>MO_Spell_Death_BoneArmor</spell><pos>0,-728</pos></li>
+      <li><id>deadground</id><spell>MO_Spell_Death_DeadGround</spell><pos>195,-784</pos></li>
+      <li><id>dread</id><spell>MO_Spell_Death_Dread</spell><pos>390,-742</pos></li>
+      <li><id>reap</id><spell>MO_Spell_Death_Reap</spell><pos>-390,-1302</pos></li>
+      <li><id>arise</id><spell>MO_Spell_Death_Arise</spell><pos>-195,-1344</pos></li>
+      <li><id>door</id><spell>MO_Spell_Death_DeathsDoor</spell><pos>0,-1288</pos></li>
+      <li><id>pulse</id><spell>MO_Spell_Death_DeathPulse</spell><pos>195,-1344</pos></li>
+      <li><id>cage</id><spell>MO_Spell_Death_SoulCage</spell><pos>390,-1302</pos></li>
+      <li><id>sentence</id><spell>MO_Spell_Death_DeathSentence</spell><pos>-930,-1862</pos></li>
+      <li><id>keep</id><spell>MO_Spell_Death_ShadowKeep</spell><pos>-480,-1876</pos></li>
+      <li><id>lich</id><spell>MO_Spell_Death_LichForm</spell><pos>0,-1820</pos></li>
+      <li><id>contagion</id><spell>MO_Spell_Death_Contagion</spell><pos>480,-1876</pos></li>
+      <li><id>thanatos</id><spell>MO_Spell_Death_Thanatos</spell><pos>930,-1862</pos></li>
+      <li><id>phyl</id><spell>MO_Spell_Death_Phylactery</spell><pos>0,-2352</pos></li>
+      <li><id>form</id><spell>MO_Spell_Death_ReapersForm</spell><pos>-690,-2464</pos></li>
+      <li><id>exchange</id><spell>MO_Spell_Death_Exchange</spell><pos>-240,-2548</pos></li>
+      <li><id>blackwave</id><spell>MO_Spell_Death_BlackWave</spell><pos>240,-2548</pos></li>
+      <li><id>soulburst</id><spell>MO_Spell_Death_SoulBurst</spell><pos>690,-2464</pos></li>
+      <li><id>grim</id><spell>MO_Spell_Death_GrimHarvest</spell><pos>-510,-2968</pos></li>
+      <li><id>domain</id><spell>MO_Spell_Death_MonarchsDomain</spell><pos>-330,-3150</pos></li>
+      <li><id>requiem</id><spell>MO_Spell_Death_Requiem</spell><pos>510,-2968</pos></li>
+      <li><id>legion</id><spell>MO_Spell_Death_Legion</spell><pos>-180,-3528</pos></li>
+      <li><id>ankh</id><spell>MO_Spell_Death_Ankhseram</spell><pos>180,-3528</pos></li>
+      <li><id>cold</id><passive>Notable</passive><label>cold hands</label><path>Reaper</path><pos>-330,-434</pos><effects><li><stat>Leech</stat><value>4</value></li><li><stat>Potency</stat><value>5</value><path>Reaper</path></li></effects></li>
+      <li><id>lantern</id><passive>Notable</passive><label>soul lantern</label><path>Souls</path><pos>330,-434</pos><effects><li><stat>Range</stat><value>8</value><path>Souls</path></li><li><stat>Regen</stat><value>5</value></li></effects></li>
+      <li><id>gravedirt</id><passive>Notable</passive><label>grave dirt</label><path>Arise</path><pos>-240,-1008</pos><effects><li><stat>Cooldown</stat><value>-15</value><path>Arise</path></li><li><stat>Cost</stat><value>-8</value><path>Arise</path></li></effects></li>
+      <li><id>pale</id><passive>Notable</passive><label>pale flesh</label><path>Undeath</path><pos>0,-994</pos><effects><li><stat>Duration</stat><value>15</value><path>Undeath</path></li><li><stat>MaxMana</stat><value>5</value></li></effects></li>
+      <li><id>rot</id><passive>Notable</passive><label>rot</label><path>Ankhseram</path><pos>240,-1008</pos><effects><li><stat>Area</stat><value>8</value><path>Ankhseram</path></li><li><stat>Duration</stat><value>10</value><path>Ankhseram</path></li></effects></li>
+      <li><id>harvester</id><passive>Notable</passive><label>harvester</label><path>Reaper</path><pos>-390,-1554</pos><effects><li><stat>Leech</stat><value>6</value></li><li><stat>Cooldown</stat><value>-10</value><path>Reaper</path></li></effects></li>
+      <li><id>oath</id><passive>Notable</passive><label>oath of the dead</label><path>Arise</path><pos>-150,-1568</pos><effects><li><stat>Kept</stat><value>1</value><path>Arise</path></li><li><stat>Range</stat><value>10</value><path>Arise</path></li></effects></li>
+      <li><id>plague</id><passive>Notable</passive><label>plague</label><path>Ankhseram</path><pos>150,-1568</pos><effects><li><stat>Potency</stat><value>8</value><path>Ankhseram</path></li><li><stat>Area</stat><value>8</value><path>Ankhseram</path></li></effects></li>
+      <li><id>ferry</id><passive>Notable</passive><label>ferryman</label><path>Souls</path><pos>390,-1554</pos><effects><li><stat>Cost</stat><value>-10</value><path>Souls</path></li><li><stat>CastTime</stat><value>-10</value><path>Souls</path></li></effects></li>
+      <li><id>shroud</id><passive>Notable</passive><label>shroud</label><path>Reaper</path><pos>-540,-2688</pos><effects><li><stat>Potency</stat><value>10</value><path>Reaper</path></li><li><stat>Duration</stat><value>10</value></li></effects></li>
+      <li><id>toll</id><passive>Notable</passive><label>toll</label><path>Souls</path><pos>540,-2688</pos><effects><li><stat>Range</stat><value>12</value><path>Souls</path></li><li><stat>Potency</stat><value>8</value><path>Souls</path></li></effects></li>
+      <li><id>throne</id><passive>Notable</passive><label>throne of the dead</label><path>Arise</path><pos>-135,-3234</pos><effects><li><stat>Kept</stat><value>1</value></li><li><stat>Duration</stat><value>15</value><path>Arise</path></li></effects></li>
+      <li><id>end</id><passive>Notable</passive><label>the last breath</label><path>Ankhseram</path><pos>165,-3234</pos><effects><li><stat>Potency</stat><value>10</value></li><li><stat>Area</stat><value>10</value></li></effects></li>
+      <li><id>monarch</id><passive>Keystone</passive><label>monarch of the dead</label><path>Arise</path><pos>-660,-2100</pos><effects><li><stat>Kept</stat><value>2</value><path>Arise</path></li><li><stat>MaxMana</stat><value>-20</value></li></effects></li>
+      <li><id>wizard</id><passive>Keystone</passive><label>the black wizard</label><path>Ankhseram</path><pos>660,-2100</pos><effects><li><stat>Potency</stat><value>30</value></li><li><stat>Cost</stat><value>30</value></li></effects></li>
+      <li><id>love</id><passive>Keystone</passive><label>ankhseram's love</label><path>Ankhseram</path><pos>0,-2912</pos><effects><li><stat>Area</stat><value>25</value></li><li><stat>Regen</stat><value>-35</value></li></effects></li>
+      <li><id>p_raise_touch_1</id><passive>Small</passive><path>Reaper</path><pos>-330,-203</pos><effects><li><stat>Leech</stat><value>3</value></li></effects></li>
+      <li><id>p_orb_harvest_1</id><passive>Small</passive><path>Souls</path><pos>330,-203</pos><effects><li><stat>Range</stat><value>5</value><path>Souls</path></li></effects></li>
+      <li><id>p_cold_scythe_1</id><passive>Small</passive><path>Reaper</path><pos>-362,-599</pos><effects><li><stat>Cooldown</stat><value>-6</value><path>Reaper</path></li></effects></li>
+      <li><id>p_raise_grasp_1</id><passive>Small</passive><path>Arise</path><pos>-188,-441</pos><effects><li><stat>Duration</stat><value>10</value><path>Arise</path></li></effects></li>
+      <li><id>p_numb_bone_1</id><passive>Small</passive><path>Undeath</path><pos>0,-601</pos><effects><li><stat>Duration</stat><value>10</value><path>Undeath</path></li></effects></li>
+      <li><id>p_orb_deadground_1</id><passive>Small</passive><path>Ankhseram</path><pos>188,-441</pos><effects><li><stat>Potency</stat><value>4</value><path>Ankhseram</path></li></effects></li>
+      <li><id>p_lantern_dread_1</id><passive>Small</passive><path>Souls</path><pos>362,-599</pos><effects><li><stat>Cost</stat><value>-8</value><path>Souls</path></li></effects></li>
+      <li><id>p_scythe_reap_1</id><passive>Small</passive><path>Reaper</path><pos>-390,-1022</pos><effects><li><stat>Potency</stat><value>4</value><path>Reaper</path></li></effects></li>
+      <li><id>p_gravedirt_arise_1</id><passive>Small</passive><path>Arise</path><pos>-218,-1176</pos><effects><li><stat>Cost</stat><value>-8</value><path>Arise</path></li></effects></li>
+      <li><id>p_pale_door_1</id><passive>Small</passive><path>Undeath</path><pos>0,-1162</pos><effects><li><stat>Cooldown</stat><value>-8</value><path>Undeath</path></li></effects></li>
+      <li><id>p_rot_pulse_1</id><passive>Small</passive><path>Ankhseram</path><pos>218,-1176</pos><effects><li><stat>Area</stat><value>5</value><path>Ankhseram</path></li></effects></li>
+      <li><id>p_dread_cage_1</id><passive>Small</passive><path>Souls</path><pos>390,-1022</pos><effects><li><stat>Regen</stat><value>4</value></li></effects></li>
+      <li><id>p_harvester_sentence_1</id><passive>Small</passive><path>Reaper</path><pos>-679,-1719</pos><effects><li><stat>Leech</stat><value>3</value></li></effects></li>
+      <li><id>p_oath_keep_1</id><passive>Small</passive><path>Arise</path><pos>-315,-1722</pos><effects><li><stat>Range</stat><value>6</value><path>Arise</path></li></effects></li>
+      <li><id>p_door_lich_1</id><passive>Small</passive><path>Undeath</path><pos>0,-1554</pos><effects><li><stat>MaxMana</stat><value>3</value></li></effects></li>
+      <li><id>p_plague_contagion_1</id><passive>Small</passive><path>Ankhseram</path><pos>315,-1722</pos><effects><li><stat>Duration</stat><value>8</value><path>Ankhseram</path></li></effects></li>
+      <li><id>p_ferry_thanatos_1</id><passive>Small</passive><path>Souls</path><pos>679,-1719</pos><effects><li><stat>Range</stat><value>5</value><path>Souls</path></li></effects></li>
+      <li><id>p_lich_phyl_1</id><passive>Small</passive><path>Undeath</path><pos>0,-2086</pos><effects><li><stat>Duration</stat><value>10</value><path>Undeath</path></li></effects></li>
+      <li><id>p_sentence_form_1</id><passive>Small</passive><path>Reaper</path><pos>-818,-2142</pos><effects><li><stat>Cooldown</stat><value>-6</value><path>Reaper</path></li></effects></li>
+      <li><id>p_keep_exchange_1</id><passive>Small</passive><path>Arise</path><pos>-335,-2283</pos><effects><li><stat>Cooldown</stat><value>-8</value><path>Arise</path></li></effects></li>
+      <li><id>p_contagion_blackwave_1</id><passive>Small</passive><path>Ankhseram</path><pos>335,-2283</pos><effects><li><stat>Potency</stat><value>4</value><path>Ankhseram</path></li></effects></li>
+      <li><id>p_thanatos_soulburst_1</id><passive>Small</passive><path>Souls</path><pos>818,-2142</pos><effects><li><stat>Cost</stat><value>-8</value><path>Souls</path></li></effects></li>
+      <li><id>p_shroud_grim_1</id><passive>Small</passive><path>Reaper</path><pos>-524,-2838</pos><effects><li><stat>Potency</stat><value>4</value><path>Reaper</path></li></effects></li>
+      <li><id>p_toll_requiem_1</id><passive>Small</passive><path>Souls</path><pos>524,-2838</pos><effects><li><stat>Regen</stat><value>4</value></li></effects></li>
+      <li><id>p_requiem_end_1</id><passive>Small</passive><path>Souls</path><pos>338,-3101</pos><effects><li><stat>Range</stat><value>5</value><path>Souls</path></li></effects></li>
+      <li><id>p_blackwave_end_1</id><passive>Small</passive><path>Ankhseram</path><pos>202,-2891</pos><effects><li><stat>Area</stat><value>5</value><path>Ankhseram</path></li></effects></li>
+    </nodes>
+    <links>
+      <li>core raise</li>
+      <li>core orb</li>
+      <li>raise numb</li>
+      <li>orb numb</li>
+      <li>raise p_raise_touch_1</li>
+      <li>p_raise_touch_1 touch</li>
+      <li>orb p_orb_harvest_1</li>
+      <li>p_orb_harvest_1 harvest</li>
+      <li>touch cold</li>
+      <li>raise cold</li>
+      <li>harvest lantern</li>
+      <li>orb lantern</li>
+      <li>cold p_cold_scythe_1</li>
+      <li>p_cold_scythe_1 scythe</li>
+      <li>raise p_raise_grasp_1</li>
+      <li>p_raise_grasp_1 grasp</li>
+      <li>numb p_numb_bone_1</li>
+      <li>p_numb_bone_1 bone</li>
+      <li>orb p_orb_deadground_1</li>
+      <li>p_orb_deadground_1 deadground</li>
+      <li>lantern p_lantern_dread_1</li>
+      <li>p_lantern_dread_1 dread</li>
+      <li>scythe gravedirt</li>
+      <li>grasp gravedirt</li>
+      <li>bone pale</li>
+      <li>deadground rot</li>
+      <li>dread rot</li>
+      <li>scythe p_scythe_reap_1</li>
+      <li>p_scythe_reap_1 reap</li>
+      <li>gravedirt p_gravedirt_arise_1</li>
+      <li>p_gravedirt_arise_1 arise</li>
+      <li>pale p_pale_door_1</li>
+      <li>p_pale_door_1 door</li>
+      <li>rot p_rot_pulse_1</li>
+      <li>p_rot_pulse_1 pulse</li>
+      <li>dread p_dread_cage_1</li>
+      <li>p_dread_cage_1 cage</li>
+      <li>reap harvester</li>
+      <li>arise oath</li>
+      <li>pulse plague</li>
+      <li>cage ferry</li>
+      <li>harvester p_harvester_sentence_1</li>
+      <li>p_harvester_sentence_1 sentence</li>
+      <li>oath p_oath_keep_1</li>
+      <li>p_oath_keep_1 keep</li>
+      <li>door p_door_lich_1</li>
+      <li>p_door_lich_1 lich</li>
+      <li>oath lich</li>
+      <li>plague lich</li>
+      <li>plague p_plague_contagion_1</li>
+      <li>p_plague_contagion_1 contagion</li>
+      <li>ferry p_ferry_thanatos_1</li>
+      <li>p_ferry_thanatos_1 thanatos</li>
+      <li>sentence monarch</li>
+      <li>keep monarch</li>
+      <li>contagion wizard</li>
+      <li>thanatos wizard</li>
+      <li>lich p_lich_phyl_1</li>
+      <li>p_lich_phyl_1 phyl</li>
+      <li>sentence p_sentence_form_1</li>
+      <li>p_sentence_form_1 form</li>
+      <li>keep p_keep_exchange_1</li>
+      <li>p_keep_exchange_1 exchange</li>
+      <li>phyl exchange</li>
+      <li>phyl blackwave</li>
+      <li>contagion p_contagion_blackwave_1</li>
+      <li>p_contagion_blackwave_1 blackwave</li>
+      <li>thanatos p_thanatos_soulburst_1</li>
+      <li>p_thanatos_soulburst_1 soulburst</li>
+      <li>exchange love</li>
+      <li>blackwave love</li>
+      <li>form shroud</li>
+      <li>exchange shroud</li>
+      <li>soulburst toll</li>
+      <li>blackwave toll</li>
+      <li>shroud p_shroud_grim_1</li>
+      <li>p_shroud_grim_1 grim</li>
+      <li>shroud domain</li>
+      <li>toll p_toll_requiem_1</li>
+      <li>p_toll_requiem_1 requiem</li>
+      <li>domain throne</li>
+      <li>grim throne</li>
+      <li>requiem p_requiem_end_1</li>
+      <li>p_requiem_end_1 end</li>
+      <li>blackwave p_blackwave_end_1</li>
+      <li>p_blackwave_end_1 end</li>
+      <li>throne legion</li>
+      <li>domain legion</li>
+      <li>end ankh</li>
+      <li>requiem ankh</li>
+    </links>
+  </ManaOdyssey.MagicTreeDef>
+
+</Defs>

@@ -1,0 +1,734 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Wind spells: how each one is put together out of effects. Same format as
+  Defs/Spells/Fire/Spells_Fire.xml, where every field of a step is explained.
+  The game casts a spell from this file and the Forge studio stages the same file.
+
+  The tree is a first proposal that mirrors the other three affinities' shape (seven
+  tiers, four paths, 16 combat spells and 5 for the colony). Names and tiers are open.
+
+  REACH (2026-10-22: the pass made for Fire and raw mana on 2026-10-15, after
+  the user's "they need more reach", carried over; the bands are Fire's, see
+  the head of Spells_Fire.xml). <range> is the reach at spell level 1; it
+  grows with the level and the potency as the spell's sizes do. By what a
+  spell is for (MY numbers, not reviewed):
+  Wind is the marksman: what it throws reaches about four cells further than
+  the other affinities' spells of the same tier.
+    thrown or cast at enemies    Wind Blade 24, Air Shot 26, Gale Lance 28,
+                                 Updraft 28, Thousand Cuts 30, Tornado 32,
+                                 Hurricane 38
+    holds, walls and areas       Whirl Snare 18, Wind Wall 18, Headwind 22,
+                                 Tempest 26
+    on an ally, summons          Tailwind 14, Sylph 14
+    the colony                   Fresh Air 16, Wind's Hand 16, Turn the Vanes
+                                 18, Soothing Breeze 16, Clear Skies 22
+    close on purpose             Gust 7 (its picture drawn x1.4); Gale Palm by
+                                 hand
+  Gale Lance's beam is longer than the 14 cells the game draws past the edge of
+  the screen: its effect has <reach> 30.
+
+  WHERE A SPELL'S CIRCLE IS (2026-10-20, the user: "lets apply the new casting circle logics (the ones
+  we did for mana and fire spells) for all the other affinities"; the rule is raw mana's and Fire's, see
+  the heads of Spells_Mana.xml and Spells_Fire.xml; which spell goes where is MY sorting, not reviewed):
+
+    UNDER THE CASTER   Gale Mantle (on themselves); Gale Palm (struck or swung by
+                       hand: the caster closes and strikes, the circle goes with
+                       them). Nothing written.
+    IN FRONT           something is THROWN out of it: Wind Blade, Air Shot, Gale
+                       Lance, Gust. The cast step has <stand> and <ahead>, what
+                       is thrown (or poured out in front of the hands) the same
+                       <ahead>; <scale> and <ahead> are Fire's tier for tier:
+                       0.75 and 0.8 Novice, 0.62 and 0.85 Adept, 0.54 and 0.95
+                       Expert, 0.44 and 1.05 Saint.
+    AT THE TARGET      INSTANCED: made to appear at a place or on someone,
+                       nothing travels there: Updraft, Thousand Cuts, Tornado,
+                       Hurricane, Wind Wall, Headwind, Tempest, Sylph, Fresh Air,
+                       Wind's Hand, Turn the Vanes, Soothing Breeze, Clear Skies;
+                       and with <follow> (cast ON someone, it rides them)
+                       Tailwind, Whirl Snare (Whirl Snare were given <follow> on
+                       their own effect too, so that circle and effect stay
+                       together).
+    NO CIRCLE          One with the Wind: they happen at once, with no circle to
+                       place.
+
+  MANA CAST (2026-10-24, the spell integration: every spell but Gale Palm got its <cast> block in this pass; the
+  design and every number are MINE, unreviewed, not seen in game; the report is
+  AManaOdyssey-Dev/SpellIntegration/Wind.md). Wind's role is RANGED, the marksman (the roles audit): the longest
+  reach, enemies kept away, the exchange of shots won. Its mark is THROWN BACK (SpellEffect_Knockback, with the shared
+  ground shove MO_SpellShove). It hits softer than Fire: its blades CUT (a cut bleeds, and armour turns most of it),
+  its force is BLUNT. What only Wind does is about SHOTS: Tailwind makes an ally's fly true, Gale Mantle and the Sylph
+  turn aside what is shot at them, and Wind Wall is a line no hostile shot crosses (the game's own projectile
+  interceptor, on invisible posts). Spells cast on someone say on whom (<who>): Enemies for Wind Blade and Whirl
+  Snare, Allies for Tailwind. Steps were given an <id>, and a <mark> where the picture lands later than it starts, so
+  that what a spell does happens <on> the moment its picture lands. No picture was changed. Things, hediffs and a mood
+  memory: Defs/ManaCast/ManaCast_Wind.xml.
+-->
+<Defs>
+
+  <!-- ══ Gale ══ -->
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Wind_WindBlade</defName>
+    <label>wind blade</label>
+    <description>A crescent of cutting air thrown at one target. The first spell of the Gale path.</description>
+    <affinity>Wind</affinity>
+    <path>Gale</path>
+    <tier>Novice</tier>
+    <target>Pawn</target>
+    <range>24</range>
+    <steps>
+      <li><fx>MO_Wind_Cast_Novice</fx><id>cast</id><stand>true</stand><ahead>0.8</ahead><scale>0.75</scale></li>
+      <li><fx>MO_Wind_WindBlade</fx><id>blade</id><ahead>0.8</ahead><after>cast</after><to>Target</to><flight>0.26</flight></li>
+      <li><fx>MO_Wind_WindBlade_Hit</fx><after>blade</after><at>Target</at></li>
+    </steps>
+    <!-- Thrown AT an enemy, toward where they are when the cast ends: the quickest cast of the four sidearms (its circle -->
+    <!-- lets go as soon as it is built, 0.4 s) and the fastest flight. It flies straight: it strikes the first enemy in its -->
+    <!-- way, which need not be the one it was meant for. A light blow that CUTS: it bleeds, and armour turns most of it. -->
+    <cast>
+      <aim>Thing</aim>
+      <who>Enemies</who>
+      <quick>true</quick>
+      <castTime>0.4</castTime>
+      <cooldown>1.5</cooldown>
+      <flights>
+        <li><step>blade</step><speed>40</speed></li>
+      </flights>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Strike"><on>blade</on><damage>9</damage><damageDef>Cut</damageDef><armorPenetration>0.05</armorPenetration></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Wind_AirShot</defName>
+    <label>air shot</label>
+    <description>A knot of wound-up air that comes undone where it lands and throws everything back.</description>
+    <affinity>Wind</affinity>
+    <path>Gale</path>
+    <tier>Adept</tier>
+    <target>Pawn</target>
+    <range>26</range>
+    <steps>
+      <li><fx>MO_Wind_Cast_Adept</fx><id>cast</id><stand>true</stand><ahead>0.85</ahead><scale>0.62</scale></li>
+      <li><fx>MO_Wind_AirShot</fx><id>shot</id><ahead>0.85</ahead><after>cast</after><to>Target</to><flight>0.55</flight></li>
+      <li><fx>MO_Wind_AirBurst</fx><after>shot</after><at>Target</at></li>
+    </steps>
+    <!-- Aimed at a SPOT, and thrown straight: it comes undone at the first enemy in its way (it passes friends) or on the -->
+    <!-- spot. Everyone within two cells of where it comes undone, friends too, is buffeted (little damage), staggered, and -->
+    <!-- THROWN three cells out from it (the one it struck, away from the caster); stunned if a wall stops them first. The -->
+    <!-- throw waits for the blast to reach them. -->
+    <cast>
+      <aim>Point</aim>
+      <cooldown>6</cooldown>
+      <flights>
+        <li><step>shot</step><speed>24</speed></li>
+      </flights>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Burst"><on>shot</on><radius>2</radius><damage>10</damage><damageDef>Blunt</damageDef><stagger>1</stagger></li>
+        <li Class="ManaOdyssey.SpellEffect_Knockback"><on>shot</on><flyer>MO_SpellShove</flyer><toward>Out</toward><radius>2</radius><distance>3</distance><wallStun>1.5</wallStun><enemiesOnly>false</enemiesOnly></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Wind_GaleLance</defName>
+    <label>gale lance</label>
+    <description>Wind drilled into a line from the caster to the target, through everything on it.</description>
+    <affinity>Wind</affinity>
+    <path>Gale</path>
+    <tier>Expert</tier>
+    <target>Pawn</target>
+    <range>28</range>
+    <steps>
+      <li><fx>MO_Wind_Cast_Expert</fx><id>cast</id><stand>true</stand><ahead>0.95</ahead><scale>0.54</scale></li>
+      <li><fx>MO_Wind_GaleLance</fx><ahead>0.95</ahead><after>cast</after><to>Target</to><span>true</span></li>
+      <li><fx>MO_Wind_AirBurst</fx><after>cast</after><delay>0.08</delay><at>Target</at><scale>0.8</scale></li>
+    </steps>
+    <!-- Aimed in a DIRECTION: the drill always runs its full length (28 cells, more with level and potency), drawn at once -->
+    <!-- when the spell is let go. Everyone on its lane, a cell and a half wide, friends too and never behind a wall, is cut -->
+    <!-- and carried four cells further along it (stunned if a wall stops them first). The corridor spell that also empties -->
+    <!-- the corridor. -->
+    <cast>
+      <aim>Direction</aim>
+      <cooldown>10</cooldown>
+      <length>28</length>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Sweep"><width>1.5</width><enemiesOnly>false</enemiesOnly><damage>18</damage><damageDef>Cut</damageDef><armorPenetration>0.15</armorPenetration></li>
+        <li Class="ManaOdyssey.SpellEffect_Knockback"><flyer>MO_SpellShove</flyer><width>1.5</width><enemiesOnly>false</enemiesOnly><distance>4</distance><wallStun>1.5</wallStun></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Wind_Updraft</defName>
+    <label>updraft</label>
+    <description>The air at the target goes up, all at once, and takes everything loose with it.</description>
+    <affinity>Wind</affinity>
+    <path>Gale</path>
+    <tier>Saint</tier>
+    <target>Pawn</target>
+    <range>28</range>
+    <steps>
+      <li><fx>MO_Wind_Cast_Saint</fx><id>cast</id><at>Target</at></li>
+      <!-- The leaves there go round for 1.2 s, then the air goes up: that is its moment. -->
+      <li><fx>MO_Wind_Updraft</fx><id>updraft</id><mark>1.2</mark><after>cast</after><at>Target</at></li>
+    </steps>
+    <!-- Aimed at a spot. Nothing marks it: for 1.2 s only the leaves there start to go round, and it can be walked out of. -->
+    <!-- Then the air goes up: everyone within two cells, friend or foe, is battered by it and held helpless in it -->
+    <!-- (stunned) for two and a half seconds, three seconds of free shots for the firing line. -->
+    <cast>
+      <aim>Point</aim>
+      <cooldown>15</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Burst"><on>updraft</on><radius>2.2</radius><damage>18</damage><damageDef>Blunt</damageDef><armorPenetration>0.2</armorPenetration><stun>2.5</stun></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Wind_ThousandCuts</defName>
+    <label>thousand cuts</label>
+    <description>The air over seven cells of ground turns to blades, and two great ones cross on the target.</description>
+    <affinity>Wind</affinity>
+    <path>Gale</path>
+    <tier>King</tier>
+    <target>Pawn</target>
+    <range>30</range>
+    <steps>
+      <li><fx>MO_Wind_Cast_King</fx><id>cast</id><at>Target</at></li>
+      <!-- The two great blades cross on the target 2.3 s in: that is its moment. -->
+      <li><fx>MO_Wind_ThousandCuts</fx><id>cuts</id><mark>2.3</mark><after>cast</after><at>Target</at></li>
+    </steps>
+    <!-- Aimed at a spot. For 2.3 s the air three and a half cells round it is blades: everyone in it, friend or foe, is -->
+    <!-- cut ten times a second, lightly (armour turns most of it, so armoured raiders and machines barely notice; the -->
+    <!-- unarmoured bleed). Then the two great blades cross on the spot, one just after the other (a burst that strikes -->
+    <!-- twice), and cut deep within two and a half cells. The bleed-out spell. -->
+    <cast>
+      <aim>Point</aim>
+      <cooldown>60</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Zone"><radius>3.5</radius><duration>2.3</duration><interval>0.1</interval><damage>1.5</damage><damageDef>Cut</damageDef></li>
+        <li Class="ManaOdyssey.SpellEffect_Burst"><on>cuts</on><radius>2.5</radius><damage>24</damage><damageDef>Cut</damageDef><armorPenetration>0.25</armorPenetration><hits>2</hits></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Wind_Tornado</defName>
+    <label>tornado</label>
+    <description>A funnel of wind nine cells high stands on the target for as long as the caster channels it.</description>
+    <affinity>Wind</affinity>
+    <path>Gale</path>
+    <tier>Emperor</tier>
+    <target>Pawn</target>
+    <range>32</range>
+    <steps>
+      <li><fx>MO_Wind_Cast_Emperor</fx><id>cast</id><at>Target</at></li>
+      <li><fx>MO_Wind_Tornado</fx><id>tornado</id><after>cast</after><at>Target</at><hold>2.4</hold></li>
+    </steps>
+    <!-- Aimed at a spot and HELD, up to ten seconds; the caster stands and holds it, and the funnel stands on the spot -->
+    <!-- (the Lance plays it there). Four times a second it batters everything within two cells of it: people, walls, -->
+    <!-- turrets and what lies on the ground. Once a second everyone within five cells, friends too, is dragged two and -->
+    <!-- a half cells toward it (the bound barrage below is only that pull, falling on the middle). It walks nowhere: the -->
+    <!-- description has it stand on the target, and a steered funnel would drag people toward where it is going, not -->
+    <!-- where it is. -->
+    <cast>
+      <aim>Point</aim>
+      <cooldown>60</cooldown>
+      <channel>10</channel>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Lance"><step>tornado</step><radius>2</radius><interval>0.25</interval><damage>5</damage><damageDef>Blunt</damageDef><armorPenetration>0.3</armorPenetration></li>
+        <li Class="ManaOdyssey.SpellEffect_Barrage">
+          <bound>true</bound>
+          <interval>1</interval>
+          <radius>0</radius>
+          <seek>0</seek>
+          <effects>
+            <li Class="ManaOdyssey.SpellEffect_Knockback"><flyer>MO_SpellShove</flyer><toward>Point</toward><radius>5</radius><distance>2.5</distance><enemiesOnly>false</enemiesOnly></li>
+          </effects>
+        </li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Wind_Hurricane</defName>
+    <label>hurricane</label>
+    <description>A storm fifty cells across turns overhead, and its eye closes on the target.</description>
+    <affinity>Wind</affinity>
+    <path>Gale</path>
+    <tier>God</tier>
+    <target>Pawn</target>
+    <range>38</range>
+    <steps>
+      <li><fx>MO_Wind_Cast_God</fx><id>cast</id><at>Target</at></li>
+      <!-- It is already turning as the circle lets go; its eye is shut 5.6 s after it appears: that is its moment. -->
+      <li><fx>MO_Wind_Hurricane</fx><id>eye</id><mark>5.6</mark><after>cast</after><delay>-1.2</delay><at>Target</at></li>
+    </steps>
+    <!-- Aimed at a spot; the caster does not have to see it. When the circle lets go the storm is overhead: everyone within -->
+    <!-- fourteen cells of the spot, friends too, is dragged five cells toward its eye and, for as long as they are under it, -->
+    <!-- can barely walk or aim. 4.4 s later the eye shuts on them: everything within twelve cells is struck (a real blast -->
+    <!-- of the game's, which walls shelter from and which breaks what is built) and knocked down for two seconds, all the -->
+    <!-- wind of the storm goes out at once and throws them five cells away from the eye (as the blast reaches them), and -->
+    <!-- the rain it leaves falls on the whole map for five minutes (the game's rain). -->
+    <cast>
+      <aim>Point</aim>
+      <cooldown>600</cooldown>
+      <lineOfSight>false</lineOfSight>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Zone"><radius>14</radius><duration>4.4</duration><interval>0.5</interval><hediff>MO_Wind_Galeswept</hediff><severity>1</severity></li>
+        <li Class="ManaOdyssey.SpellEffect_Knockback"><flyer>MO_SpellShove</flyer><toward>Point</toward><radius>14</radius><distance>5</distance><enemiesOnly>false</enemiesOnly><wallStun>1</wallStun></li>
+        <li Class="ManaOdyssey.SpellEffect_BreakRoof"><on>eye</on><radius>12</radius></li>
+        <li Class="ManaOdyssey.SpellEffect_Burst"><on>eye</on><radius>12</radius><damage>180</damage><damageDef>Blunt</damageDef><armorPenetration>0.6</armorPenetration><stun>2</stun></li>
+        <li Class="ManaOdyssey.SpellEffect_Knockback"><on>eye</on><flyer>MO_SpellShove</flyer><toward>Out</toward><radius>12</radius><distance>5</distance><enemiesOnly>false</enemiesOnly><wallStun>1.5</wallStun></li>
+        <li Class="ManaOdyssey.SpellEffect_Weather"><on>eye</on><weather>Rain</weather><duration>300</duration></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <!-- ══ Zephyr ══ -->
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Wind_Gust</defName>
+    <label>gust</label>
+    <description>Wind thrown out in front of the caster, for as long as it is held.</description>
+    <affinity>Wind</affinity>
+    <path>Zephyr</path>
+    <tier>Novice</tier>
+    <target>Pawn</target>
+    <range>7</range>
+    <steps>
+      <li><fx>MO_Wind_Cast_Novice</fx><id>cast</id><stand>true</stand><ahead>0.8</ahead><scale>0.75</scale></li>
+      <li><fx>MO_Wind_Gust</fx><scale>1.4</scale><ahead>0.8</ahead><after>cast</after><hold>1.5</hold><aim>true</aim></li>
+    </steps>
+    <!-- Aimed in a direction and HELD, up to two and a half seconds: a cone forty degrees wide and seven cells deep. Twice -->
+    <!-- a second everyone in it, friends too, is pushed back a cell and more, staggered, and gets the wind in their face -->
+    <!-- (aim spoiled for two seconds); it hardly hurts, and harms nothing but people. It puts nothing out. As it is let go, -->
+    <!-- the smoke and gas round the caster are blown away. It holds a doorway as Water Spray does, without killing. -->
+    <cast>
+      <aim>Direction</aim>
+      <cooldown>3</cooldown>
+      <channel>2.5</channel>
+      <length>7</length>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Cone"><angle>40</angle><interval>0.5</interval><damage>1</damage><damageDef>Blunt</damageDef><pawnsOnly>true</pawnsOnly><push>1.2</push><stagger>0.5</stagger><onHit><hediff>MO_Wind_Buffeted</hediff><severity>1</severity></onHit></li>
+        <li Class="ManaOdyssey.SpellEffect_ClearGas"><at>Caster</at><radius>7</radius></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Wind_WhirlSnare</defName>
+    <label>whirl snare</label>
+    <description>Wind winds itself around the target and holds them where they stand.</description>
+    <affinity>Wind</affinity>
+    <path>Zephyr</path>
+    <tier>Adept</tier>
+    <target>Pawn</target>
+    <range>18</range>
+    <steps>
+      <li><fx>MO_Wind_Cast_Adept</fx><id>cast</id><at>Target</at><follow>true</follow></li>
+      <li><fx>MO_Wind_WhirlSnare</fx><id>snare</id><after>cast</after><at>Target</at><follow>true</follow><hold>1.8</hold></li>
+    </steps>
+    <!-- Cast ON an enemy: for four and a half seconds (longer a level) they are held where they stand, and can neither -->
+    <!-- move nor act. Nothing shields them, unlike Water Prison: Prison takes someone out of the fight safely, Snare holds -->
+    <!-- them up for the firing line. The rings of wind stay on them for as long as it holds (the hediff plays them) and -->
+    <!-- come undone outward when it lets go. -->
+    <cast>
+      <aim>Thing</aim>
+      <who>Enemies</who>
+      <cooldown>10</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Hediff"><step>snare</step><hediff>MO_Wind_WhirlSnared</hediff><duration>4.5</duration><byLevel>true</byLevel></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Wind_WindWall</defName>
+    <label>wind wall</label>
+    <description>A wall of rising air across the caster's line of sight: what is shot at it goes astray.</description>
+    <affinity>Wind</affinity>
+    <path>Zephyr</path>
+    <tier>Expert</tier>
+    <target>Pawn</target>
+    <range>18</range>
+    <steps>
+      <li><fx>MO_Wind_Cast_Expert</fx><id>cast</id><at>Target</at></li>
+      <li><fx>MO_Wind_WindWall</fx><id>wall</id><after>cast</after><at>Target</at><hold>2.4</hold><line><count>9</count><spacing>1</spacing><stagger>0.05</stagger></line></li>
+    </steps>
+    <!-- Drawn, as Wall of Fire is: one click where the wall starts, one where it ends, up to nine cells. For twenty -->
+    <!-- seconds rising air stands on that line (a damage-less zone carries one curtain of it per cell, for as long as it -->
+    <!-- stands). Under each cell is an invisible post with the game's own projectile interceptor: whatever an ENEMY shoots -->
+    <!-- across the line (bullets, arrows, thrown things that fly low) is stopped there, with the game's "blocked" spark. -->
+    <!-- The caster's side shoots through it, everyone walks and sees through it, and shells that fly overhead pass. A cell -->
+    <!-- with someone standing on it gets no post. -->
+    <cast>
+      <aim>Line</aim>
+      <cooldown>20</cooldown>
+      <length>9</length>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Zone"><step>wall</step><shape>Line</shape><duration>20</duration><interval>2</interval><perCell>true</perCell><stagger>0.05</stagger></li>
+        <li Class="ManaOdyssey.SpellEffect_Wall"><shape>Line</shape><thing>MO_Wind_WallPost</thing><duration>20</duration></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Wind_Headwind</defName>
+    <label>headwind</label>
+    <description>An area where the wind blows hard the way the caster points: nothing walks into it quickly.</description>
+    <affinity>Wind</affinity>
+    <path>Zephyr</path>
+    <tier>Saint</tier>
+    <target>Pawn</target>
+    <range>22</range>
+    <steps>
+      <li><fx>MO_Wind_Cast_Saint</fx><id>cast</id><at>Target</at></li>
+      <li><fx>MO_Wind_Headwind</fx><id>headwind</id><after>cast</after><at>Target</at><hold>3</hold><aim>true</aim></li>
+    </steps>
+    <!-- Aimed at a spot (the wind blows the way from the caster to it). For thirty seconds the ground four cells round it -->
+    <!-- is in a hard wind: the caster's ENEMIES in it make headway at a third of their pace and their shots are blown off -->
+    <!-- their line; everyone else in it has the wind at their back and moves a third faster. The game has no speed that -->
+    <!-- depends on the way someone walks, so it is the side that decides, not the heading. The first zone plays the -->
+    <!-- picture, turned the way the caster points, for as long as the wind blows. -->
+    <cast>
+      <aim>Point</aim>
+      <cooldown>45</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Zone"><step>headwind</step><radius>4</radius><duration>30</duration><interval>0.5</interval><hediff>MO_Wind_AgainstTheWind</hediff><severity>1</severity><enemiesOnly>true</enemiesOnly></li>
+        <li Class="ManaOdyssey.SpellEffect_Zone"><radius>4</radius><duration>30</duration><interval>0.5</interval><hediff>MO_Wind_WithTheWind</hediff><severity>1</severity><alliesOnly>true</alliesOnly></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Wind_Tempest</defName>
+    <label>tempest</label>
+    <description>Ten cells of air become a storm with twisters walking in it, for as long as the caster channels it.</description>
+    <affinity>Wind</affinity>
+    <path>Zephyr</path>
+    <tier>King</tier>
+    <target>Pawn</target>
+    <range>26</range>
+    <steps>
+      <li><fx>MO_Wind_Cast_King</fx><id>cast</id><at>Target</at></li>
+      <li><fx>MO_Wind_Tempest</fx><id>storm</id><after>cast</after><at>Target</at><hold>4</hold></li>
+    </steps>
+    <!-- Aimed at a spot and HELD, up to fifteen seconds: the air five cells round it is a storm (the zone plays it for as -->
+    <!-- long as it is held). Everyone in it, friend or foe, staggers about at half their pace, can hardly aim, and is -->
+    <!-- buffeted a little; the game's blinding smoke is thrown over it as it starts, so nothing is shot well into it or -->
+    <!-- through it; and a twister touches down somewhere in it every three quarters of a second (on an enemy half the -->
+    <!-- time): whoever it lands on is hit and staggered, and everyone within a cell and a half of it is thrown two cells -->
+    <!-- and a half out from it. Area denial that kills almost nothing. -->
+    <cast>
+      <aim>Point</aim>
+      <cooldown>60</cooldown>
+      <channel>15</channel>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Zone"><step>storm</step><radius>5</radius><bound>true</bound><interval>0.5</interval><damage>1</damage><damageDef>Blunt</damageDef><hediff>MO_Wind_Stormbound</hediff><severity>1</severity></li>
+        <li Class="ManaOdyssey.SpellEffect_Smoke"><radius>5</radius></li>
+        <li Class="ManaOdyssey.SpellEffect_Barrage">
+          <bound>true</bound>
+          <interval>0.75</interval>
+          <radius>5</radius>
+          <seek>0.5</seek>
+          <effects>
+            <li Class="ManaOdyssey.SpellEffect_Strike"><damage>2</damage><damageDef>Blunt</damageDef><stagger>1</stagger></li>
+            <li Class="ManaOdyssey.SpellEffect_Knockback"><flyer>MO_SpellShove</flyer><toward>Out</toward><radius>1.5</radius><distance>2.5</distance><wallStun>1</wallStun><enemiesOnly>false</enemiesOnly></li>
+          </effects>
+        </li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <!-- ══ Sylph ══ -->
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Wind_Tailwind</defName>
+    <label>tailwind</label>
+    <description>Wind gets behind an ally's shots: they fly straighter and farther.</description>
+    <affinity>Wind</affinity>
+    <path>Sylph</path>
+    <tier>Adept</tier>
+    <target>Pawn</target>
+    <range>14</range>
+    <steps>
+      <li><fx>MO_Wind_Cast_Adept</fx><id>cast</id><at>Target</at><follow>true</follow></li>
+      <li><fx>MO_Wind_Tailwind</fx><id>tailwind</id><after>cast</after><at>Target</at><follow>true</follow><hold>2</hold></li>
+    </steps>
+    <!-- Cast ON an ally, or on the caster: for a minute their shots fly straighter (better aim) and hold their line far -->
+    <!-- further (better still at medium and long range); how much is in the hediff, a stage a level. A weapon's range is -->
+    <!-- the weapon's: no stat of the person makes it reach further. The wind stays on them while it lasts (the hediff -->
+    <!-- plays it). -->
+    <cast>
+      <aim>Thing</aim>
+      <who>Allies</who>
+      <cooldown>20</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Hediff"><step>tailwind</step><hediff>MO_Wind_Tailwind</hediff><duration>60</duration><severityByLevel>true</severityByLevel></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Wind_GaleMantle</defName>
+    <label>gale mantle</label>
+    <description>The caster wears the wind: what is shot at them is turned aside.</description>
+    <affinity>Wind</affinity>
+    <path>Sylph</path>
+    <tier>Expert</tier>
+    <target>Self</target>
+    <steps>
+      <li><fx>MO_Wind_Cast_Expert</fx><id>cast</id></li>
+      <li><fx>MO_Wind_GaleMantle</fx><id>mantle</id><after>cast</after><hold>3</hold></li>
+    </steps>
+    <!-- No aiming. For forty-five seconds six shots in ten aimed at the caster are turned aside whole (shots, thrown -->
+    <!-- things, blasts and other mages' spells; a blow struck by hand goes through), and whoever strikes them by hand is -->
+    <!-- thrown two cells back. The mage's own Wind Wall, worn: they can stand in the open and cast. The wind stays on -->
+    <!-- them while it lasts (the hediff plays it). -->
+    <cast>
+      <aim>Self</aim>
+      <cooldown>60</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Hediff"><at>Caster</at><step>mantle</step><hediff>MO_Wind_GaleMantle</hediff><duration>45</duration></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <!-- SUMMON: written by AManaOdyssey-Dev/Summons/make_summons.py -->
+    <!-- defName kept from the spell this summon replaced: saves, the tree and every kit still name it. -->
+    <defName>MO_Spell_Wind_Sylph</defName>
+    <label>sylph</label>
+    <description>Calls a sylph to the target spot. A spirit of wind: its air shots throw its summoner's enemies out of cover. It follows its summoner and fights at their side for 60 seconds, then goes back into wind; beaten, it goes at once.</description>
+    <affinity>Wind</affinity>
+    <path>Sylph</path>
+    <tier>Saint</tier>
+    <target>Cell</target>
+    <range>14</range>
+    <steps>
+      <li><fx>MO_Wind_Cast_Saint</fx><id>cast</id><at>Target</at></li>
+      <li><fx>MO_Wind_Sylph_Summon</fx><id>summon</id><mark>1.4</mark><after>cast</after><at>Target</at></li>
+      <!-- The spirit itself. Held here only so it can be looked at: a real summon lasts as long as the spirit does. -->
+      <li><fx>MO_Wind_Spirit</fx><id>spirit</id><after>summon</after><at>Target</at><hold>6</hold></li>
+    </steps>
+    <cast>
+      <aim>Point</aim>
+      <cooldown>90</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Summon"><on>summon</on><step>spirit</step><kind>MO_Summon_Sylph</kind><count>1</count><duration>60</duration><casts>MO_Spell_Wind_AirShot</casts><detect>14</detect><interval>2.5</interval></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Wind_OneWithTheWind</defName>
+    <label>one with the wind</label>
+    <description>The mage comes apart into wind, is nowhere, and comes back out of it.</description>
+    <affinity>Wind</affinity>
+    <path>Sylph</path>
+    <tier>King</tier>
+    <target>Self</target>
+    <steps>
+      <!-- They come apart at once and come back out of the wind 3.2 s in: that is its moment. -->
+      <li><fx>MO_Wind_OneWithWind</fx><id>form</id><mark>3.2</mark></li>
+    </steps>
+    <!-- No aiming and no circle: it happens at once (cast time 0). For 3.1 s the mage is wind: not drawn, unseen by their -->
+    <!-- enemies (the game's invisibility), and nothing touches them (every blow is taken). They are FREE TO MOVE meanwhile: -->
+    <!-- the leaves going round go with them, and they come back together wherever they have got to, out of a melee, past -->
+    <!-- a line, onto the wounded. At 3.2 s the gust of their coming back throws every enemy within two and a half cells -->
+    <!-- three cells away, and staggers them. -->
+    <cast>
+      <aim>Self</aim>
+      <castTime>0</castTime>
+      <cooldown>90</cooldown>
+      <length>2.5</length>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Hediff"><at>Caster</at><hediff>MO_Wind_Unbodied</hediff><duration>3.1</duration></li>
+        <li Class="ManaOdyssey.SpellEffect_Sweep"><on>form</on><at>Caster</at><angle>360</angle><damage>3</damage><damageDef>Blunt</damageDef><stagger>1.5</stagger></li>
+        <li Class="ManaOdyssey.SpellEffect_Knockback"><on>form</on><at>Caster</at><flyer>MO_SpellShove</flyer><angle>360</angle><distance>3</distance><wallStun>1</wallStun></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <!-- ══ Breeze ══ -->
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Wind_FreshAir</defName>
+    <label>fresh air</label>
+    <description>One clean gust crosses a room and takes smoke, stench and gas with it.</description>
+    <affinity>Wind</affinity>
+    <path>Breeze</path>
+    <tier>Novice</tier>
+    <target>Cell</target>
+    <range>16</range>
+    <steps>
+      <li><fx>MO_Wind_Cast_Novice</fx><id>cast</id><at>Target</at></li>
+      <li><fx>MO_Wind_FreshAir</fx><after>cast</after><at>Target</at><aim>true</aim></li>
+    </steps>
+    <!-- Aimed at a spot (a room): every gas within six cells of it is gone at once, the game's own: smoke, tox gas, the -->
+    <!-- stink of rot, and a mage's blinding mist or sand. The counter to Mist Veil, Sandstorm, Tempest's smoke and a smoke -->
+    <!-- launcher. It does not air out the heat of a room: no effect can. -->
+    <cast>
+      <aim>Point</aim>
+      <cooldown>3</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_ClearGas"><radius>6</radius></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Wind_WindsHand</defName>
+    <label>wind's hand</label>
+    <description>A cupped updraft lifts something and carries it.</description>
+    <affinity>Wind</affinity>
+    <path>Breeze</path>
+    <tier>Novice</tier>
+    <target>Cell</target>
+    <range>16</range>
+    <steps>
+      <li><fx>MO_Wind_Cast_Novice</fx><id>cast</id><at>Target</at></li>
+      <li><fx>MO_Wind_WindsHand</fx><after>cast</after><at>Target</at></li>
+    </steps>
+    <!-- Aimed at a spot in sight: the first thing lying there that can be hauled (a stack, a weapon, a meal) is lifted and -->
+    <!-- set down beside the caster, as raw mana's Mage Hand does. It lifts no one: carrying a downed ally to a bed is -->
+    <!-- Cloud's (Cloud Litter). Nothing anyone holds or wears is taken. -->
+    <cast>
+      <aim>Point</aim>
+      <cooldown>3</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_MageHand" />
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Wind_TurnTheVanes</defName>
+    <label>turn the vanes</label>
+    <description>Sets a steady wind on a wind turbine.</description>
+    <affinity>Wind</affinity>
+    <path>Breeze</path>
+    <tier>Adept</tier>
+    <target>Cell</target>
+    <range>18</range>
+    <steps>
+      <li><fx>MO_Wind_Cast_Adept</fx><id>cast</id><at>Target</at></li>
+      <!-- The wind catches the vanes 0.5 s in: that is its moment. -->
+      <li><fx>MO_Wind_TurnTheVanes</fx><id>vanes</id><mark>0.5</mark><after>cast</after><at>Target</at><aim>true</aim></li>
+    </steps>
+    <!-- Aimed at a wind turbine (a spot on it, or beside it): as the wind catches its vanes, every wind turbine within two -->
+    <!-- cells and a half of the spot gives its whole rated power for a quarter of a day (250 s, more with potency), -->
+    <!-- whatever the weather and whatever stands in its way. Turbines only: nothing else is turned by wind. -->
+    <cast>
+      <aim>Point</aim>
+      <cooldown>180</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_PowerBoost">
+          <on>vanes</on>
+          <radius>2.5</radius>
+          <duration>250</duration>
+          <plants>
+            <li>WindTurbine</li>
+          </plants>
+        </li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Wind_SoothingBreeze</defName>
+    <label>soothing breeze</label>
+    <description>Easy wind with petals in it: it cools, and it calms.</description>
+    <affinity>Wind</affinity>
+    <path>Breeze</path>
+    <tier>Expert</tier>
+    <target>Cell</target>
+    <range>16</range>
+    <steps>
+      <li><fx>MO_Wind_Cast_Expert</fx><id>cast</id><at>Target</at></li>
+      <li><fx>MO_Wind_SoothingBreeze</fx><after>cast</after><at>Target</at><aim>true</aim></li>
+    </steps>
+    <!-- Aimed at a spot. It CALMS: within six cells every mental break ends (a sad wander, a binge, a berserk colonist, a -->
+    <!-- manhunting animal), and everyone there carries a small good mood for half a day (it does not stack). It COOLS: for -->
+    <!-- a quarter of a day the room it is cast in loses heat as under a passive cooler, never below a comfortable 21 C (an -->
+    <!-- unseen thing, MO_Wind_CoolBreeze). Something a mage does for the colony once in a while: its cooldown is five -->
+    <!-- minutes. -->
+    <cast>
+      <aim>Point</aim>
+      <cooldown>300</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Calm"><radius>6</radius><thought>MO_Wind_Soothed</thought></li>
+        <li Class="ManaOdyssey.SpellEffect_Spawn"><thing>MO_Wind_CoolBreeze</thing><duration>250</duration></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Wind_ClearSkies</defName>
+    <label>clear skies</label>
+    <description>Sends the weather over the colony away.</description>
+    <affinity>Wind</affinity>
+    <path>Breeze</path>
+    <tier>Saint</tier>
+    <target>Cell</target>
+    <range>22</range>
+    <steps>
+      <li><fx>MO_Wind_Cast_Saint</fx><id>cast</id><at>Target</at></li>
+      <!-- The cloud has parted and the light comes down 1.4 s in: that is its moment. -->
+      <li><fx>MO_Wind_ClearSkies</fx><id>sky</id><mark>1.4</mark><after>cast</after><at>Target</at></li>
+    </steps>
+    <!-- Aimed at a spot; the caster does not have to see it. Whatever the weather over the map is (rain, fog, snow, a dry -->
+    <!-- thunderstorm), it turns clear and stays clear for a day (the game's weather, held; then the game chooses again), -->
+    <!-- and a flashstorm (a condition to the game, not a weather) is ended. A toxic fallout or a volcanic winter are -->
+    <!-- disasters, not weather: this ends neither. -->
+    <cast>
+      <aim>Point</aim>
+      <cooldown>600</cooldown>
+      <lineOfSight>false</lineOfSight>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Weather"><on>sky</on><weather>Clear</weather><duration>1000</duration></li>
+        <li Class="ManaOdyssey.SpellEffect_Condition">
+          <on>sky</on>
+          <end>
+            <li>Flashstorm</li>
+          </end>
+        </li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <!-- ══ Close combat (2026-10-12: one blow struck by hand for every affinity; Fire has its Sear path) ══ -->
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Wind_GalePalm</defName>
+    <label>gale palm</label>
+    <description>The mage closes with someone and sets an open hand on them. It hardly hurts. The print of that hand, in pressed air, throws them back across the room.</description>
+    <affinity>Wind</affinity>
+    <path>Zephyr</path>
+    <tier>Novice</tier>
+    <target>Pawn</target>
+    <range>1.5</range>
+    <steps>
+      <li><fx>MO_Wind_Cast_Novice</fx><id>cast</id></li>
+      <!-- The palm lands 0.12 s into it: that is its moment. -->
+      <li><fx>MO_Wind_GalePalm</fx><id>palm</id><mark>0.12</mark><after>cast</after><aim>true</aim></li>
+    </steps>
+    <!-- Aimed at someone: the caster walks in and lays a hand on them. Almost no damage: the one touched is thrown -->
+    <!-- back six cells (less if it is big), and stunned for two seconds if a wall stops them first. What a marksman -->
+    <!-- does with someone who got too close. Missed if they have stepped out of reach. -->
+    <cast>
+      <aim>Thing</aim>
+      <melee>true</melee>
+      <quick>true</quick>
+      <castTime>0.3</castTime>
+      <cooldown>6</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Strike"><on>palm</on><damage>4</damage><damageDef>Blunt</damageDef><stagger>1</stagger></li>
+        <li Class="ManaOdyssey.SpellEffect_Knockback"><on>palm</on><flyer>MO_SpellShove</flyer><distance>6</distance><wallStun>2</wallStun></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+</Defs>

@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Dark, close combat. The mage is in reach of what they strike.
+
+    Adept  Shadow Claw   MO_Dark_ShadowClaw (on the target, aimed: the claw is shut 0.14 s into it)
+
+  Its body is Dark_Claw (elements/dark_melee.mjs): five talons of black fire
+  that come up round the target and close on them. As everything Dark does:
+  the light goes first, the strike goes INWARD and only then lets one ring
+  go, ash and embers are what is left, nothing fades (the talons sink), and
+  no glow is laid over the black. The motes that run back toward the caster
+  (aimed: 180 degrees is the way back) are the strength it took.
+-->
+<Defs>
+
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Dark_ShadowClaw</defName>
+    <label>shadow claw</label>
+    <duration>1.5</duration>
+    <shake>0.14:0.1:0.1</shake>
+    <layers>
+      <li>
+        <name>the light going out</name>
+        <element>Shadow_Blob</element>
+        <mode>Lit</mode>
+        <scale>0:1.5 outExpo, 0.14:4</scale>
+        <opacity>0:0, 0.1:0.3, 0.6:0.3 outQuad, 1.2:0</opacity>
+      </li>
+      <li>
+        <name>violet round it</name>
+        <element>Glow_Soft</element>
+        <mode>Add</mode>
+        <plane>Ground</plane>
+        <time>0~1.2</time>
+        <scale>0:1 outQuad, 0.14:2.8, 1.2:2.5</scale>
+        <opacity>0:0, 0.12:0.24, 0.6:0.2 outQuad, 1.2:0</opacity>
+        <color>#5a2bd0</color>
+      </li>
+      <li>
+        <name>claw</name>
+        <element>Dark_Claw</element>
+        <time>0~1.15</time>
+        <glow>1</glow>
+        <frame>0:0, 0.14:0.25, 0.5:0.5, 1.15:0.999</frame>
+      </li>
+      <li>
+        <name>the ring it lets go</name>
+        <element>Dark_Ring</element>
+        <plane>Ground</plane>
+        <time>0.15~0.65</time>
+        <scale>0.55</scale>
+      </li>
+      <li>
+        <name>what it took</name>
+        <element>Dark_Mote</element>
+        <mode>Add</mode>
+        <emitter>
+          <burst>14</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>0.16~0.4</emitTime>
+          <shape>circle(0.35)</shape>
+          <angle>168~192</angle>
+          <speed>2.5~4.5</speed>
+          <life>0.25~0.4</life>
+          <size>0.3~0.6</size>
+          <opacityOverLife>0:0, 0.2:1, 0.8:1, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>ash going up</name>
+        <element>Dark_Ash</element>
+        <upright>true</upright>
+        <emitter>
+          <rate>10</rate>
+          <perLevel>0.25</perLevel>
+          <emitTime>0.2~0.9</emitTime>
+          <shape>circle(0.7)</shape>
+          <angle>-25~25</angle>
+          <speed>0.4~1.3</speed>
+          <accel>(0,0.8)</accel>
+          <life>0.8~1.4</life>
+          <size>0.6~1.1</size>
+          <sizeOverLife>0:0 outBack, 0.15:1, 0.6:1, 1:0</sizeOverLife>
+          <rotation>0~360</rotation>
+        </emitter>
+      </li>
+      <li>
+        <name>frame ink</name>
+        <fromLevel>4</fromLevel>
+        <mode>Ink</mode>
+        <time>0.14~0.18</time>
+        <color>#08040f</color>
+      </li>
+      <li>
+        <name>frame paper</name>
+        <fromLevel>4</fromLevel>
+        <mode>Paper</mode>
+        <time>0.14~0.18</time>
+        <color>#d28cff</color>
+      </li>
+      <li>
+        <name>ambient</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <scale>0:0.6 outExpo, 0.14:1.9, 1.5:1.7</scale>
+        <opacity>0:0, 0.14:0.16 outQuad, 0.5:0.07, 1.5:0</opacity>
+        <color>#8a4dff</color>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+</Defs>

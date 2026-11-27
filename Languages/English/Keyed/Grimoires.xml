@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <!-- Grimoires (Grimoires/Grimoires.cs), 2026-11-15. -->
+  <MO_Book_Label>grimoire of {SPELL}</MO_Book_Label>
+  <MO_Book_Inspect>{TIER} spell of {AFFINITY}</MO_Book_Inspect>
+  <MO_Book_Teaches>Teaches {SPELL}, a {TIER} spell of {AFFINITY}, at level 1 and without spell points; a mage who already knows it gains a level instead. A mage can read it if {AFFINITY} is unlocked for them (raw mana is every mage's); an unattuned mage can read any grimoire. It is used up when read.</MO_Book_Teaches>
+  <MO_Book_NotMage>{PAWN} is not a mage</MO_Book_NotMage>
+  <MO_Book_Known>{PAWN} already has {SPELL} at max level</MO_Book_Known>
+  <MO_Book_Raised>{PAWN} raised {SPELL} to level {LEVEL} with a grimoire.</MO_Book_Raised>
+  <MO_Book_Taken>{PAWN}'s affinity was taken</MO_Book_Taken>
+  <MO_Book_NeedsCore>{PAWN} needs a {STAGE} core to read it</MO_Book_NeedsCore>
+  <MO_Book_Locked>{PAWN} hasn't unlocked {AFFINITY}</MO_Book_Locked>
+  <MO_Book_Learned>{PAWN} learned {SPELL} from a grimoire.</MO_Book_Learned>
+  <MO_Book_ValueLine>{TIER} spell: {VALUE}</MO_Book_ValueLine>
+
+  <MO_Grimoire_UnattunedSlots>unattuned</MO_Grimoire_UnattunedSlots>
+  <MO_Grimoire_StateUnattuned>{PAWN} is unattuned: no affinity can be unlocked, but its spells can be learned from grimoires</MO_Grimoire_StateUnattuned>
+</LanguageData>

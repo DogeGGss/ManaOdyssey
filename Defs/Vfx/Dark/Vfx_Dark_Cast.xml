@@ -1,0 +1,1273 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Dark cast circles, one per tier. The tier of a spell is read off its circle:
+  each tier is larger than the last, and from Saint up each one keeps the
+  circle below it and adds a band around it.
+
+  First written by AManaOdyssey-Dev/VfxForge/tools/scaffold_casts.py, then
+  edited by hand. This file is the source of truth, not the script.
+-->
+<Defs>
+
+  <!-- Novice: one small circle.
+       Builds 0 to 0.35, loops 0.35 to 0.6 while the cast is held, releases 0.6 to 0.9. -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Dark_Cast_Novice</defName>
+    <label>dark cast (novice)</label>
+    <duration>0.9</duration>
+    <loop>0.35~0.6</loop>
+    <layers>
+      <li>
+        <name>pool</name>
+        <element>Glow_Soft</element>
+        <mode>Add</mode>
+        <plane>Ground</plane>
+        <color>#5a2bd0</color>
+        <scale>0:0.18 outExpo, 0.35:1.2 inOutSine, 0.475:1.32 inOutSine, 0.6:1.2 outExpo, 0.9:1.68</scale>
+        <opacity>0:0, 0.245:0.5, 0.6:0.5 outQuad, 0.9:0</opacity>
+      </li>
+      <li>
+        <name>circle</name>
+        <element>Dark_CircleMinor</element>
+        <plane>Ground</plane>
+        <scale>0:0.4 overshoot, 0.297:1, 0.6:1 outExpo, 0.9:1.25</scale>
+        <rotation>0:-90 outQuart, 0.35:0</rotation>
+        <spin>40</spin>
+        <opacity>0:0, 0.08:1, 0.7:1 outQuad, 0.9:0</opacity>
+        <glow>0:0, 0.15:0.9, 0.6:0.9 outQuad, 0.9:0</glow>
+      </li>
+      <li>
+        <name>motes</name>
+        <element>Dark_Mote</element>
+        <mode>Add</mode>
+        <upright>true</upright>
+        <emitter>
+          <rate>10</rate>
+          <emitTime>0.122~0.75</emitTime>
+          <shape>ring(0.7)</shape>
+          <angle>-28~28</angle>
+          <speed>0.2~0.8</speed>
+          <drag>0.6</drag>
+          <accel>(0,1.7)</accel>
+          <life>0.5~0.9</life>
+          <size>0.14~0.34</size>
+          <sizeOverLife>0:0.4 outQuad, 0.2:1, 1:0.25</sizeOverLife>
+          <opacityOverLife>0:0, 0.12:1, 0.7:0.85, 1:0</opacityOverLife>
+          <colorOverLife>0:#ffffff, 0.5:#d28cff, 1:#5a22e0</colorOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>release flash</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>0.6~0.95</time>
+        <color>#f6e0ff</color>
+        <scale>0.6:0.52 outExpo, 0.95:2.6</scale>
+        <opacity>0.6:0.95 outQuad, 0.95:0</opacity>
+      </li>
+      <li>
+        <name>ambient</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <color>#5a2bd0</color>
+        <scale>0:0.3 outExpo, 0.35:1, 0.6:1 outExpo, 0.9:1.25</scale>
+        <opacity>0:0 inQuad, 0.35:0.16 inOutSine, 0.475:0.2 inOutSine, 0.6:0.16 outQuad, 0.66:0.288 outQuad, 0.9:0</opacity>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+  <!-- Adept: a ring and a rune band turning against each other.
+       Builds 0 to 0.6, loops 0.6 to 1 while the cast is held, releases 1 to 1.5. -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Dark_Cast_Adept</defName>
+    <label>dark cast (adept)</label>
+    <duration>1.5</duration>
+    <loop>0.6~1</loop>
+    <layers>
+      <li>
+        <name>pool</name>
+        <element>Glow_Soft</element>
+        <mode>Add</mode>
+        <plane>Ground</plane>
+        <color>#5a2bd0</color>
+        <scale>0:0.27 outExpo, 0.5:1.8, 0.6:1.8 inOutSine, 0.8:1.98 inOutSine, 1:1.8 outExpo, 1.5:2.52</scale>
+        <opacity>0:0, 0.3:0.5, 1:0.5 outQuad, 1.5:0</opacity>
+      </li>
+      <li>
+        <name>outer</name>
+        <element>Dark_CircleAdeptOuter</element>
+        <plane>Ground</plane>
+        <scale>0:0.45 overshoot, 0.36:1, 1:1 outExpo, 1.5:1.22</scale>
+        <rotation>0:-70 outQuart, 0.48:0</rotation>
+        <spin>20</spin>
+        <opacity>0:0, 0.1:1, 1.12:1 outQuad, 1.5:0</opacity>
+        <glow>0:0, 0.18:0.9, 1:0.9 outQuad, 1.5:0</glow>
+      </li>
+      <li>
+        <name>inner</name>
+        <element>Dark_CircleAdeptInner</element>
+        <plane>Ground</plane>
+        <time>0.08~1.5</time>
+        <scale>0.08:1.35 outExpo, 0.51:1, 1:1 outExpo, 1.5:0.86</scale>
+        <rotation>0.08:50 outQuart, 0.6:0</rotation>
+        <spin>-30</spin>
+        <opacity>0.08:0, 0.3:1, 1.1:1 outQuad, 1.4:0</opacity>
+        <glow>0.08:0, 0.3:0.85, 1:0.85 outQuad, 1.4:0</glow>
+      </li>
+      <li>
+        <name>motes</name>
+        <element>Dark_Mote</element>
+        <mode>Add</mode>
+        <upright>true</upright>
+        <emitter>
+          <rate>16</rate>
+          <emitTime>0.21~1.15</emitTime>
+          <shape>ring(0.95)</shape>
+          <angle>-28~28</angle>
+          <speed>0.2~0.8</speed>
+          <drag>0.6</drag>
+          <accel>(0,1.7)</accel>
+          <life>0.5~0.9</life>
+          <size>0.14~0.34</size>
+          <sizeOverLife>0:0.4 outQuad, 0.2:1, 1:0.25</sizeOverLife>
+          <opacityOverLife>0:0, 0.12:1, 0.7:0.85, 1:0</opacityOverLife>
+          <colorOverLife>0:#ffffff, 0.5:#d28cff, 1:#5a22e0</colorOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>release flash</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>1~1.35</time>
+        <color>#f6e0ff</color>
+        <scale>1:0.8 outExpo, 1.35:4</scale>
+        <opacity>1:0.95 outQuad, 1.35:0</opacity>
+      </li>
+      <li>
+        <name>ambient</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <color>#5a2bd0</color>
+        <scale>0:0.42 outExpo, 0.6:1.4, 1:1.4 outExpo, 1.5:1.75</scale>
+        <opacity>0:0 inQuad, 0.6:0.2 inOutSine, 0.8:0.25 inOutSine, 1:0.2 outQuad, 1.06:0.36 outQuad, 1.5:0</opacity>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+  <!-- Expert: the full three-part circle, with three wisps that spiral in.
+       Builds 0 to 1, loops 1 to 1.6 while the cast is held, releases 1.6 to 2.2. -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Dark_Cast_Expert</defName>
+    <label>dark cast (expert)</label>
+    <duration>2.2</duration>
+    <loop>1~1.6</loop>
+    <layers>
+      <li>
+        <name>pool</name>
+        <element>Glow_Soft</element>
+        <mode>Add</mode>
+        <plane>Ground</plane>
+        <color>#5a2bd0</color>
+        <scale>0:0.375 outExpo, 0.5:2.5, 1:2.5 inOutSine, 1.3:2.75 inOutSine, 1.6:2.5 outExpo, 2.2:3.5</scale>
+        <opacity>0:0, 0.3:0.5, 1.6:0.5 outQuad, 2.2:0</opacity>
+      </li>
+      <li>
+        <name>outer</name>
+        <element>Dark_CircleOuter</element>
+        <plane>Ground</plane>
+        <scale>0:0.5 overshoot, 0.5:1, 1.6:1 outExpo, 2.2:1.22</scale>
+        <rotation>0:-70 outQuart, 0.7:0</rotation>
+        <spin>14</spin>
+        <opacity>0:0, 0.12:1, 1.75:1 outQuad, 2.2:0</opacity>
+        <glow>0:0, 0.2:0.9, 1.6:0.9 outQuad, 2.2:0</glow>
+      </li>
+      <li>
+        <name>runes</name>
+        <element>Dark_CircleRunes</element>
+        <plane>Ground</plane>
+        <time>0.1~2.2</time>
+        <scale>0.1:1.35 outExpo, 0.65:1, 1.6:1 outExpo, 2.2:0.86</scale>
+        <rotation>0.1:50 outQuart, 0.8:0</rotation>
+        <spin>-26</spin>
+        <opacity>0.1:0, 0.4:1, 1.7:1 outQuad, 2.1:0</opacity>
+        <glow>0.1:0, 0.4:0.8, 1.6:0.8 outQuad, 2.1:0</glow>
+      </li>
+      <li>
+        <name>sigil</name>
+        <element>Dark_Sigil</element>
+        <plane>Ground</plane>
+        <time>0.3~2.2</time>
+        <scale>0.3:0 spring(1.3), 0.95:1, 1.6:1 outExpo, 2.2:1.5</scale>
+        <opacity>0.3:1, 1.7:1 outQuad, 2.05:0</opacity>
+        <glow>0.3:0, 0.42:1 outQuad, 0.9:0.55, 1:0.55 inOutSine, 1.3:1 inOutSine, 1.6:0.55 outExpo, 1.7:1 outQuad, 2.05:0</glow>
+      </li>
+      <li>
+        <name>sweep</name>
+        <element>Dark_CircleOuter_Sweep</element>
+        <mode>Add</mode>
+        <plane>Ground</plane>
+        <parent>outer</parent>
+        <time>0.5~0.95</time>
+        <opacity>0.9</opacity>
+      </li>
+      <li>
+        <name>wisp north path</name>
+        <smoothPath>true</smoothPath>
+        <position>0.24:(-1.27,-0.46) inSine, 0.38:(-0.96,0.80) outQuad, 0.5:(0,0.75)</position>
+      </li>
+      <li>
+        <name>wisp north</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <parent>wisp north path</parent>
+        <time>0.24~0.54</time>
+        <color>#f6e0ff</color>
+        <scale>0.24:0.2 outQuad, 0.3:0.55, 0.5:0.75</scale>
+        <opacity>0.24:0, 0.28:1, 0.5:1, 0.54:0</opacity>
+      </li>
+      <li>
+        <name>wisp north trail</name>
+        <element>Dark_Mote</element>
+        <mode>Add</mode>
+        <parent>wisp north path</parent>
+        <emitter>
+          <rate>110</rate>
+          <emitTime>0.24~0.5</emitTime>
+          <life>0.16~0.32</life>
+          <speed>0~0.25</speed>
+          <size>0.14~0.26</size>
+          <sizeOverLife>0:1, 1:0.2</sizeOverLife>
+          <opacityOverLife>0:1, 1:0</opacityOverLife>
+          <colorOverLife>0:#ffffff, 0.4:#d28cff, 1:#5a22e0</colorOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>wisp east path</name>
+        <smoothPath>true</smoothPath>
+        <position>0.32:(0.23,1.33) inSine, 0.46:(1.18,0.43) outQuad, 0.58:(0.65,-0.375)</position>
+      </li>
+      <li>
+        <name>wisp east</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <parent>wisp east path</parent>
+        <time>0.32~0.62</time>
+        <color>#f6e0ff</color>
+        <scale>0.32:0.2 outQuad, 0.38:0.55, 0.58:0.75</scale>
+        <opacity>0.32:0, 0.36:1, 0.58:1, 0.62:0</opacity>
+      </li>
+      <li>
+        <name>wisp east trail</name>
+        <element>Dark_Mote</element>
+        <mode>Add</mode>
+        <parent>wisp east path</parent>
+        <emitter>
+          <rate>110</rate>
+          <emitTime>0.32~0.58</emitTime>
+          <life>0.16~0.32</life>
+          <speed>0~0.25</speed>
+          <size>0.14~0.26</size>
+          <sizeOverLife>0:1, 1:0.2</sizeOverLife>
+          <opacityOverLife>0:1, 1:0</opacityOverLife>
+          <colorOverLife>0:#ffffff, 0.4:#d28cff, 1:#5a22e0</colorOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>wisp west path</name>
+        <smoothPath>true</smoothPath>
+        <position>0.4:(1.03,-0.87) inSine, 0.54:(-0.22,-1.23) outQuad, 0.66:(-0.65,-0.375)</position>
+      </li>
+      <li>
+        <name>wisp west</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <parent>wisp west path</parent>
+        <time>0.4~0.7</time>
+        <color>#f6e0ff</color>
+        <scale>0.4:0.2 outQuad, 0.46:0.55, 0.66:0.75</scale>
+        <opacity>0.4:0, 0.44:1, 0.66:1, 0.7:0</opacity>
+      </li>
+      <li>
+        <name>wisp west trail</name>
+        <element>Dark_Mote</element>
+        <mode>Add</mode>
+        <parent>wisp west path</parent>
+        <emitter>
+          <rate>110</rate>
+          <emitTime>0.4~0.66</emitTime>
+          <life>0.16~0.32</life>
+          <speed>0~0.25</speed>
+          <size>0.14~0.26</size>
+          <sizeOverLife>0:1, 1:0.2</sizeOverLife>
+          <opacityOverLife>0:1, 1:0</opacityOverLife>
+          <colorOverLife>0:#ffffff, 0.4:#d28cff, 1:#5a22e0</colorOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>motes</name>
+        <element>Dark_Mote</element>
+        <mode>Add</mode>
+        <upright>true</upright>
+        <emitter>
+          <rate>24</rate>
+          <emitTime>0.35~1.75</emitTime>
+          <shape>ring(1.25)</shape>
+          <angle>-28~28</angle>
+          <speed>0.2~0.8</speed>
+          <drag>0.6</drag>
+          <accel>(0,1.7)</accel>
+          <life>0.7~1.3</life>
+          <size>0.14~0.34</size>
+          <sizeOverLife>0:0.4 outQuad, 0.2:1, 1:0.25</sizeOverLife>
+          <opacityOverLife>0:0, 0.12:1, 0.7:0.85, 1:0</opacityOverLife>
+          <colorOverLife>0:#ffffff, 0.5:#d28cff, 1:#5a22e0</colorOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>release flash</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>1.6~1.95</time>
+        <color>#f6e0ff</color>
+        <scale>1.6:1.2 outExpo, 1.95:6</scale>
+        <opacity>1.6:0.95 outQuad, 1.95:0</opacity>
+      </li>
+      <li>
+        <name>ambient</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <color>#5a2bd0</color>
+        <scale>0:0.57 outExpo, 1:1.9, 1.6:1.9 outExpo, 2.2:2.375</scale>
+        <opacity>0:0 inQuad, 1:0.24 inOutSine, 1.3:0.3 inOutSine, 1.6:0.24 outQuad, 1.66:0.432 outQuad, 2.2:0</opacity>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+  <!-- Saint: the Expert circle inside the Saint band, with a heartbeat pulse.
+       Builds 0 to 1.6, loops 1.6 to 2.4 while the cast is held, releases 2.4 to 3.1. -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Dark_Cast_Saint</defName>
+    <label>dark cast (saint)</label>
+    <duration>3.1</duration>
+    <loop>1.6~2.4</loop>
+    <layers>
+      <li>
+        <name>pool</name>
+        <element>Glow_Soft</element>
+        <mode>Add</mode>
+        <plane>Ground</plane>
+        <color>#5a2bd0</color>
+        <scale>0:0.51 outExpo, 0.5:3.4, 1.6:3.4 inOutSine, 2:3.74 inOutSine, 2.4:3.4 outExpo, 3.1:4.76</scale>
+        <opacity>0:0, 0.3:0.5, 2.4:0.5 outQuad, 3.1:0</opacity>
+      </li>
+      <li>
+        <name>outer</name>
+        <element>Dark_CircleOuter</element>
+        <plane>Ground</plane>
+        <scale>0:0.5 overshoot, 0.5:1, 2.4:1 outExpo, 3.1:1.22</scale>
+        <rotation>0:-70 outQuart, 0.7:0</rotation>
+        <spin>14</spin>
+        <opacity>0:0, 0.12:1, 2.55:1 outQuad, 3.1:0</opacity>
+        <glow>0:0, 0.2:0.9, 2.4:0.9 outQuad, 3.1:0</glow>
+      </li>
+      <li>
+        <name>runes</name>
+        <element>Dark_CircleRunes</element>
+        <plane>Ground</plane>
+        <time>0.1~3.1</time>
+        <scale>0.1:1.35 outExpo, 0.65:1, 2.4:1 outExpo, 3.1:0.86</scale>
+        <rotation>0.1:50 outQuart, 0.8:0</rotation>
+        <spin>-26</spin>
+        <opacity>0.1:0, 0.4:1, 2.5:1 outQuad, 3:0</opacity>
+        <glow>0.1:0, 0.4:0.8, 2.4:0.8 outQuad, 3:0</glow>
+      </li>
+      <li>
+        <name>sigil</name>
+        <element>Dark_Sigil</element>
+        <plane>Ground</plane>
+        <time>0.3~3.1</time>
+        <scale>0.3:0 spring(1.3), 0.95:1, 2.4:1 outExpo, 3.1:1.5</scale>
+        <opacity>0.3:1, 2.5:1 outQuad, 2.95:0</opacity>
+        <glow>0.3:0, 0.42:1 outQuad, 0.9:0.55, 1.6:0.55 inOutSine, 2:1 inOutSine, 2.4:0.55 outExpo, 2.5:1 outQuad, 2.95:0</glow>
+      </li>
+      <li>
+        <name>sweep</name>
+        <element>Dark_CircleOuter_Sweep</element>
+        <mode>Add</mode>
+        <plane>Ground</plane>
+        <parent>outer</parent>
+        <time>0.5~0.95</time>
+        <opacity>0.9</opacity>
+      </li>
+      <li>
+        <name>wisp north path</name>
+        <smoothPath>true</smoothPath>
+        <position>0.24:(-1.27,-0.46) inSine, 0.38:(-0.96,0.80) outQuad, 0.5:(0,0.75)</position>
+      </li>
+      <li>
+        <name>wisp north</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <parent>wisp north path</parent>
+        <time>0.24~0.54</time>
+        <color>#f6e0ff</color>
+        <scale>0.24:0.2 outQuad, 0.3:0.55, 0.5:0.75</scale>
+        <opacity>0.24:0, 0.28:1, 0.5:1, 0.54:0</opacity>
+      </li>
+      <li>
+        <name>wisp north trail</name>
+        <element>Dark_Mote</element>
+        <mode>Add</mode>
+        <parent>wisp north path</parent>
+        <emitter>
+          <rate>110</rate>
+          <emitTime>0.24~0.5</emitTime>
+          <life>0.16~0.32</life>
+          <speed>0~0.25</speed>
+          <size>0.14~0.26</size>
+          <sizeOverLife>0:1, 1:0.2</sizeOverLife>
+          <opacityOverLife>0:1, 1:0</opacityOverLife>
+          <colorOverLife>0:#ffffff, 0.4:#d28cff, 1:#5a22e0</colorOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>wisp east path</name>
+        <smoothPath>true</smoothPath>
+        <position>0.32:(0.23,1.33) inSine, 0.46:(1.18,0.43) outQuad, 0.58:(0.65,-0.375)</position>
+      </li>
+      <li>
+        <name>wisp east</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <parent>wisp east path</parent>
+        <time>0.32~0.62</time>
+        <color>#f6e0ff</color>
+        <scale>0.32:0.2 outQuad, 0.38:0.55, 0.58:0.75</scale>
+        <opacity>0.32:0, 0.36:1, 0.58:1, 0.62:0</opacity>
+      </li>
+      <li>
+        <name>wisp east trail</name>
+        <element>Dark_Mote</element>
+        <mode>Add</mode>
+        <parent>wisp east path</parent>
+        <emitter>
+          <rate>110</rate>
+          <emitTime>0.32~0.58</emitTime>
+          <life>0.16~0.32</life>
+          <speed>0~0.25</speed>
+          <size>0.14~0.26</size>
+          <sizeOverLife>0:1, 1:0.2</sizeOverLife>
+          <opacityOverLife>0:1, 1:0</opacityOverLife>
+          <colorOverLife>0:#ffffff, 0.4:#d28cff, 1:#5a22e0</colorOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>wisp west path</name>
+        <smoothPath>true</smoothPath>
+        <position>0.4:(1.03,-0.87) inSine, 0.54:(-0.22,-1.23) outQuad, 0.66:(-0.65,-0.375)</position>
+      </li>
+      <li>
+        <name>wisp west</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <parent>wisp west path</parent>
+        <time>0.4~0.7</time>
+        <color>#f6e0ff</color>
+        <scale>0.4:0.2 outQuad, 0.46:0.55, 0.66:0.75</scale>
+        <opacity>0.4:0, 0.44:1, 0.66:1, 0.7:0</opacity>
+      </li>
+      <li>
+        <name>wisp west trail</name>
+        <element>Dark_Mote</element>
+        <mode>Add</mode>
+        <parent>wisp west path</parent>
+        <emitter>
+          <rate>110</rate>
+          <emitTime>0.4~0.66</emitTime>
+          <life>0.16~0.32</life>
+          <speed>0~0.25</speed>
+          <size>0.14~0.26</size>
+          <sizeOverLife>0:1, 1:0.2</sizeOverLife>
+          <opacityOverLife>0:1, 1:0</opacityOverLife>
+          <colorOverLife>0:#ffffff, 0.4:#d28cff, 1:#5a22e0</colorOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>saint band</name>
+        <element>Dark_BandSaint</element>
+        <plane>Ground</plane>
+        <time>0.5~3.1</time>
+        <scale>0.5:1.22 outExpo, 1.4:1, 2.4:1 outExpo, 3.1:1.15</scale>
+        <rotation>0.5:-40 outQuart, 1.4:0</rotation>
+        <spin>-9</spin>
+        <opacity>0.5:0, 0.815:1, 2.55:1 outQuad, 3.1:0</opacity>
+        <glow>0.5:0, 0.86:0.9, 2.4:0.9 outQuad, 3.1:0</glow>
+      </li>
+      <li>
+        <name>pulse</name>
+        <element>Ring_Shock</element>
+        <mode>Add</mode>
+        <plane>Ground</plane>
+        <time>1.6~2.4</time>
+        <color>#c98aff</color>
+        <scale>1.6</scale>
+        <opacity>0.45</opacity>
+      </li>
+      <li>
+        <name>motes</name>
+        <element>Dark_Mote</element>
+        <mode>Add</mode>
+        <upright>true</upright>
+        <emitter>
+          <rate>34</rate>
+          <emitTime>0.56~2.55</emitTime>
+          <shape>ring(1.9)</shape>
+          <angle>-28~28</angle>
+          <speed>0.2~0.8</speed>
+          <drag>0.6</drag>
+          <accel>(0,1.7)</accel>
+          <life>0.7~1.3</life>
+          <size>0.16~0.4</size>
+          <sizeOverLife>0:0.4 outQuad, 0.2:1, 1:0.25</sizeOverLife>
+          <opacityOverLife>0:0, 0.12:1, 0.7:0.85, 1:0</opacityOverLife>
+          <colorOverLife>0:#ffffff, 0.5:#d28cff, 1:#5a22e0</colorOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>release flash</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>2.4~2.75</time>
+        <color>#f6e0ff</color>
+        <scale>2.4:1.6 outExpo, 2.75:8</scale>
+        <opacity>2.4:0.95 outQuad, 2.75:0</opacity>
+      </li>
+      <li>
+        <name>ambient</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <color>#5a2bd0</color>
+        <scale>0:0.78 outExpo, 1.6:2.6, 2.4:2.6 outExpo, 3.1:3.25</scale>
+        <opacity>0:0 inQuad, 1.6:0.28 inOutSine, 2:0.35 inOutSine, 2.4:0.28 outQuad, 2.46:0.504 outQuad, 3.1:0</opacity>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+  <!-- King: adds the King band.
+       Builds 0 to 2.2, loops 2.2 to 3 while the cast is held, releases 3 to 3.8. -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Dark_Cast_King</defName>
+    <label>dark cast (king)</label>
+    <duration>3.8</duration>
+    <loop>2.2~3</loop>
+    <layers>
+      <li>
+        <name>dusk</name>
+        <element>Shadow_Blob</element>
+        <mode>Lit</mode>
+        <scale>0:2.25 outExpo, 2.2:8.25</scale>
+        <opacity>0:0, 2.2:0.4, 3:0.4 outQuad, 3.5:0</opacity>
+      </li>
+      <li>
+        <name>pool</name>
+        <element>Glow_Soft</element>
+        <mode>Add</mode>
+        <plane>Ground</plane>
+        <color>#5a2bd0</color>
+        <scale>0:0.69 outExpo, 0.5:4.6, 2.2:4.6 inOutSine, 2.6:5.06 inOutSine, 3:4.6 outExpo, 3.8:6.44</scale>
+        <opacity>0:0, 0.3:0.5, 3:0.5 outQuad, 3.8:0</opacity>
+      </li>
+      <li>
+        <name>outer</name>
+        <element>Dark_CircleOuter</element>
+        <plane>Ground</plane>
+        <scale>0:0.5 overshoot, 0.5:1, 3:1 outExpo, 3.8:1.22</scale>
+        <rotation>0:-70 outQuart, 0.7:0</rotation>
+        <spin>14</spin>
+        <opacity>0:0, 0.12:1, 3.15:1 outQuad, 3.8:0</opacity>
+        <glow>0:0, 0.2:0.9, 3:0.9 outQuad, 3.8:0</glow>
+      </li>
+      <li>
+        <name>runes</name>
+        <element>Dark_CircleRunes</element>
+        <plane>Ground</plane>
+        <time>0.1~3.8</time>
+        <scale>0.1:1.35 outExpo, 0.65:1, 3:1 outExpo, 3.8:0.86</scale>
+        <rotation>0.1:50 outQuart, 0.8:0</rotation>
+        <spin>-26</spin>
+        <opacity>0.1:0, 0.4:1, 3.1:1 outQuad, 3.7:0</opacity>
+        <glow>0.1:0, 0.4:0.8, 3:0.8 outQuad, 3.7:0</glow>
+      </li>
+      <li>
+        <name>sigil</name>
+        <element>Dark_Sigil</element>
+        <plane>Ground</plane>
+        <time>0.3~3.8</time>
+        <scale>0.3:0 spring(1.3), 0.95:1, 3:1 outExpo, 3.8:1.5</scale>
+        <opacity>0.3:1, 3.1:1 outQuad, 3.65:0</opacity>
+        <glow>0.3:0, 0.42:1 outQuad, 0.9:0.55, 2.2:0.55 inOutSine, 2.6:1 inOutSine, 3:0.55 outExpo, 3.1:1 outQuad, 3.65:0</glow>
+      </li>
+      <li>
+        <name>sweep</name>
+        <element>Dark_CircleOuter_Sweep</element>
+        <mode>Add</mode>
+        <plane>Ground</plane>
+        <parent>outer</parent>
+        <time>0.5~0.95</time>
+        <opacity>0.9</opacity>
+      </li>
+      <li>
+        <name>wisp north path</name>
+        <smoothPath>true</smoothPath>
+        <position>0.24:(-1.27,-0.46) inSine, 0.38:(-0.96,0.80) outQuad, 0.5:(0,0.75)</position>
+      </li>
+      <li>
+        <name>wisp north</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <parent>wisp north path</parent>
+        <time>0.24~0.54</time>
+        <color>#f6e0ff</color>
+        <scale>0.24:0.2 outQuad, 0.3:0.55, 0.5:0.75</scale>
+        <opacity>0.24:0, 0.28:1, 0.5:1, 0.54:0</opacity>
+      </li>
+      <li>
+        <name>wisp north trail</name>
+        <element>Dark_Mote</element>
+        <mode>Add</mode>
+        <parent>wisp north path</parent>
+        <emitter>
+          <rate>110</rate>
+          <emitTime>0.24~0.5</emitTime>
+          <life>0.16~0.32</life>
+          <speed>0~0.25</speed>
+          <size>0.14~0.26</size>
+          <sizeOverLife>0:1, 1:0.2</sizeOverLife>
+          <opacityOverLife>0:1, 1:0</opacityOverLife>
+          <colorOverLife>0:#ffffff, 0.4:#d28cff, 1:#5a22e0</colorOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>wisp east path</name>
+        <smoothPath>true</smoothPath>
+        <position>0.32:(0.23,1.33) inSine, 0.46:(1.18,0.43) outQuad, 0.58:(0.65,-0.375)</position>
+      </li>
+      <li>
+        <name>wisp east</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <parent>wisp east path</parent>
+        <time>0.32~0.62</time>
+        <color>#f6e0ff</color>
+        <scale>0.32:0.2 outQuad, 0.38:0.55, 0.58:0.75</scale>
+        <opacity>0.32:0, 0.36:1, 0.58:1, 0.62:0</opacity>
+      </li>
+      <li>
+        <name>wisp east trail</name>
+        <element>Dark_Mote</element>
+        <mode>Add</mode>
+        <parent>wisp east path</parent>
+        <emitter>
+          <rate>110</rate>
+          <emitTime>0.32~0.58</emitTime>
+          <life>0.16~0.32</life>
+          <speed>0~0.25</speed>
+          <size>0.14~0.26</size>
+          <sizeOverLife>0:1, 1:0.2</sizeOverLife>
+          <opacityOverLife>0:1, 1:0</opacityOverLife>
+          <colorOverLife>0:#ffffff, 0.4:#d28cff, 1:#5a22e0</colorOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>wisp west path</name>
+        <smoothPath>true</smoothPath>
+        <position>0.4:(1.03,-0.87) inSine, 0.54:(-0.22,-1.23) outQuad, 0.66:(-0.65,-0.375)</position>
+      </li>
+      <li>
+        <name>wisp west</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <parent>wisp west path</parent>
+        <time>0.4~0.7</time>
+        <color>#f6e0ff</color>
+        <scale>0.4:0.2 outQuad, 0.46:0.55, 0.66:0.75</scale>
+        <opacity>0.4:0, 0.44:1, 0.66:1, 0.7:0</opacity>
+      </li>
+      <li>
+        <name>wisp west trail</name>
+        <element>Dark_Mote</element>
+        <mode>Add</mode>
+        <parent>wisp west path</parent>
+        <emitter>
+          <rate>110</rate>
+          <emitTime>0.4~0.66</emitTime>
+          <life>0.16~0.32</life>
+          <speed>0~0.25</speed>
+          <size>0.14~0.26</size>
+          <sizeOverLife>0:1, 1:0.2</sizeOverLife>
+          <opacityOverLife>0:1, 1:0</opacityOverLife>
+          <colorOverLife>0:#ffffff, 0.4:#d28cff, 1:#5a22e0</colorOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>saint band</name>
+        <element>Dark_BandSaint</element>
+        <plane>Ground</plane>
+        <time>0.5~3.8</time>
+        <scale>0.5:1.22 outExpo, 1.4:1, 3:1 outExpo, 3.8:1.15</scale>
+        <rotation>0.5:-40 outQuart, 1.4:0</rotation>
+        <spin>-9</spin>
+        <opacity>0.5:0, 0.815:1, 3.15:1 outQuad, 3.8:0</opacity>
+        <glow>0.5:0, 0.86:0.9, 3:0.9 outQuad, 3.8:0</glow>
+      </li>
+      <li>
+        <name>king band</name>
+        <element>Dark_BandKing</element>
+        <plane>Ground</plane>
+        <time>1~3.8</time>
+        <scale>1:1.22 outExpo, 2:1, 3:1 outExpo, 3.8:1.15</scale>
+        <rotation>1:35 outQuart, 2:0</rotation>
+        <spin>6</spin>
+        <opacity>1:0, 1.35:1, 3.15:1 outQuad, 3.8:0</opacity>
+        <glow>1:0, 1.4:0.9, 3:0.9 outQuad, 3.8:0</glow>
+      </li>
+      <li>
+        <name>pulse</name>
+        <element>Ring_Shock</element>
+        <mode>Add</mode>
+        <plane>Ground</plane>
+        <time>2.2~3</time>
+        <color>#c98aff</color>
+        <scale>2.2</scale>
+        <opacity>0.45</opacity>
+      </li>
+      <li>
+        <name>motes</name>
+        <element>Dark_Mote</element>
+        <mode>Add</mode>
+        <upright>true</upright>
+        <emitter>
+          <rate>46</rate>
+          <emitTime>0.77~3.15</emitTime>
+          <shape>ring(2.8)</shape>
+          <angle>-28~28</angle>
+          <speed>0.2~0.8</speed>
+          <drag>0.6</drag>
+          <accel>(0,1.7)</accel>
+          <life>0.7~1.3</life>
+          <size>0.16~0.4</size>
+          <sizeOverLife>0:0.4 outQuad, 0.2:1, 1:0.25</sizeOverLife>
+          <opacityOverLife>0:0, 0.12:1, 0.7:0.85, 1:0</opacityOverLife>
+          <colorOverLife>0:#ffffff, 0.5:#d28cff, 1:#5a22e0</colorOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>release flash</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>3~3.35</time>
+        <color>#f6e0ff</color>
+        <scale>3:2.2 outExpo, 3.35:11</scale>
+        <opacity>3:0.95 outQuad, 3.35:0</opacity>
+      </li>
+      <li>
+        <name>ambient</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <color>#5a2bd0</color>
+        <scale>0:1.125 outExpo, 2.2:3.75, 3:3.75 outExpo, 3.8:4.688</scale>
+        <opacity>0:0 inQuad, 2.2:0.32 inOutSine, 2.6:0.4 inOutSine, 3:0.32 outQuad, 3.06:0.576 outQuad, 3.8:0</opacity>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+  <!-- Emperor: adds the Emperor band.
+       Builds 0 to 3, loops 3 to 4 while the cast is held, releases 4 to 4.9. -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Dark_Cast_Emperor</defName>
+    <label>dark cast (emperor)</label>
+    <duration>4.9</duration>
+    <loop>3~4</loop>
+    <layers>
+      <li>
+        <name>dusk</name>
+        <element>Shadow_Blob</element>
+        <mode>Lit</mode>
+        <scale>0:3 outExpo, 3:11</scale>
+        <opacity>0:0, 3:0.55, 4:0.55 outQuad, 4.5:0</opacity>
+      </li>
+      <li>
+        <name>pool</name>
+        <element>Glow_Soft</element>
+        <mode>Add</mode>
+        <plane>Ground</plane>
+        <color>#5a2bd0</color>
+        <scale>0:0.9 outExpo, 0.5:6, 3:6 inOutSine, 3.5:6.6 inOutSine, 4:6 outExpo, 4.9:8.4</scale>
+        <opacity>0:0, 0.3:0.5, 4:0.5 outQuad, 4.9:0</opacity>
+      </li>
+      <li>
+        <name>outer</name>
+        <element>Dark_CircleOuter</element>
+        <plane>Ground</plane>
+        <scale>0:0.5 overshoot, 0.5:1, 4:1 outExpo, 4.9:1.22</scale>
+        <rotation>0:-70 outQuart, 0.7:0</rotation>
+        <spin>14</spin>
+        <opacity>0:0, 0.12:1, 4.15:1 outQuad, 4.9:0</opacity>
+        <glow>0:0, 0.2:0.9, 4:0.9 outQuad, 4.9:0</glow>
+      </li>
+      <li>
+        <name>runes</name>
+        <element>Dark_CircleRunes</element>
+        <plane>Ground</plane>
+        <time>0.1~4.9</time>
+        <scale>0.1:1.35 outExpo, 0.65:1, 4:1 outExpo, 4.9:0.86</scale>
+        <rotation>0.1:50 outQuart, 0.8:0</rotation>
+        <spin>-26</spin>
+        <opacity>0.1:0, 0.4:1, 4.1:1 outQuad, 4.8:0</opacity>
+        <glow>0.1:0, 0.4:0.8, 4:0.8 outQuad, 4.8:0</glow>
+      </li>
+      <li>
+        <name>sigil</name>
+        <element>Dark_Sigil</element>
+        <plane>Ground</plane>
+        <time>0.3~4.9</time>
+        <scale>0.3:0 spring(1.3), 0.95:1, 4:1 outExpo, 4.9:1.5</scale>
+        <opacity>0.3:1, 4.1:1 outQuad, 4.75:0</opacity>
+        <glow>0.3:0, 0.42:1 outQuad, 0.9:0.55, 3:0.55 inOutSine, 3.5:1 inOutSine, 4:0.55 outExpo, 4.1:1 outQuad, 4.75:0</glow>
+      </li>
+      <li>
+        <name>sweep</name>
+        <element>Dark_CircleOuter_Sweep</element>
+        <mode>Add</mode>
+        <plane>Ground</plane>
+        <parent>outer</parent>
+        <time>0.5~0.95</time>
+        <opacity>0.9</opacity>
+      </li>
+      <li>
+        <name>wisp north path</name>
+        <smoothPath>true</smoothPath>
+        <position>0.24:(-1.27,-0.46) inSine, 0.38:(-0.96,0.80) outQuad, 0.5:(0,0.75)</position>
+      </li>
+      <li>
+        <name>wisp north</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <parent>wisp north path</parent>
+        <time>0.24~0.54</time>
+        <color>#f6e0ff</color>
+        <scale>0.24:0.2 outQuad, 0.3:0.55, 0.5:0.75</scale>
+        <opacity>0.24:0, 0.28:1, 0.5:1, 0.54:0</opacity>
+      </li>
+      <li>
+        <name>wisp north trail</name>
+        <element>Dark_Mote</element>
+        <mode>Add</mode>
+        <parent>wisp north path</parent>
+        <emitter>
+          <rate>110</rate>
+          <emitTime>0.24~0.5</emitTime>
+          <life>0.16~0.32</life>
+          <speed>0~0.25</speed>
+          <size>0.14~0.26</size>
+          <sizeOverLife>0:1, 1:0.2</sizeOverLife>
+          <opacityOverLife>0:1, 1:0</opacityOverLife>
+          <colorOverLife>0:#ffffff, 0.4:#d28cff, 1:#5a22e0</colorOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>wisp east path</name>
+        <smoothPath>true</smoothPath>
+        <position>0.32:(0.23,1.33) inSine, 0.46:(1.18,0.43) outQuad, 0.58:(0.65,-0.375)</position>
+      </li>
+      <li>
+        <name>wisp east</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <parent>wisp east path</parent>
+        <time>0.32~0.62</time>
+        <color>#f6e0ff</color>
+        <scale>0.32:0.2 outQuad, 0.38:0.55, 0.58:0.75</scale>
+        <opacity>0.32:0, 0.36:1, 0.58:1, 0.62:0</opacity>
+      </li>
+      <li>
+        <name>wisp east trail</name>
+        <element>Dark_Mote</element>
+        <mode>Add</mode>
+        <parent>wisp east path</parent>
+        <emitter>
+          <rate>110</rate>
+          <emitTime>0.32~0.58</emitTime>
+          <life>0.16~0.32</life>
+          <speed>0~0.25</speed>
+          <size>0.14~0.26</size>
+          <sizeOverLife>0:1, 1:0.2</sizeOverLife>
+          <opacityOverLife>0:1, 1:0</opacityOverLife>
+          <colorOverLife>0:#ffffff, 0.4:#d28cff, 1:#5a22e0</colorOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>wisp west path</name>
+        <smoothPath>true</smoothPath>
+        <position>0.4:(1.03,-0.87) inSine, 0.54:(-0.22,-1.23) outQuad, 0.66:(-0.65,-0.375)</position>
+      </li>
+      <li>
+        <name>wisp west</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <parent>wisp west path</parent>
+        <time>0.4~0.7</time>
+        <color>#f6e0ff</color>
+        <scale>0.4:0.2 outQuad, 0.46:0.55, 0.66:0.75</scale>
+        <opacity>0.4:0, 0.44:1, 0.66:1, 0.7:0</opacity>
+      </li>
+      <li>
+        <name>wisp west trail</name>
+        <element>Dark_Mote</element>
+        <mode>Add</mode>
+        <parent>wisp west path</parent>
+        <emitter>
+          <rate>110</rate>
+          <emitTime>0.4~0.66</emitTime>
+          <life>0.16~0.32</life>
+          <speed>0~0.25</speed>
+          <size>0.14~0.26</size>
+          <sizeOverLife>0:1, 1:0.2</sizeOverLife>
+          <opacityOverLife>0:1, 1:0</opacityOverLife>
+          <colorOverLife>0:#ffffff, 0.4:#d28cff, 1:#5a22e0</colorOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>saint band</name>
+        <element>Dark_BandSaint</element>
+        <plane>Ground</plane>
+        <time>0.5~4.9</time>
+        <scale>0.5:1.22 outExpo, 1.4:1, 4:1 outExpo, 4.9:1.15</scale>
+        <rotation>0.5:-40 outQuart, 1.4:0</rotation>
+        <spin>-9</spin>
+        <opacity>0.5:0, 0.815:1, 4.15:1 outQuad, 4.9:0</opacity>
+        <glow>0.5:0, 0.86:0.9, 4:0.9 outQuad, 4.9:0</glow>
+      </li>
+      <li>
+        <name>king band</name>
+        <element>Dark_BandKing</element>
+        <plane>Ground</plane>
+        <time>1~4.9</time>
+        <scale>1:1.22 outExpo, 2:1, 4:1 outExpo, 4.9:1.15</scale>
+        <rotation>1:35 outQuart, 2:0</rotation>
+        <spin>6</spin>
+        <opacity>1:0, 1.35:1, 4.15:1 outQuad, 4.9:0</opacity>
+        <glow>1:0, 1.4:0.9, 4:0.9 outQuad, 4.9:0</glow>
+      </li>
+      <li>
+        <name>emperor band</name>
+        <element>Dark_BandEmperor</element>
+        <plane>Ground</plane>
+        <time>1.6~4.9</time>
+        <scale>1.6:1.22 outExpo, 2.8:1, 4:1 outExpo, 4.9:1.15</scale>
+        <rotation>1.6:-30 outQuart, 2.8:0</rotation>
+        <spin>-4</spin>
+        <opacity>1.6:0, 2.02:1, 4.15:1 outQuad, 4.9:0</opacity>
+        <glow>1.6:0, 2.08:0.9, 4:0.9 outQuad, 4.9:0</glow>
+      </li>
+      <li>
+        <name>pulse</name>
+        <element>Ring_Shock</element>
+        <mode>Add</mode>
+        <plane>Ground</plane>
+        <time>3~4</time>
+        <color>#c98aff</color>
+        <scale>2.9</scale>
+        <opacity>0.45</opacity>
+      </li>
+      <li>
+        <name>motes</name>
+        <element>Dark_Mote</element>
+        <mode>Add</mode>
+        <upright>true</upright>
+        <emitter>
+          <rate>60</rate>
+          <emitTime>1.05~4.15</emitTime>
+          <shape>ring(3.8)</shape>
+          <angle>-28~28</angle>
+          <speed>0.2~0.8</speed>
+          <drag>0.6</drag>
+          <accel>(0,1.7)</accel>
+          <life>0.7~1.3</life>
+          <size>0.16~0.4</size>
+          <sizeOverLife>0:0.4 outQuad, 0.2:1, 1:0.25</sizeOverLife>
+          <opacityOverLife>0:0, 0.12:1, 0.7:0.85, 1:0</opacityOverLife>
+          <colorOverLife>0:#ffffff, 0.5:#d28cff, 1:#5a22e0</colorOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>release flash</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>4~4.35</time>
+        <color>#f6e0ff</color>
+        <scale>4:2.8 outExpo, 4.35:14</scale>
+        <opacity>4:0.95 outQuad, 4.35:0</opacity>
+      </li>
+      <li>
+        <name>ambient</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <color>#5a2bd0</color>
+        <scale>0:1.5 outExpo, 3:5, 4:5 outExpo, 4.9:6.25</scale>
+        <opacity>0:0 inQuad, 3:0.36 inOutSine, 3.5:0.45 inOutSine, 4:0.36 outQuad, 4.06:0.648 outQuad, 4.9:0</opacity>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+  <!-- God: adds the God band. A ritual, not a cast.
+       Builds 0 to 5, loops 5 to 6.5 while the cast is held, releases 6.5 to 7.6. -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Dark_Cast_God</defName>
+    <label>dark cast (god)</label>
+    <duration>7.6</duration>
+    <loop>5~6.5</loop>
+    <layers>
+      <li>
+        <name>dusk</name>
+        <element>Shadow_Blob</element>
+        <mode>Lit</mode>
+        <scale>0:4.5 outExpo, 5:16.5</scale>
+        <opacity>0:0, 5:0.75, 6.5:0.75 outQuad, 7:0</opacity>
+      </li>
+      <li>
+        <name>pool</name>
+        <element>Glow_Soft</element>
+        <mode>Add</mode>
+        <plane>Ground</plane>
+        <color>#5a2bd0</color>
+        <scale>0:1.275 outExpo, 0.5:8.5, 5:8.5 inOutSine, 5.75:9.35 inOutSine, 6.5:8.5 outExpo, 7.6:11.9</scale>
+        <opacity>0:0, 0.3:0.5, 6.5:0.5 outQuad, 7.6:0</opacity>
+      </li>
+      <li>
+        <name>outer</name>
+        <element>Dark_CircleOuter</element>
+        <plane>Ground</plane>
+        <scale>0:0.5 overshoot, 0.5:1, 6.5:1 outExpo, 7.6:1.22</scale>
+        <rotation>0:-70 outQuart, 0.7:0</rotation>
+        <spin>14</spin>
+        <opacity>0:0, 0.12:1, 6.65:1 outQuad, 7.6:0</opacity>
+        <glow>0:0, 0.2:0.9, 6.5:0.9 outQuad, 7.6:0</glow>
+      </li>
+      <li>
+        <name>runes</name>
+        <element>Dark_CircleRunes</element>
+        <plane>Ground</plane>
+        <time>0.1~7.6</time>
+        <scale>0.1:1.35 outExpo, 0.65:1, 6.5:1 outExpo, 7.6:0.86</scale>
+        <rotation>0.1:50 outQuart, 0.8:0</rotation>
+        <spin>-26</spin>
+        <opacity>0.1:0, 0.4:1, 6.6:1 outQuad, 7.5:0</opacity>
+        <glow>0.1:0, 0.4:0.8, 6.5:0.8 outQuad, 7.5:0</glow>
+      </li>
+      <li>
+        <name>sigil</name>
+        <element>Dark_Sigil</element>
+        <plane>Ground</plane>
+        <time>0.3~7.6</time>
+        <scale>0.3:0 spring(1.3), 0.95:1, 6.5:1 outExpo, 7.6:1.5</scale>
+        <opacity>0.3:1, 6.6:1 outQuad, 7.45:0</opacity>
+        <glow>0.3:0, 0.42:1 outQuad, 0.9:0.55, 5:0.55 inOutSine, 5.75:1 inOutSine, 6.5:0.55 outExpo, 6.6:1 outQuad, 7.45:0</glow>
+      </li>
+      <li>
+        <name>sweep</name>
+        <element>Dark_CircleOuter_Sweep</element>
+        <mode>Add</mode>
+        <plane>Ground</plane>
+        <parent>outer</parent>
+        <time>0.5~0.95</time>
+        <opacity>0.9</opacity>
+      </li>
+      <li>
+        <name>wisp north path</name>
+        <smoothPath>true</smoothPath>
+        <position>0.24:(-1.27,-0.46) inSine, 0.38:(-0.96,0.80) outQuad, 0.5:(0,0.75)</position>
+      </li>
+      <li>
+        <name>wisp north</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <parent>wisp north path</parent>
+        <time>0.24~0.54</time>
+        <color>#f6e0ff</color>
+        <scale>0.24:0.2 outQuad, 0.3:0.55, 0.5:0.75</scale>
+        <opacity>0.24:0, 0.28:1, 0.5:1, 0.54:0</opacity>
+      </li>
+      <li>
+        <name>wisp north trail</name>
+        <element>Dark_Mote</element>
+        <mode>Add</mode>
+        <parent>wisp north path</parent>
+        <emitter>
+          <rate>110</rate>
+          <emitTime>0.24~0.5</emitTime>
+          <life>0.16~0.32</life>
+          <speed>0~0.25</speed>
+          <size>0.14~0.26</size>
+          <sizeOverLife>0:1, 1:0.2</sizeOverLife>
+          <opacityOverLife>0:1, 1:0</opacityOverLife>
+          <colorOverLife>0:#ffffff, 0.4:#d28cff, 1:#5a22e0</colorOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>wisp east path</name>
+        <smoothPath>true</smoothPath>
+        <position>0.32:(0.23,1.33) inSine, 0.46:(1.18,0.43) outQuad, 0.58:(0.65,-0.375)</position>
+      </li>
+      <li>
+        <name>wisp east</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <parent>wisp east path</parent>
+        <time>0.32~0.62</time>
+        <color>#f6e0ff</color>
+        <scale>0.32:0.2 outQuad, 0.38:0.55, 0.58:0.75</scale>
+        <opacity>0.32:0, 0.36:1, 0.58:1, 0.62:0</opacity>
+      </li>
+      <li>
+        <name>wisp east trail</name>
+        <element>Dark_Mote</element>
+        <mode>Add</mode>
+        <parent>wisp east path</parent>
+        <emitter>
+          <rate>110</rate>
+          <emitTime>0.32~0.58</emitTime>
+          <life>0.16~0.32</life>
+          <speed>0~0.25</speed>
+          <size>0.14~0.26</size>
+          <sizeOverLife>0:1, 1:0.2</sizeOverLife>
+          <opacityOverLife>0:1, 1:0</opacityOverLife>
+          <colorOverLife>0:#ffffff, 0.4:#d28cff, 1:#5a22e0</colorOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>wisp west path</name>
+        <smoothPath>true</smoothPath>
+        <position>0.4:(1.03,-0.87) inSine, 0.54:(-0.22,-1.23) outQuad, 0.66:(-0.65,-0.375)</position>
+      </li>
+      <li>
+        <name>wisp west</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <parent>wisp west path</parent>
+        <time>0.4~0.7</time>
+        <color>#f6e0ff</color>
+        <scale>0.4:0.2 outQuad, 0.46:0.55, 0.66:0.75</scale>
+        <opacity>0.4:0, 0.44:1, 0.66:1, 0.7:0</opacity>
+      </li>
+      <li>
+        <name>wisp west trail</name>
+        <element>Dark_Mote</element>
+        <mode>Add</mode>
+        <parent>wisp west path</parent>
+        <emitter>
+          <rate>110</rate>
+          <emitTime>0.4~0.66</emitTime>
+          <life>0.16~0.32</life>
+          <speed>0~0.25</speed>
+          <size>0.14~0.26</size>
+          <sizeOverLife>0:1, 1:0.2</sizeOverLife>
+          <opacityOverLife>0:1, 1:0</opacityOverLife>
+          <colorOverLife>0:#ffffff, 0.4:#d28cff, 1:#5a22e0</colorOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>saint band</name>
+        <element>Dark_BandSaint</element>
+        <plane>Ground</plane>
+        <time>0.5~7.6</time>
+        <scale>0.5:1.22 outExpo, 1.4:1, 6.5:1 outExpo, 7.6:1.15</scale>
+        <rotation>0.5:-40 outQuart, 1.4:0</rotation>
+        <spin>-9</spin>
+        <opacity>0.5:0, 0.815:1, 6.65:1 outQuad, 7.6:0</opacity>
+        <glow>0.5:0, 0.86:0.9, 6.5:0.9 outQuad, 7.6:0</glow>
+      </li>
+      <li>
+        <name>king band</name>
+        <element>Dark_BandKing</element>
+        <plane>Ground</plane>
+        <time>1~7.6</time>
+        <scale>1:1.22 outExpo, 2:1, 6.5:1 outExpo, 7.6:1.15</scale>
+        <rotation>1:35 outQuart, 2:0</rotation>
+        <spin>6</spin>
+        <opacity>1:0, 1.35:1, 6.65:1 outQuad, 7.6:0</opacity>
+        <glow>1:0, 1.4:0.9, 6.5:0.9 outQuad, 7.6:0</glow>
+      </li>
+      <li>
+        <name>emperor band</name>
+        <element>Dark_BandEmperor</element>
+        <plane>Ground</plane>
+        <time>1.6~7.6</time>
+        <scale>1.6:1.22 outExpo, 2.8:1, 6.5:1 outExpo, 7.6:1.15</scale>
+        <rotation>1.6:-30 outQuart, 2.8:0</rotation>
+        <spin>-4</spin>
+        <opacity>1.6:0, 2.02:1, 6.65:1 outQuad, 7.6:0</opacity>
+        <glow>1.6:0, 2.08:0.9, 6.5:0.9 outQuad, 7.6:0</glow>
+      </li>
+      <li>
+        <name>god band</name>
+        <element>Dark_BandGod</element>
+        <plane>Ground</plane>
+        <time>2.4~7.6</time>
+        <scale>2.4:1.22 outExpo, 4.4:1, 6.5:1 outExpo, 7.6:1.15</scale>
+        <rotation>2.4:24 outQuart, 4.4:0</rotation>
+        <spin>3</spin>
+        <opacity>2.4:0, 3.1:1, 6.65:1 outQuad, 7.6:0</opacity>
+        <glow>2.4:0, 3.2:0.9, 6.5:0.9 outQuad, 7.6:0</glow>
+      </li>
+      <li>
+        <name>pulse</name>
+        <element>Ring_Shock</element>
+        <mode>Add</mode>
+        <plane>Ground</plane>
+        <time>5~6.5</time>
+        <color>#c98aff</color>
+        <scale>4.3</scale>
+        <opacity>0.45</opacity>
+      </li>
+      <li>
+        <name>motes</name>
+        <element>Dark_Mote</element>
+        <mode>Add</mode>
+        <upright>true</upright>
+        <emitter>
+          <rate>90</rate>
+          <emitTime>1.75~6.65</emitTime>
+          <shape>ring(5.6)</shape>
+          <angle>-28~28</angle>
+          <speed>0.2~0.8</speed>
+          <drag>0.6</drag>
+          <accel>(0,1.7)</accel>
+          <life>0.7~1.3</life>
+          <size>0.16~0.4</size>
+          <sizeOverLife>0:0.4 outQuad, 0.2:1, 1:0.25</sizeOverLife>
+          <opacityOverLife>0:0, 0.12:1, 0.7:0.85, 1:0</opacityOverLife>
+          <colorOverLife>0:#ffffff, 0.5:#d28cff, 1:#5a22e0</colorOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>release flash</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>6.5~6.85</time>
+        <color>#f6e0ff</color>
+        <scale>6.5:4 outExpo, 6.85:20</scale>
+        <opacity>6.5:0.95 outQuad, 6.85:0</opacity>
+      </li>
+      <li>
+        <name>ambient</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <color>#5a2bd0</color>
+        <scale>0:2.25 outExpo, 5:7.5, 6.5:7.5 outExpo, 7.6:9.375</scale>
+        <opacity>0:0 inQuad, 5:0.42 inOutSine, 5.75:0.525 inOutSine, 6.5:0.42 outQuad, 6.56:0.756 outQuad, 7.6:0</opacity>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+</Defs>

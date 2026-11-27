@@ -1,0 +1,696 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Cloud spells: how each one is put together out of effects. Same format as
+  Defs/Spells/Fire/Spells_Fire.xml, where every field of a step is explained.
+  The game casts a spell from this file and the Forge studio stages the same file.
+
+  Cloud is a SECONDARY affinity: found after the four elements, not weaker,
+  narrower. The tree is a first proposal that keeps the shape of the others (seven
+  tiers, four paths, 16 combat spells and 5 for the colony). Names and tiers are open.
+
+  ROLE OVERHAUL, 2026-10-12. Every affinity was given a role (Notion: "Affinity
+  roles: audit and reorganisation") and the spells repeated in every affinity
+  left the trees. From this file: cloud cloak.
+  They are not deleted: their SpellDefs are in
+  AManaOdyssey-Dev/Shelf/Spells/Spells_Cloud_shelved.xml and their effects are still
+  in Defs/Vfx. Do not re-run the scaffold script of this affinity: it would write
+  them back.
+
+  REACH (2026-10-22: the pass made for Fire and raw mana on 2026-10-15, after
+  the user's "they need more reach", carried over; the bands are Fire's, see
+  the head of Spells_Fire.xml). <range> is the reach at spell level 1; it
+  grows with the level and the potency as the spell's sizes do. By what a
+  spell is for (MY numbers, not reviewed):
+    thrown or cast at enemies    Cloud Shot 20, Cloudburst 22, Cloud Fist 22,
+                                 Downburst 24, Hailstorm 26, Cloud Titan 28,
+                                 Heavenfall 34
+    holds, walls and areas       Shroud 18, Fog Bank 18, Whiteout 22, Squall 26
+    on an ally (Cloud heals,     Cloud Step 14, Nephele 14, Cloud Litter 16,
+    from a distance), summons,   Shade 16, Cloud Bed 12, Sunshaft 18, Cloud
+    the colony                   Roof 22
+    close on purpose             Fog Breath 6 (its picture drawn x1.4); Lullaby
+                                 Palm by hand
+
+  WHERE A SPELL'S CIRCLE IS (2026-10-20, the user: "lets apply the new casting circle logics (the ones
+  we did for mana and fire spells) for all the other affinities"; the rule is raw mana's and Fire's, see
+  the heads of Spells_Mana.xml and Spells_Fire.xml; which spell goes where is MY sorting, not reviewed):
+
+    UNDER THE CASTER   Lullaby Palm (struck or swung by hand: the caster closes
+                       and strikes, the circle goes with them). Nothing written.
+    IN FRONT           something is THROWN out of it: Cloud Shot, Cloudburst,
+                       Cloud Fist, Fog Breath. The cast step has <stand> and
+                       <ahead>, what is thrown (or poured out in front of the
+                       hands) the same <ahead>; <scale> and <ahead> are Fire's
+                       tier for tier: 0.75 and 0.8 Novice, 0.62 and 0.85 Adept,
+                       0.54 and 0.95 Expert, 0.44 and 1.05 Saint.
+    AT THE TARGET      INSTANCED: made to appear at a place or on someone,
+                       nothing travels there: Downburst, Hailstorm, Cloud Titan,
+                       Heavenfall, Fog Bank, Whiteout, Squall, Nephele, Cloud
+                       Litter, Shade, Cloud Bed, Sunshaft, Cloud Roof; and with
+                       <follow> (cast ON someone, it rides them) Cloud Step,
+                       Shroud.
+    NO CIRCLE          Skywalk: they happen at once, with no circle to place.
+
+  MANA CAST (2026-10-24, the spell integration: every spell's <cast>; the rules, numbers and things are MINE,
+  unreviewed, not seen in game; report AManaOdyssey-Dev/SpellIntegration/Cloud.md). Cloud's role is HEALING (with
+  Water): its mending is slow and comes from ground and rest (Shade, Squall's rain, Cloud Bed, the Nephele that parks
+  Shades over the wounded), it carries the downed to a bed (Cloud Litter), and it puts people to sleep (Lullaby
+  Palm). It hits like a sack of wet sand: Blunt, little armour penetration, a strong stagger, softer than Fire. It
+  BLINDS (Fog Breath, Shroud, Fog Bank, Whiteout: the game's blinding smoke and hediffs that take sight; Fog Bank
+  also stands a full-height thing on its line that nothing sees through). It never burns, cuts or bleeds anyone.
+  Its hediffs and things are in Defs/ManaCast/ManaCast_Cloud.xml.
+-->
+<Defs>
+
+  <!-- ══ Cumulus ══ -->
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Cloud_CloudShot</defName>
+    <label>cloud shot</label>
+    <description>A knot of dense cloud thrown at one target. The first spell of the Cumulus path.</description>
+    <affinity>Cloud</affinity>
+    <path>Cumulus</path>
+    <tier>Novice</tier>
+    <target>Pawn</target>
+    <range>20</range>
+    <steps>
+      <li><fx>MO_Cloud_Cast_Novice</fx><id>cast</id><stand>true</stand><ahead>0.8</ahead><scale>0.75</scale></li>
+      <li><fx>MO_Cloud_CloudShot</fx><id>shot</id><ahead>0.8</ahead><after>cast</after><to>Target</to><flight>0.28</flight></li>
+      <li><fx>MO_Cloud_CloudShot_Hit</fx><after>shot</after><at>Target</at></li>
+    </steps>
+    <!-- Thrown AT an enemy, straight: it strikes the first enemy in its way. A sack of wet sand: blunt, hardly any -->
+    <!-- armour penetration, and whoever it hits is staggered a second and a half. -->
+    <cast>
+      <aim>Thing</aim>
+      <who>Enemies</who>
+      <cooldown>1.5</cooldown>
+      <flights>
+        <li><step>shot</step><speed>30</speed></li>
+      </flights>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Strike"><on>shot</on><damage>8</damage><damageDef>Blunt</damageDef><armorPenetration>0.05</armorPenetration><stagger>1.5</stagger></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <!-- SUMMON: written by AManaOdyssey-Dev/Summons/make_summons.py -->
+    <!-- defName kept from the spell this summon replaced: saves, the tree and every kit still name it. -->
+    <defName>MO_Spell_Cloud_Cloudburst</defName>
+    <label>mist hare</label>
+    <description>Calls a mist hare to the target spot. A quick hare of mist. It follows its summoner and fights at their side for 75 seconds, then goes back into cloud; beaten, it goes at once.</description>
+    <affinity>Cloud</affinity>
+    <path>Cumulus</path>
+    <tier>Adept</tier>
+    <target>Cell</target>
+    <range>14</range>
+    <steps>
+      <li><fx>MO_Cloud_Cast_Adept</fx><id>cast</id><at>Target</at></li>
+      <li><fx>MO_Cloud_Nephele_Summon</fx><id>summon</id><mark>1.3</mark><after>cast</after><at>Target</at><scale>1.08</scale></li>
+    </steps>
+    <cast>
+      <aim>Point</aim>
+      <cooldown>40</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Summon"><on>summon</on><kind>MO_Summon_MistHare</kind><count>1</count><duration>75</duration></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Cloud_CloudFist</defName>
+    <label>cloud fist</label>
+    <description>A fist of cloud the size of a cart, thrown from the caster to the target.</description>
+    <affinity>Cloud</affinity>
+    <path>Cumulus</path>
+    <tier>Expert</tier>
+    <target>Pawn</target>
+    <range>22</range>
+    <steps>
+      <li><fx>MO_Cloud_Cast_Expert</fx><id>cast</id><stand>true</stand><ahead>0.95</ahead><scale>0.54</scale></li>
+      <li><fx>MO_Cloud_CloudFist</fx><id>fist</id><ahead>0.95</ahead><after>cast</after><to>Target</to><flight>0.42</flight></li>
+      <li><fx>MO_Cloud_CloudFist_Impact</fx><after>fist</after><at>Target</at></li>
+    </steps>
+    <!-- Thrown AT an enemy, straight (the first enemy in its way takes it). A heavy blunt blow that staggers, and throws -->
+    <!-- them back two cells (less if they are big; stunned a second if a wall stops them). -->
+    <cast>
+      <aim>Thing</aim>
+      <who>Enemies</who>
+      <cooldown>10</cooldown>
+      <flights>
+        <li><step>fist</step><speed>24</speed></li>
+      </flights>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Strike"><on>fist</on><damage>20</damage><damageDef>Blunt</damageDef><armorPenetration>0.1</armorPenetration><stagger>2</stagger></li>
+        <li Class="ManaOdyssey.SpellEffect_Knockback"><on>fist</on><flyer>MO_SpellShove</flyer><distance>2</distance><wallStun>1</wallStun></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Cloud_Downburst</defName>
+    <label>downburst</label>
+    <description>Heavy cloud gathers over the target, and a column of it comes straight down.</description>
+    <affinity>Cloud</affinity>
+    <path>Cumulus</path>
+    <tier>Saint</tier>
+    <target>Pawn</target>
+    <range>24</range>
+    <steps>
+      <li><fx>MO_Cloud_Cast_Saint</fx><id>cast</id><at>Target</at></li>
+      <li><fx>MO_Cloud_Downburst</fx><id>column</id><mark>1.6</mark><after>cast</after><at>Target</at></li>
+    </steps>
+    <!-- Aimed at a spot under open sky. A second and a half of warning (the shadow, the deck gathering), then the column -->
+    <!-- comes down (1.6 s): everyone within a cell and a half, friend or enemy, is struck hard and knocked down for two -->
+    <!-- seconds. It punishes what stands still: a turret's crew, sappers, someone in cover. -->
+    <cast>
+      <aim>Point</aim>
+      <openSky>true</openSky>
+      <cooldown>20</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Burst"><on>column</on><radius>1.6</radius><damage>45</damage><damageDef>Blunt</damageDef><armorPenetration>0.15</armorPenetration><stun>2</stun></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Cloud_Hailstorm</defName>
+    <label>hailstorm</label>
+    <description>A deck of heavy cloud closes over seven cells of ground and hail comes down out of it.</description>
+    <affinity>Cloud</affinity>
+    <path>Cumulus</path>
+    <tier>King</tier>
+    <target>Pawn</target>
+    <range>26</range>
+    <steps>
+      <li><fx>MO_Cloud_Cast_King</fx><id>cast</id><at>Target</at></li>
+      <li><fx>MO_Cloud_Hailstorm</fx><id>hail</id><mark>0.9</mark><after>cast</after><at>Target</at></li>
+    </steps>
+    <!-- Aimed at a spot under open sky. From the moment the hail starts (0.9 s) and for two and a half seconds, eighteen -->
+    <!-- heavy stones fall within three and a half cells (half of them on an enemy standing there): each strikes whoever -->
+    <!-- it falls on and staggers them. Between them the hail pelts everyone under the deck, friends too, a little twice -->
+    <!-- a second. Poor against armour, good against a crowd. -->
+    <cast>
+      <aim>Point</aim>
+      <openSky>true</openSky>
+      <cooldown>60</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Barrage">
+          <on>hail</on>
+          <radius>3.5</radius>
+          <count>18</count>
+          <duration>2.6</duration>
+          <seek>0.5</seek>
+          <effects>
+            <li Class="ManaOdyssey.SpellEffect_Strike"><damage>10</damage><damageDef>Blunt</damageDef><armorPenetration>0.05</armorPenetration><stagger>0.6</stagger></li>
+          </effects>
+        </li>
+        <li Class="ManaOdyssey.SpellEffect_Zone"><on>hail</on><radius>3.5</radius><duration>2.6</duration><interval>0.5</interval><damage>2</damage><damageDef>Blunt</damageDef></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Cloud_CloudTitan</defName>
+    <label>cloud titan</label>
+    <description>Two forearms of cloud as thick as a house come down out of the sky and pound the target for as long as the caster channels them.</description>
+    <affinity>Cloud</affinity>
+    <path>Cumulus</path>
+    <tier>Emperor</tier>
+    <target>Pawn</target>
+    <range>28</range>
+    <steps>
+      <li><fx>MO_Cloud_Cast_Emperor</fx><id>cast</id><at>Target</at></li>
+      <li><fx>MO_Cloud_CloudTitan</fx><id>titan</id><after>cast</after><at>Target</at><hold>3.2</hold></li>
+    </steps>
+    <!-- Aimed at a spot under open sky and HELD, up to ten seconds; the caster stands and holds it. The fists pound -->
+    <!-- whatever is within a cell and a half of the spot, people, walls and machines alike, once every 0.8 s (as the -->
+    <!-- picture's fists land). Steered (click its button again), the arms walk slowly across the ground after the aim. -->
+    <!-- A siege spell: walls, a mechanoid cluster, a boss. -->
+    <cast>
+      <aim>Point</aim>
+      <openSky>true</openSky>
+      <cooldown>90</cooldown>
+      <channel>10</channel>
+      <steer>true</steer>
+      <steerSpeed>2</steerSpeed>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Lance"><step>titan</step><radius>1.5</radius><interval>0.8</interval><damage>35</damage><damageDef>Blunt</damageDef><armorPenetration>0.4</armorPenetration></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Cloud_Heavenfall</defName>
+    <label>heavenfall</label>
+    <description>The sky comes down on the target. When it has passed, it is a clear day.</description>
+    <affinity>Cloud</affinity>
+    <path>Cumulus</path>
+    <tier>God</tier>
+    <target>Pawn</target>
+    <range>34</range>
+    <steps>
+      <li><fx>MO_Cloud_Cast_God</fx><id>cast</id><at>Target</at></li>
+      <li><fx>MO_Cloud_Heavenfall</fx><id>sky</id><mark>5.2</mark><after>cast</after><delay>-1.2</delay><at>Target</at></li>
+    </steps>
+    <!-- Aimed at a spot; the caster does not have to see it. Five seconds of warning (the shadow closing over the field), -->
+    <!-- then the sky lands (5.2 s): within twelve cells everyone but the caster is struck (blunt, weaker toward the edge, -->
+    <!-- walls sheltering what is behind them as from a blast) and knocked down for up to four seconds. Then it is a clear -->
+    <!-- day: the weather over the map is held clear for a day. -->
+    <cast>
+      <aim>Point</aim>
+      <lineOfSight>false</lineOfSight>
+      <cooldown>600</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_BreakRoof"><on>sky</on><radius>6</radius></li>
+        <li Class="ManaOdyssey.SpellEffect_Burst"><on>sky</on><radius>12</radius><damage>200</damage><damageDef>Blunt</damageDef><armorPenetration>0.4</armorPenetration><stun>4</stun><spareCaster>true</spareCaster></li>
+        <li Class="ManaOdyssey.SpellEffect_Weather"><on>sky</on><weather>Clear</weather><duration>1000</duration></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <!-- ══ Stratus ══ -->
+
+  <ManaOdyssey.SpellDef>
+    <!-- SUMMON: written by AManaOdyssey-Dev/Summons/make_summons.py -->
+    <!-- defName kept from the spell this summon replaced: saves, the tree and every kit still name it. -->
+    <defName>MO_Spell_Cloud_FogBreath</defName>
+    <label>fleece lamb</label>
+    <description>Calls a fleece lamb to the target spot. A sleepy lamb of cloud that shades the hurt of its summoner's side. It follows its summoner and fights at their side for 60 seconds, then goes back into cloud; beaten, it goes at once.</description>
+    <affinity>Cloud</affinity>
+    <path>Stratus</path>
+    <tier>Novice</tier>
+    <target>Cell</target>
+    <range>12</range>
+    <steps>
+      <li><fx>MO_Cloud_Cast_Novice</fx><id>cast</id><at>Target</at></li>
+      <li><fx>MO_Cloud_Nephele_Summon</fx><id>summon</id><mark>1.3</mark><after>cast</after><at>Target</at><scale>0.96</scale></li>
+    </steps>
+    <cast>
+      <aim>Point</aim>
+      <cooldown>30</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Summon"><on>summon</on><kind>MO_Summon_FleeceLamb</kind><count>1</count><duration>60</duration><casts>MO_Spell_Cloud_Shade</casts><allies>true</allies><detect>12</detect><interval>8</interval></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Cloud_Shroud</defName>
+    <label>shroud</label>
+    <description>A cloud closes over the target's head: they see nothing, and breathe badly.</description>
+    <affinity>Cloud</affinity>
+    <path>Stratus</path>
+    <tier>Adept</tier>
+    <target>Pawn</target>
+    <range>18</range>
+    <steps>
+      <li><fx>MO_Cloud_Cast_Adept</fx><id>cast</id><at>Target</at><follow>true</follow></li>
+      <li><fx>MO_Cloud_Shroud</fx><id>shroud</id><after>cast</after><at>Target</at><follow>true</follow><hold>1.8</hold></li>
+    </steps>
+    <!-- Cast ON an enemy (a berserk colonist is one, to the game): for fifteen seconds (longer a level) the cloud sits on -->
+    <!-- their head and goes where they go. They see almost nothing (a shooter hardly ever hits) and breathe badly. -->
+    <cast>
+      <aim>Thing</aim>
+      <who>Enemies</who>
+      <cooldown>15</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Hediff"><step>shroud</step><hediff>MO_Cloud_Shrouded</hediff><duration>15</duration><byLevel>true</byLevel></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <!-- SUMMON: written by AManaOdyssey-Dev/Summons/make_summons.py -->
+    <!-- defName kept from the spell this summon replaced: saves, the tree and every kit still name it. -->
+    <defName>MO_Spell_Cloud_FogBank</defName>
+    <label>cloud bison</label>
+    <description>Calls a cloud bison to the target spot. A big gentle bison of cumulus that stands in the way. It follows its summoner and fights at their side for 90 seconds, then goes back into cloud; beaten, it goes at once.</description>
+    <affinity>Cloud</affinity>
+    <path>Stratus</path>
+    <tier>Expert</tier>
+    <target>Cell</target>
+    <range>15</range>
+    <steps>
+      <li><fx>MO_Cloud_Cast_Expert</fx><id>cast</id><at>Target</at></li>
+      <li><fx>MO_Cloud_Nephele_Summon</fx><id>summon</id><mark>1.3</mark><after>cast</after><at>Target</at><scale>1.36</scale></li>
+    </steps>
+    <cast>
+      <aim>Point</aim>
+      <cooldown>60</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Summon"><on>summon</on><kind>MO_Summon_CloudBison</kind><count>1</count><duration>90</duration></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Cloud_Whiteout</defName>
+    <label>whiteout</label>
+    <description>A sea of cloud lies down over an area. Whoever is in it is lost in it.</description>
+    <affinity>Cloud</affinity>
+    <path>Stratus</path>
+    <tier>Saint</tier>
+    <target>Pawn</target>
+    <range>22</range>
+    <steps>
+      <li><fx>MO_Cloud_Cast_Saint</fx><id>cast</id><at>Target</at></li>
+      <li><fx>MO_Cloud_Whiteout</fx><id>sea</id><after>cast</after><at>Target</at><hold>3.2</hold></li>
+    </steps>
+    <!-- Aimed at a spot: for thirty seconds a sea of cloud five cells round lies there (the zone plays it for as long as -->
+    <!-- it lasts). It is the game's blinding smoke over that ground, and whoever is in it, friend or enemy, sees almost -->
+    <!-- nothing past arm's length and gropes along at three quarters of their pace. Cast on a firing line, it sends the -->
+    <!-- fight into melee. No damage. -->
+    <cast>
+      <aim>Point</aim>
+      <cooldown>60</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Smoke"><radius>5</radius></li>
+        <li Class="ManaOdyssey.SpellEffect_Zone"><step>sea</step><radius>5</radius><duration>30</duration><interval>0.5</interval><hediff>MO_Cloud_Lost</hediff><severity>1</severity></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <!-- SUMMON: written by AManaOdyssey-Dev/Summons/make_summons.py -->
+    <!-- defName kept from the spell this summon replaced: saves, the tree and every kit still name it. -->
+    <defName>MO_Spell_Cloud_Squall</defName>
+    <label>thunderhead ram</label>
+    <description>Calls a thunderhead ram to the target spot. A ram of storm cloud whose charge stuns. It follows its summoner and fights at their side for 90 seconds, then goes back into cloud; beaten, it goes at once.</description>
+    <affinity>Cloud</affinity>
+    <path>Stratus</path>
+    <tier>King</tier>
+    <target>Cell</target>
+    <range>18</range>
+    <steps>
+      <li><fx>MO_Cloud_Cast_King</fx><id>cast</id><at>Target</at></li>
+      <li><fx>MO_Cloud_Nephele_Summon</fx><id>summon</id><mark>1.3</mark><after>cast</after><at>Target</at><scale>1.89</scale></li>
+    </steps>
+    <cast>
+      <aim>Point</aim>
+      <cooldown>120</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Summon"><on>summon</on><kind>MO_Summon_ThunderheadRam</kind><count>1</count><duration>90</duration></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <!-- ══ Cirrus ══ -->
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Cloud_CloudStep</defName>
+    <label>cloud step</label>
+    <description>A small cloud comes under an ally's feet and carries them over anything.</description>
+    <affinity>Cloud</affinity>
+    <path>Cirrus</path>
+    <tier>Adept</tier>
+    <target>Pawn</target>
+    <range>14</range>
+    <steps>
+      <li><fx>MO_Cloud_Cast_Adept</fx><id>cast</id><at>Target</at><follow>true</follow></li>
+      <li><fx>MO_Cloud_CloudStep</fx><id>cloud</id><after>cast</after><at>Target</at><follow>true</follow><hold>2.4</hold></li>
+    </steps>
+    <!-- Cast ON an ally, or on the caster: for forty seconds (longer a level) the cloud carries them. They fly, as raw -->
+    <!-- mana's Levitate makes them: faster than they walk, and over water, mud and whatever is low. -->
+    <cast>
+      <aim>Thing</aim>
+      <who>Allies</who>
+      <cooldown>20</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Hediff"><step>cloud</step><hediff>MO_Cloud_CloudStep</hediff><duration>40</duration><byLevel>true</byLevel></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <!-- SUMMON: written by AManaOdyssey-Dev/Summons/make_summons.py -->
+    <!-- defName kept from the spell this summon replaced: saves, the tree and every kit still name it. -->
+    <defName>MO_Spell_Cloud_Nephele</defName>
+    <label>nephele</label>
+    <description>Calls a nephele to the target spot. A spirit of cloud: it shades the hurt of its summoner's side. It follows its summoner and fights at their side for 60 seconds, then goes back into cloud; beaten, it goes at once.</description>
+    <affinity>Cloud</affinity>
+    <path>Cirrus</path>
+    <tier>Saint</tier>
+    <target>Cell</target>
+    <range>14</range>
+    <steps>
+      <li><fx>MO_Cloud_Cast_Saint</fx><id>cast</id><at>Target</at></li>
+      <li><fx>MO_Cloud_Nephele_Summon</fx><id>summon</id><mark>1.3</mark><after>cast</after><at>Target</at></li>
+      <li><fx>MO_Cloud_Spirit</fx><id>spirit</id><after>summon</after><at>Target</at><hold>6</hold></li>
+    </steps>
+    <cast>
+      <aim>Point</aim>
+      <cooldown>90</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Summon"><on>summon</on><step>spirit</step><kind>MO_Summon_Nephele</kind><count>1</count><duration>60</duration><casts>MO_Spell_Cloud_Shade</casts><allies>true</allies><detect>12</detect><interval>8</interval></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Cloud_Skywalk</defName>
+    <label>skywalk</label>
+    <description>The mage goes up as cloud, crosses over whatever is in the way, and comes down.</description>
+    <affinity>Cloud</affinity>
+    <path>Cirrus</path>
+    <tier>King</tier>
+    <target>Self</target>
+    <range>22</range>
+    <steps>
+      <!-- Gone at 0.3 s, down again at 3.3 s: that is its moment. -->
+      <li><fx>MO_Cloud_Skywalk</fx><id>walk</id><mark>3.3</mark></li>
+    </steps>
+    <!-- Aimed at a spot under open sky that they can stand on, up to 22 cells away; it need not be in sight. Almost no -->
+    <!-- cast: they go up as cloud at once. While they are up (to 3.3 s) they are not drawn, their enemies lose sight of -->
+    <!-- them, every blow meant for them is taken and they can do nothing; then they come down on the spot, over walls and -->
+    <!-- whatever was in the way, and the landing staggers everyone within a cell and a half of them. -->
+    <cast>
+      <aim>Point</aim>
+      <landing>true</landing>
+      <openSky>true</openSky>
+      <lineOfSight>false</lineOfSight>
+      <castTime>0.1</castTime>
+      <cooldown>60</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Hediff"><at>Caster</at><hediff>MO_Cloud_Aloft</hediff><duration>3.1</duration></li>
+        <li Class="ManaOdyssey.SpellEffect_Teleport"><delay>3.1</delay></li>
+        <li Class="ManaOdyssey.SpellEffect_Burst"><on>walk</on><at>Caster</at><radius>1.5</radius><damage>6</damage><damageDef>Blunt</damageDef><stagger>1.5</stagger><spareCaster>true</spareCaster></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <!-- ══ Nimbus ══ -->
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Cloud_CloudLitter</defName>
+    <label>cloud litter</label>
+    <description>A low cloud lifts something or someone and carries it. A downed ally is carried to a bed.</description>
+    <affinity>Cloud</affinity>
+    <path>Nimbus</path>
+    <tier>Novice</tier>
+    <target>Cell</target>
+    <range>16</range>
+    <steps>
+      <li><fx>MO_Cloud_Cast_Novice</fx><id>cast</id><at>Target</at><follow>true</follow></li>
+      <li><fx>MO_Cloud_CloudLitter</fx><id>litter</id><mark>1.2</mark><after>cast</after><at>Target</at><follow>true</follow></li>
+    </steps>
+    <!-- Cast on a DOWNED ALLY, or on something lying on the ground. As the cloud takes the weight (1.2 s): a downed ally -->
+    <!-- is laid in the nearest bed they may use, as a rescuer would have carried them (no bed: the player is told); a -->
+    <!-- thing is set down beside the caster. A healer's rescue from across the field. -->
+    <cast>
+      <aim>Thing</aim>
+      <who>Allies</who>
+      <targets>
+        <li>Pawn</li>
+        <li>Item</li>
+      </targets>
+      <cooldown>5</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Rescue"><on>litter</on></li>
+        <li Class="ManaOdyssey.SpellEffect_MageHand"><on>litter</on></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Cloud_Shade</defName>
+    <label>shade</label>
+    <description>Parks one cloud over a spot. Under it, it is cool and out of the sun, and whoever rests there mends.</description>
+    <affinity>Cloud</affinity>
+    <path>Nimbus</path>
+    <tier>Novice</tier>
+    <target>Cell</target>
+    <range>16</range>
+    <steps>
+      <li><fx>MO_Cloud_Cast_Novice</fx><id>cast</id><at>Target</at></li>
+      <li><fx>MO_Cloud_Shade</fx><after>cast</after><at>Target</at></li>
+    </steps>
+    <!-- Aimed at a spot: for two minutes the cloud stands over two and a half cells round it. Under it every ally (not -->
+    <!-- the caster) is cool, comfortable four degrees hotter, and mends a quarter of a point of their wounds a second -->
+    <!-- while they stay. The Nephele throws this spell. -->
+    <cast>
+      <aim>Point</aim>
+      <cooldown>5</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Zone"><radius>2.5</radius><duration>120</duration><interval>1</interval><hediff>MO_Cloud_Shaded</hediff><severity>1</severity><alliesOnly>true</alliesOnly></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Cloud_CloudBed</defName>
+    <label>cloud bed</label>
+    <description>A bed of cloud for one sleeper, anywhere. Who sleeps in it rests and heals faster.</description>
+    <affinity>Cloud</affinity>
+    <path>Nimbus</path>
+    <tier>Adept</tier>
+    <target>Cell</target>
+    <range>12</range>
+    <steps>
+      <li><fx>MO_Cloud_Cast_Adept</fx><id>cast</id><at>Target</at></li>
+      <li><fx>MO_Cloud_CloudBed</fx><id>bed</id><mark>0.7</mark><after>cast</after><at>Target</at></li>
+    </steps>
+    <!-- Aimed at a free spot (not where someone stands): when the cloud has come together (0.7 s) a bed for one, of the caster's side, stands there for ten -->
+    <!-- minutes (about fourteen hours of game time: a night; it drifts apart then). A real bed: anyone can be laid in it or -->
+    <!-- assigned to it, it rests well, and it heals as a hospital bed does. Whoever lies on it (or stands there) also -->
+    <!-- rests a fifth faster and mends a little while there. -->
+    <cast>
+      <aim>Point</aim>
+      <cooldown>30</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Wall"><on>bed</on><shape>Ring</shape><radius>0</radius><thing>MO_Cloud_Bed</thing><duration>600</duration></li>
+        <li Class="ManaOdyssey.SpellEffect_Zone"><on>bed</on><radius>0.9</radius><duration>600</duration><interval>1</interval><hediff>MO_Cloud_Bedded</hediff><severity>1</severity><alliesOnly>true</alliesOnly></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Cloud_Sunshaft</defName>
+    <label>sunshaft</label>
+    <description>Opens the cloud over a spot: sunlight comes down on it, whatever the hour or the weather.</description>
+    <affinity>Cloud</affinity>
+    <path>Nimbus</path>
+    <tier>Expert</tier>
+    <target>Cell</target>
+    <range>18</range>
+    <steps>
+      <li><fx>MO_Cloud_Cast_Expert</fx><id>cast</id><at>Target</at></li>
+      <li><fx>MO_Cloud_Sunshaft</fx><after>cast</after><at>Target</at></li>
+    </steps>
+    <!-- Aimed at a spot under open sky: for four minutes (about six hours of game time) the sun shines on it, whatever -->
+    <!-- the hour or the weather: a sun lamp's light five cells round (MO_Cloud_Sunshaft), so plants there grow as at -->
+    <!-- noon, through a night, an eclipse or a volcanic winter. -->
+    <cast>
+      <aim>Point</aim>
+      <openSky>true</openSky>
+      <cooldown>120</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Spawn"><thing>MO_Cloud_Sunshaft</thing><duration>250</duration></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Cloud_CloudRoof</defName>
+    <label>cloud roof</label>
+    <description>Draws a roof of cloud over an open area: what falls from the sky does not fall there.</description>
+    <affinity>Cloud</affinity>
+    <path>Nimbus</path>
+    <tier>Saint</tier>
+    <target>Cell</target>
+    <range>22</range>
+    <steps>
+      <li><fx>MO_Cloud_Cast_Saint</fx><id>cast</id><at>Target</at></li>
+      <li><fx>MO_Cloud_CloudRoof</fx><after>cast</after><at>Target</at></li>
+    </steps>
+    <!-- Aimed at a spot under open sky; the caster does not have to see it. For about eight minutes (half a day of game -->
+    <!-- time) the open ground four and a half cells round it is ROOFED, thinly, as a built roof is: rain, snow and -->
+    <!-- fallout do not fall there. It holds nothing up and makes no room, and plants under it get no sun while it lasts. -->
+    <cast>
+      <aim>Point</aim>
+      <openSky>true</openSky>
+      <lineOfSight>false</lineOfSight>
+      <cooldown>120</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Roof"><radius>4.5</radius><duration>500</duration><roof>RoofConstructed</roof></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <!-- ══ Close combat (2026-10-12: one blow struck by hand for every affinity; Fire has its Sear path) ══ -->
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Cloud_LullabyPalm</defName>
+    <label>lullaby palm</label>
+    <description>The mage closes with someone and lays a hand on them. A cloud shuts round their head, soft as a pillow, and they go down asleep: not a mark on them.</description>
+    <affinity>Cloud</affinity>
+    <path>Cirrus</path>
+    <tier>Adept</tier>
+    <target>Pawn</target>
+    <range>1.5</range>
+    <steps>
+      <li><fx>MO_Cloud_Cast_Adept</fx><id>cast</id></li>
+      <!-- Played where they stand. The hand is laid on them 0.1 s into it. -->
+      <li><fx>MO_Cloud_LullabyPalm</fx><id>lull</id><mark>0.1</mark><after>cast</after><at>Target</at></li>
+    </steps>
+    <!-- Aimed at someone: the caster walks in and touches them. No damage at all: the one touched is LULLED -->
+    <!-- (MO_Cloud_Lulled: out cold, on the ground) for twenty seconds, longer at each spell level, and wakes -->
+    <!-- unhurt. The way to take someone alive, or to put a colonist who has broken to bed. Missed if they have -->
+    <!-- stepped out of reach. -->
+    <cast>
+      <aim>Thing</aim>
+      <melee>true</melee>
+      <quick>true</quick>
+      <castTime>0.4</castTime>
+      <cooldown>20</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Hediff"><on>lull</on><hediff>MO_Cloud_Lulled</hediff><duration>20</duration><byLevel>true</byLevel></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <!-- SUMMON: written by AManaOdyssey-Dev/Summons/make_summons.py -->
+    <defName>MO_Spell_Cloud_CloudElephant</defName>
+    <label>cloud elephant</label>
+    <description>Calls a cloud elephant to the target spot. An elephant of white cumulus that rains shade on the hurt of its summoner's side. It follows its summoner and fights at their side for 100 seconds, then goes back into cloud; beaten, it goes at once.</description>
+    <affinity>Cloud</affinity>
+    <path>Cirrus</path>
+    <tier>Emperor</tier>
+    <target>Cell</target>
+    <range>20</range>
+    <steps>
+      <li><fx>MO_Cloud_Cast_Emperor</fx><id>cast</id><at>Target</at></li>
+      <li><fx>MO_Cloud_Nephele_Summon</fx><id>summon</id><mark>1.3</mark><after>cast</after><at>Target</at><scale>2.43</scale></li>
+    </steps>
+    <cast>
+      <aim>Point</aim>
+      <cooldown>150</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Summon"><on>summon</on><kind>MO_Summon_CloudElephant</kind><count>1</count><duration>100</duration><casts>MO_Spell_Cloud_Shade</casts><allies>true</allies><detect>12</detect><interval>4</interval></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+  <ManaOdyssey.SpellDef>
+    <!-- SUMMON: written by AManaOdyssey-Dev/Summons/make_summons.py -->
+    <defName>MO_Spell_Cloud_Qilin</defName>
+    <label>qilin</label>
+    <description>Calls a qilin to the target spot. An immense qilin that walks on cloud: downbursts fall on its summoner's enemies. It follows its summoner and fights at their side for 120 seconds, then goes back into cloud; beaten, it goes at once.</description>
+    <affinity>Cloud</affinity>
+    <path>Cirrus</path>
+    <tier>God</tier>
+    <target>Cell</target>
+    <range>22</range>
+    <steps>
+      <li><fx>MO_Cloud_Cast_God</fx><id>cast</id><at>Target</at></li>
+      <li><fx>MO_Cloud_Nephele_Summon</fx><id>summon</id><mark>1.3</mark><after>cast</after><at>Target</at><scale>2.6</scale></li>
+    </steps>
+    <cast>
+      <aim>Point</aim>
+      <cooldown>240</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Summon"><on>summon</on><kind>MO_Summon_Qilin</kind><count>1</count><duration>120</duration><casts>MO_Spell_Cloud_Downburst</casts><detect>14</detect><interval>6</interval></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+</Defs>

@@ -1,0 +1,708 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Light spells: how each one is put together out of effects. Same format as
+  Defs/Spells/Fire/Spells_Fire.xml, where every field of a step is explained.
+  The game casts a spell from this file and the Forge studio stages the same file.
+
+  Light is the first SPECIAL affinity: tied to a concept, not to an element, and
+  stronger and more impressive than the regular ones. The tree is a first proposal
+  that keeps the shape of the others (seven tiers, four paths, 16 combat spells and 5
+  for the colony). Names and tiers are open.
+
+  ROLE OVERHAUL, 2026-10-12. Every affinity was given a role (Notion: "Affinity
+  roles: audit and reorganisation") and the spells repeated in every affinity
+  left the trees. From this file: purify.
+  They are not deleted: their SpellDefs are in
+  AManaOdyssey-Dev/Shelf/Spells/Spells_Light_shelved.xml and their effects are still
+  in Defs/Vfx. Do not re-run the scaffold script of this affinity: it would write
+  them back.
+  SECOND GOD SPELLS, 2026-10-18. The special affinities each have a second God
+  spell that only they could have (the user: "they should be all second god
+  spells"): Light, Second Dawn; Dark, Hollowing; Blood, Blood of Ages. They are
+  looks only for now, like the rest of this affinity: what they are to do is in
+  their descriptions and in Notion ("Special affinities: the second God spells").
+
+  REACH (2026-10-22: the pass made for Fire and raw mana on 2026-10-15, after
+  the user's "they need more reach", carried over; the bands are Fire's, see
+  the head of Spells_Fire.xml). <range> is the reach at spell level 1; it
+  grows with the level and the potency as the spell's sizes do. By what a
+  spell is for (MY numbers, not reviewed):
+    thrown or cast at enemies    Light Ray 20, Radiant Lance 22, Judgment 24,
+                                 Arrows of Dawn 24, Sunburst 28, Sword of
+                                 Heaven 28, Advent 34
+    holds, walls and wards       Dazzle 20, Binding Light 20, Aegis 18,
+                                 Sanctuary 20, Prismatic Cage 26
+    on an ally (Light protects   Blessing 16, Mend 16, Hemera 14, Lantern 16,
+    people), summons, places     Consecrate 16
+    on the dead                  Resurrection 12, Second Dawn 14
+    movement                     Lightstep 18
+    by hand                      Radiant Blade
+  Beams longer than the 14 cells the game draws past the edge of the screen
+  have a <reach> on their effect: Light Ray 22, Lightstep 20.
+
+  WHERE A SPELL'S CIRCLE IS (2026-10-20, the user: "lets apply the new casting circle logics (the ones
+  we did for mana and fire spells) for all the other affinities"; the rule is raw mana's and Fire's, see
+  the heads of Spells_Mana.xml and Spells_Fire.xml; which spell goes where is MY sorting, not reviewed):
+
+    UNDER THE CASTER   Wings of Light (on themselves); Radiant Blade (struck or
+                       swung by hand: the caster closes and strikes, the circle
+                       goes with them). Nothing written.
+    IN FRONT           something is THROWN out of it: Light Ray, Radiant Lance.
+                       The cast step has <stand> and <ahead>, what is thrown (or
+                       poured out in front of the hands) the same <ahead>;
+                       <scale> and <ahead> are Fire's tier for tier: 0.75 and 0.8
+                       Novice, 0.62 and 0.85 Adept, 0.54 and 0.95 Expert, 0.44
+                       and 1.05 Saint.
+    AT THE TARGET      INSTANCED: made to appear at a place or on someone,
+                       nothing travels there: Judgment, Arrows of Dawn, Sunburst,
+                       Sword of Heaven, Advent, Aegis, Sanctuary, Prismatic Cage,
+                       Hemera, Lantern, Consecrate, Resurrection, Second Dawn;
+                       and with <follow> (cast ON someone, it rides them) Binding
+                       Light, Blessing, Dazzle, Mend (Dazzle, Binding Light, Mend
+                       were given <follow> on their own effect too, so that
+                       circle and effect stay together).
+    NO CIRCLE          Lightstep: they happen at once, with no circle to place.
+
+  MANA CAST (2026-10-25, the spell integration; every number MINE and unreviewed, not seen in game). Every spell of
+  this file now has a <cast> block but none changes its picture: the edits to the steps are ids, marks and, on the
+  cast circle of three spells cast ON someone, <follow>. What the file does, in one line each, is above every block.
+  Light's role is the PROTECTION OF PEOPLE: a ray, a lance, a shaft, nine arrows, a sun, a sword and Advent hurt
+  ENEMIES only, by figures (SpellEffect_Pattern) where they are areas, so that light never hits a friend; holds and
+  blindness on enemies; wards on allies; and it alone calls back the dead. Its mark is DAZZLED (MO_Light_Dazzled): a
+  blow of light leaves the one struck unable to see well for three seconds. The hediffs and things are in
+  Defs/ManaCast/ManaCast_Light.xml. Cooldowns: Novice 1.5-8, Adept 6-20, Expert 14-60, Saint 20-3000, King 12-60,
+  Emperor 60, God 600 and 15000 (a season) for Second Dawn.
+-->
+<Defs>
+
+  <!-- ══ Radiance ══ -->
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Light_LightRay</defName>
+    <label>light ray</label>
+    <description>A ray of light from the caster's hand to the target, at once. The first spell of the Radiance path.</description>
+    <affinity>Light</affinity>
+    <path>Radiance</path>
+    <tier>Novice</tier>
+    <target>Pawn</target>
+    <range>20</range>
+    <steps>
+      <li><fx>MO_Light_Cast_Novice</fx><id>cast</id><stand>true</stand><ahead>0.8</ahead><scale>0.75</scale></li>
+      <li><fx>MO_Light_LightRay</fx><id>ray</id><ahead>0.8</ahead><after>cast</after><to>Target</to><span>true</span></li>
+    </steps>
+    <!-- Cast ON an enemy in sight: the ray is on them as it is drawn, at once. It cannot miss and cannot be dodged (light -->
+    <!-- is not thrown, it arrives). A plain burn that goes some way through armour. -->
+    <cast>
+      <aim>Thing</aim>
+      <who>Enemies</who>
+      <cooldown>1.5</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Strike"><on>ray</on><damage>10</damage><damageDef>Burn</damageDef><armorPenetration>0.2</armorPenetration></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Light_RadiantLance</defName>
+    <label>radiant lance</label>
+    <description>A spear of light thrown at one target.</description>
+    <affinity>Light</affinity>
+    <path>Radiance</path>
+    <tier>Adept</tier>
+    <target>Pawn</target>
+    <range>22</range>
+    <steps>
+      <li><fx>MO_Light_Cast_Adept</fx><id>cast</id><stand>true</stand><ahead>0.85</ahead><scale>0.62</scale></li>
+      <li><fx>MO_Light_RadiantLance</fx><id>lance</id><ahead>0.85</ahead><after>cast</after><to>Target</to><flight>0.26</flight></li>
+      <li><fx>MO_Light_RadiantLance_Hit</fx><after>lance</after><at>Target</at></li>
+    </steps>
+    <!-- Thrown AT an enemy, toward where they are when the cast ends. A spear of light that goes THROUGH: it flies straight -->
+    <!-- and strikes the first enemy within 0.7 of a cell of its line, goes on, and strikes up to two more behind (three in -->
+    <!-- all), each for the same. It cuts through nearly any armour (penetration 0.8) and leaves each one dazzled. -->
+    <cast>
+      <aim>Thing</aim>
+      <who>Enemies</who>
+      <cooldown>6</cooldown>
+      <flights>
+        <li><step>lance</step><speed>30</speed><pierce>2</pierce><width>0.7</width></li>
+      </flights>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Strike"><on>lance</on><damage>22</damage><damageDef>Burn</damageDef><armorPenetration>0.8</armorPenetration><onHit><hediff>MO_Light_Dazzled</hediff><severity>1</severity></onHit></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Light_Judgment</defName>
+    <label>judgment</label>
+    <description>A shaft of light comes down on the target from far above.</description>
+    <affinity>Light</affinity>
+    <path>Radiance</path>
+    <tier>Expert</tier>
+    <target>Pawn</target>
+    <range>24</range>
+    <steps>
+      <li><fx>MO_Light_Cast_Expert</fx><id>cast</id><at>Target</at><follow>true</follow></li>
+      <li><fx>MO_Light_Judgment</fx><id>verdict</id><mark>0.45</mark><after>cast</after><at>Target</at></li>
+    </steps>
+    <!-- Cast ON an enemy in sight. A thread of light comes down on the spot and, 0.45 s later, opens into the shaft: that is -->
+    <!-- its moment. The blow lands on the one it was cast on, wherever they are by then (the cast circle follows them; the -->
+    <!-- shaft stays where they stood). A heavy burn, a short stun, and the one struck is dazzled. -->
+    <cast>
+      <aim>Thing</aim>
+      <who>Enemies</who>
+      <cooldown>14</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Strike"><on>verdict</on><damage>42</damage><damageDef>Burn</damageDef><armorPenetration>0.5</armorPenetration><stun>1</stun><onHit><hediff>MO_Light_Dazzled</hediff><severity>1</severity></onHit></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Light_ArrowsOfDawn</defName>
+    <label>arrows of dawn</label>
+    <description>A gate of light opens over the target and arrows of light come down out of it, each on its own curve.</description>
+    <affinity>Light</affinity>
+    <path>Radiance</path>
+    <tier>Saint</tier>
+    <target>Pawn</target>
+    <range>24</range>
+    <steps>
+      <li><fx>MO_Light_Cast_Saint</fx><id>cast</id><at>Target</at></li>
+      <li><fx>MO_Light_ArrowsOfDawn</fx><id>arrows</id><mark>0.7</mark><after>cast</after><at>Target</at></li>
+    </steps>
+    <!-- Aimed at a spot. From 0.7 s, when the picture's first arrow lands, and for 0.7 s, nine arrows come down within three -->
+    <!-- and a half cells of it, every one on an enemy if there is one there (a crowd takes one each; one enemy alone takes -->
+    <!-- all nine). With no enemy left in the area an arrow falls on a random spot and strikes whoever stands on it, friend -->
+    <!-- or not. Each leaves the one it hit dazzled. -->
+    <cast>
+      <aim>Point</aim>
+      <cooldown>20</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Barrage">
+          <on>arrows</on>
+          <radius>3.5</radius>
+          <count>9</count>
+          <duration>0.7</duration>
+          <seek>1</seek>
+          <enemiesOnly>true</enemiesOnly>
+          <effects>
+            <li Class="ManaOdyssey.SpellEffect_Strike"><damage>10</damage><damageDef>Burn</damageDef><armorPenetration>0.3</armorPenetration><onHit><hediff>MO_Light_Dazzled</hediff><severity>1</severity></onHit></li>
+          </effects>
+        </li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Light_Sunburst</defName>
+    <label>sunburst</label>
+    <description>A small sun is made over the target, and bursts.</description>
+    <affinity>Light</affinity>
+    <path>Radiance</path>
+    <tier>King</tier>
+    <target>Pawn</target>
+    <range>28</range>
+    <steps>
+      <li><fx>MO_Light_Cast_King</fx><id>cast</id><at>Target</at></li>
+      <li><fx>MO_Light_Sunburst</fx><id>sun</id><mark>1.8</mark><after>cast</after><at>Target</at></li>
+    </steps>
+    <!-- Aimed at a spot. The sun bursts at 1.8 s: every ENEMY within five cells of it is burned (light does not hit friends: -->
+    <!-- a figure of one point strikes enemies only; it sets nothing on fire), and every enemy within ten cells is blinded -->
+    <!-- for seven seconds, seen or not through a wall (the blind is laid by cells, not by sight). The map is not lit as at -->
+    <!-- noon: no effect lights the whole map. -->
+    <cast>
+      <aim>Point</aim>
+      <cooldown>40</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Pattern"><on>sun</on><points><li>(0, 0)</li></points><radius>5</radius><damage>75</damage><damageDef>Burn</damageDef></li>
+        <li Class="ManaOdyssey.SpellEffect_Zone"><on>sun</on><radius>10</radius><duration>1.2</duration><interval>0.5</interval><hediff>MO_Light_Blinded</hediff><severity>1</severity><enemiesOnly>true</enemiesOnly></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Light_SwordOfHeaven</defName>
+    <label>sword of heaven</label>
+    <description>A sword of light as tall as a house comes down on the target, point first, and stands in the ground.</description>
+    <affinity>Light</affinity>
+    <path>Radiance</path>
+    <tier>Emperor</tier>
+    <target>Pawn</target>
+    <range>28</range>
+    <steps>
+      <li><fx>MO_Light_Cast_Emperor</fx><id>cast</id><at>Target</at><follow>true</follow></li>
+      <li><fx>MO_Light_SwordOfHeaven</fx><id>sword</id><mark>1.5</mark><after>cast</after><at>Target</at></li>
+    </steps>
+    <!-- Cast ON an enemy in sight. The sword drives into the ground at 1.5 s: the one it was cast on takes the whole blow, -->
+    <!-- stunned two seconds and dazzled, and the three by three cells round the spot where they stood are struck too: every -->
+    <!-- enemy standing there, and every BUILDING, the colony's included (the figure's buildings flag). The ground it struck -->
+    <!-- is not consecrated: the description does not ask for it. -->
+    <cast>
+      <aim>Thing</aim>
+      <who>Enemies</who>
+      <cooldown>60</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_BreakRoof"><on>sword</on><radius>1.5</radius></li>
+        <li Class="ManaOdyssey.SpellEffect_Strike"><on>sword</on><damage>150</damage><damageDef>Burn</damageDef><armorPenetration>0.8</armorPenetration><stun>2</stun><onHit><hediff>MO_Light_Dazzled</hediff><severity>1</severity></onHit></li>
+        <li Class="ManaOdyssey.SpellEffect_Pattern"><on>sword</on><points><li>(0, 0)</li></points><radius>1.6</radius><damage>60</damage><damageDef>Burn</damageDef><stun>1</stun><buildings>true</buildings></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Light_Advent</defName>
+    <label>advent</label>
+    <description>Something arrives. Two wings open over the field, and the light comes down.</description>
+    <affinity>Light</affinity>
+    <path>Radiance</path>
+    <tier>God</tier>
+    <target>Pawn</target>
+    <range>34</range>
+    <steps>
+      <li><fx>MO_Light_Cast_God</fx><id>cast</id><at>Target</at></li>
+      <li><fx>MO_Light_Advent</fx><id>advent</id><mark>3.2</mark><after>cast</after><delay>-1.2</delay><at>Target</at></li>
+    </steps>
+    <!-- Aimed at a spot. The picture starts 1.2 s before the circle lets go; the light comes down at 3.2 s in. Seven blows -->
+    <!-- fall as the picture's seven shafts do, one on the spot and six round it on a hexagon (7.2 cells out), each a burst of -->
+    <!-- 4.6 cells that strikes ENEMIES only (light does not hit friends), 85 burn, a three second stun, and dazzles: someone -->
+    <!-- in the overlap takes two or three. Every ally within fourteen cells is healed (50 points, tended), and while the -->
+    <!-- wings hold (three seconds) nothing can hurt them: a zone keeps a ward on them. The price is the caster: drained for -->
+    <!-- eight hours (weak, slow, half-witted). -->
+    <cast>
+      <aim>Point</aim>
+      <cooldown>600</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Pattern">
+          <on>advent</on>
+          <points>
+            <li>(0, 0)</li>
+            <li>(7.2, 0)</li>
+            <li>(3.6, 6.2)</li>
+            <li>(-3.6, 6.2)</li>
+            <li>(-7.2, 0)</li>
+            <li>(-3.6, -6.2)</li>
+            <li>(3.6, -6.2)</li>
+          </points>
+          <radius>4.6</radius>
+          <damage>85</damage>
+          <damageDef>Burn</damageDef>
+          <stun>3</stun>
+          <onHit><hediff>MO_Light_Dazzled</hediff><severity>1</severity></onHit>
+        </li>
+        <li Class="ManaOdyssey.SpellEffect_Heal"><on>advent</on><radius>14</radius><amount>50</amount><tend>true</tend><tendQuality>0.8</tendQuality></li>
+        <li Class="ManaOdyssey.SpellEffect_Zone"><on>advent</on><radius>14</radius><duration>3</duration><interval>0.5</interval><hediff>MO_Light_Untouchable</hediff><severity>1</severity><alliesOnly>true</alliesOnly></li>
+        <li Class="ManaOdyssey.SpellEffect_Hediff"><on>advent</on><at>Caster</at><hediff>MO_Light_Drained</hediff><duration>330</duration></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <!-- ══ Halo ══ -->
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Light_Dazzle</defName>
+    <label>dazzle</label>
+    <description>A burst of light in the target's face. They see nothing for a while.</description>
+    <affinity>Light</affinity>
+    <path>Halo</path>
+    <tier>Novice</tier>
+    <target>Pawn</target>
+    <range>20</range>
+    <steps>
+      <li><fx>MO_Light_Cast_Novice</fx><id>cast</id><at>Target</at><follow>true</follow></li>
+      <li><fx>MO_Light_Dazzle</fx><id>dazzle</id><after>cast</after><at>Target</at><follow>true</follow></li>
+    </steps>
+    <!-- Cast ON an enemy in sight: the burst is in their face as it plays. Six seconds without sight (longer by spell level): -->
+    <!-- a shot at anyone beyond arm's length hardly lands and they are slow to take aim. -->
+    <cast>
+      <aim>Thing</aim>
+      <who>Enemies</who>
+      <cooldown>8</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Hediff"><on>dazzle</on><hediff>MO_Light_Blinded</hediff><duration>6</duration><byLevel>true</byLevel></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Light_BindingLight</defName>
+    <label>binding light</label>
+    <description>Three hoops of light close on the target and hold them where they stand.</description>
+    <affinity>Light</affinity>
+    <path>Halo</path>
+    <tier>Adept</tier>
+    <target>Pawn</target>
+    <range>20</range>
+    <steps>
+      <li><fx>MO_Light_Cast_Adept</fx><id>cast</id><at>Target</at><follow>true</follow></li>
+      <li><fx>MO_Light_BindingLight</fx><id>bind</id><after>cast</after><at>Target</at><follow>true</follow><hold>1.6</hold></li>
+    </steps>
+    <!-- Cast ON an enemy in sight. The hoops close and stay on them (the hediff plays them) for five seconds, longer by spell -->
+    <!-- level: they can neither move nor act, and nothing shields them from a blow. Shorter than Ice's Frost Bind, which -->
+    <!-- only stops the legs. -->
+    <cast>
+      <aim>Thing</aim>
+      <who>Enemies</who>
+      <cooldown>15</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Hediff"><step>bind</step><hediff>MO_Light_Bound</hediff><duration>5</duration><byLevel>true</byLevel></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Light_Aegis</defName>
+    <label>aegis</label>
+    <description>A wall of panes of light across the caster's line of sight. It is seen through, and nothing passes it.</description>
+    <affinity>Light</affinity>
+    <path>Halo</path>
+    <tier>Expert</tier>
+    <target>Pawn</target>
+    <range>18</range>
+    <steps>
+      <li><fx>MO_Light_Cast_Expert</fx><id>cast</id><at>Target</at></li>
+      <li><fx>MO_Light_Aegis</fx><id>wall</id><after>cast</after><at>Target</at><hold>2.4</hold><line><count>7</count><spacing>1.2</spacing><stagger>0.05</stagger></line></li>
+    </steps>
+    <!-- Drawn: one click where the wall starts, one where it ends, up to eight cells. For twenty seconds a wall of light -->
+    <!-- stands on every cell of that line that nobody stands on and nothing is built on: nobody walks through it and it -->
+    <!-- catches most shots, but it is CLEAR (sight goes through). It can be broken down, then it fades. The zone does -->
+    <!-- nothing: it carries the picture, one pane on every cell, and comes FIRST (a zone leaves filled cells out). Light's -->
+    <!-- own side cannot walk through it either. -->
+    <cast>
+      <aim>Line</aim>
+      <cooldown>25</cooldown>
+      <length>8</length>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Zone"><step>wall</step><shape>Line</shape><duration>20</duration><interval>2</interval><perCell>true</perCell><stagger>0.05</stagger></li>
+        <li Class="ManaOdyssey.SpellEffect_Wall"><shape>Line</shape><thing>MO_Light_Pane</thing><duration>20</duration></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Light_Sanctuary</defName>
+    <label>sanctuary</label>
+    <description>A dome of light over seven cells of ground. What is under it is safe for as long as the caster holds it.</description>
+    <affinity>Light</affinity>
+    <path>Halo</path>
+    <tier>Saint</tier>
+    <target>Cell</target>
+    <range>20</range>
+    <steps>
+      <li><fx>MO_Light_Cast_Saint</fx><id>cast</id><at>Target</at></li>
+      <li><fx>MO_Light_Sanctuary</fx><id>dome</id><after>cast</after><at>Target</at><hold>3.2</hold></li>
+    </steps>
+    <!-- HELD, aimed at a spot (up to ten seconds, or until the caster lets go). Every ally under the dome (3.5 cells round -->
+    <!-- the spot) has a ward that takes every blow meant for them, kept up for as long as the dome stands and a second and -->
+    <!-- a half after they step out. Enemies can walk in and are not touched. Not the caster: a zone never lays its hediff on -->
+    <!-- its own caster. The zone plays the dome for as long as it is held. -->
+    <cast>
+      <aim>Point</aim>
+      <cooldown>30</cooldown>
+      <channel>10</channel>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Zone"><step>dome</step><radius>3.5</radius><bound>true</bound><interval>0.5</interval><hediff>MO_Light_Sanctified</hediff><severity>1</severity><alliesOnly>true</alliesOnly><includeCaster>true</includeCaster></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Light_PrismaticCage</defName>
+    <label>prismatic cage</label>
+    <description>Six bars of light, each a colour of the prism, close round the target and everything near it.</description>
+    <affinity>Light</affinity>
+    <path>Halo</path>
+    <tier>King</tier>
+    <target>Pawn</target>
+    <range>26</range>
+    <steps>
+      <li><fx>MO_Light_Cast_King</fx><id>cast</id><at>Target</at></li>
+      <li><fx>MO_Light_PrismaticCage</fx><id>cage</id><mark>1.2</mark><after>cast</after><at>Target</at><hold>3.2</hold></li>
+    </steps>
+    <!-- Aimed at a spot. It closes at 1.2 s: a ring of bars of light, three cells out from the spot, stands for fifteen -->
+    <!-- seconds. Nobody walks through it, in or out, and it catches most shots, but sight goes through. It can be broken -->
+    <!-- down. A cell of the ring that someone stands on gets no bar (the bars go where the cells are free). The picture -->
+    <!-- lasts about as long as it is held (3.2 s), the ring stands longer. -->
+    <cast>
+      <aim>Point</aim>
+      <cooldown>60</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Wall"><on>cage</on><shape>Ring</shape><radius>3</radius><thing>MO_Light_Bars</thing><duration>15</duration></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <!-- ══ Seraph ══ -->
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Light_Blessing</defName>
+    <label>blessing</label>
+    <description>A halo opens over an ally's head and stays with them.</description>
+    <affinity>Light</affinity>
+    <path>Seraph</path>
+    <tier>Adept</tier>
+    <target>Pawn</target>
+    <range>16</range>
+    <steps>
+      <li><fx>MO_Light_Cast_Adept</fx><id>cast</id><at>Target</at><follow>true</follow></li>
+      <li><fx>MO_Light_Blessing</fx><id>blessing</id><after>cast</after><at>Target</at><follow>true</follow><hold>2.4</hold></li>
+    </steps>
+    <!-- Cast ON an ally. Three minutes (longer by spell level): they aim better, feel pain a little over half as much and -->
+    <!-- are steadier in mind. The halo over their head stays for as long as it lasts (the hediff plays it). -->
+    <cast>
+      <aim>Thing</aim>
+      <who>Allies</who>
+      <cooldown>20</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Hediff"><step>blessing</step><hediff>MO_Light_Blessed</hediff><duration>180</duration><byLevel>true</byLevel></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Light_WingsOfLight</defName>
+    <label>wings of light</label>
+    <description>The caster wears wings of light, and the allies who stand beside them are sheltered under them.</description>
+    <affinity>Light</affinity>
+    <path>Seraph</path>
+    <tier>Expert</tier>
+    <target>Self</target>
+    <steps>
+      <li><fx>MO_Light_Cast_Expert</fx><id>cast</id></li>
+      <li><fx>MO_Light_WingsOfLight</fx><id>wings</id><after>cast</after><hold>2.4</hold></li>
+    </steps>
+    <!-- On the caster. Forty-five seconds (longer by spell level) of wings: they FLY, at about one and eight tenths times a -->
+    <!-- walk and over water, mud and whatever is low, and whoever is within four cells of them mends half a point a second. -->
+    <!-- The allies beside them (within four cells) when the wings open are also sheltered: a ward takes the first fifty -->
+    <!-- points of the blows meant for them, for twenty seconds. The wings are shown for as long as they last. -->
+    <cast>
+      <aim>Self</aim>
+      <cooldown>60</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Hediff"><at>Caster</at><step>wings</step><hediff>MO_Light_Winged</hediff><duration>45</duration><byLevel>true</byLevel></li>
+        <li Class="ManaOdyssey.SpellEffect_Hediff"><hediff>MO_Light_Sheltered</hediff><radius>4</radius><duration>20</duration></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <!-- SUMMON: written by AManaOdyssey-Dev/Summons/make_summons.py -->
+    <!-- defName kept from the spell this summon replaced: saves, the tree and every kit still name it. -->
+    <defName>MO_Spell_Light_Hemera</defName>
+    <label>hemera</label>
+    <description>Calls a hemera to the target spot. A spirit of light: it mends the wounds of its summoner's side. It follows its summoner and fights at their side for 60 seconds, then goes back into light; beaten, it goes at once.</description>
+    <affinity>Light</affinity>
+    <path>Seraph</path>
+    <tier>Saint</tier>
+    <target>Cell</target>
+    <range>14</range>
+    <steps>
+      <li><fx>MO_Light_Cast_Saint</fx><id>cast</id><at>Target</at></li>
+      <li><fx>MO_Light_Hemera_Summon</fx><id>summon</id><mark>1.3</mark><after>cast</after><at>Target</at></li>
+      <li><fx>MO_Light_Spirit</fx><id>spirit</id><after>summon</after><at>Target</at><hold>6</hold></li>
+    </steps>
+    <cast>
+      <aim>Point</aim>
+      <cooldown>90</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Summon"><on>summon</on><step>spirit</step><kind>MO_Summon_Hemera</kind><count>1</count><duration>60</duration><casts>MO_Spell_Light_Mend</casts><allies>true</allies><detect>12</detect><interval>4</interval></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Light_Lightstep</defName>
+    <label>lightstep</label>
+    <description>The mage is light for an instant, and is somewhere else.</description>
+    <affinity>Light</affinity>
+    <path>Seraph</path>
+    <tier>King</tier>
+    <target>Cell</target>
+    <range>18</range>
+    <steps>
+      <li><fx>MO_Light_Lightstep_Leave</fx><id>leave</id><mark>0.1</mark></li>
+      <li><fx>MO_Light_Lightstep</fx><after>leave</after><to>Target</to><span>true</span></li>
+      <li><fx>MO_Light_Lightstep_Arrive</fx><after>leave</after><delay>0.08</delay><at>Target</at></li>
+    </steps>
+    <!-- Aimed at a spot in sight that they can stand on: they are gone at 0.1 s (the picture's moment) and there 0.08 s -->
+    <!-- later, as the shaft opens at the other end. It hurts no one. No cast circle; the cast time is a tenth of a second. -->
+    <cast>
+      <aim>Point</aim>
+      <landing>true</landing>
+      <castTime>0.1</castTime>
+      <cooldown>12</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Teleport"><on>leave</on><delay>0.08</delay></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <!-- ══ Grace ══ -->
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Light_Lantern</defName>
+    <label>lantern</label>
+    <description>Hangs a point of light where it is wanted. It lights the place for hours.</description>
+    <affinity>Light</affinity>
+    <path>Grace</path>
+    <tier>Novice</tier>
+    <target>Cell</target>
+    <range>16</range>
+    <steps>
+      <li><fx>MO_Light_Cast_Novice</fx><id>cast</id><at>Target</at></li>
+      <li><fx>MO_Light_Lantern</fx><after>cast</after><at>Target</at></li>
+    </steps>
+    <!-- Aimed at a spot: a lamp hangs there for 250 s (about six hours of game time), lighting ten cells round it, outdoors -->
+    <!-- too, with no power or fuel. Three can be kept; the oldest goes when a fourth is hung. The picture of the orb lasts -->
+    <!-- 4.6 s: the light outlasts it, and the lamp is not drawn. -->
+    <cast>
+      <aim>Point</aim>
+      <cooldown>3</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Spawn"><thing>MO_Light_Lantern</thing><duration>250</duration><limit>3</limit></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Light_Mend</defName>
+    <label>mend</label>
+    <description>Ribbons of light close a wound.</description>
+    <affinity>Light</affinity>
+    <path>Grace</path>
+    <tier>Novice</tier>
+    <target>Pawn</target>
+    <range>16</range>
+    <steps>
+      <li><fx>MO_Light_Cast_Novice</fx><id>cast</id><at>Target</at><follow>true</follow></li>
+      <li><fx>MO_Light_Mend</fx><id>mend</id><mark>1.0</mark><after>cast</after><at>Target</at><follow>true</follow></li>
+    </steps>
+    <!-- Cast ON an ally. At 1.0 s, when the petals open over the wound, it closes: fourteen points of injury, the worst -->
+    <!-- first, and every bleeding wound tended well. It does not regrow anything and leaves the old scars. -->
+    <cast>
+      <aim>Thing</aim>
+      <who>Allies</who>
+      <cooldown>3</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Heal"><on>mend</on><amount>14</amount><tend>true</tend><tendQuality>0.75</tendQuality><bloodLoss>0.05</bloodLoss></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Light_Consecrate</defName>
+    <label>consecrate</label>
+    <description>Draws a rosette of light on the ground. No curse takes hold of those who stand on it, and what is unclean will not cross it.</description>
+    <affinity>Light</affinity>
+    <path>Grace</path>
+    <tier>Expert</tier>
+    <target>Cell</target>
+    <range>16</range>
+    <steps>
+      <li><fx>MO_Light_Cast_Expert</fx><id>cast</id><at>Target</at></li>
+      <li><fx>MO_Light_Consecrate</fx><id>rosette</id><mark>1.2</mark><after>cast</after><at>Target</at></li>
+    </steps>
+    <!-- Aimed at a spot. Once the rosette is drawn (1.2 s), for four minutes (about six hours of game time) the ground is -->
+    <!-- hallowed in a circle of three cells: every ally on it is steadier in mind and fights sickness faster (no curse of -->
+    <!-- the mind takes hold), every enemy on it wades at half pace (it will not have them). The game cannot tell the unclean -->
+    <!-- from anyone else, so it is every enemy. Not the caster: a zone never lays its hediff on its own caster. The picture -->
+    <!-- is drawn off after five seconds; the ground stays hallowed. -->
+    <cast>
+      <aim>Point</aim>
+      <cooldown>60</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Zone"><on>rosette</on><radius>3</radius><duration>240</duration><interval>1</interval><hediff>MO_Light_Hallowed</hediff><severity>1</severity><alliesOnly>true</alliesOnly><includeCaster>true</includeCaster></li>
+        <li Class="ManaOdyssey.SpellEffect_Zone"><on>rosette</on><radius>3</radius><duration>240</duration><interval>1</interval><hediff>MO_Light_Profaned</hediff><severity>1</severity><enemiesOnly>true</enemiesOnly></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Light_Resurrection</defName>
+    <label>resurrection</label>
+    <description>Calls back someone who has just died.</description>
+    <affinity>Light</affinity>
+    <path>Grace</path>
+    <tier>Saint</tier>
+    <target>Cell</target>
+    <range>12</range>
+    <steps>
+      <li><fx>MO_Light_Cast_Saint</fx><id>cast</id><at>Target</at></li>
+      <li><fx>MO_Light_Resurrection</fx><id>revive</id><mark>2.4</mark><after>cast</after><at>Target</at></li>
+    </steps>
+    <!-- Aimed at a spot beside the dead (the circle drawn while aiming is what it reaches: two and a half cells). At 2.4 s, -->
+    <!-- when the thread opens into the shaft, every body of an ally or a neutral in it that died within the last 300 s (about -->
+    <!-- seven hours of game time) is raised, made whole (every injury closed, bleeding tended) and left with the game's -->
+    <!-- resurrection sickness. The price is the caster's: drained for six hours, whether anyone rose or not. Three thousand -->
+    <!-- seconds (three days) before it can be cast again: the intent said once a season. -->
+    <cast>
+      <aim>Point</aim>
+      <cooldown>3000</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Resurrect"><on>revive</on><radius>2.5</radius><maxAge>300</maxAge><heal>true</heal><price>MO_Light_Drained</price><priceDuration>250</priceDuration></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <!-- The second God spell (2026-10-18): Light's answer to death, and to Hollowing. Resurrection calls back someone who
+       has just died; this calls back anyone, whatever is left of them. The sun rises behind the place it is cast on. -->
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Light_SecondDawn</defName>
+    <label>second dawn</label>
+    <description>Night falls and a sun rises out of the ground, and someone who has died stands up in front of it: however long ago, whatever is left of them, whole and healed. It gives back an affinity a dark mage has taken. Once a season, and the caster sleeps a day after it.</description>
+    <affinity>Light</affinity>
+    <path>Grace</path>
+    <tier>God</tier>
+    <target>Cell</target>
+    <range>14</range>
+    <steps>
+      <li><fx>MO_Light_Cast_God</fx><id>cast</id><at>Target</at></li>
+      <li><fx>MO_Light_SecondDawn</fx><id>dawn</id><mark>3.6</mark><after>cast</after><delay>-1.2</delay><at>Target</at></li>
+    </steps>
+    <!-- Aimed at a spot. When the sun clears the horizon (3.6 s into the picture, which starts 1.2 s before the circle -->
+    <!-- lets go) a body within a cell and a half of it stands up whole, with no resurrection sickness; with no body there, -->
+    <!-- a list of the colony's dead whose bodies are gone opens and the one chosen stands up on the spot. Every wound, old -->
+    <!-- scar and bleed within four cells is closed, and an affinity a dark mage tore out of someone there comes back. -->
+    <!-- The caster sleeps a day after it (a coma), only if someone rose. Fifteen thousand seconds (a season) to cast again. -->
+    <cast>
+      <aim>Point</aim>
+      <cooldown>15000</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Resurrect"><on>dawn</on><radius>1.5</radius><heal>true</heal><sickness>false</sickness><lost>true</lost><price>MO_Light_Spent</price><priceDuration>1000</priceDuration></li>
+        <li Class="ManaOdyssey.SpellEffect_Heal"><on>dawn</on><radius>4</radius><amount>500</amount><tend>true</tend><bloodLoss>1</bloodLoss><scars>true</scars></li>
+        <li Class="ManaOdyssey.SpellEffect_TakeAffinity"><on>dawn</on><radius>4</radius><giveBack>true</giveBack></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <!-- ══ Close combat (2026-10-12: one blow struck by hand for every affinity; Fire has its Sear path) ══ -->
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Light_RadiantBlade</defName>
+    <label>radiant blade</label>
+    <description>The mage closes with someone and draws one stroke of light through them, as with a pen. For the moment it lasts, it is a blade, and no armour stops it.</description>
+    <affinity>Light</affinity>
+    <path>Seraph</path>
+    <tier>Adept</tier>
+    <target>Pawn</target>
+    <range>1.5</range>
+    <steps>
+      <li><fx>MO_Light_Cast_Adept</fx><id>cast</id></li>
+      <!-- The stroke is drawn through the target 0.07 s into it: that is its moment. -->
+      <li><fx>MO_Light_RadiantBlade</fx><id>stroke</id><mark>0.07</mark><after>cast</after><aim>true</aim></li>
+    </steps>
+    <!-- Aimed at someone: the caster walks in and cuts once. A cut that goes through any armour (penetration 2). -->
+    <!-- No stagger, no stun, nothing else: the one clean blow. Missed if they have stepped out of reach. -->
+    <cast>
+      <aim>Thing</aim>
+      <melee>true</melee>
+      <quick>true</quick>
+      <castTime>0.3</castTime>
+      <cooldown>6</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Strike"><on>stroke</on><damage>24</damage><damageDef>Cut</damageDef><armorPenetration>2</armorPenetration></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+</Defs>

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <!-- Artefacts (Artefacts/Artefacts.cs), 2026-11-22. -->
+  <MO_Art_Charges>Charges: {CHARGES}</MO_Art_Charges>
+  <MO_Art_ChargesStat>Spell charges</MO_Art_ChargesStat>
+  <MO_Art_ChargesDesc>Each cast uses one charge. A charge comes back every {HOURS} hours, or right away for {COUNT} {AMMO}: select the holder and right-click the {AMMO} to reload.</MO_Art_ChargesDesc>
+  <MO_Art_Spell>Spell</MO_Art_Spell>
+  <MO_Art_SpellDesc>Whoever holds it can cast {SPELL} at level {LEVEL}, mage or not, without mana.</MO_Art_SpellDesc>
+  <MO_Art_NoCharges>{ARTEFACT} has no charges left. Next charge in {TIME}, or reload it with {AMMO}.</MO_Art_NoCharges>
+  <MO_Art_GizmoLine>Cast from {ARTEFACT}: uses a charge instead of mana ({CHARGES} left).</MO_Art_GizmoLine>
+  <MO_Art_PriceStat>Price</MO_Art_PriceStat>
+  <MO_Art_PriceDesc>What the artefact takes from whoever casts from it, every cast.</MO_Art_PriceDesc>
+  <MO_Art_PriceDamage>{AMOUNT} {DAMAGE} damage</MO_Art_PriceDamage>
+  <MO_Art_PriceStun>stunned {TIME}</MO_Art_PriceStun>
+  <MO_Art_PriceYears>{YEARS} years older</MO_Art_PriceYears>
+  <MO_Death_ArmyInspect>Soldiers: {SOLDIERS} ({KEPT} in its keep)</MO_Death_ArmyInspect>
+  <MO_Legend_ArtefactLine>{NAME} ({FACTION}) carries {ARTEFACT}, a divine artefact that casts {SPELLS}.</MO_Legend_ArtefactLine>
+</LanguageData>

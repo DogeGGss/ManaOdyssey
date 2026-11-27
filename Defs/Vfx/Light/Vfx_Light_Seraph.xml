@@ -1,0 +1,790 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Light, Seraph path: light worn and light called.
+
+    Adept    Blessing        MO_Light_Blessing (on an ally, held)
+    Expert   Wings of Light  MO_Light_WingsOfLight (on the caster, held)
+    Saint    Hemera          MO_Light_Hemera_Summon (the light spirit is there at 1.3 s), then MO_Light_Spirit
+    King     Lightstep       MO_Light_Lightstep_Leave, MO_Light_Lightstep (a beam), MO_Light_Lightstep_Arrive
+
+  Sizes are for potency 1 at spell level 1. The game plays an effect larger
+  through its scale (potency, and 20% per spell level); <perLevel> on an
+  emitter throws that much more per level, and a layer with <fromLevel> only
+  exists from that level up.
+
+  Light is a SPECIAL affinity: a concept, not an element. Every Light spell
+  has a body made for it (VfxForge/elements/light.mjs and light_works.mjs):
+  feathers, petals, blades and pen strokes laid along bezier curves, in five
+  tones of gold with every step a stipple. A body that is HELD is one
+  flipbook in three acts: frames 0 to 0.333 it is drawn on or unfurls, 0.333
+  to 0.666 a band of light crosses it (the effect's own loop), 0.666 to
+  0.999 it burns or is drawn away. No body fades in or out, and nothing
+  here draws the edge of a zone or marks a target: a thread of light from
+  above and a pool of it on the ground do that.
+
+  Reading a layer:
+    <mode>   Lit  = alpha, darkened by night        (shadows, dust, thrown stone)
+             Post = alpha, always full bright       (the bodies; the default)
+             Add  = additive light                  (glows, flares, sparks, motes, threads)
+             The game draws every Lit layer, then every Post, then every Add.
+    <plane>  Ground is under pawns and buildings, Overhead (default) above.
+    tracks   "time:value ease, time:value". The ease shapes the segment that
+             LEAVES its key. Times are seconds on the effect's own timeline.
+
+  First written by AManaOdyssey-Dev/VfxForge/tools/scaffold_light.py, then
+  edited by hand. This file is the source of truth, not the script.
+-->
+<Defs>
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+       Blessing: a thread of light comes down on an ally, and a halo opens over
+       their head (Light_Nimbus: a hoop with a bead of light going round it). It
+       hangs there for as long as the blessing lasts (0.6 to 1.4 loops), a little
+       light coming down through it and motes going up round them. Follows the pawn.
+       ══════════════════════════════════════════════════════════════════════ -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Light_Blessing</defName>
+    <label>blessing</label>
+    <duration>2.6</duration>
+    <loop>0.6~1.4</loop>
+    <layers>
+      <li>
+        <name>a thread of light</name>
+        <element>Light_Pillar</element>
+        <mode>Add</mode>
+        <time>0~0.45</time>
+        <upright>true</upright>
+        <position>(0,0)</position>
+        <scale>0:(0.04,2.2) inQuad, 0.45:(0.34,2.2)</scale>
+        <opacity>0:0, 0.1:0.9, 0.45:0.9</opacity>
+        <color>#fff6dc</color>
+      </li>
+      <li>
+        <name>light on them</name>
+        <element>Glow_Soft</element>
+        <mode>Add</mode>
+        <plane>Ground</plane>
+        <position>(0,-0.2)</position>
+        <scale>0:0.3 outBack, 0.45:1.6, 1.4:1.6 outQuad, 2.2:0.6</scale>
+        <opacity>0:0, 0.4:0.36, 1.4:0.36 outQuad, 2.2:0</opacity>
+        <color>#ffc45a</color>
+      </li>
+      <li>
+        <name>halo</name>
+        <element>Light_Nimbus</element>
+        <time>0.3~2.0</time>
+        <upright>true</upright>
+        <position>0:(0,0.86), 0.6:(0,0.86) inOutSine, 1.0:(0,0.9) inOutSine, 1.4:(0,0.86)</position>
+        <scale>0.3:(0,0) overshoot, 0.55:(1,1), 1.4:(1,1) inQuad, 2.0:(0,0)</scale>
+        <glow>1</glow>
+        <frame>loop(10)</frame>
+      </li>
+      <li>
+        <name>light through it</name>
+        <element>Light_Pillar</element>
+        <mode>Add</mode>
+        <time>0.45~2.0</time>
+        <upright>true</upright>
+        <position>(0,-0.2)</position>
+        <scale>0.45:(0.5,0.3), 1.4:(0.5,0.3) outQuad, 2:(0.1,0.3)</scale>
+        <opacity>0.45:0.4, 1.4:0.4 outQuad, 2:0</opacity>
+        <color>#fff6dc</color>
+      </li>
+      <li>
+        <name>flare</name>
+        <element>Light_Flare</element>
+        <mode>Add</mode>
+        <time>0.3~0.58</time>
+        <position>(0,0.86)</position>
+        <scale>0.6</scale>
+        <rotation>0</rotation>
+      </li>
+      <li>
+        <name>motes rising</name>
+        <element>Light_Mote</element>
+        <mode>Add</mode>
+        <upright>true</upright>
+        <position>(0,-0.2)</position>
+        <emitter>
+          <rate>9</rate>
+          <perLevel>0.25</perLevel>
+          <emitTime>0.4~1.5</emitTime>
+          <shape>circle(0.5)</shape>
+          <angle>-25~25</angle>
+          <speed>0.3~1.1</speed>
+          <accel>(0,0.7)</accel>
+          <life>0.9~1.6</life>
+          <size>0.3~0.7</size>
+          <opacityOverLife>0:0, 0.2:1, 0.5:0.4, 0.75:1, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>sparks</name>
+        <element>Light_Spark</element>
+        <mode>Add</mode>
+        <upright>true</upright>
+        <position>(0,0.5)</position>
+        <emitter>
+          <rate>4</rate>
+          <perLevel>0.25</perLevel>
+          <emitTime>0.5~1.5</emitTime>
+          <shape>circle(0.5)</shape>
+          <life>0.3~0.6</life>
+          <size>0.4~0.8</size>
+          <frame>fit</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>ambient</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <scale>0:0.6 outExpo, 0.5:2, 1.4:2 outQuad, 2.1:1.5</scale>
+        <opacity>0:0, 0.45:0.22, 1.4:0.22 outQuad, 2.1:0</opacity>
+        <color>#ffd98a</color>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+       Wings of Light: a pair of wings unfurls from the caster's shoulders,
+       feather by feather (Light_Wings, in three acts). They snap open with a
+       flare, a band of light crosses them while they are worn (0.8 to 1.6 loops),
+       they shed a feather now and then, and they burn away from the tips.
+       ══════════════════════════════════════════════════════════════════════ -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Light_WingsOfLight</defName>
+    <label>wings of light</label>
+    <duration>3.2</duration>
+    <loop>0.8~1.6</loop>
+    <shake>0.1:0.06</shake>
+    <layers>
+      <li>
+        <name>light under them</name>
+        <element>Glow_Soft</element>
+        <mode>Add</mode>
+        <plane>Ground</plane>
+        <position>(0,-0.3)</position>
+        <scale>0:0.4 outBack, 0.6:2.4, 1.6:2.4 outQuad, 2.6:1</scale>
+        <opacity>0:0, 0.5:0.3, 1.6:0.3 outQuad, 2.6:0</opacity>
+        <color>#ffc45a</color>
+      </li>
+      <li>
+        <name>wings</name>
+        <element>Light_Wings</element>
+        <time>0.05~2.6</time>
+        <upright>true</upright>
+        <position>(0,0.1)</position>
+        <scale>0.05:(0.5,0.8) overshoot, 0.5:(1,1)</scale>
+        <glow>1</glow>
+        <frame>0.05:0, 0.8:0.3334, 1.6:0.6666, 2.6:0.999</frame>
+      </li>
+      <li>
+        <name>opening</name>
+        <element>Light_Flare</element>
+        <mode>Add</mode>
+        <time>0.1~0.44</time>
+        <position>(0,0.3)</position>
+        <scale>1.1</scale>
+        <rotation>0</rotation>
+      </li>
+      <li>
+        <name>ring of light</name>
+        <element>Light_Ring</element>
+        <plane>Ground</plane>
+        <time>0.1~0.8</time>
+        <scale>0.6</scale>
+        <rotation>0</rotation>
+      </li>
+      <li>
+        <name>feathers shed</name>
+        <element>Light_Feather</element>
+        <upright>true</upright>
+        <position>(0,0.3)</position>
+        <emitter>
+          <rate>3</rate>
+          <perLevel>0.25</perLevel>
+          <emitTime>0.5~1.7</emitTime>
+          <shape>circle(1.2)</shape>
+          <angle>165~195</angle>
+          <speed>0.5~1.1</speed>
+          <life>1.6~2.4</life>
+          <size>0.3~0.5</size>
+          <sizeOverLife>0:0 outBack, 0.15:1, 0.75:1, 1:0</sizeOverLife>
+          <rotation>-50~50</rotation>
+          <spin>-60~60</spin>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>sparks</name>
+        <element>Light_Spark</element>
+        <mode>Add</mode>
+        <upright>true</upright>
+        <position>(0,0.3)</position>
+        <emitter>
+          <rate>7</rate>
+          <perLevel>0.25</perLevel>
+          <emitTime>0.4~1.7</emitTime>
+          <shape>circle(1.3)</shape>
+          <life>0.3~0.6</life>
+          <size>0.5~1.1</size>
+          <frame>fit</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>motes rising</name>
+        <element>Light_Mote</element>
+        <mode>Add</mode>
+        <upright>true</upright>
+        <position>(0,0.2)</position>
+        <emitter>
+          <rate>7</rate>
+          <perLevel>0.25</perLevel>
+          <emitTime>0.3~1.7</emitTime>
+          <shape>circle(0.7)</shape>
+          <angle>-25~25</angle>
+          <speed>0.3~1.1</speed>
+          <accel>(0,0.7)</accel>
+          <life>0.9~1.6</life>
+          <size>0.3~0.7</size>
+          <opacityOverLife>0:0, 0.2:1, 0.5:0.4, 0.75:1, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>ambient</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <scale>0:1 outExpo, 0.5:2.8, 1.6:2.8 outQuad, 2.5:2.2</scale>
+        <opacity>0:0.3 outQuad, 0.5:0.2, 1.6:0.2 outQuad, 2.5:0</opacity>
+        <color>#ffd98a</color>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+       Hemera: a spirit of light is called to a spot. A circle turns there (the
+       circle is the summoning itself, not a marker), a thread of light comes down
+       on it, the light of the place is drawn in, and at 1.3 s the thread opens
+       into a shaft and petals open on the spot: the spell plays the spirit
+       (MO_Light_Spirit) from then on.
+       ══════════════════════════════════════════════════════════════════════ -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Light_Hemera_Summon</defName>
+    <label>hemera summoning</label>
+    <duration>2.4</duration>
+    <layers>
+      <li>
+        <name>circle</name>
+        <element>Light_CircleMinor</element>
+        <plane>Ground</plane>
+        <time>0~1.8</time>
+        <scale>0:0.4 overshoot, 0.4:1.5, 1.4:1.5 outExpo, 1.8:1.9</scale>
+        <spin>-50</spin>
+        <opacity>0:0, 0.1:1, 1.4:1 outQuad, 1.8:0</opacity>
+        <glow>0:0, 0.2:0.9, 1.4:0.9 outQuad, 1.8:0</glow>
+      </li>
+      <li>
+        <name>a thread of light</name>
+        <element>Light_Pillar</element>
+        <mode>Add</mode>
+        <time>0.2~1.3</time>
+        <upright>true</upright>
+        <position>(0,0)</position>
+        <scale>0.2:(0.04,2.6) inQuad, 1.3:(0.34,2.6)</scale>
+        <opacity>0.2:0, 0.3:0.9, 1.3:0.9</opacity>
+        <color>#fff6dc</color>
+      </li>
+      <li>
+        <name>light drawn in</name>
+        <element>Light_Mote</element>
+        <mode>Add</mode>
+        <position>(0,0.7)</position>
+        <emitter>
+          <rate>22</rate>
+          <emitTime>0.2~1.2</emitTime>
+          <shape>ring(2)</shape>
+          <radial>true</radial>
+          <angle>170~190</angle>
+          <speed>3~4.5</speed>
+          <life>0.4~0.5</life>
+          <size>0.3~0.6</size>
+          <opacityOverLife>0:0, 0.3:1, 1:0.6</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>shaft of light</name>
+        <element>Light_Shaft</element>
+        <time>1.3~1.9</time>
+        <upright>true</upright>
+        <position>(0,0)</position>
+        <scale>1.3:(0.064,0.9) overshoot, 1.46:(0.8,0.9), 1.66:(0.8,0.9) inQuad, 1.9:(0,0.945)</scale>
+        <glow>1</glow>
+        <frame>loop(12)</frame>
+      </li>
+      <li>
+        <name>bloom</name>
+        <element>Light_Bloom</element>
+        <time>1.3~2</time>
+        <position>(0,0.3)</position>
+        <scale>1.3:0.45 overshoot, 1.52:1</scale>
+        <rotation>20</rotation>
+        <glow>1.3:1, 1.72:0.3</glow>
+      </li>
+      <li>
+        <name>flare</name>
+        <element>Light_Flare</element>
+        <mode>Add</mode>
+        <time>1.3~1.7</time>
+        <position>(0,0.8)</position>
+        <scale>1.1</scale>
+        <rotation>0</rotation>
+      </li>
+      <li>
+        <name>ring of light</name>
+        <element>Light_Ring</element>
+        <plane>Ground</plane>
+        <time>1.3~2</time>
+        <scale>0.8</scale>
+        <rotation>0</rotation>
+      </li>
+      <li>
+        <name>flash</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>1.3~1.5</time>
+        <position>(0,0.7)</position>
+        <scale>1.3:0.6 outExpo, 1.42:2.4</scale>
+        <opacity>1.3:1 outQuad, 1.5:0</opacity>
+        <color>#fff6dc</color>
+      </li>
+      <li>
+        <name>ambient</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <scale>0:1 outQuad, 0.5:2.2, 1.3:2.6 outExpo, 1.5:3.6, 2.2:3</scale>
+        <opacity>0:0, 0.5:0.16, 1.3:0.22, 1.35:0.5 outQuad, 2.2:0</opacity>
+        <color>#ffd98a</color>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+       The spirit of light that Hemera calls, as it stands once called: a small
+       sun with a tail of flame, two eyes in it, two petals for hands, two small
+       wings that beat, a halo over it and a crown of rays turning round it
+       (Light_Spirit). The same family as the spirits in Defs/Vfx/Spirits: it
+       arrives (0.6 s), holds for as long as whoever plays it wants, and goes
+       (0.8 s). Played at a cell's centre; it hangs over the cell's foot.
+       ══════════════════════════════════════════════════════════════════════ -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Light_Spirit</defName>
+    <label>light spirit</label>
+    <duration>3</duration>
+    <loop>0.6~2.2</loop>
+    <layers>
+      <li>
+        <name>shadow</name>
+        <element>Shadow_Blob</element>
+        <mode>Lit</mode>
+        <plane>Ground</plane>
+        <position>(0,-0.42)</position>
+        <scale>0:0.3 outQuad, 0.5:0.8, 0.6:0.8 inOutSine, 1.4:0.7 inOutSine, 2.2:0.8, 2.8:0.3</scale>
+        <opacity>0:0, 0.5:0.3, 0.6:0.3 inOutSine, 1.4:0.22 inOutSine, 2.2:0.3 outQuad, 2.8:0</opacity>
+      </li>
+      <li>
+        <name>light on the ground</name>
+        <element>Glow_Soft</element>
+        <mode>Add</mode>
+        <plane>Ground</plane>
+        <position>(0,-0.3)</position>
+        <scale>0:0.4 outExpo, 0.5:2, 2.2:2 outQuad, 2.9:1</scale>
+        <opacity>0:0, 0.3:0.5, 0.6:0.34 inOutSine, 1.4:0.28 inOutSine, 2.2:0.34 outQuad, 2.9:0</opacity>
+        <color>#ffc45a</color>
+      </li>
+      <li>
+        <name>spirit</name>
+        <element>Light_Spirit</element>
+        <upright>true</upright>
+        <position>0:(0,0), 0.6:(0,0) inOutSine, 1.4:(0,0.1) inOutSine, 2.2:(0,0)</position>
+        <scale>0:(0.25,0.1) overshoot, 0.5:(1,1), 2.2:(1,1) inQuad, 2.8:(0.3,0.3)</scale>
+        <glow>0:1, 0.6:0.9, 2.2:0.9 outQuad, 2.8:0</glow>
+        <frame>loop(10)</frame>
+      </li>
+      <li>
+        <name>motes rising</name>
+        <element>Light_Mote</element>
+        <mode>Add</mode>
+        <upright>true</upright>
+        <position>(0,0.3)</position>
+        <emitter>
+          <rate>5</rate>
+          <perLevel>0.25</perLevel>
+          <emitTime>0.5~2.2</emitTime>
+          <shape>circle(0.5)</shape>
+          <angle>-25~25</angle>
+          <speed>0.3~1.1</speed>
+          <accel>(0,0.7)</accel>
+          <life>0.9~1.6</life>
+          <size>0.3~0.7</size>
+          <opacityOverLife>0:0, 0.2:1, 0.5:0.4, 0.75:1, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>sparks</name>
+        <element>Light_Spark</element>
+        <mode>Add</mode>
+        <upright>true</upright>
+        <position>(0,0.8)</position>
+        <emitter>
+          <rate>4</rate>
+          <perLevel>0.25</perLevel>
+          <emitTime>0.5~2.2</emitTime>
+          <shape>circle(0.6)</shape>
+          <life>0.3~0.6</life>
+          <size>0.4~0.8</size>
+          <frame>fit</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>ambient</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <position>(0,0.5)</position>
+        <scale>0:0.8 outExpo, 0.5:2.6, 2.2:2.6 outQuad, 2.9:2</scale>
+        <opacity>0:0, 0.15:0.44 outQuad, 0.6:0.2, 2.2:0.2 outQuad, 2.9:0</opacity>
+        <color>#ffd98a</color>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+       Lightstep, where the mage was: their shape in light, burning away upward
+       from the feet (Light_Trace), in a flare.
+       ══════════════════════════════════════════════════════════════════════ -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Light_Lightstep_Leave</defName>
+    <label>lightstep leaving</label>
+    <duration>1.4</duration>
+    <layers>
+      <li>
+        <name>their shape, in light</name>
+        <element>Light_Trace</element>
+        <time>0~0.6</time>
+        <upright>true</upright>
+        <glow>1</glow>
+        <frame>0:0, 0.6:0.999</frame>
+      </li>
+      <li>
+        <name>flare</name>
+        <element>Light_Flare</element>
+        <mode>Add</mode>
+        <time>0~0.3</time>
+        <position>(0,0.2)</position>
+        <scale>0.9</scale>
+        <rotation>0</rotation>
+      </li>
+      <li>
+        <name>ring of light</name>
+        <element>Light_Ring</element>
+        <plane>Ground</plane>
+        <time>0~0.6</time>
+        <scale>0.6</scale>
+        <rotation>0</rotation>
+      </li>
+      <li>
+        <name>motes rising</name>
+        <element>Light_Mote</element>
+        <mode>Add</mode>
+        <upright>true</upright>
+        <position>(0,0.2)</position>
+        <emitter>
+          <rate>14</rate>
+          <perLevel>0.25</perLevel>
+          <emitTime>0.05~0.6</emitTime>
+          <shape>circle(0.4)</shape>
+          <angle>-25~25</angle>
+          <speed>0.3~1.1</speed>
+          <accel>(0,0.7)</accel>
+          <life>0.9~1.6</life>
+          <size>0.3~0.7</size>
+          <opacityOverLife>0:0, 0.2:1, 0.5:0.4, 0.75:1, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>ambient</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <time>0~0.8</time>
+        <scale>0:0.5 outExpo, 0.15:1.8, 0.8:2</scale>
+        <opacity>0:0.4 outQuad, 0.7:0</opacity>
+        <color>#ffd98a</color>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+       Lightstep, the crossing: a line of light between where the mage was and
+       where they will be, there for a tenth of a second. A beam, like Light Ray,
+       thinner and with nothing at its ends: the two other effects are its ends.
+       ══════════════════════════════════════════════════════════════════════ -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Light_Lightstep</defName>
+    <label>lightstep</label>
+    <duration>0.9</duration>
+    <reach>20</reach>
+    <layers>
+      <li>
+        <name>line</name>
+        <element>Light_Ray</element>
+        <time>0~0.36</time>
+        <span>true</span>
+        <along>0:0.02 outExpo, 0.06:1</along>
+        <scale>0:(0.2,1) overshoot, 0.08:(0.7,1), 0.16:(0.5,1) inQuad, 0.36:(0,1)</scale>
+        <glow>1</glow>
+        <frame>loop(30)</frame>
+      </li>
+      <li>
+        <name>sparks along it</name>
+        <element>Light_Spark</element>
+        <mode>Add</mode>
+        <span>true</span>
+        <emitter>
+          <burst>12</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>0.05~0.1</emitTime>
+          <shape>circle(0.3)</shape>
+          <life>0.3~0.7</life>
+          <size>0.4~1.0</size>
+          <frame>fit</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>feathers along it</name>
+        <element>Light_Feather</element>
+        <span>true</span>
+        <emitter>
+          <burst>5</burst>
+          <emitTime>0.06~0.1</emitTime>
+          <shape>circle(0.3)</shape>
+          <angle>0~360</angle>
+          <speed>0.3~0.9</speed>
+          <life>0.7~1.1</life>
+          <size>0.4~0.7</size>
+          <sizeOverLife>0:0 outBack, 0.15:1, 0.6:1, 1:0</sizeOverLife>
+          <rotation>0~360</rotation>
+          <spin>-90~90</spin>
+          <frame>random</frame>
+        </emitter>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+       Lightstep, where the mage steps out: a shaft of light opens and shuts in
+       a third of a second, their shape stands in it (Light_Trace, played
+       backward), and the light lands in a flare, a ring and petals. An impact frame.
+       ══════════════════════════════════════════════════════════════════════ -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Light_Lightstep_Arrive</defName>
+    <label>lightstep arriving</label>
+    <duration>2.4</duration>
+    <shake>0:0.1</shake>
+    <layers>
+      <li>
+        <name>the ground still warm</name>
+        <element>Glow_Soft</element>
+        <mode>Add</mode>
+        <plane>Ground</plane>
+        <time>0~1.6</time>
+        <scale>0:1.56 outQuad, 1.6:2.6</scale>
+        <opacity>0:0.34 outQuad, 1.6:0</opacity>
+        <color>#ffc45a</color>
+      </li>
+      <li>
+        <name>shaft of light</name>
+        <element>Light_Shaft</element>
+        <time>0~0.5</time>
+        <upright>true</upright>
+        <position>(0,0)</position>
+        <scale>0:(0.064,0.9) overshoot, 0.16:(0.8,0.9), 0.26:(0.8,0.9) inQuad, 0.5:(0,0.945)</scale>
+        <glow>1</glow>
+        <frame>loop(12)</frame>
+      </li>
+      <li>
+        <name>their shape, in light</name>
+        <element>Light_Trace</element>
+        <time>0~0.42</time>
+        <upright>true</upright>
+        <glow>1</glow>
+        <frame>0:0.6, 0.42:0</frame>
+      </li>
+      <li>
+        <name>ring of light</name>
+        <element>Light_Ring</element>
+        <plane>Ground</plane>
+        <time>0~0.75</time>
+        <scale>0.7</scale>
+        <rotation>40</rotation>
+      </li>
+      <li>
+        <name>bloom</name>
+        <element>Light_Bloom</element>
+        <time>0~0.7</time>
+        <scale>0:0.36 overshoot, 0.22:0.8</scale>
+        <rotation>15</rotation>
+        <glow>0:1, 0.42:0.3</glow>
+      </li>
+      <li>
+        <name>flare</name>
+        <element>Light_Flare</element>
+        <mode>Add</mode>
+        <time>0~0.4</time>
+        <scale>0.95</scale>
+        <rotation>10</rotation>
+      </li>
+      <li>
+        <name>flash</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>0~0.16</time>
+        <scale>0:0.55 outExpo, 0.096:2.2</scale>
+        <opacity>0:1 outQuad, 0.16:0</opacity>
+        <color>#fff6dc</color>
+      </li>
+      <li>
+        <name>sparks in the strike</name>
+        <element>Light_Spark</element>
+        <mode>Add</mode>
+        <upright>true</upright>
+        <emitter>
+          <burst>10</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>0.02~0.3</emitTime>
+          <shape>circle(0.8)</shape>
+          <life>0.3~0.6</life>
+          <size>0.5~1.1</size>
+          <frame>fit</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>glint rays</name>
+        <element>Impact_Rays</element>
+        <mode>Add</mode>
+        <time>0~0.16</time>
+        <scale>0:0.525 outExpo, 0.136:1.5</scale>
+        <rotation>30</rotation>
+        <opacity>0:1, 0.072:1 outQuad, 0.16:0</opacity>
+        <color>#fff6dc</color>
+        <frame>hold(2)</frame>
+      </li>
+      <li>
+        <name>strike light</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <time>0~1.2</time>
+        <scale>0:0.6 outExpo, 0.18:2.2, 1.2:2.6</scale>
+        <opacity>0:0.4 outQuad, 1.2:0</opacity>
+        <color>#ffd98a</color>
+      </li>
+      <li>
+        <name>frame ink</name>
+        <mode>Ink</mode>
+        <time>0~0.16</time>
+        <color>0:#5a2a08 hold, 0.06:#ffd35c hold, 0.11:#5a2a08</color>
+      </li>
+      <li>
+        <name>frame paper</name>
+        <mode>Paper</mode>
+        <time>0~0.16</time>
+        <color>0:#ffffff hold, 0.06:#1e0e04 hold, 0.11:#fff1c0</color>
+      </li>
+      <li>
+        <name>frame tone</name>
+        <element>Ink_Halftone</element>
+        <mode>Over</mode>
+        <time>0~0.16</time>
+        <rotation>20</rotation>
+        <color>0:#5a2a08 hold, 0.06:#ffd35c hold, 0.11:#5a2a08</color>
+        <scale>0:1.32 outExpo, 0.16:1.8</scale>
+      </li>
+      <li>
+        <name>frame lines</name>
+        <element>Ink_Wedge</element>
+        <mode>Over</mode>
+        <color>0:#5a2a08 hold, 0.06:#ffd35c hold, 0.11:#5a2a08</color>
+        <emitter>
+          <burst>44</burst>
+          <emitTime>0~0.005</emitTime>
+          <shape>ring(10)</shape>
+          <radial>true</radial>
+          <angle>177~183</angle>
+          <speed>1~3</speed>
+          <life>0.16~0.16</life>
+          <size>0.131~0.315</size>
+          <align>true</align>
+          <stretch>1.252</stretch>
+        </emitter>
+      </li>
+      <li>
+        <name>frame burst</name>
+        <element>Ink_Wedge</element>
+        <mode>Over</mode>
+        <color>0:#5a2a08 hold, 0.06:#ffd35c hold, 0.11:#5a2a08</color>
+        <emitter>
+          <burst>30</burst>
+          <emitTime>0~0.005</emitTime>
+          <shape>ring(0.12)</shape>
+          <radial>true</radial>
+          <angle>-4~4</angle>
+          <speed>1~5</speed>
+          <drag>3</drag>
+          <life>0.16~0.16</life>
+          <size>0.175~0.438</size>
+          <align>true</align>
+          <stretch>0.211</stretch>
+        </emitter>
+      </li>
+
+      <li>
+        <name>motes rising</name>
+        <element>Light_Mote</element>
+        <mode>Add</mode>
+        <upright>true</upright>
+        <position>(0,0.2)</position>
+        <emitter>
+          <rate>12</rate>
+          <perLevel>0.25</perLevel>
+          <emitTime>0.1~1</emitTime>
+          <shape>circle(0.7)</shape>
+          <angle>-25~25</angle>
+          <speed>0.3~1.1</speed>
+          <accel>(0,0.7)</accel>
+          <life>0.9~1.6</life>
+          <size>0.3~0.7</size>
+          <opacityOverLife>0:0, 0.2:1, 0.5:0.4, 0.75:1, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>feathers coming down</name>
+        <element>Light_Feather</element>
+        <upright>true</upright>
+        <position>(0,1.2)</position>
+        <emitter>
+          <rate>4</rate>
+          <perLevel>0.25</perLevel>
+          <emitTime>0.2~0.9</emitTime>
+          <shape>circle(0.7)</shape>
+          <angle>165~195</angle>
+          <speed>0.5~1.1</speed>
+          <life>1.6~2.4</life>
+          <size>0.4~0.7</size>
+          <sizeOverLife>0:0 outBack, 0.15:1, 0.75:1, 1:0</sizeOverLife>
+          <rotation>-50~50</rotation>
+          <spin>-60~60</spin>
+          <frame>random</frame>
+        </emitter>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+</Defs>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Mana sensitivity IS the game's psychic sensitivity (Core/MagicStats.cs, StatPart_InnateSensitivity): a mage's own
+     gift multiplies it, after the game's traits, genes and gear. -->
+<Patch>
+  <Operation Class="PatchOperationAdd">
+    <xpath>/Defs/StatDef[defName="PsychicSensitivity"]/parts</xpath>
+    <value>
+      <li Class="ManaOdyssey.Core.StatPart_InnateSensitivity" />
+    </value>
+  </Operation>
+</Patch>

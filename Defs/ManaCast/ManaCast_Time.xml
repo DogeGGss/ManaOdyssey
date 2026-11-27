@@ -1,0 +1,598 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  MANA CAST, Time: what the Time spells leave on people and in the world (the spell integration, 2026-10-25).
+  Time's role is CONTROL: it slows, stops, undoes and repeats. Every number is a placeholder, and the design is MINE,
+  unreviewed, not seen in game. Time is not literally buildable: a person "in stopped time" is held where they
+  stand (a ward with no points takes every blow, and it holds them still: the game's stun, renewed), with
+  nothing about them moving on (the Stasis comp: no bleeding, no hunger, no tiredness, no illness getting worse).
+
+    MO_Time_Slowed          Slow, and the mark Chrono Break leaves: half speed, late to aim and to strike
+    MO_Time_Quickened       Quicken, on an ally: faster on the feet, at work and in a fight (a stage a spell level)
+    MO_Time_FrozenInTime    Freeze Frame, on ONE enemy: the single stop. Held still, nothing touches them
+    MO_Time_Stasis          Stasis Field: the same, laid on everyone inside the dome while it is held
+    MO_Time_Hasted          Accelerando: allies inside the great clock run fast while it is held
+    MO_Time_Moment          Moment: a point in time kept on an ally (where they stand, their wounds, their mana)
+    MO_Time_SecondChance    Second Chance: once, the blow that would down or kill them is undone
+    MO_Time_TimeBomb        Time Bomb: the harm they take for three seconds comes again, heavier
+    MO_Time_Echo            Echo: the next spell the mage casts happens twice
+    MO_Time_Afterimage      After-image: the next twenty spells the mage casts happen twice
+    MO_Time_Withered        Wither, Time Steal: a little older, a little slower
+    MO_Time_Aged            Age: weaker and slower, for a while
+    MO_Time_QuickenedMind   Quickened Mind   } the Borrowed path: every one is a gift that ages the caster
+    MO_Time_BorrowedSkill   Borrowed Skill   } (SpellEffect_Age casterYears on the same cast: the years are in
+    MO_Time_Overclock       Overclock        } the spell, not here)
+    MO_Time_FutureSelf      Future Self      }
+  Things:
+    MO_Kairos               Kairos, the clockwork spirit of time: throws Chrono Break at the nearest enemy
+
+  The hediffs that name a Time effect (a SpellFx, a breakFx, a bomb's fx) are copied for each divergent at load
+  (Variants/PatchOperationVariants.cs); Stasis, Hasted, Withered and Aged name none and are shared.
+-->
+<Defs>
+
+  <!-- ═══ Tempo ═══════════════════════════════════════════════════════════════════════════════════════════════════ -->
+
+  <!-- Slow: a mainspring at their feet. Half speed or less, and everything they do comes late. The spell sets the time;
+       Chrono Break lays it as it is (eight seconds). -->
+  <HediffDef>
+    <defName>MO_Time_Slowed</defName>
+    <label>slowed</label>
+    <description>This person's time runs slow. They walk at under half their speed, and they aim, shoot, strike and work late. It wears off by itself.</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(0.94, 0.66, 0.19)</defaultLabelColor>
+    <isBad>true</isBad>
+    <comps>
+      <li Class="HediffCompProperties_Disappears">
+        <disappearsAfterTicks>480</disappearsAfterTicks>
+        <showRemainingTime>true</showRemainingTime>
+      </li>
+      <li Class="ManaOdyssey.HediffCompProperties_SpellFx">
+        <fx>MO_Time_Slow</fx>
+      </li>
+    </comps>
+    <stages>
+      <li>
+        <statFactors>
+          <MoveSpeed>0.45</MoveSpeed>
+          <WorkSpeedGlobal>0.5</WorkSpeedGlobal>
+          <AimingDelayFactor>1.8</AimingDelayFactor>
+          <RangedCooldownFactor>1.7</RangedCooldownFactor>
+          <MeleeCooldownFactor>1.7</MeleeCooldownFactor>
+        </statFactors>
+      </li>
+    </stages>
+  </HediffDef>
+
+  <!-- Quicken: a stage a spell level (severityByLevel): a third faster at level 1, three quarters at level 5. -->
+  <HediffDef>
+    <defName>MO_Time_Quickened</defName>
+    <label>quickened</label>
+    <description>This person's time runs fast. They move, work, aim and strike quicker than they should, until it wears off.</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(0.94, 0.66, 0.19)</defaultLabelColor>
+    <isBad>false</isBad>
+    <initialSeverity>1</initialSeverity>
+    <maxSeverity>5</maxSeverity>
+    <comps>
+      <li Class="HediffCompProperties_Disappears">
+        <disappearsAfterTicks>1800</disappearsAfterTicks>
+        <showRemainingTime>true</showRemainingTime>
+      </li>
+      <li Class="ManaOdyssey.HediffCompProperties_SpellFx">
+        <fx>MO_Time_Quicken</fx>
+      </li>
+    </comps>
+    <stages>
+      <li>
+        <minSeverity>1</minSeverity>
+        <statFactors><MoveSpeed>1.35</MoveSpeed><WorkSpeedGlobal>1.3</WorkSpeedGlobal><AimingDelayFactor>0.8</AimingDelayFactor><RangedCooldownFactor>0.8</RangedCooldownFactor><MeleeCooldownFactor>0.8</MeleeCooldownFactor></statFactors>
+      </li>
+      <li>
+        <minSeverity>2</minSeverity>
+        <statFactors><MoveSpeed>1.45</MoveSpeed><WorkSpeedGlobal>1.4</WorkSpeedGlobal><AimingDelayFactor>0.75</AimingDelayFactor><RangedCooldownFactor>0.75</RangedCooldownFactor><MeleeCooldownFactor>0.75</MeleeCooldownFactor></statFactors>
+      </li>
+      <li>
+        <minSeverity>3</minSeverity>
+        <statFactors><MoveSpeed>1.55</MoveSpeed><WorkSpeedGlobal>1.5</WorkSpeedGlobal><AimingDelayFactor>0.7</AimingDelayFactor><RangedCooldownFactor>0.7</RangedCooldownFactor><MeleeCooldownFactor>0.7</MeleeCooldownFactor></statFactors>
+      </li>
+      <li>
+        <minSeverity>4</minSeverity>
+        <statFactors><MoveSpeed>1.65</MoveSpeed><WorkSpeedGlobal>1.6</WorkSpeedGlobal><AimingDelayFactor>0.65</AimingDelayFactor><RangedCooldownFactor>0.65</RangedCooldownFactor><MeleeCooldownFactor>0.65</MeleeCooldownFactor></statFactors>
+      </li>
+      <li>
+        <minSeverity>5</minSeverity>
+        <statFactors><MoveSpeed>1.75</MoveSpeed><WorkSpeedGlobal>1.7</WorkSpeedGlobal><AimingDelayFactor>0.6</AimingDelayFactor><RangedCooldownFactor>0.6</RangedCooldownFactor><MeleeCooldownFactor>0.6</MeleeCooldownFactor></statFactors>
+      </li>
+    </stages>
+  </HediffDef>
+
+  <!-- Freeze Frame: THE single-target stop. A ward with no points takes every blow meant for them (nothing touches
+       them) and holds them still (they cannot move or act); the Stasis comp keeps every illness, every need and the
+       bleeding exactly where it was. They are stopped, not hurt. Its SpellFx is the sphere, which cracks and bursts
+       when the hediff ends. -->
+  <HediffDef>
+    <defName>MO_Time_FrozenInTime</defName>
+    <label>frozen in time</label>
+    <description>Shut in a sphere of stopped time. Until it breaks nothing can reach this person and they can do nothing: they cannot move or act, and nothing about them gets better or worse.</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(0.94, 0.66, 0.19)</defaultLabelColor>
+    <isBad>true</isBad>
+    <comps>
+      <li Class="HediffCompProperties_Disappears">
+        <disappearsAfterTicks>300</disappearsAfterTicks>
+        <showRemainingTime>true</showRemainingTime>
+      </li>
+      <li Class="ManaOdyssey.HediffCompProperties_SpellFx">
+        <fx>MO_Time_FreezeFrame</fx>
+      </li>
+      <li Class="ManaOdyssey.HediffCompProperties_Ward">
+        <immobile>true</immobile>
+      </li>
+      <li Class="ManaOdyssey.HediffCompProperties_Stasis" />
+    </comps>
+    <stages>
+      <li>
+        <totalBleedFactor>0</totalBleedFactor>
+        <hungerRateFactor>0</hungerRateFactor>
+        <statFactors>
+          <RestFallRateFactor>0</RestFallRateFactor>
+          <Flammability>0</Flammability>
+        </statFactors>
+      </li>
+    </stages>
+  </HediffDef>
+
+  <!-- Stasis Field: the same, laid on everyone inside the dome every half second for as long as the spell is held
+       (SpellEffect_Zone keeps the timer up). It is short on purpose: it runs out less than a second after the dome
+       shatters or after they are dragged out. No picture of its own: the dome is the spell's. -->
+  <HediffDef>
+    <defName>MO_Time_Stasis</defName>
+    <label>stopped in time</label>
+    <description>Inside a dome of stopped time. Nothing can reach this person and they can do nothing until the dome shatters: they cannot move or act, and nothing about them gets better or worse.</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(0.94, 0.66, 0.19)</defaultLabelColor>
+    <isBad>true</isBad>
+    <maxSeverity>1</maxSeverity>
+    <comps>
+      <li Class="HediffCompProperties_Disappears">
+        <disappearsAfterTicks>45</disappearsAfterTicks>
+        <showRemainingTime>true</showRemainingTime>
+      </li>
+      <li Class="ManaOdyssey.HediffCompProperties_Ward">
+        <immobile>true</immobile>
+      </li>
+      <li Class="ManaOdyssey.HediffCompProperties_Stasis" />
+    </comps>
+    <stages>
+      <li>
+        <totalBleedFactor>0</totalBleedFactor>
+        <hungerRateFactor>0</hungerRateFactor>
+        <statFactors>
+          <RestFallRateFactor>0</RestFallRateFactor>
+          <Flammability>0</Flammability>
+        </statFactors>
+      </li>
+    </stages>
+  </HediffDef>
+
+  <!-- Accelerando: allies inside the clock run fast; it is laid every half second for as long as the spell is held and
+       is gone a couple of seconds after they leave it. Their spells come quicker too. -->
+  <HediffDef>
+    <defName>MO_Time_Hasted</defName>
+    <label>hasted</label>
+    <description>Inside a great clock that runs faster and faster. This person moves, works, aims, strikes and casts half again as fast as they should, for as long as they stay in it.</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(0.94, 0.66, 0.19)</defaultLabelColor>
+    <isBad>false</isBad>
+    <maxSeverity>1</maxSeverity>
+    <comps>
+      <li Class="HediffCompProperties_Disappears">
+        <disappearsAfterTicks>150</disappearsAfterTicks>
+        <showRemainingTime>true</showRemainingTime>
+      </li>
+      <li Class="ManaOdyssey.HediffCompProperties_CastSpeed">
+        <castTime>0.8</castTime>
+        <cooldown>0.85</cooldown>
+      </li>
+    </comps>
+    <stages>
+      <li>
+        <statFactors>
+          <MoveSpeed>1.5</MoveSpeed>
+          <WorkSpeedGlobal>1.5</WorkSpeedGlobal>
+          <AimingDelayFactor>0.7</AimingDelayFactor>
+          <RangedCooldownFactor>0.7</RangedCooldownFactor>
+          <MeleeCooldownFactor>0.7</MeleeCooldownFactor>
+        </statFactors>
+      </li>
+    </stages>
+  </HediffDef>
+
+  <!-- ═══ Rewind ══════════════════════════════════════════════════════════════════════════════════════════════════ -->
+
+  <!-- Moment: where they stand, the wounds they have and their mana are kept (HediffComp_Moment); Return sends them
+       back. Ten minutes. The small watch over their head is the hediff's SpellFx. -->
+  <HediffDef>
+    <defName>MO_Time_Moment</defName>
+    <label>moment</label>
+    <description>A point in time has been kept on this person: where they stand, the wounds they have and the mana they hold. A mage's Return sends them back to it.</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(0.94, 0.66, 0.19)</defaultLabelColor>
+    <isBad>false</isBad>
+    <comps>
+      <li Class="HediffCompProperties_Disappears">
+        <disappearsAfterTicks>36000</disappearsAfterTicks>
+        <showRemainingTime>true</showRemainingTime>
+      </li>
+      <li Class="ManaOdyssey.HediffCompProperties_SpellFx">
+        <fx>MO_Time_Moment</fx>
+      </li>
+      <li Class="ManaOdyssey.HediffCompProperties_Moment" />
+    </comps>
+  </HediffDef>
+
+  <!-- Second Chance: a ward that takes ONE blow, the one that would down or kill them (judged: a blow as big as what is
+       left of the weakest vital part, or any blow once they are below half health), and breaks on it. Weaker blows
+       go through: it saves a life, it does not armour. The dial that shatters when it is spent is the break picture. -->
+  <HediffDef>
+    <defName>MO_Time_SecondChance</defName>
+    <label>second chance</label>
+    <description>A dial stands behind this person, one hand a minute short of twelve. The next blow that would put them down or kill them is undone instead, and the dial breaks. Smaller blows go through.</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(0.94, 0.66, 0.19)</defaultLabelColor>
+    <isBad>false</isBad>
+    <comps>
+      <li Class="HediffCompProperties_Disappears">
+        <disappearsAfterTicks>7200</disappearsAfterTicks>
+        <showRemainingTime>true</showRemainingTime>
+      </li>
+      <li Class="ManaOdyssey.HediffCompProperties_SpellFx">
+        <fx>MO_Time_SecondChance</fx>
+      </li>
+      <li Class="ManaOdyssey.HediffCompProperties_Ward">
+        <lethalOnly>true</lethalOnly>
+        <breakFx>MO_Time_SecondChance_Trigger</breakFx>
+      </li>
+    </comps>
+  </HediffDef>
+
+  <!-- ═══ Echo ════════════════════════════════════════════════════════════════════════════════════════════════════ -->
+
+  <!-- Time Bomb: the harm they take while it lasts is counted, and when the three seconds are up it comes again, half
+       as much again, in blows no bigger than the biggest they took. It is NOT held back meanwhile (the game cannot
+       delay a wound): it lands as it comes and comes again. -->
+  <HediffDef>
+    <defName>MO_Time_TimeBomb</defName>
+    <label>time bomb</label>
+    <description>A watch of light is clamped on this person and counts down. Every wound they take until it reaches zero is counted, and then all of it comes again, half as much again.</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(0.94, 0.66, 0.19)</defaultLabelColor>
+    <isBad>true</isBad>
+    <comps>
+      <li Class="HediffCompProperties_Disappears">
+        <disappearsAfterTicks>180</disappearsAfterTicks>
+        <showRemainingTime>true</showRemainingTime>
+      </li>
+      <li Class="ManaOdyssey.HediffCompProperties_SpellFx">
+        <fx>MO_Time_TimeBomb</fx>
+      </li>
+      <li Class="ManaOdyssey.HediffCompProperties_TimeBomb">
+        <factor>1.5</factor>
+        <fx>MO_Time_TimeBomb_Burst</fx>
+      </li>
+    </comps>
+  </HediffDef>
+
+  <!-- Echo: a double stands beside the mage; the next spell they cast happens again a second later, at the same spot,
+       free (HediffComp_Echo). It is used up by that cast or gone when thirty seconds are. -->
+  <HediffDef>
+    <defName>MO_Time_Echo</defName>
+    <label>echo</label>
+    <description>A double of this mage stands beside them. The next spell they cast happens again a second later, in the same place.</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(0.94, 0.66, 0.19)</defaultLabelColor>
+    <isBad>false</isBad>
+    <comps>
+      <li Class="HediffCompProperties_Disappears">
+        <disappearsAfterTicks>1800</disappearsAfterTicks>
+        <showRemainingTime>true</showRemainingTime>
+      </li>
+      <li Class="ManaOdyssey.HediffCompProperties_SpellFx">
+        <fx>MO_Time_Echo</fx>
+      </li>
+      <li Class="ManaOdyssey.HediffCompProperties_Echo">
+        <casts>1</casts>
+        <delay>1</delay>
+      </li>
+    </comps>
+  </HediffDef>
+
+  <!-- After-image: the mage's past self repeats their spells, twenty of them or twenty seconds, a second and a half
+       late. -->
+  <HediffDef>
+    <defName>MO_Time_Afterimage</defName>
+    <label>after-image</label>
+    <description>This mage's past self stands where they stood. Every spell they cast happens again a second and a half later, in the same place, until it fades.</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(0.94, 0.66, 0.19)</defaultLabelColor>
+    <isBad>false</isBad>
+    <comps>
+      <li Class="HediffCompProperties_Disappears">
+        <disappearsAfterTicks>1200</disappearsAfterTicks>
+        <showRemainingTime>true</showRemainingTime>
+      </li>
+      <li Class="ManaOdyssey.HediffCompProperties_SpellFx">
+        <fx>MO_Time_Afterimage</fx>
+      </li>
+      <li Class="ManaOdyssey.HediffCompProperties_Echo">
+        <casts>20</casts>
+        <delay>1.5</delay>
+      </li>
+    </comps>
+  </HediffDef>
+
+  <!-- ═══ Ages ════════════════════════════════════════════════════════════════════════════════════════════════════ -->
+
+  <!-- Wither (and the little that Time Steal leaves): the years they are given are the real ones (SpellEffect_Age);
+       this is how they carry them for a while. -->
+  <HediffDef>
+    <defName>MO_Time_Withered</defName>
+    <label>withered</label>
+    <description>A few years older than a moment ago, and they feel it: slower on their feet, weaker in a fight, slower at work. It passes.</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(0.94, 0.66, 0.19)</defaultLabelColor>
+    <isBad>true</isBad>
+    <comps>
+      <li Class="HediffCompProperties_Disappears">
+        <disappearsAfterTicks>720</disappearsAfterTicks>
+        <showRemainingTime>true</showRemainingTime>
+      </li>
+    </comps>
+    <stages>
+      <li>
+        <statFactors>
+          <MoveSpeed>0.9</MoveSpeed>
+          <WorkSpeedGlobal>0.85</WorkSpeedGlobal>
+          <MeleeDamageFactor>0.85</MeleeDamageFactor>
+        </statFactors>
+      </li>
+    </stages>
+  </HediffDef>
+
+  <!-- Age: "they come out of it weaker and slower". The years are real; this is the stiffness they bring. -->
+  <HediffDef>
+    <defName>MO_Time_Aged</defName>
+    <label>aged</label>
+    <description>Years older in a few seconds. Their joints are stiff, their eyes dim, their hands clumsy: they walk at two thirds of their pace and strike weakly. It eases after a while; the years do not.</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(0.94, 0.66, 0.19)</defaultLabelColor>
+    <isBad>true</isBad>
+    <comps>
+      <li Class="HediffCompProperties_Disappears">
+        <disappearsAfterTicks>2400</disappearsAfterTicks>
+        <showRemainingTime>true</showRemainingTime>
+      </li>
+    </comps>
+    <stages>
+      <li>
+        <statFactors>
+          <MoveSpeed>0.7</MoveSpeed>
+          <WorkSpeedGlobal>0.7</WorkSpeedGlobal>
+          <MeleeDamageFactor>0.75</MeleeDamageFactor>
+          <AimingDelayFactor>1.3</AimingDelayFactor>
+        </statFactors>
+        <capMods>
+          <li>
+            <capacity>Manipulation</capacity>
+            <offset>-0.15</offset>
+          </li>
+          <li>
+            <capacity>Sight</capacity>
+            <offset>-0.1</offset>
+          </li>
+        </capMods>
+      </li>
+    </stages>
+  </HediffDef>
+
+  <!-- ═══ Borrowed: gifts the mage pays for in years (the price is a SpellEffect_Age casterYears on the cast) ═════ -->
+
+  <!-- Quickened Mind: learns, researches and works faster. The price: three days. -->
+  <HediffDef>
+    <defName>MO_Time_QuickenedMind</defName>
+    <label>quickened mind</label>
+    <description>This mage's mind runs faster than their body: they learn twice as fast, research and work quicker. The spell took a few days of their life.</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(0.94, 0.66, 0.19)</defaultLabelColor>
+    <isBad>false</isBad>
+    <comps>
+      <li Class="HediffCompProperties_Disappears">
+        <disappearsAfterTicks>3600</disappearsAfterTicks>
+        <showRemainingTime>true</showRemainingTime>
+      </li>
+      <li Class="ManaOdyssey.HediffCompProperties_SpellFx">
+        <fx>MO_Time_QuickenedMind</fx>
+      </li>
+    </comps>
+    <stages>
+      <li>
+        <statFactors>
+          <GlobalLearningFactor>2</GlobalLearningFactor>
+          <ResearchSpeed>1.6</ResearchSpeed>
+          <WorkSpeedGlobal>1.25</WorkSpeedGlobal>
+        </statFactors>
+      </li>
+    </stages>
+  </HediffDef>
+
+  <!-- Borrowed Skill: "One of their skills is much higher": a hediff stage cannot raise a skill, so its comp
+       raises their best skill itself (HediffComp_Borrowed), six levels and one more a spell level, given back at the end. -->
+  <HediffDef>
+    <defName>MO_Time_BorrowedSkill</defName>
+    <label>borrowed skill</label>
+    <description>This mage has borrowed the craft of who they will be: their best skill is six levels higher (more with the spell's level, up to twenty) while it lasts. The spell took about a year of their life.</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(0.94, 0.66, 0.19)</defaultLabelColor>
+    <isBad>false</isBad>
+    <comps>
+      <li Class="HediffCompProperties_Disappears">
+        <disappearsAfterTicks>3600</disappearsAfterTicks>
+        <showRemainingTime>true</showRemainingTime>
+      </li>
+      <li Class="ManaOdyssey.HediffCompProperties_SpellFx">
+        <fx>MO_Time_BorrowedSkill</fx>
+      </li>
+      <li Class="ManaOdyssey.HediffCompProperties_Borrowed">
+        <skillLevels>6</skillLevels>
+        <perLevel>1</perLevel>
+        <bestOnly>true</bestOnly>
+      </li>
+    </comps>
+  </HediffDef>
+
+  <!-- Overclock: everything runs faster, spells too (CastSpeed's factors are raised to the severity: x0.88 a cast at
+       level 1, x0.53 at level 5). A stage a spell level. The price: two years. -->
+  <HediffDef>
+    <defName>MO_Time_Overclock</defName>
+    <label>overclock</label>
+    <description>Everything this mage does runs faster: they move, work, aim, strike and cast far quicker than they should. The spell took about two years of their life.</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(0.94, 0.66, 0.19)</defaultLabelColor>
+    <isBad>false</isBad>
+    <initialSeverity>1</initialSeverity>
+    <maxSeverity>5</maxSeverity>
+    <comps>
+      <li Class="HediffCompProperties_Disappears">
+        <disappearsAfterTicks>2700</disappearsAfterTicks>
+        <showRemainingTime>true</showRemainingTime>
+      </li>
+      <li Class="ManaOdyssey.HediffCompProperties_SpellFx">
+        <fx>MO_Time_Overclock</fx>
+      </li>
+      <li Class="ManaOdyssey.HediffCompProperties_CastSpeed">
+        <castTime>0.88</castTime>
+        <cooldown>0.9</cooldown>
+        <perSeverity>true</perSeverity>
+      </li>
+    </comps>
+    <stages>
+      <li>
+        <minSeverity>1</minSeverity>
+        <statFactors><MoveSpeed>1.4</MoveSpeed><WorkSpeedGlobal>1.4</WorkSpeedGlobal><AimingDelayFactor>0.8</AimingDelayFactor><RangedCooldownFactor>0.8</RangedCooldownFactor><MeleeCooldownFactor>0.8</MeleeCooldownFactor></statFactors>
+      </li>
+      <li>
+        <minSeverity>2</minSeverity>
+        <statFactors><MoveSpeed>1.5</MoveSpeed><WorkSpeedGlobal>1.5</WorkSpeedGlobal><AimingDelayFactor>0.75</AimingDelayFactor><RangedCooldownFactor>0.75</RangedCooldownFactor><MeleeCooldownFactor>0.75</MeleeCooldownFactor></statFactors>
+      </li>
+      <li>
+        <minSeverity>3</minSeverity>
+        <statFactors><MoveSpeed>1.6</MoveSpeed><WorkSpeedGlobal>1.6</WorkSpeedGlobal><AimingDelayFactor>0.7</AimingDelayFactor><RangedCooldownFactor>0.7</RangedCooldownFactor><MeleeCooldownFactor>0.7</MeleeCooldownFactor></statFactors>
+      </li>
+      <li>
+        <minSeverity>4</minSeverity>
+        <statFactors><MoveSpeed>1.7</MoveSpeed><WorkSpeedGlobal>1.7</WorkSpeedGlobal><AimingDelayFactor>0.65</AimingDelayFactor><RangedCooldownFactor>0.65</RangedCooldownFactor><MeleeCooldownFactor>0.65</MeleeCooldownFactor></statFactors>
+      </li>
+      <li>
+        <minSeverity>5</minSeverity>
+        <statFactors><MoveSpeed>1.8</MoveSpeed><WorkSpeedGlobal>1.8</WorkSpeedGlobal><AimingDelayFactor>0.6</AimingDelayFactor><RangedCooldownFactor>0.6</RangedCooldownFactor><MeleeCooldownFactor>0.6</MeleeCooldownFactor></statFactors>
+      </li>
+    </stages>
+  </HediffDef>
+
+  <!-- Future Self: PARTIAL. "Who they will be, with that self's skills and mana core": skills and the core's stage
+       cannot be lent for a while (a core can only be pushed on for good), so the older self is a body that is
+       tougher, steadier and better at everything it does, and whose spells come a little quicker. A stage a spell
+       level. The price: five years. -->
+  <HediffDef>
+    <defName>MO_Time_FutureSelf</defName>
+    <label>future self</label>
+    <description>This mage is, for a while, who they will be years from now: tougher, steadier, every skill higher, their mana core two stages on, and quicker to cast. When it ends they are older. The spell took about five years of their life.</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(0.94, 0.66, 0.19)</defaultLabelColor>
+    <isBad>false</isBad>
+    <initialSeverity>1</initialSeverity>
+    <maxSeverity>5</maxSeverity>
+    <comps>
+      <li Class="HediffCompProperties_Disappears">
+        <disappearsAfterTicks>5400</disappearsAfterTicks>
+        <showRemainingTime>true</showRemainingTime>
+      </li>
+      <li Class="ManaOdyssey.HediffCompProperties_SpellFx">
+        <fx>MO_Time_FutureSelf</fx>
+      </li>
+      <li Class="ManaOdyssey.HediffCompProperties_CastSpeed">
+        <castTime>0.93</castTime>
+        <cooldown>0.93</cooldown>
+        <perSeverity>true</perSeverity>
+      </li>
+      <li Class="ManaOdyssey.HediffCompProperties_Borrowed">
+        <skillLevels>2</skillLevels>
+        <perLevel>1</perLevel>
+        <coreStages>2</coreStages>
+      </li>
+    </comps>
+    <stages>
+      <li>
+        <minSeverity>1</minSeverity>
+        <statOffsets><MeleeHitChance>2.0</MeleeHitChance><MedicalTendQualityOffset>0.1</MedicalTendQualityOffset></statOffsets>
+        <statFactors><MoveSpeed>1.1</MoveSpeed><WorkSpeedGlobal>1.3</WorkSpeedGlobal><GlobalLearningFactor>1.5</GlobalLearningFactor><MeleeDamageFactor>1.15</MeleeDamageFactor><IncomingDamageFactor>0.9</IncomingDamageFactor><ShootingAccuracyFactor_Medium>1.15</ShootingAccuracyFactor_Medium><ShootingAccuracyFactor_Long>1.15</ShootingAccuracyFactor_Long></statFactors>
+      </li>
+      <li>
+        <minSeverity>2</minSeverity>
+        <statOffsets><MeleeHitChance>3.0</MeleeHitChance><MedicalTendQualityOffset>0.15</MedicalTendQualityOffset></statOffsets>
+        <statFactors><MoveSpeed>1.15</MoveSpeed><WorkSpeedGlobal>1.4</WorkSpeedGlobal><GlobalLearningFactor>1.625</GlobalLearningFactor><MeleeDamageFactor>1.25</MeleeDamageFactor><IncomingDamageFactor>0.85</IncomingDamageFactor><ShootingAccuracyFactor_Medium>1.2</ShootingAccuracyFactor_Medium><ShootingAccuracyFactor_Long>1.2</ShootingAccuracyFactor_Long></statFactors>
+      </li>
+      <li>
+        <minSeverity>3</minSeverity>
+        <statOffsets><MeleeHitChance>4.0</MeleeHitChance><MedicalTendQualityOffset>0.2</MedicalTendQualityOffset></statOffsets>
+        <statFactors><MoveSpeed>1.2</MoveSpeed><WorkSpeedGlobal>1.5</WorkSpeedGlobal><GlobalLearningFactor>1.75</GlobalLearningFactor><MeleeDamageFactor>1.35</MeleeDamageFactor><IncomingDamageFactor>0.8</IncomingDamageFactor><ShootingAccuracyFactor_Medium>1.25</ShootingAccuracyFactor_Medium><ShootingAccuracyFactor_Long>1.25</ShootingAccuracyFactor_Long></statFactors>
+      </li>
+      <li>
+        <minSeverity>4</minSeverity>
+        <statOffsets><MeleeHitChance>5.0</MeleeHitChance><MedicalTendQualityOffset>0.25</MedicalTendQualityOffset></statOffsets>
+        <statFactors><MoveSpeed>1.25</MoveSpeed><WorkSpeedGlobal>1.6</WorkSpeedGlobal><GlobalLearningFactor>1.875</GlobalLearningFactor><MeleeDamageFactor>1.45</MeleeDamageFactor><IncomingDamageFactor>0.75</IncomingDamageFactor><ShootingAccuracyFactor_Medium>1.3</ShootingAccuracyFactor_Medium><ShootingAccuracyFactor_Long>1.3</ShootingAccuracyFactor_Long></statFactors>
+      </li>
+      <li>
+        <minSeverity>5</minSeverity>
+        <statOffsets><MeleeHitChance>6.0</MeleeHitChance><MedicalTendQualityOffset>0.3</MedicalTendQualityOffset></statOffsets>
+        <statFactors><MoveSpeed>1.3</MoveSpeed><WorkSpeedGlobal>1.7</WorkSpeedGlobal><GlobalLearningFactor>2.0</GlobalLearningFactor><MeleeDamageFactor>1.55</MeleeDamageFactor><IncomingDamageFactor>0.7</IncomingDamageFactor><ShootingAccuracyFactor_Medium>1.35</ShootingAccuracyFactor_Medium><ShootingAccuracyFactor_Long>1.35</ShootingAccuracyFactor_Long></statFactors>
+      </li>
+    </stages>
+  </HediffDef>
+
+  <!-- ═══ The spirit ═════════════════════════════════════════════════════════════════════════════════════════════ -->
+
+  <!-- Kairos: the clockwork spirit of time. What it throws (Chrono Break: a pane of time over the nearest enemy that
+       shatters into the next few seconds at once, and slows what it strikes), how far it senses and how often are in
+       the spell that calls it. Built as the Salamander and Chione are (a building to the game, so that its summoner's
+       enemies attack it and can destroy it; destroyed it leaves nothing). No graphic: what shows is its effect. -->
+  <ThingDef>
+    <defName>MO_Kairos</defName>
+    <label>kairos</label>
+    <description>The clockwork spirit of time, called by a mage. It stands where it was called and, every few seconds, lays a pane of time over the nearest enemy it can see: the pane shatters, the next few seconds happen at once, and whoever stands in it is struck and slowed. It stays until its time is up or it is destroyed.</description>
+    <thingClass>ManaOdyssey.Spirit</thingClass>
+    <category>Building</category>
+    <tickerType>Normal</tickerType>
+    <drawerType>None</drawerType>
+    <altitudeLayer>Building</altitudeLayer>
+    <selectable>true</selectable>
+    <useHitPoints>true</useHitPoints>
+    <passability>Standable</passability>
+    <rotatable>false</rotatable>
+    <statBases>
+      <MaxHitPoints>150</MaxHitPoints>
+      <Flammability>0</Flammability>
+    </statBases>
+    <building>
+      <isEdifice>false</isEdifice>
+      <neverBuildable>true</neverBuildable>
+      <deconstructible>false</deconstructible>
+      <claimable>false</claimable>
+      <repairable>false</repairable>
+      <expandHomeArea>false</expandHomeArea>
+      <artificialForMeditationPurposes>false</artificialForMeditationPurposes>
+      <ai_chillDestination>false</ai_chillDestination>
+    </building>
+  </ThingDef>
+
+</Defs>

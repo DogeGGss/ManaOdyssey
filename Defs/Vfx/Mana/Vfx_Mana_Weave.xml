@@ -1,0 +1,865 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Raw mana, the Weave path. Raw mana is the magic every mage has, with or
+  without an affinity: not a material but mana itself, in the colours of
+  the mana bar, shaped like cut gems (the Rupee), and plain on purpose: flat
+  facets, a small glow, low ambient light, small gems for particles
+  (Mana_Mote). One body per spell, in elements/mana.mjs.
+
+    Novice  Mana Transfer    MO_Mana_Transfer (the thread between the two, a span, held), _Give (the giver's
+                             gem empties), _Gem (one gem crossing, a flight on its own curve, launched again
+                             and again), _Land, _Take (the taker's gem fills)
+    Adept   Empower          MO_Mana_Empower (over an ally's head, held)
+    Adept   Mana Blade       MO_Mana_Blade (at the caster, aimed: it is drawn 0.2 s in)
+    Expert  Mana Drain       MO_Mana_Drain (the tether, a span, held), _Seize (the gem on the one drained is
+                             clamped and torn down), _Gem (one piece coming back, a flight from them to the
+                             mage on its own curve, launched again and again), _Land, _Take (the mage's gem rises)
+    Saint   Arcane Servant   MO_Mana_Servant (where it is called, held)
+    God     Mana Unbound     MO_Mana_Unbound (on the caster, held: it opens 0.45 s in)
+
+  Mana Unbound is the God spell of raw mana and the one place it is allowed
+  to be loud: a state, not one more enormous attack.
+
+  First written by AManaOdyssey-Dev/VfxForge/tools/scaffold_mana.py.
+  This file is the source of truth, not the script.
+-->
+<Defs>
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+       MANA TRANSFER, remade on 2026-10-13 (it was one span of four small gems
+       with no glow; the user: "Mana transfer looks a bit cheap could you make
+       it better ?"). Five effects, which the spell lays out (Spells_Mana.xml):
+         MO_Mana_Transfer        the thread between the two, a span, held
+         MO_Mana_Transfer_Give   on the giver: the gem on their chest empties
+         MO_Mana_Transfer_Gem    ONE gem crossing: a flight, launched again and
+                                 again, each on its own curve
+         MO_Mana_Transfer_Land   one gem arriving: small, eleven play
+         MO_Mana_Transfer_Take   on the taker: the gem on their chest fills,
+                                 flashes when it is full, and sinks into them
+       Timings, from the end of the cast: gems leave from 0 to 1.3 s and take
+       0.5 s to cross; the giver's gem empties from 0.2 to 1.5 s; the taker's
+       (started 0.3 s in) fills from 0.5 to 1.9 s.
+       ══════════════════════════════════════════════════════════════════════ -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Mana_Transfer</defName>
+    <label>mana transfer</label>
+    <!-- The loop is 0.8 s: eight frames of the thread at 10 a second, so that it goes round whole. -->
+    <duration>1.25</duration>
+    <loop>0.15~0.95</loop>
+    <layers>
+      <li>
+        <name>thread</name>
+        <element>Mana_Stream</element>
+        <span>true</span>
+        <scale>0:(0.3,1) outExpo, 0.15:(1,1), 0.95:(1,1) inQuad, 1.25:(0.2,1)</scale>
+        <opacity>0:0, 0.1:0.9, 1.05:0.9, 1.25:0</opacity>
+        <glow>0.7</glow>
+        <frame>loop(10)</frame>
+      </li>
+      <li>
+        <name>ambient</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <color>#2a6cff</color>
+        <scale>0:0.4 outExpo, 0.15:1.2, 0.9:1.2 outQuad, 1.2:0.9</scale>
+        <opacity>0:0, 0.1:0.15, 0.9:0.15 outQuad, 1.2:0</opacity>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Mana_Transfer_Give</defName>
+    <label>mana transfer (the giver)</label>
+    <duration>1.9</duration>
+    <layers>
+      <li>
+        <name>light on them</name>
+        <element>Glow_Soft</element>
+        <mode>Add</mode>
+        <color>#4abaff</color>
+        <position>(0,-0.05)</position>
+        <scale>0:0.3 outExpo, 0.2:0.8, 1.5:0.55, 1.9:0.4</scale>
+        <opacity>0:0, 0.1:0.4, 0.3:0.3, 1.5:0.06 outQuad, 1.9:0</opacity>
+      </li>
+      <li>
+        <name>their store, emptying</name>
+        <element>Mana_Lend</element>
+        <upright>true</upright>
+        <position>(0,-0.06)</position>
+        <glow>0:1, 0.3:0.8, 1.5:0.35, 1.9:0</glow>
+        <frame>0:0, 1.9:0.999</frame>
+      </li>
+      <li>
+        <name>gems leaving them</name>
+        <element>Mana_Mote</element>
+        <upright>true</upright>
+        <position>(0,-0.06)</position>
+        <emitter>
+          <burst>4</burst>
+          <rate>5</rate>
+          <emitTime>0.08~1.4</emitTime>
+          <shape>circle(0.12)</shape>
+          <angle>0~360</angle>
+          <speed>0.4~1.1</speed>
+          <drag>4</drag>
+          <life>0.22~0.4</life>
+          <size>0.35~0.6</size>
+          <frame>fit</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>flash as it opens</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>0~0.3</time>
+        <color>#d6f2ff</color>
+        <position>(0,-0.06)</position>
+        <scale>0:0.2 outExpo, 0.25:1.3</scale>
+        <opacity>0:0.6 outQuad, 0.3:0</opacity>
+      </li>
+      <li>
+        <name>ambient</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <color>#2a6cff</color>
+        <scale>0:0.4 outExpo, 0.2:1.1, 1.5:0.9 outQuad, 1.9:0.8</scale>
+        <opacity>0:0, 0.1:0.2, 1.5:0.08 outQuad, 1.9:0</opacity>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+  <!-- ONE gem crossing, for a flight that may curve (the spell's <curve>): it turns to face the way it is going
+       and sheds small gems behind it. Held for the flight (the loop); then it is gone into the one who takes. -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Mana_Transfer_Gem</defName>
+    <label>mana transfer (one gem)</label>
+    <duration>0.5</duration>
+    <loop>0.1~0.3</loop>
+    <layers>
+      <li>
+        <name>halo</name>
+        <element>Glow_Soft</element>
+        <mode>Add</mode>
+        <color>#4abaff</color>
+        <scale>0:0.1 outBack, 0.1:0.34, 0.3:0.34 outQuad, 0.4:0.05</scale>
+        <opacity>0:0, 0.05:0.3, 0.3:0.3, 0.4:0</opacity>
+      </li>
+      <li>
+        <name>gem</name>
+        <element>Mana_Gift</element>
+        <scale>0:0.2 outBack, 0.1:1, 0.3:1 inQuad, 0.4:0.2</scale>
+        <opacity>0:1, 0.3:1, 0.4:0</opacity>
+        <glow>1</glow>
+        <frame>loop(16)</frame>
+      </li>
+      <li>
+        <name>gems it sheds</name>
+        <element>Mana_Mote</element>
+        <position>(0,-0.3)</position>
+        <emitter>
+          <rate>9</rate>
+          <emitTime>0.06~0.3</emitTime>
+          <shape>circle(0.04)</shape>
+          <angle>165~195</angle>
+          <speed>0.1~0.5</speed>
+          <drag>3</drag>
+          <life>0.2~0.34</life>
+          <size>0.3~0.5</size>
+          <frame>fit</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>ambient</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <color>#2a6cff</color>
+        <scale>0:0.2 outBack, 0.1:0.5, 0.3:0.5 outQuad, 0.4:0.2</scale>
+        <opacity>0:0, 0.05:0.14, 0.3:0.14, 0.4:0</opacity>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+  <!-- One gem arriving. Small and short on purpose: eleven of these play on the one who takes. -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Mana_Transfer_Land</defName>
+    <label>mana transfer (a gem arrives)</label>
+    <duration>0.34</duration>
+    <layers>
+      <li>
+        <name>light on them</name>
+        <element>Glow_Soft</element>
+        <mode>Add</mode>
+        <color>#4abaff</color>
+        <position>(0,-0.05)</position>
+        <scale>0:0.35 outExpo, 0.12:0.8, 0.34:0.9</scale>
+        <opacity>0:0.3 outQuad, 0.34:0</opacity>
+      </li>
+      <li>
+        <name>flash</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>0~0.12</time>
+        <color>#d6f2ff</color>
+        <position>(0,-0.06)</position>
+        <scale>0:0.1 outExpo, 0.08:0.5</scale>
+        <opacity>0:0.55 outQuad, 0.12:0</opacity>
+      </li>
+      <li>
+        <name>gems thrown</name>
+        <element>Mana_Mote</element>
+        <upright>true</upright>
+        <position>(0,-0.06)</position>
+        <emitter>
+          <burst>2</burst>
+          <emitTime>0~0.02</emitTime>
+          <shape>circle(0.05)</shape>
+          <angle>0~360</angle>
+          <speed>0.6~1.6</speed>
+          <drag>5</drag>
+          <life>0.16~0.28</life>
+          <size>0.3~0.5</size>
+          <frame>fit</frame>
+        </emitter>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Mana_Transfer_Take</defName>
+    <label>mana transfer (the taker)</label>
+    <duration>2.2</duration>
+    <layers>
+      <li>
+        <name>light on them</name>
+        <element>Glow_Soft</element>
+        <mode>Add</mode>
+        <color>#4abaff</color>
+        <position>(0,-0.05)</position>
+        <scale>0:0.3 outExpo, 0.2:0.6, 1.62:0.8 outExpo, 1.8:1.1, 2.2:0.9</scale>
+        <opacity>0:0, 0.2:0.08, 1.62:0.3, 1.74:0.55 outQuad, 2.2:0</opacity>
+      </li>
+      <li>
+        <name>their store, filling</name>
+        <element>Mana_Fill</element>
+        <upright>true</upright>
+        <position>(0,-0.06)</position>
+        <glow>0:0.4, 1.62:0.9, 1.74:1 outQuad, 2.2:0.3</glow>
+        <frame>0:0, 2.2:0.999</frame>
+      </li>
+      <li>
+        <name>gems as it is full</name>
+        <element>Mana_Mote</element>
+        <upright>true</upright>
+        <position>(0,-0.06)</position>
+        <emitter>
+          <burst>9</burst>
+          <emitTime>1.64~1.7</emitTime>
+          <shape>circle(0.14)</shape>
+          <angle>-50~50</angle>
+          <speed>0.7~1.9</speed>
+          <accel>(0,0.8)</accel>
+          <drag>3</drag>
+          <life>0.3~0.55</life>
+          <size>0.4~0.75</size>
+          <frame>fit</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>flash as it is full</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>1.62~2.0</time>
+        <color>#d6f2ff</color>
+        <position>(0,-0.06)</position>
+        <scale>1.62:0.3 outExpo, 1.95:1.9</scale>
+        <opacity>1.62:0.7 outQuad, 2.0:0</opacity>
+      </li>
+      <li>
+        <name>ambient</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <color>#2a6cff</color>
+        <scale>0:0.4 outExpo, 0.2:0.9, 1.62:1.1 outExpo, 1.8:1.5, 2.2:1.3</scale>
+        <opacity>0:0, 0.2:0.08, 1.62:0.16, 1.74:0.3 outQuad, 2.2:0</opacity>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+  <!-- Empower. Chevrons stand over an ally and go; what stays for as long as their magic is stronger is the aura
+       every buff of raw mana has (see Vfx_Mana_Body.xml), at 0.55: it is their magic that is more, not their body. -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Mana_Empower</defName>
+    <label>empower</label>
+    <duration>3.2</duration>
+    <loop>1.5~2.7</loop>
+    <layers>
+      <li>
+        <name>crest</name>
+        <element>Mana_Crest</element>
+        <time>0~1.3</time>
+        <upright>true</upright>
+        <position>(0,0.3)</position>
+        <scale>0:0 outBack, 0.3:1, 0.95:1 inQuad, 1.3:0</scale>
+        <glow>0.9</glow>
+        <frame>loop(10)</frame>
+      </li>
+      <li>
+        <name>light under them</name>
+        <element>Glow_Soft</element>
+        <mode>Add</mode>
+        <plane>Ground</plane>
+        <color>#2a6cff</color>
+        <position>(0,-0.45)</position>
+        <scale>0:0.3, 0.7:0.3 outExpo, 1.1:(1.25,0.6), 2.7:(1.25,0.6) outQuad, 3.2:(1.5,0.7)</scale>
+        <opacity>0:0, 0.7:0, 0.8:0.22, 2.7:0.22 outQuad, 3.2:0</opacity>
+      </li>
+      <li>
+        <name>aura</name>
+        <element>Mana_Aura</element>
+        <upright>true</upright>
+        <scale>0:0.5, 0.7:0.5 overshoot, 1.1:1, 1.5:1 inOutSine, 2.1:1.04 inOutSine, 2.7:1 outQuad, 3.2:1.3</scale>
+        <frame>loop(16)</frame>
+        <opacity>0:0, 0.7:0, 0.78:0.55, 2.7:0.55 outQuad, 3.2:0</opacity>
+        <glow>0:0.44, 1.5:0.3 inOutSine, 2.1:0.44 inOutSine, 2.7:0.3 outQuad, 3.2:0</glow>
+      </li>
+      <li>
+        <name>light on them</name>
+        <element>Glow_Soft</element>
+        <mode>Add</mode>
+        <color>#4abaff</color>
+        <position>(0,0.05)</position>
+        <scale>0:0.4, 0.7:0.4 outExpo, 1.1:0.95, 2.7:0.95 outQuad, 3.2:1.2</scale>
+        <opacity>0:0, 0.7:0, 0.8:0.143, 1.5:0.109 inOutSine, 2.1:0.143 inOutSine, 2.7:0.109 outQuad, 3.2:0</opacity>
+      </li>
+      <li>
+        <name>gems climbing in the aura</name>
+        <element>Mana_Mote</element>
+        <upright>true</upright>
+        <position>(0,-0.3)</position>
+        <emitter>
+          <rate>5</rate>
+          <emitTime>0.8~2.7</emitTime>
+          <shape>circle(0.4)</shape>
+          <angle>-12~12</angle>
+          <speed>0.6~1.4</speed>
+          <accel>(0,1.0)</accel>
+          <life>0.5~0.9</life>
+          <size>0.35~0.6</size>
+          <frame>fit</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>catch flash</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>0.68~1.05</time>
+        <color>#d6f2ff</color>
+        <scale>0.68:0.4 outExpo, 1.0:2.2</scale>
+        <opacity>0.68:0.6 outQuad, 1.05:0</opacity>
+      </li>
+      <li>
+        <name>ambient</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <color>#2a6cff</color>
+        <position>(0,0.3)</position>
+        <scale>0:0.4 outExpo, 0.4:1, 0.7:1 outExpo, 1.1:1.5, 2.7:1.5 outQuad, 3.2:1.6</scale>
+        <opacity>0:0, 0.24:0.1, 0.7:0.1, 0.8:0.154, 2.7:0.154 outQuad, 3.2:0</opacity>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Mana_Blade</defName>
+    <label>mana blade</label>
+    <duration>1.7</duration>
+    <layers>
+      <!-- The sword is real (SpellEffect_SummonWeapon, at 0.2 s): no painted blade, only the gems it is made of, drawn
+           into the hand and let go as it closes on the hilt. -->
+      <li>
+        <name>gems drawn into the hand</name>
+        <element>Mana_Mote</element>
+        <position>(0.3,0.3)</position>
+        <emitter>
+          <burst>12</burst>
+          <emitTime>0~0.03</emitTime>
+          <shape>ring(1.1)</shape>
+          <radial>true</radial>
+          <angle>170~190</angle>
+          <speed>4.6~5.4</speed>
+          <life>0.18~0.21</life>
+          <size>0.35~0.6</size>
+          <opacityOverLife>0:0, 0.3:1, 1:1</opacityOverLife>
+          <frame>fit</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>it closes on the hilt</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>0.2~0.36</time>
+        <color>#bfe9ff</color>
+        <position>(0.3,0.3)</position>
+        <scale>0.2:0.25 outExpo, 0.28:1.1</scale>
+        <opacity>0.2:0.8 outQuad, 0.36:0</opacity>
+      </li>
+      <li>
+        <name>gems off the edge</name>
+        <element>Mana_Mote</element>
+        <position>(0,1.2)</position>
+        <emitter>
+          <rate>14</rate>
+          <emitTime>0.05~0.3</emitTime>
+          <shape>box(0.2,1.8)</shape>
+          <angle>70~110</angle>
+          <speed>0.5~1.5</speed>
+          <drag>4</drag>
+          <life>0.2~0.4</life>
+          <size>0.4~0.7</size>
+          <frame>fit</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>flash</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>0.18~0.28</time>
+        <color>#bfe9ff</color>
+        <position>(0,0.4)</position>
+        <scale>0.18:0.27 outExpo, 0.24:0.9</scale>
+        <opacity>0.18:0.45 outQuad, 0.28:0</opacity>
+      </li>
+      <li>
+        <name>ambient</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <color>#2a6cff</color>
+        <position>(0,1.1)</position>
+        <scale>0:0.4 outExpo, 0.2:1.3, 1.7:1.2</scale>
+        <opacity>0:0, 0.2:0.27 outQuad, 1.7:0</opacity>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+       MANA DRAIN, remade on 2026-10-13 (it was one span: a wavy line and four
+       small gems coming back, no glow; the user: "I think it looks bad").
+       Mana Transfer turned round and done by force. Five effects, which the
+       spell lays out (Spells_Mana.xml):
+         MO_Mana_Drain         the tether, a span: it shoots out to them, and
+                               arrowheads run back along it. Held.
+         MO_Mana_Drain_Seize   on the one drained: a clamp shuts on the gem on
+                               their chest and it is torn down in eight jolts
+         MO_Mana_Drain_Gem     ONE piece coming back: a flight from them to the
+                               mage, launched again and again, each on its curve
+         MO_Mana_Drain_Land    one piece arriving, on the mage
+         MO_Mana_Drain_Take    on the mage: their own gem rises a jolt at a time
+       Timings, from the end of the cast: the clamp shuts at 0.2 s; a jolt and a
+       piece every 0.19 s from 0.32 s (eight); each takes 0.45 s to come back;
+       the mage's gem (started 0.3 s in) rises from 0.78 to 2.2 s.
+       ══════════════════════════════════════════════════════════════════════ -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Mana_Drain</defName>
+    <label>mana drain</label>
+    <!-- The loop is half a second: eight frames of the tether at 16 a second, so that it goes round whole. -->
+    <duration>1.0</duration>
+    <loop>0.2~0.7</loop>
+    <layers>
+      <li>
+        <name>tether</name>
+        <element>Mana_Siphon</element>
+        <span>true</span>
+        <along>0:0.05 outExpo, 0.16:1</along>
+        <scale>0:(1.6,1) outQuad, 0.2:(1,1), 0.7:(1,1) inQuad, 1.0:(0.2,1)</scale>
+        <opacity>0:0, 0.04:1, 0.8:1, 1.0:0</opacity>
+        <glow>0.8</glow>
+        <frame>loop(16)</frame>
+      </li>
+      <li>
+        <name>ambient</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <color>#2a6cff</color>
+        <scale>0:0.4 outExpo, 0.2:1.2, 0.7:1.2 outQuad, 1.0:0.9</scale>
+        <opacity>0:0, 0.1:0.15, 0.7:0.15 outQuad, 1.0:0</opacity>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Mana_Drain_Seize</defName>
+    <label>mana drain (the one drained)</label>
+    <duration>2.3</duration>
+    <shake>0.2:0.03</shake>
+    <layers>
+      <li>
+        <name>light on them</name>
+        <element>Glow_Soft</element>
+        <mode>Add</mode>
+        <color>#4abaff</color>
+        <position>(0,-0.05)</position>
+        <scale>0:0.3 outExpo, 0.2:0.85, 1.85:0.5, 2.3:0.4</scale>
+        <opacity>0:0, 0.1:0.25, 0.2:0.5 outQuad, 0.45:0.3, 1.85:0.08 outQuad, 2.3:0</opacity>
+      </li>
+      <li>
+        <name>their store, clamped and torn down</name>
+        <element>Mana_Seize</element>
+        <upright>true</upright>
+        <position>(0,-0.06)</position>
+        <glow>0:0.9, 0.3:1, 1.85:0.45, 2.3:0</glow>
+        <frame>0:0, 2.3:0.999</frame>
+      </li>
+      <li>
+        <name>gems torn out of them</name>
+        <element>Mana_Mote</element>
+        <upright>true</upright>
+        <position>(0,-0.06)</position>
+        <emitter>
+          <rate>9</rate>
+          <emitTime>0.32~1.85</emitTime>
+          <shape>circle(0.1)</shape>
+          <angle>0~360</angle>
+          <speed>0.6~1.7</speed>
+          <drag>5</drag>
+          <life>0.2~0.36</life>
+          <size>0.35~0.65</size>
+          <frame>fit</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>flash as the clamp shuts</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>0.16~0.5</time>
+        <color>#d6f2ff</color>
+        <position>(0,-0.06)</position>
+        <scale>0.16:0.2 outExpo, 0.45:1.6</scale>
+        <opacity>0.16:0.75 outQuad, 0.5:0</opacity>
+      </li>
+      <li>
+        <name>ambient</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <color>#2a6cff</color>
+        <scale>0:0.4 outExpo, 0.2:1.2, 1.85:0.9 outQuad, 2.3:0.8</scale>
+        <opacity>0:0, 0.2:0.24, 1.85:0.08 outQuad, 2.3:0</opacity>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+  <!-- ONE piece coming back, for a flight that may curve: it turns to face the way it is going. Held for the flight. -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Mana_Drain_Gem</defName>
+    <label>mana drain (one piece)</label>
+    <duration>0.5</duration>
+    <loop>0.1~0.3</loop>
+    <layers>
+      <li>
+        <name>halo</name>
+        <element>Glow_Soft</element>
+        <mode>Add</mode>
+        <color>#4abaff</color>
+        <scale>0:0.1 outBack, 0.1:0.36, 0.3:0.36 outQuad, 0.4:0.05</scale>
+        <opacity>0:0, 0.05:0.3, 0.3:0.3, 0.4:0</opacity>
+      </li>
+      <li>
+        <name>piece</name>
+        <element>Mana_Shard</element>
+        <scale>0:(0.6,0.2) outQuad, 0.1:(1,1), 0.3:(1,1) inQuad, 0.4:(0.3,0.3)</scale>
+        <opacity>0:1, 0.3:1, 0.4:0</opacity>
+        <glow>1</glow>
+        <frame>loop(20)</frame>
+      </li>
+      <li>
+        <name>gems it sheds</name>
+        <element>Mana_Mote</element>
+        <position>(0,-0.3)</position>
+        <emitter>
+          <rate>12</rate>
+          <emitTime>0.05~0.3</emitTime>
+          <shape>circle(0.05)</shape>
+          <angle>160~200</angle>
+          <speed>0.2~0.8</speed>
+          <drag>3</drag>
+          <life>0.18~0.3</life>
+          <size>0.3~0.5</size>
+          <frame>fit</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>ambient</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <color>#2a6cff</color>
+        <scale>0:0.2 outBack, 0.1:0.5, 0.3:0.5 outQuad, 0.4:0.2</scale>
+        <opacity>0:0, 0.05:0.14, 0.3:0.14, 0.4:0</opacity>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+  <!-- One piece arriving, on the mage. Small and short on purpose: eight of these play. -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Mana_Drain_Land</defName>
+    <label>mana drain (a piece arrives)</label>
+    <duration>0.34</duration>
+    <layers>
+      <li>
+        <name>light on them</name>
+        <element>Glow_Soft</element>
+        <mode>Add</mode>
+        <color>#4abaff</color>
+        <position>(0,-0.05)</position>
+        <scale>0:0.35 outExpo, 0.12:0.85, 0.34:0.95</scale>
+        <opacity>0:0.34 outQuad, 0.34:0</opacity>
+      </li>
+      <li>
+        <name>flash</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>0~0.12</time>
+        <color>#d6f2ff</color>
+        <position>(0,-0.06)</position>
+        <scale>0:0.1 outExpo, 0.08:0.55</scale>
+        <opacity>0:0.6 outQuad, 0.12:0</opacity>
+      </li>
+      <li>
+        <name>gems thrown</name>
+        <element>Mana_Mote</element>
+        <upright>true</upright>
+        <position>(0,-0.06)</position>
+        <emitter>
+          <burst>3</burst>
+          <emitTime>0~0.02</emitTime>
+          <shape>circle(0.05)</shape>
+          <angle>0~360</angle>
+          <speed>0.7~1.8</speed>
+          <drag>5</drag>
+          <life>0.16~0.28</life>
+          <size>0.3~0.5</size>
+          <frame>fit</frame>
+        </emitter>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Mana_Drain_Take</defName>
+    <label>mana drain (the mage)</label>
+    <duration>2.4</duration>
+    <layers>
+      <li>
+        <name>light on them</name>
+        <element>Glow_Soft</element>
+        <mode>Add</mode>
+        <color>#4abaff</color>
+        <position>(0,-0.05)</position>
+        <scale>0:0.3 outExpo, 0.2:0.6, 1.92:0.85 outExpo, 2.1:1.15, 2.4:0.9</scale>
+        <opacity>0:0, 0.2:0.1, 1.92:0.32, 2.02:0.6 outQuad, 2.4:0</opacity>
+      </li>
+      <li>
+        <name>their store, rising</name>
+        <element>Mana_Hoard</element>
+        <upright>true</upright>
+        <position>(0,-0.06)</position>
+        <glow>0:0.5, 1.92:0.9, 2.02:1 outQuad, 2.4:0.3</glow>
+        <frame>0:0, 2.4:0.999</frame>
+      </li>
+      <li>
+        <name>gems as it is full</name>
+        <element>Mana_Mote</element>
+        <upright>true</upright>
+        <position>(0,-0.06)</position>
+        <emitter>
+          <burst>10</burst>
+          <emitTime>1.94~2.0</emitTime>
+          <shape>circle(0.14)</shape>
+          <angle>-50~50</angle>
+          <speed>0.7~2.0</speed>
+          <accel>(0,0.8)</accel>
+          <drag>3</drag>
+          <life>0.3~0.55</life>
+          <size>0.4~0.75</size>
+          <frame>fit</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>flash as it is full</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>1.92~2.3</time>
+        <color>#d6f2ff</color>
+        <position>(0,-0.06)</position>
+        <scale>1.92:0.3 outExpo, 2.25:2.0</scale>
+        <opacity>1.92:0.75 outQuad, 2.3:0</opacity>
+      </li>
+      <li>
+        <name>ambient</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <color>#2a6cff</color>
+        <scale>0:0.4 outExpo, 0.2:0.9, 1.92:1.1 outExpo, 2.1:1.5, 2.4:1.3</scale>
+        <opacity>0:0, 0.2:0.08, 1.92:0.18, 2.02:0.32 outQuad, 2.4:0</opacity>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Mana_Servant</defName>
+    <label>arcane servant</label>
+    <duration>2.2</duration>
+    <loop>0.35~1.8</loop>
+    <layers>
+      <li>
+        <name>servant</name>
+        <element>Mana_Servant</element>
+        <upright>true</upright>
+        <position>(0,-0.45)</position>
+        <scale>0:0 outBack, 0.35:1, 1.8:1 inQuad, 2.2:0</scale>
+        <glow>0.9</glow>
+        <frame>loop(10)</frame>
+      </li>
+      <li>
+        <name>ring</name>
+        <element>Ring_Shock</element>
+        <mode>Add</mode>
+        <plane>Ground</plane>
+        <time>0.02~0.3</time>
+        <color>#7fcfff</color>
+        <scale>0.5</scale>
+        <opacity>0.5</opacity>
+      </li>
+      <li>
+        <name>gems as it arrives</name>
+        <element>Mana_Mote</element>
+        <upright>true</upright>
+        <position>(0,0.4)</position>
+        <emitter>
+          <burst>8</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>0.02~0.1</emitTime>
+          <shape>circle(0.2)</shape>
+          <angle>0~360</angle>
+          <speed>1~3</speed>
+          <drag>4</drag>
+          <life>0.3~0.5</life>
+          <size>0.5~1</size>
+          <frame>fit</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>ambient</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <color>#2a6cff</color>
+        <scale>0:0.6 outExpo, 0.35:1.3, 1.8:1.3 outQuad, 2.2:1.04</scale>
+        <opacity>0:0, 0.21:0.12, 1.8:0.12 outQuad, 2.2:0</opacity>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Mana_Unbound</defName>
+    <label>mana unbound</label>
+    <duration>3.2</duration>
+    <loop>0.9~2.6</loop>
+    <shake>0.45:0.14:0.2</shake>
+    <layers>
+      <li>
+        <name>light at their feet</name>
+        <element>Glow_Soft</element>
+        <mode>Add</mode>
+        <plane>Ground</plane>
+        <color>#2a6cff</color>
+        <scale>0:0.5 outExpo, 0.5:3.2, 2.6:3.2, 3.2:2</scale>
+        <opacity>0:0, 0.4:0.4, 2.6:0.4 outQuad, 3.2:0</opacity>
+      </li>
+      <li>
+        <name>seal under them</name>
+        <element>Mana_SealOuter</element>
+        <plane>Ground</plane>
+        <scale>0:0.3 overshoot, 0.5:0.8, 2.6:0.8, 3.2:1</scale>
+        <spin>40</spin>
+        <opacity>0:0, 0.2:1, 2.6:1 outQuad, 3.2:0</opacity>
+        <glow>0:0, 0.3:0.6, 2.6:0.6 outQuad, 3.2:0</glow>
+      </li>
+      <li>
+        <name>font</name>
+        <element>Mana_Font</element>
+        <upright>true</upright>
+        <position>(0,-0.45)</position>
+        <scale>0:(1,0.1) outExpo, 0.5:(1,1), 2.6:(1,1) inQuad, 3.2:(0.6,1.3)</scale>
+        <opacity>0:0, 0.15:1, 2.8:1, 3.2:0</opacity>
+        <glow>1</glow>
+        <frame>loop(12)</frame>
+      </li>
+      <li>
+        <name>crown</name>
+        <element>Mana_Crown</element>
+        <upright>true</upright>
+        <position>(0,1.0)</position>
+        <scale>0:0 outBack, 0.6:1, 2.6:1 inQuad, 3.2:0</scale>
+        <glow>1</glow>
+        <frame>loop(10)</frame>
+      </li>
+      <li>
+        <name>ring as it opens</name>
+        <element>Ring_Shock</element>
+        <mode>Add</mode>
+        <plane>Ground</plane>
+        <time>0.45~0.9</time>
+        <color>#7fcfff</color>
+        <scale>1.4</scale>
+        <opacity>0.8</opacity>
+      </li>
+      <li>
+        <name>gems thrown as it opens</name>
+        <element>Mana_Mote</element>
+        <emitter>
+          <burst>24</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>0.45~0.5</emitTime>
+          <shape>circle(0.4)</shape>
+          <angle>0~360</angle>
+          <speed>3~9</speed>
+          <drag>4</drag>
+          <life>0.4~0.7</life>
+          <size>0.7~1.2</size>
+          <frame>fit</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>flash</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>0.44~0.54</time>
+        <color>#bfe9ff</color>
+        <position>(0,0.4)</position>
+        <scale>0.44:0.72 outExpo, 0.5:2.4</scale>
+        <opacity>0.44:0.7 outQuad, 0.54:0</opacity>
+      </li>
+      <li>
+        <name>frame ink</name>
+        <fromLevel>4</fromLevel>
+        <mode>Ink</mode>
+        <time>0.45~0.5</time>
+        <color>#081440</color>
+      </li>
+      <li>
+        <name>frame paper</name>
+        <fromLevel>4</fromLevel>
+        <mode>Paper</mode>
+        <time>0.45~0.5</time>
+        <color>#ebfaff</color>
+      </li>
+      <li>
+        <name>ambient</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <color>#2a6cff</color>
+        <scale>0:0.5 outExpo, 0.5:2.6, 2.6:2.6 outQuad, 3.2:2</scale>
+        <opacity>0:0, 0.3:0.21, 0.45:0.6 outQuad, 0.9:0.3, 2.6:0.3 outQuad, 3.2:0</opacity>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+</Defs>

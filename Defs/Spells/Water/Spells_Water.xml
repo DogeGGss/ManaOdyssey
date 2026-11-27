@@ -1,0 +1,699 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Water spells: how each one is put together out of effects. Same format as
+  Defs/Spells/Fire/Spells_Fire.xml, where every field of a step is explained.
+  The game casts a spell from this file and the Forge studio stages the same file.
+
+  The tree is a first proposal that mirrors Fire's shape (seven tiers, four
+  paths, 16 combat spells and 5 for the colony). Names and tiers are open.
+
+  ROLE OVERHAUL, 2026-10-12. Every affinity was given a role (Notion: "Affinity
+  roles: audit and reorganisation") and the spells repeated in every affinity
+  left the trees. From this file: wall of water, cooling mist.
+  They are not deleted: their SpellDefs are in
+  AManaOdyssey-Dev/Shelf/Spells/Spells_Water_shelved.xml and their effects are still
+  in Defs/Vfx. Do not re-run the scaffold script of this affinity: it would write
+  them back.
+
+  REACH (2026-10-22: the pass made for Fire and raw mana on 2026-10-15, after
+  the user's "they need more reach", carried over; the bands are Fire's, see
+  the head of Spells_Fire.xml). <range> is the reach at spell level 1; it
+  grows with the level and the potency as the spell's sizes do. By what a
+  spell is for (MY numbers, not reviewed):
+    thrown or cast at enemies    Water Bolt 20, Aqua Sphere 22, Hydro Lance 22,
+                                 Geyser 24, Tidal Wave 26, Cataract 28,
+                                 Tsunami 34
+    holds and areas              Water Prison 18, Mist Veil 22, Maelstrom 26
+    on an ally (Water heals,     Mending Water 16 (it was a touch, 1.5), Aqua
+    from a distance), summons,   Veil 16, Tide Blade 12, Undine 14, Douse 16,
+    the colony                   Cleanse 16, Rain Call 22
+    close on purpose             Water Spray 7 (its picture drawn x1.3, so the
+                                 hose reaches that far); Flowing Palm by hand
+  Hydro Lance's beam is longer than the 14 cells the game draws past the edge
+  of the screen: its effect has <reach> 24.
+
+  WHERE A SPELL'S CIRCLE IS (2026-10-20, the user: "lets apply the new casting circle logics (the ones
+  we did for mana and fire spells) for all the other affinities"; the rule is raw mana's and Fire's, see
+  the heads of Spells_Mana.xml and Spells_Fire.xml; which spell goes where is MY sorting, not reviewed):
+
+    UNDER THE CASTER   Flowing Palm (struck or swung by hand: the caster closes
+                       and strikes, the circle goes with them); Tidal Wave (it
+                       runs out along or under the ground from where the caster
+                       stands, nothing is thrown through the air). Nothing
+                       written.
+    IN FRONT           something is THROWN out of it: Water Bolt, Aqua Sphere,
+                       Hydro Lance, Water Spray. The cast step has <stand> and
+                       <ahead>, what is thrown (or poured out in front of the
+                       hands) the same <ahead>; <scale> and <ahead> are Fire's
+                       tier for tier: 0.75 and 0.8 Novice, 0.62 and 0.85 Adept,
+                       0.54 and 0.95 Expert, 0.44 and 1.05 Saint.
+    AT THE TARGET      INSTANCED: made to appear at a place or on someone,
+                       nothing travels there: Geyser, Cataract, Tsunami, Mist
+                       Veil, Maelstrom, Undine, Douse, Cleanse, Rain Call; and
+                       with <follow> (cast ON someone, it rides them) Aqua Veil,
+                       Mending Water, Tide Blade, Water Prison (Water Prison were
+                       given <follow> on their own effect too, so that circle and
+                       effect stay together).
+    NO CIRCLE          Liquid Form: they happen at once, with no circle to place.
+
+  MANA CAST (2026-10-24, the spell integration: every spell but Flowing Palm got its <cast> block in this pass; the
+  design and every number are MINE, unreviewed, not seen in game; the report is
+  AManaOdyssey-Dev/SpellIntegration/Water.md). Water's role is HEALING (with Cloud): it hits about half as hard as
+  Fire, its water deals Blunt (Hydro Lance cuts) and starts no fire, and it heals hard. Its mark is SOAKED
+  (MO_Water_Soaked, Defs/ManaCast/ManaCast_Water.xml): whoever its water strikes, and whoever stands on the wet
+  ground its splashes leave, cannot be set alight (a fire already on them goes out) and feels the cold sooner, for
+  about fifteen seconds. The wet ground is a SpellEffect_Zone with no picture of its own: it outlasts the puddle its
+  splash draws, and nothing burns on it while it lasts (<extinguish>: a firebreak). A spell cast on someone says on
+  whom (<who>): Allies for a heal or a blessing, Enemies for a bolt or a hold. Steps were given an <id>, and a <mark>
+  where the picture lands later than it starts, so that what a spell does happens <on> the moment its picture lands.
+  No picture was changed.
+-->
+<Defs>
+
+  <!-- ══ Torrent ══ -->
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Water_WaterBolt</defName>
+    <label>water bolt</label>
+    <description>A shot of water thrown at one target. The first spell of the Torrent path.</description>
+    <affinity>Water</affinity>
+    <path>Torrent</path>
+    <tier>Novice</tier>
+    <target>Pawn</target>
+    <range>20</range>
+    <steps>
+      <li><fx>MO_Water_Cast_Novice</fx><id>cast</id><stand>true</stand><ahead>0.8</ahead><scale>0.75</scale></li>
+      <li><fx>MO_Water_WaterBolt</fx><id>bolt</id><ahead>0.8</ahead><after>cast</after><to>Target</to><flight>0.3</flight></li>
+      <li><fx>MO_Water_WaterBolt_Hit</fx><after>bolt</after><at>Target</at></li>
+    </steps>
+    <!-- Thrown AT an enemy, toward where they are when the cast ends. It flies straight: it strikes the first enemy in -->
+    <!-- its way, which need not be the one it was meant for. A club's blow: blunt, a short stagger, and whoever it hurts -->
+    <!-- is soaked (a fire on them goes out). -->
+    <cast>
+      <aim>Thing</aim>
+      <who>Enemies</who>
+      <cooldown>1.5</cooldown>
+      <flights>
+        <li><step>bolt</step><speed>30</speed></li>
+      </flights>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Strike"><on>bolt</on><damage>9</damage><damageDef>Blunt</damageDef><armorPenetration>0.1</armorPenetration><stagger>1</stagger><onHit><hediff>MO_Water_Soaked</hediff><severity>1</severity></onHit></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Water_AquaSphere</defName>
+    <label>aqua sphere</label>
+    <description>A ball of water that bursts where it lands and soaks the ground.</description>
+    <affinity>Water</affinity>
+    <path>Torrent</path>
+    <tier>Adept</tier>
+    <target>Pawn</target>
+    <range>22</range>
+    <steps>
+      <li><fx>MO_Water_Cast_Adept</fx><id>cast</id><stand>true</stand><ahead>0.85</ahead><scale>0.62</scale></li>
+      <li><fx>MO_Water_AquaSphere</fx><id>ball</id><ahead>0.85</ahead><after>cast</after><to>Target</to><flight>0.65</flight></li>
+      <li><fx>MO_Water_Splash</fx><after>ball</after><at>Target</at></li>
+    </steps>
+    <!-- Aimed at a SPOT and lobbed over everything: a moving target has to be led. Where it lands it bursts: blunt force -->
+    <!-- on everyone within two cells, friends too (walls stop it), the fire there goes out, and the ground stays wet for -->
+    <!-- ten seconds: nothing burns on it, and whoever stands on it is soaked. The grenade that can be thrown in the -->
+    <!-- colony's own corridor. -->
+    <cast>
+      <aim>Point</aim>
+      <cooldown>5</cooldown>
+      <flights>
+        <li><step>ball</step><speed>18</speed><arc>true</arc></li>
+      </flights>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Burst"><on>ball</on><radius>1.9</radius><damage>16</damage><damageDef>Blunt</damageDef><armorPenetration>0.15</armorPenetration></li>
+        <li Class="ManaOdyssey.SpellEffect_Extinguish"><on>ball</on><radius>1.9</radius></li>
+        <li Class="ManaOdyssey.SpellEffect_Zone"><on>ball</on><radius>1.9</radius><duration>10</duration><hediff>MO_Water_Soaked</hediff><severity>0.2</severity><extinguish>true</extinguish></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Water_HydroLance</defName>
+    <label>hydro lance</label>
+    <description>A jet of water under pressure, from the caster to the target, cutting everything on its line.</description>
+    <affinity>Water</affinity>
+    <path>Torrent</path>
+    <tier>Expert</tier>
+    <target>Pawn</target>
+    <range>22</range>
+    <steps>
+      <li><fx>MO_Water_Cast_Expert</fx><id>cast</id><stand>true</stand><ahead>0.95</ahead><scale>0.54</scale></li>
+      <li><fx>MO_Water_HydroLance</fx><id>lance</id><ahead>0.95</ahead><after>cast</after><to>Target</to><span>true</span></li>
+      <li><fx>MO_Water_Splash</fx><after>cast</after><delay>0.08</delay><at>Target</at><scale>0.8</scale></li>
+    </steps>
+    <!-- Aimed in a direction and HELD, up to three seconds: the jet goes through everything on its line up to the first -->
+    <!-- wall (the wall is hit too), cutting four times a second, with high armour penetration, and soaks whoever it -->
+    <!-- hurts. Water's one plainly lethal spell, its answer to armour and to mechanoids. -->
+    <cast>
+      <aim>Direction</aim>
+      <cooldown>10</cooldown>
+      <channel>3</channel>
+      <length>22</length>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Beam"><step>lance</step><interval>0.25</interval><pulse>1</pulse><damage>5</damage><damageDef>Cut</damageDef><armorPenetration>0.7</armorPenetration><onHit><hediff>MO_Water_Soaked</hediff><severity>1</severity></onHit></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Water_Geyser</defName>
+    <label>geyser</label>
+    <description>The ground at the target soaks, cracks and bubbles, then a column of water bursts out of it.</description>
+    <affinity>Water</affinity>
+    <path>Torrent</path>
+    <tier>Saint</tier>
+    <target>Pawn</target>
+    <range>24</range>
+    <steps>
+      <li><fx>MO_Water_Cast_Saint</fx><id>cast</id><at>Target</at></li>
+      <!-- The ground soaks and bubbles for 1.5 s, then the column bursts out: that is its moment. -->
+      <li><fx>MO_Water_Geyser</fx><id>geyser</id><mark>1.5</mark><after>cast</after><at>Target</at></li>
+    </steps>
+    <!-- Aimed at a spot. The ground there soaks for a second and a half before the column bursts: it punishes what -->
+    <!-- stands still (a mortar crew, sappers at a wall) and can be walked out of. Whoever is on it, friend or enemy, is -->
+    <!-- thrown up (stunned two and a half seconds) and hurt by the fall; the fire there goes out and the ground stays wet. -->
+    <cast>
+      <aim>Point</aim>
+      <cooldown>15</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Burst"><on>geyser</on><radius>2.2</radius><damage>35</damage><damageDef>Blunt</damageDef><armorPenetration>0.2</armorPenetration></li>
+        <li Class="ManaOdyssey.SpellEffect_Burst"><on>geyser</on><radius>2.2</radius><damage>5</damage><damageDef>Stun</damageDef><falloff>false</falloff></li>
+        <li Class="ManaOdyssey.SpellEffect_Extinguish"><on>geyser</on><radius>2.2</radius></li>
+        <li Class="ManaOdyssey.SpellEffect_Zone"><on>geyser</on><radius>2.2</radius><duration>10</duration><hediff>MO_Water_Soaked</hediff><severity>0.2</severity><extinguish>true</extinguish></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Water_TidalWave</defName>
+    <label>tidal wave</label>
+    <description>A wall of water nine cells wide rolls from the caster to the target and breaks there.</description>
+    <affinity>Water</affinity>
+    <path>Torrent</path>
+    <tier>King</tier>
+    <target>Pawn</target>
+    <range>26</range>
+    <steps>
+      <li><fx>MO_Water_Cast_King</fx><id>cast</id></li>
+      <li><fx>MO_Water_TidalWave</fx><id>wave</id><after>cast</after><to>Target</to><flight>1.5</flight></li>
+      <li><fx>MO_Water_TidalWave_Crash</fx><after>wave</after><at>Target</at><aim>true</aim></li>
+    </steps>
+    <!-- Aimed in a DIRECTION: the wave always rolls its full length (26 cells, more with level and potency) and breaks at -->
+    <!-- its end, where "the target" is for a direction. When it breaks (1.5 s), everyone on its road, a lane nine cells -->
+    <!-- wide from the caster to the end, friends too and never behind a wall, is struck, knocked down for a second and -->
+    <!-- a half and soaked, and carried six cells on (stunned if a wall stops them first). Where it breaks, the fire goes -->
+    <!-- out and the ground stays flooded for fifteen seconds: nothing burns on it. -->
+    <cast>
+      <aim>Direction</aim>
+      <cooldown>60</cooldown>
+      <length>26</length>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Sweep"><on>wave</on><width>9</width><enemiesOnly>false</enemiesOnly><damage>24</damage><damageDef>Blunt</damageDef><armorPenetration>0.2</armorPenetration><stun>1.5</stun><onHit><hediff>MO_Water_Soaked</hediff><severity>1</severity></onHit></li>
+        <li Class="ManaOdyssey.SpellEffect_Knockback"><on>wave</on><flyer>MO_SpellShove</flyer><width>9</width><enemiesOnly>false</enemiesOnly><distance>6</distance><wallStun>1.5</wallStun></li>
+        <li Class="ManaOdyssey.SpellEffect_Extinguish"><on>wave</on><radius>3.5</radius></li>
+        <li Class="ManaOdyssey.SpellEffect_Zone"><on>wave</on><radius>3.5</radius><duration>15</duration><hediff>MO_Water_Soaked</hediff><severity>0.2</severity><extinguish>true</extinguish></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <!-- SUMMON: written by AManaOdyssey-Dev/Summons/make_summons.py -->
+    <!-- defName kept from the spell this summon replaced: saves, the tree and every kit still name it. -->
+    <defName>MO_Spell_Water_Cataract</defName>
+    <label>sky manta</label>
+    <description>Calls a sky manta to the target spot. It flies over its summoner's side and rains mending water on the hurt. It follows its summoner and fights at their side for 100 seconds, then goes back into water; beaten, it goes at once.</description>
+    <affinity>Water</affinity>
+    <path>Torrent</path>
+    <tier>Emperor</tier>
+    <target>Cell</target>
+    <range>20</range>
+    <steps>
+      <li><fx>MO_Water_Cast_Emperor</fx><id>cast</id><at>Target</at></li>
+      <li><fx>MO_Water_Undine_Summon</fx><id>summon</id><mark>1.45</mark><after>cast</after><at>Target</at><scale>2.43</scale></li>
+    </steps>
+    <cast>
+      <aim>Point</aim>
+      <cooldown>150</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Summon"><on>summon</on><kind>MO_Summon_SkyManta</kind><count>1</count><duration>100</duration><casts>MO_Spell_Water_MendingWater</casts><allies>true</allies><detect>12</detect><interval>3</interval></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Water_Tsunami</defName>
+    <label>tsunami</label>
+    <description>One wave, as wide as the horizon. It comes out of the distance behind the caster, rolls over the target and does not stop.</description>
+    <affinity>Water</affinity>
+    <path>Torrent</path>
+    <tier>God</tier>
+    <target>Pawn</target>
+    <range>34</range>
+    <steps>
+      <li><fx>MO_Water_Cast_God</fx><id>cast</id><at>Target</at></li>
+      <!-- It is already coming as the circle lets go; its foam line reaches the target 4.6 s after it appears. -->
+      <li><fx>MO_Water_Tsunami</fx><id>wave</id><mark>4.6</mark><after>cast</after><delay>-1.2</delay><at>Target</at><aim>true</aim></li>
+    </steps>
+    <!-- Aimed at a spot; the caster does not have to see it. The wave reaches the spot 3.4 s after the cast ends. Within -->
+    <!-- sixteen cells of it everyone but the caster is struck, knocked down for up to three seconds and soaked, walls -->
+    <!-- sheltering what is behind them as from a blast; everyone in front of the caster in an arc of sixty degrees, -->
+    <!-- friends too, is carried eight cells on. The fire there goes out, the ground stays wet, and it rains on the whole -->
+    <!-- map for a day (the game's rain: what burns outdoors goes out). A raid ended without burning the colony. -->
+    <cast>
+      <aim>Point</aim>
+      <cooldown>600</cooldown>
+      <lineOfSight>false</lineOfSight>
+      <length>48</length>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Burst"><on>wave</on><radius>16</radius><damage>60</damage><damageDef>Blunt</damageDef><armorPenetration>0.3</armorPenetration><spareCaster>true</spareCaster></li>
+        <li Class="ManaOdyssey.SpellEffect_Burst"><on>wave</on><radius>16</radius><damage>6</damage><damageDef>Stun</damageDef><spareCaster>true</spareCaster></li>
+        <li Class="ManaOdyssey.SpellEffect_Knockback"><on>wave</on><flyer>MO_SpellShove</flyer><angle>60</angle><enemiesOnly>false</enemiesOnly><distance>8</distance><wallStun>2</wallStun></li>
+        <li Class="ManaOdyssey.SpellEffect_Extinguish"><on>wave</on><radius>16</radius></li>
+        <li Class="ManaOdyssey.SpellEffect_Zone"><on>wave</on><radius>16</radius><duration>20</duration><hediff>MO_Water_Soaked</hediff><severity>0.2</severity><extinguish>true</extinguish></li>
+        <li Class="ManaOdyssey.SpellEffect_Weather"><on>wave</on><weather>Rain</weather><duration>1000</duration></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <!-- ══ Tide ══ -->
+
+  <ManaOdyssey.SpellDef>
+    <!-- SUMMON: written by AManaOdyssey-Dev/Summons/make_summons.py -->
+    <!-- defName kept from the spell this summon replaced: saves, the tree and every kit still name it. -->
+    <defName>MO_Spell_Water_WaterSpray</defName>
+    <label>brook frog</label>
+    <description>Calls a brook frog to the target spot. It spits water bolts at its summoner's enemies. It follows its summoner and fights at their side for 60 seconds, then goes back into water; beaten, it goes at once.</description>
+    <affinity>Water</affinity>
+    <path>Tide</path>
+    <tier>Novice</tier>
+    <target>Cell</target>
+    <range>12</range>
+    <steps>
+      <li><fx>MO_Water_Cast_Novice</fx><id>cast</id><at>Target</at></li>
+      <li><fx>MO_Water_Undine_Summon</fx><id>summon</id><mark>1.45</mark><after>cast</after><at>Target</at><scale>0.96</scale></li>
+    </steps>
+    <cast>
+      <aim>Point</aim>
+      <cooldown>30</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Summon"><on>summon</on><kind>MO_Summon_BrookFrog</kind><count>1</count><duration>60</duration><casts>MO_Spell_Water_WaterBolt</casts><detect>14</detect><interval>4</interval></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Water_WaterPrison</defName>
+    <label>water prison</label>
+    <description>Water closes around the target into a ball and holds them in it.</description>
+    <affinity>Water</affinity>
+    <path>Tide</path>
+    <tier>Adept</tier>
+    <target>Pawn</target>
+    <range>18</range>
+    <steps>
+      <li><fx>MO_Water_Cast_Adept</fx><id>cast</id><at>Target</at><follow>true</follow></li>
+      <li><fx>MO_Water_WaterPrison</fx><id>prison</id><after>cast</after><at>Target</at><follow>true</follow><hold>1.8</hold></li>
+    </steps>
+    <!-- Cast ON an enemy (a berserk colonist is one, to the game): for six seconds (longer a level) they are held in the -->
+    <!-- ball. They cannot move or act, nothing on them can burn, and the water takes the blows meant for them, forty -->
+    <!-- points of them (more a level); then it bursts and lets them go. For taking someone out of a fight alive, or -->
+    <!-- holding a berserker. The ball stays on them for as long as it holds (the hediff plays it), and falls as a splash -->
+    <!-- when it lets go. -->
+    <cast>
+      <aim>Thing</aim>
+      <who>Enemies</who>
+      <cooldown>10</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Hediff"><step>prison</step><hediff>MO_Water_Imprisoned</hediff><duration>6</duration><byLevel>true</byLevel></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Water_MistVeil</defName>
+    <label>mist veil</label>
+    <description>An area where the air goes white: nothing in it can be seen clearly, or see out.</description>
+    <affinity>Water</affinity>
+    <path>Tide</path>
+    <tier>Saint</tier>
+    <target>Pawn</target>
+    <range>22</range>
+    <steps>
+      <li><fx>MO_Water_Cast_Saint</fx><id>cast</id><at>Target</at></li>
+      <li><fx>MO_Water_MistVeil</fx><id>mist</id><after>cast</after><at>Target</at><hold>3</hold></li>
+    </steps>
+    <!-- Aimed at a spot: for thirty seconds a mist five cells round stands there (the zone plays its picture for as long -->
+    <!-- as it lasts). It is the game's blinding smoke over the same ground, which spoils every shot into or through it, -->
+    <!-- and whoever stands in it, friend or enemy, can hardly see out. No damage. It covers a retreat, a rescue or a charge. -->
+    <cast>
+      <aim>Point</aim>
+      <cooldown>60</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Smoke"><radius>5</radius></li>
+        <li Class="ManaOdyssey.SpellEffect_Zone"><step>mist</step><radius>5</radius><duration>30</duration><interval>0.5</interval><hediff>MO_Water_Misted</hediff><severity>0.5</severity></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <!-- SUMMON: written by AManaOdyssey-Dev/Summons/make_summons.py -->
+    <!-- defName kept from the spell this summon replaced: saves, the tree and every kit still name it. -->
+    <defName>MO_Spell_Water_Maelstrom</defName>
+    <label>kelpie</label>
+    <description>Calls a kelpie to the target spot. A water horse that tramples its summoner's enemies. It follows its summoner and fights at their side for 90 seconds, then goes back into water; beaten, it goes at once.</description>
+    <affinity>Water</affinity>
+    <path>Tide</path>
+    <tier>King</tier>
+    <target>Cell</target>
+    <range>18</range>
+    <steps>
+      <li><fx>MO_Water_Cast_King</fx><id>cast</id><at>Target</at></li>
+      <li><fx>MO_Water_Undine_Summon</fx><id>summon</id><mark>1.45</mark><after>cast</after><at>Target</at><scale>1.89</scale></li>
+    </steps>
+    <cast>
+      <aim>Point</aim>
+      <cooldown>120</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Summon"><on>summon</on><kind>MO_Summon_Kelpie</kind><count>1</count><duration>90</duration></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <!-- ══ Undine ══ -->
+
+  <ManaOdyssey.SpellDef>
+    <!-- SUMMON: written by AManaOdyssey-Dev/Summons/make_summons.py -->
+    <!-- defName kept from the spell this summon replaced: saves, the tree and every kit still name it. -->
+    <defName>MO_Spell_Water_TideBlade</defName>
+    <label>spring otter</label>
+    <description>Calls a spring otter to the target spot. It tends the wounds of its summoner's side with mending water. It follows its summoner and fights at their side for 75 seconds, then goes back into water; beaten, it goes at once.</description>
+    <affinity>Water</affinity>
+    <path>Undine</path>
+    <tier>Adept</tier>
+    <target>Cell</target>
+    <range>14</range>
+    <steps>
+      <li><fx>MO_Water_Cast_Adept</fx><id>cast</id><at>Target</at></li>
+      <li><fx>MO_Water_Undine_Summon</fx><id>summon</id><mark>1.45</mark><after>cast</after><at>Target</at><scale>1.08</scale></li>
+    </steps>
+    <cast>
+      <aim>Point</aim>
+      <cooldown>40</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Summon"><on>summon</on><kind>MO_Summon_SpringOtter</kind><count>1</count><duration>75</duration><casts>MO_Spell_Water_MendingWater</casts><allies>true</allies><detect>12</detect><interval>6</interval></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Water_AquaVeil</defName>
+    <label>aqua veil</label>
+    <description>Closes an ally in a bubble of water. It takes what is thrown at them, and their wounds close while it holds.</description>
+    <affinity>Water</affinity>
+    <path>Undine</path>
+    <tier>Expert</tier>
+    <target>Pawn</target>
+    <range>16</range>
+    <steps>
+      <li><fx>MO_Water_Cast_Expert</fx><id>cast</id><at>Target</at><follow>true</follow></li>
+      <li><fx>MO_Water_AquaVeil</fx><id>veil</id><after>cast</after><at>Target</at><follow>true</follow><hold>3</hold></li>
+    </steps>
+    <!-- Cast ON an ally, or on the caster: for forty-five seconds the bubble takes what is shot or thrown at them, forty -->
+    <!-- points of it (more a level), then parts. Blows struck by hand go through it. While it holds their wounds close -->
+    <!-- half a point a second and they cannot burn. The bubble stays on them for as long as it holds (the hediff plays it). -->
+    <cast>
+      <aim>Thing</aim>
+      <who>Allies</who>
+      <cooldown>40</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Hediff"><step>veil</step><hediff>MO_Water_AquaVeil</hediff><duration>45</duration></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <!-- SUMMON: written by AManaOdyssey-Dev/Summons/make_summons.py -->
+    <!-- defName kept from the spell this summon replaced: saves, the tree and every kit still name it. -->
+    <defName>MO_Spell_Water_Undine</defName>
+    <label>undine</label>
+    <description>Calls an undine to the target spot. A spirit of water: it heals the hurt of its summoner's side. It follows its summoner and fights at their side for 60 seconds, then goes back into water; beaten, it goes at once.</description>
+    <affinity>Water</affinity>
+    <path>Undine</path>
+    <tier>Saint</tier>
+    <target>Cell</target>
+    <range>14</range>
+    <steps>
+      <li><fx>MO_Water_Cast_Saint</fx><id>cast</id><at>Target</at></li>
+      <li><fx>MO_Water_Undine_Summon</fx><id>summon</id><mark>1.45</mark><after>cast</after><at>Target</at></li>
+      <!-- The spirit itself. Held here only so it can be looked at: a real summon lasts as long as the spirit does. -->
+      <li><fx>MO_Water_Spirit</fx><id>spirit</id><after>summon</after><at>Target</at><hold>6</hold></li>
+    </steps>
+    <cast>
+      <aim>Point</aim>
+      <cooldown>90</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Summon"><on>summon</on><step>spirit</step><kind>MO_Summon_Undine</kind><count>1</count><duration>60</duration><casts>MO_Spell_Water_MendingWater</casts><allies>true</allies><detect>12</detect><interval>5</interval></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Water_LiquidForm</defName>
+    <label>liquid form</label>
+    <description>The mage lets go of their shape, falls as water where they stood, and stands up out of the pool whole: their wounds have closed.</description>
+    <affinity>Water</affinity>
+    <path>Undine</path>
+    <tier>King</tier>
+    <target>Self</target>
+    <steps>
+      <!-- They fall at once and stand up out of the pool 1.9 s in: that is its moment. -->
+      <li><fx>MO_Water_LiquidForm</fx><id>form</id><mark>1.9</mark></li>
+    </steps>
+    <!-- No aiming and almost no cast (a tenth of a second: it is an escape). The mage falls as water: for a second and a -->
+    <!-- half they are only the pool (not drawn, and their enemies lose sight of them: the game's own invisibility), nothing -->
+    <!-- can touch them (every blow is taken), they can do nothing, and the fire on them or under them is out. At 1.9 s -->
+    <!-- they stand up out of the pool: fifty points of their wounds close (more a level), the worst first, every bleeding -->
+    <!-- wound is tended and half their blood loss is gone. -->
+    <cast>
+      <aim>Self</aim>
+      <castTime>0.1</castTime>
+      <cooldown>120</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Extinguish"><at>Caster</at><radius>0.9</radius></li>
+        <li Class="ManaOdyssey.SpellEffect_Hediff"><at>Caster</at><hediff>MO_Water_LiquidForm</hediff><duration>1.6</duration></li>
+        <li Class="ManaOdyssey.SpellEffect_Heal"><on>form</on><at>Caster</at><amount>50</amount><tend>true</tend><tendQuality>0.6</tendQuality><bloodLoss>0.5</bloodLoss></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <!-- ══ Spring ══ -->
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Water_Douse</defName>
+    <label>douse</label>
+    <description>Drops a ball of water on a spot and puts out what is burning there.</description>
+    <affinity>Water</affinity>
+    <path>Spring</path>
+    <tier>Novice</tier>
+    <target>Cell</target>
+    <range>16</range>
+    <steps>
+      <li><fx>MO_Water_Cast_Novice</fx><id>cast</id><at>Target</at></li>
+      <!-- The ball of water lands 0.28 s in: that is its moment. -->
+      <li><fx>MO_Water_Douse</fx><id>douse</id><mark>0.28</mark><after>cast</after><at>Target</at></li>
+    </steps>
+    <!-- Aimed at a spot: when the water lands, every fire within two cells goes out, on the ground and on people, -->
+    <!-- spellfire included, and the ground stays wet for half a minute: a firebreak, nothing catches on it, and whoever -->
+    <!-- stands on it is soaked and cannot be set alight. Smaller than Fire's Snuff, and it leaves wet ground behind. -->
+    <cast>
+      <aim>Point</aim>
+      <cooldown>2</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Extinguish"><on>douse</on><radius>2</radius></li>
+        <li Class="ManaOdyssey.SpellEffect_Zone"><on>douse</on><radius>2</radius><duration>30</duration><hediff>MO_Water_Soaked</hediff><severity>0.2</severity><extinguish>true</extinguish></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Water_Cleanse</defName>
+    <label>cleanse</label>
+    <description>A low wave of clean water crosses the floor and takes the filth with it. The allies it washes over are cleaned too: infection and poison go with the water.</description>
+    <affinity>Water</affinity>
+    <path>Spring</path>
+    <tier>Novice</tier>
+    <target>Cell</target>
+    <range>16</range>
+    <steps>
+      <li><fx>MO_Water_Cast_Novice</fx><id>cast</id><at>Target</at></li>
+      <!-- The wave is half way across 0.5 s in: that is its moment. -->
+      <li><fx>MO_Water_Cleanse</fx><id>wave</id><mark>0.5</mark><after>cast</after><at>Target</at><aim>true</aim></li>
+    </steps>
+    <!-- Aimed at a spot: as the wave crosses it, the filth within two and a half cells is gone (dirt, blood, vomit; not -->
+    <!-- corpses), and everyone there who is not an enemy, the caster included, is washed clean: wound infection, food -->
+    <!-- poisoning, toxic buildup and tox gas are taken away outright. It closes no wound. -->
+    <cast>
+      <aim>Point</aim>
+      <cooldown>3</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Purge"><on>wave</on><radius>2.5</radius><corpses>false</corpses></li>
+        <li Class="ManaOdyssey.SpellEffect_Heal">
+          <on>wave</on>
+          <radius>2.5</radius>
+          <amount>0</amount>
+          <cure>
+            <li>WoundInfection</li>
+            <li>FoodPoisoning</li>
+            <li>ToxicBuildup</li>
+            <li MayRequire="Ludeon.RimWorld.Biotech">ToxGasExposure</li>
+          </cure>
+        </li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Water_MendingWater</defName>
+    <label>mending water</label>
+    <description>Water gathers on a wound and closes it.</description>
+    <affinity>Water</affinity>
+    <path>Spring</path>
+    <tier>Novice</tier>
+    <target>Pawn</target>
+    <range>16</range>
+    <steps>
+      <li><fx>MO_Water_Cast_Novice</fx><id>cast</id><at>Target</at><follow>true</follow></li>
+      <!-- The water sinks into the wound 0.85 s in (the flash of it closing): that is its moment. -->
+      <li><fx>MO_Water_MendingWater</fx><id>mend</id><mark>0.85</mark><after>cast</after><at>Target</at><follow>true</follow></li>
+    </steps>
+    <!-- Cast ON an ally, or on the caster: when the water sinks in, ten points of their wounds close, the worst first -->
+    <!-- (more a level), and every bleeding wound is tended, about as well as a middling doctor would. No illness, no -->
+    <!-- scar, no missing part. The water runs off them into a wet patch under their feet for ten seconds: a fire there -->
+    <!-- goes out, and someone else who is healed is soaked by it. The Undine throws this spell. -->
+    <cast>
+      <aim>Thing</aim>
+      <who>Allies</who>
+      <cooldown>4</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Heal"><on>mend</on><amount>10</amount><tend>true</tend><tendQuality>0.5</tendQuality></li>
+        <li Class="ManaOdyssey.SpellEffect_Zone"><on>mend</on><radius>0.9</radius><duration>10</duration><hediff>MO_Water_Soaked</hediff><severity>0.2</severity><extinguish>true</extinguish></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Water_RainCall</defName>
+    <label>rain call</label>
+    <description>Calls rain down on one field: fires go out and crops drink.</description>
+    <affinity>Water</affinity>
+    <path>Spring</path>
+    <tier>Saint</tier>
+    <target>Cell</target>
+    <range>22</range>
+    <steps>
+      <li><fx>MO_Water_Cast_Saint</fx><id>cast</id><at>Target</at></li>
+      <!-- The rain reaches the ground 0.8 s in: that is its moment. -->
+      <li><fx>MO_Water_RainCall</fx><id>rain</id><mark>0.8</mark><after>cast</after><at>Target</at></li>
+    </steps>
+    <!-- Aimed at a spot under open sky; the caster does not have to see it. When the rain reaches the ground, every fire -->
+    <!-- within four and a half cells goes out and stays out for half a minute (the ground is wet), and the plants there -->
+    <!-- grow a fifth of a day at once. It rains on that field only, not on the map. Its long cooldown is what keeps one -->
+    <!-- field from being watered over and over. -->
+    <cast>
+      <aim>Point</aim>
+      <cooldown>240</cooldown>
+      <openSky>true</openSky>
+      <lineOfSight>false</lineOfSight>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Extinguish"><on>rain</on><radius>4.5</radius></li>
+        <li Class="ManaOdyssey.SpellEffect_Grow"><on>rain</on><radius>4.5</radius><days>0.2</days></li>
+        <li Class="ManaOdyssey.SpellEffect_Zone"><on>rain</on><radius>4.5</radius><duration>30</duration><hediff>MO_Water_Soaked</hediff><severity>0.2</severity><extinguish>true</extinguish></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <!-- ══ Close combat (2026-10-12: one blow struck by hand for every affinity; Fire has its Sear path) ══ -->
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Water_FlowingPalm</defName>
+    <label>flowing palm</label>
+    <description>The mage closes with someone and pushes an open hand at them. What leaves it is a wave: it carries off everyone in front of the mage, and hardly hurts them.</description>
+    <affinity>Water</affinity>
+    <path>Tide</path>
+    <tier>Novice</tier>
+    <target>Pawn</target>
+    <range>1.5</range>
+    <steps>
+      <li><fx>MO_Water_Cast_Novice</fx><id>cast</id></li>
+      <!-- The wave leaves the hand 0.1 s into it: that is its moment. -->
+      <li><fx>MO_Water_FlowingPalm</fx><id>palm</id><mark>0.1</mark><after>cast</after><aim>true</aim></li>
+    </steps>
+    <!-- Aimed at someone: the caster walks in and pushes. Not one target but an ARC: every enemy within three cells -->
+    <!-- in front of the caster (85 degrees wide) takes a light blow, is staggered, and is thrown back three cells -->
+    <!-- (less if it is big; stunned if a wall stops it first). How a healer gets a crowd off themselves. -->
+    <cast>
+      <aim>Thing</aim>
+      <melee>true</melee>
+      <quick>true</quick>
+      <castTime>0.3</castTime>
+      <cooldown>8</cooldown>
+      <length>3</length>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Sweep"><on>palm</on><angle>85</angle><damage>5</damage><damageDef>Blunt</damageDef><stagger>1.5</stagger></li>
+        <li Class="ManaOdyssey.SpellEffect_Knockback"><on>palm</on><flyer>MO_SpellShove</flyer><angle>85</angle><distance>3</distance><wallStun>1.5</wallStun></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <!-- SUMMON: written by AManaOdyssey-Dev/Summons/make_summons.py -->
+    <defName>MO_Spell_Water_ShellTurtle</defName>
+    <label>shell turtle</label>
+    <description>Calls a shell turtle to the target spot. It stands in the way, and veils hurt allies in water. It follows its summoner and fights at their side for 90 seconds, then goes back into water; beaten, it goes at once.</description>
+    <affinity>Water</affinity>
+    <path>Undine</path>
+    <tier>Expert</tier>
+    <target>Cell</target>
+    <range>15</range>
+    <steps>
+      <li><fx>MO_Water_Cast_Expert</fx><id>cast</id><at>Target</at></li>
+      <li><fx>MO_Water_Undine_Summon</fx><id>summon</id><mark>1.45</mark><after>cast</after><at>Target</at><scale>1.36</scale></li>
+    </steps>
+    <cast>
+      <aim>Point</aim>
+      <cooldown>60</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Summon"><on>summon</on><kind>MO_Summon_ShellTurtle</kind><count>1</count><duration>90</duration><casts>MO_Spell_Water_AquaVeil</casts><allies>true</allies><detect>12</detect><interval>8</interval></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+  <ManaOdyssey.SpellDef>
+    <!-- SUMMON: written by AManaOdyssey-Dev/Summons/make_summons.py -->
+    <defName>MO_Spell_Water_Leviathan</defName>
+    <label>leviathan</label>
+    <description>Calls a leviathan to the target spot. A sea serpent the size of a house: it bites, crushes and calls geysers under its summoner's enemies. It follows its summoner and fights at their side for 120 seconds, then goes back into water; beaten, it goes at once.</description>
+    <affinity>Water</affinity>
+    <path>Undine</path>
+    <tier>God</tier>
+    <target>Cell</target>
+    <range>22</range>
+    <steps>
+      <li><fx>MO_Water_Cast_God</fx><id>cast</id><at>Target</at></li>
+      <li><fx>MO_Water_Undine_Summon</fx><id>summon</id><mark>1.45</mark><after>cast</after><at>Target</at><scale>2.6</scale></li>
+    </steps>
+    <cast>
+      <aim>Point</aim>
+      <cooldown>240</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Summon"><on>summon</on><kind>MO_Summon_Leviathan</kind><count>1</count><duration>120</duration><casts>MO_Spell_Water_Geyser</casts><detect>14</detect><interval>6</interval></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+</Defs>

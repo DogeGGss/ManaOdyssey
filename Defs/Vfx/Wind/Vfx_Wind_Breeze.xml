@@ -1,0 +1,414 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Wind, Breeze path: air for the colony.
+
+    Novice   Fresh Air        MO_Wind_FreshAir (aimed)
+    Novice   Wind's Hand      MO_Wind_WindsHand
+    Adept    Turn the Vanes   MO_Wind_TurnTheVanes (aimed)
+    Expert   Soothing Breeze  MO_Wind_SoothingBreeze (aimed)
+    Saint    Clear Skies      MO_Wind_ClearSkies
+
+  Sizes are for potency 1 at spell level 1. The game plays an effect larger
+  through its scale (potency, and 20% per spell level); <perLevel> on an
+  emitter throws that much more per level, and a layer with <fromLevel> only
+  exists from that level up.
+
+  Every Wind spell has a body made for it (VfxForge/elements/wind.mjs and
+  wind_works.mjs), drawn in ribbons: strokes that swell and come to a point,
+  with a lit stretch running along each. Air cannot be seen, so what is drawn
+  is its motion, and what it carries: leaves, petals, dust. Wind leaves no
+  mark on the ground. Nothing here draws the edge of a zone or marks a
+  target, and nothing is dithered.
+
+  Reading a layer:
+    <mode>   Lit  = alpha, darkened by night        (dust, caught stone)
+             Post = alpha, always full bright       (the ribbons, the leaves; the default)
+             Add  = additive light                  (glows, flashes)
+             The game draws every Lit layer, then every Post, then every Add.
+    <plane>  Ground is under pawns and buildings, Overhead (default) above.
+    tracks   "time:value ease, time:value". The ease shapes the segment that
+             LEAVES its key. Times are seconds on the effect's own timeline.
+
+  First written by AManaOdyssey-Dev/VfxForge/tools/scaffold_wind.py, then
+  edited by hand. This file is the source of truth, not the script.
+-->
+<Defs>
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+       Fresh Air: one clean gust crosses a room the way the caster points, and
+       takes what hung in the air with it: smoke, stench, gas (Wind_Sweep).
+       ══════════════════════════════════════════════════════════════════════ -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Wind_FreshAir</defName>
+    <label>fresh air</label>
+    <duration>2</duration>
+    <layers>
+      <li>
+        <name>gust</name>
+        <element>Wind_Sweep</element>
+        <time>0~1.5</time>
+        <scale>1.2</scale>
+      </li>
+      <li>
+        <name>carried leaves</name>
+        <element>Wind_Leaf</element>
+        <position>(0,-1.6)</position>
+        <emitter>
+          <rate>14</rate>
+          <perLevel>0.25</perLevel>
+          <emitTime>0.05~0.8</emitTime>
+          <shape>box(3,0.4)</shape>
+          <angle>-10~10</angle>
+          <speed>4~7</speed>
+          <life>0.6~0.9</life>
+          <size>0.3~0.6</size>
+          <rotation>0~360</rotation>
+          <spin>-600~600</spin>
+          <opacityOverLife>0:0, 0.15:1, 0.8:1, 1:0</opacityOverLife>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>clean air</name>
+        <element>Wind_Mote</element>
+        <mode>Add</mode>
+        <emitter>
+          <burst>14</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>0.9~1.4</emitTime>
+          <shape>circle(1.5)</shape>
+          <life>0.4~0.7</life>
+          <size>0.12~0.28</size>
+          <opacityOverLife>0:0, 0.3:1, 0.5:0.2, 0.7:1, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>ambient</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <time>0~1.6</time>
+        <scale>0:0.8 outQuad, 0.5:2.6, 1.6:2.8</scale>
+        <opacity>0:0, 0.3:0.2, 1.0:0.2 outQuad, 1.6:0</opacity>
+        <color>#3fd0a8</color>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+       Wind's Hand: a cupped updraft under something, that lifts it and carries it
+       (Wind_Lift). Three bowls of wind, one inside the other, turning.
+       ══════════════════════════════════════════════════════════════════════ -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Wind_WindsHand</defName>
+    <label>wind's hand</label>
+    <duration>2.4</duration>
+    <layers>
+      <li>
+        <name>heel light</name>
+        <element>Glow_Soft</element>
+        <mode>Add</mode>
+        <plane>Ground</plane>
+        <scale>0:0.3 outBack, 0.4:1.1, 1.6:1.1 outQuad, 2.2:0.6</scale>
+        <opacity>0:0, 0.3:0.3, 1.6:0.3 outQuad, 2.2:0</opacity>
+        <color>#9ff0d6</color>
+      </li>
+      <li>
+        <name>hand</name>
+        <element>Wind_Lift</element>
+        <time>0~2.2</time>
+        <upright>true</upright>
+        <position>0:(0,-0.2) outQuad, 0.6:(0,0.05) inOutSine, 1.2:(0,0.15) inOutSine, 1.8:(0,0.05)</position>
+        <scale>0:0.3 outBack, 0.4:1.1, 1.8:1.1 inQuad, 2.2:0.7</scale>
+        <opacity>0:0, 0.15:1, 1.8:1 outQuad, 2.2:0</opacity>
+        <glow>0.6</glow>
+        <frame>loop(20)</frame>
+      </li>
+      <li>
+        <name>lifted dust</name>
+        <element>Earth_Dust</element>
+        <mode>Lit</mode>
+        <upright>true</upright>
+        <emitter>
+          <rate>4</rate>
+          <emitTime>0.2~1.7</emitTime>
+          <shape>circle(0.4)</shape>
+          <angle>-15~15</angle>
+          <speed>0.5~1.4</speed>
+          <life>0.5~0.8</life>
+          <size>0.35~0.6</size>
+          <rotation>0~360</rotation>
+          <opacityOverLife>0:0, 0.3:0.5, 0.7:0.4, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>lifted leaves</name>
+        <element>Wind_Leaf</element>
+        <upright>true</upright>
+        <emitter>
+          <rate>8</rate>
+          <perLevel>0.25</perLevel>
+          <emitTime>0.2~1.8</emitTime>
+          <shape>ring(0.45)</shape>
+          <angle>-12~12</angle>
+          <speed>1~2</speed>
+          <life>0.5~0.8</life>
+          <size>0.3~0.5</size>
+          <rotation>0~360</rotation>
+          <spin>-500~500</spin>
+          <opacityOverLife>0:0, 0.2:1, 0.8:1, 1:0</opacityOverLife>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>ambient</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <scale>0:0.6 outQuad, 0.4:1.8, 1.8:1.8 outQuad, 2.3:1.4</scale>
+        <opacity>0:0, 0.4:0.2, 1.8:0.2 outQuad, 2.3:0</opacity>
+        <color>#3fd0a8</color>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+       Turn the Vanes: a steady wind is set on a wind turbine, and a wheel of wind
+       turns on it (Wind_Pinwheel). Aimed: the wind comes from the caster's side.
+       ══════════════════════════════════════════════════════════════════════ -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Wind_TurnTheVanes</defName>
+    <label>turn the vanes</label>
+    <duration>3.2</duration>
+    <layers>
+      <li>
+        <name>steady wind</name>
+        <element>Wind_Stream</element>
+        <time>0.1~2.9</time>
+        <position>(0,-1.4)</position>
+        <scale>0.1:(0.4,0.4) outQuad, 0.6:(0.8,1.05), 2.4:(0.8,1.05), 2.9:(0.85,1.1)</scale>
+        <opacity>0.1:0, 0.5:0.8, 2.4:0.8 outQuad, 2.9:0</opacity>
+        <frame>loop(20)</frame>
+      </li>
+      <li>
+        <name>wheel</name>
+        <element>Wind_Pinwheel</element>
+        <time>0.2~3.0</time>
+        <upright>true</upright>
+        <scale>0.2:0.3 outBack, 0.6:1.4, 2.5:1.4 inQuad, 3:0.9</scale>
+        <opacity>0.2:0, 0.4:1, 2.5:1 outQuad, 3:0</opacity>
+        <glow>0.7</glow>
+        <frame>loop(22)</frame>
+      </li>
+      <li>
+        <name>torn air</name>
+        <element>Wind_Streak</element>
+        <position>(0,-2)</position>
+        <emitter>
+          <rate>30</rate>
+          <emitTime>0.2~2.5</emitTime>
+          <shape>box(1.6,0.3)</shape>
+          <angle>-5~5</angle>
+          <speed>8~12</speed>
+          <life>0.25~0.4</life>
+          <size>0.4~0.8</size>
+          <align>true</align>
+          <opacityOverLife>0:0, 0.2:0.9, 0.7:0.8, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>catching</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>0.5~0.66</time>
+        <scale>0.5:0.45 outExpo, 0.596:1.8</scale>
+        <opacity>0.5:1 outQuad, 0.66:0</opacity>
+        <color>#eafff7</color>
+      </li>
+      <li>
+        <name>ambient</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <scale>0:0.8 outQuad, 0.6:2.4, 2.5:2.4 outQuad, 3:2</scale>
+        <opacity>0:0, 0.5:0.24, 2.5:0.24 outQuad, 3:0</opacity>
+        <color>#3fd0a8</color>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+       Soothing Breeze: easy wind going by, the way the caster points, with petals
+       in it (Wind_Breeze). The gentlest thing in the kit: slow, wide, and warm.
+       ══════════════════════════════════════════════════════════════════════ -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Wind_SoothingBreeze</defName>
+    <label>soothing breeze</label>
+    <duration>4.2</duration>
+    <layers>
+      <li>
+        <name>breeze left</name>
+        <element>Wind_Breeze</element>
+        <position>(-1.5,0)</position>
+        <scale>1.25</scale>
+        <opacity>0:0, 0.8:0.75, 3:0.75 outQuad, 4:0</opacity>
+        <frame>loop(8)</frame>
+      </li>
+      <li>
+        <name>breeze right</name>
+        <element>Wind_Breeze</element>
+        <position>(1.6,0.4)</position>
+        <scale>1.2</scale>
+        <rotation>4</rotation>
+        <opacity>0:0, 1:0.7, 3:0.7 outQuad, 4:0</opacity>
+        <frame>loop(7)</frame>
+      </li>
+      <li>
+        <name>petals</name>
+        <element>Wind_Leaf</element>
+        <emitter>
+          <rate>14</rate>
+          <perLevel>0.25</perLevel>
+          <emitTime>0.3~3.2</emitTime>
+          <shape>box(6,5)</shape>
+          <angle>-25~25</angle>
+          <speed>1.2~2.6</speed>
+          <life>0.9~1.4</life>
+          <size>0.35~0.6</size>
+          <rotation>0~360</rotation>
+          <spin>-260~260</spin>
+          <opacityOverLife>0:0, 0.2:1, 0.8:1, 1:0</opacityOverLife>
+          <frame>hold(3)</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>leaves</name>
+        <element>Wind_Leaf</element>
+        <emitter>
+          <rate>6</rate>
+          <emitTime>0.3~3.2</emitTime>
+          <shape>box(6,5)</shape>
+          <angle>-25~25</angle>
+          <speed>1.2~2.6</speed>
+          <life>0.9~1.4</life>
+          <size>0.3~0.55</size>
+          <rotation>0~360</rotation>
+          <spin>-260~260</spin>
+          <opacityOverLife>0:0, 0.2:1, 0.8:1, 1:0</opacityOverLife>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>warm air</name>
+        <element>Wind_Mote</element>
+        <mode>Add</mode>
+        <color>#fff3d6</color>
+        <emitter>
+          <rate>12</rate>
+          <emitTime>0.4~3.2</emitTime>
+          <shape>box(6,5)</shape>
+          <speed>0.3~0.9</speed>
+          <life>0.6~1.0</life>
+          <size>0.12~0.26</size>
+          <opacityOverLife>0:0, 0.3:1, 0.5:0.3, 0.7:1, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>ambient</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <scale>0:2 outQuad, 1:5.5, 3:5.5 outQuad, 4:6.5</scale>
+        <opacity>0:0, 1:0.2, 3:0.2 outQuad, 4:0</opacity>
+        <color>#bfeecf</color>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+       Clear Skies: the weather over the colony is sent away. The cloud overhead
+       opens from a point (Wind_SkyClear), its shadow goes off the ground, and
+       the light comes down through the gap.
+       ══════════════════════════════════════════════════════════════════════ -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Wind_ClearSkies</defName>
+    <label>clear skies</label>
+    <duration>5.2</duration>
+    <layers>
+      <li>
+        <name>cloud shadow</name>
+        <element>Shadow_Blob</element>
+        <mode>Lit</mode>
+        <scale>0:6 outQuad, 0.8:11, 3:13</scale>
+        <opacity>0:0, 0.6:0.45, 1.4:0.45 outQuad, 3.2:0</opacity>
+      </li>
+      <li>
+        <name>parting cloud</name>
+        <element>Wind_SkyClear</element>
+        <time>0.6~3.6</time>
+        <scale>3.2</scale>
+      </li>
+      <li>
+        <name>light coming down</name>
+        <element>Light_Pillar</element>
+        <mode>Add</mode>
+        <time>1.4~4.6</time>
+        <upright>true</upright>
+        <scale>1.4:(1,7) outQuad, 2.4:(7,8), 3.8:(8,8), 4.6:(9,8)</scale>
+        <opacity>1.4:0, 2.4:0.28, 3.8:0.28 outQuad, 4.6:0</opacity>
+        <color>#fff6dc</color>
+      </li>
+      <li>
+        <name>light on the ground</name>
+        <element>Glow_Soft</element>
+        <mode>Add</mode>
+        <plane>Ground</plane>
+        <time>1.4~4.8</time>
+        <scale>1.4:1 outQuad, 2.6:5.5, 4.8:6.5</scale>
+        <opacity>1.4:0, 2.6:0.3, 3.8:0.3 outQuad, 4.8:0</opacity>
+        <color>#fff6dc</color>
+      </li>
+      <li>
+        <name>bright air</name>
+        <element>Wind_Mote</element>
+        <mode>Add</mode>
+        <color>#fff6dc</color>
+        <emitter>
+          <rate>16</rate>
+          <perLevel>0.25</perLevel>
+          <emitTime>1.8~4.0</emitTime>
+          <shape>circle(4.5)</shape>
+          <speed>0.1~0.5</speed>
+          <life>0.6~1.0</life>
+          <size>0.12~0.28</size>
+          <opacityOverLife>0:0, 0.3:1, 0.5:0.3, 0.7:1, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>a few leaves</name>
+        <element>Wind_Leaf</element>
+        <upright>true</upright>
+        <position>(0,1.5)</position>
+        <emitter>
+          <rate>6</rate>
+          <emitTime>1~3</emitTime>
+          <shape>circle(4)</shape>
+          <angle>150~210</angle>
+          <speed>0.4~1.1</speed>
+          <accel>(0,-0.5)</accel>
+          <life>1.2~1.9</life>
+          <size>0.35~0.65</size>
+          <rotation>0~360</rotation>
+          <spin>-200~200</spin>
+          <opacityOverLife>0:0, 0.15:1, 0.8:1, 1:0</opacityOverLife>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>ambient</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <scale>0:2 outQuad, 1.4:5, 2.6:8, 4.8:9</scale>
+        <opacity>0:0, 1.4:0.14, 2.6:0.3, 3.8:0.3 outQuad, 4.8:0</opacity>
+        <color>#fff0c8</color>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+</Defs>

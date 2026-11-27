@@ -1,0 +1,2296 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Ice, Glacier path: direct force.
+
+    Novice   Ice Shard      MO_Ice_IceShard (projectile), MO_Ice_IceShard_Hit
+    Adept    Frost Lance    MO_Ice_FrostLance (projectile), MO_Ice_FrostLance_Hit
+    Expert   Glacial Spike  MO_Ice_GlacialSpike (the spikes erupt at 0.4 s)
+    Saint    Icefall        MO_Ice_Icefall (the icicle strikes at 1.5 s)
+    King     Blizzard       MO_Ice_Blizzard (held)
+    Emperor  Glacier Rush   MO_Ice_GlacierRush (a beam; it arrives at 0.75 s)
+    God      Absolute Zero  MO_Ice_AbsoluteZero (it freezes at 3.6 s and shatters at 6.0 s)
+
+  Sizes are for potency 1 at spell level 1. The game plays an effect larger
+  through its scale (potency, and 20% per spell level); <perLevel> on an
+  emitter throws that much more per level, and a layer with <fromLevel> only
+  exists from that level up.
+
+  Every Ice spell has a body made for it (VfxForge/elements/ice.mjs and
+  ice_works.mjs): crystals in flat tones with hard glints, frost that is
+  stippled. A body that is HELD is one flipbook in three acts: frames 0 to
+  0.333 it shoots out, 0.333 to 0.666 one glint crosses it (the effect's own
+  loop), 0.666 to 0.999 it cracks, comes apart and drops. Nothing made of
+  ice fades in or out, and nothing here draws the edge of a zone or marks a
+  target: frost on the ground does that.
+
+  Reading a layer:
+    <mode>   Lit  = alpha, darkened by night        (shadows, dust, mist, ice left lying)
+             Post = alpha, always full bright       (the ice; the default)
+             Add  = additive light                  (glows, glints)
+             The game draws every Lit layer, then every Post, then every Add.
+    <plane>  Ground is under pawns and buildings, Overhead (default) above.
+    tracks   "time:value ease, time:value". The ease shapes the segment that
+             LEAVES its key. Times are seconds on the effect's own timeline.
+
+  First written by AManaOdyssey-Dev/VfxForge/tools/scaffold_ice.py, then
+  edited by hand. This file is the source of truth, not the script.
+-->
+<Defs>
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+       Ice Shard: a shard of ice thrown point first, two splinters streaming back
+       off it. Projectile, forward is +y; 0.1 to 0.3 loops in flight. It leaves the
+       hand a little too long and settles (the overshoot is the throw).
+       ══════════════════════════════════════════════════════════════════════ -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Ice_IceShard</defName>
+    <label>ice shard</label>
+    <duration>0.5</duration>
+    <loop>0.1~0.3</loop>
+    <layers>
+      <li>
+        <name>halo</name>
+        <element>Glow_Soft</element>
+        <mode>Add</mode>
+        <scale>0:0.2 outBack, 0.1:0.9, 0.3:0.9 outQuad, 0.42:0.1</scale>
+        <opacity>0:0, 0.05:0.16, 0.3:0.16, 0.42:0</opacity>
+        <color>#6fc4ff</color>
+      </li>
+      <li>
+        <name>shard</name>
+        <element>Ice_Bolt</element>
+        <scale>0:(0.6,0.25) overshoot, 0.1:(1.4,1.4), 0.3:(1.4,1.4) inQuad, 0.4:(0.4,0.6)</scale>
+        <glow>0.8</glow>
+        <frame>loop(16)</frame>
+      </li>
+      <li>
+        <name>glints left behind</name>
+        <element>Ice_Glint</element>
+        <mode>Add</mode>
+        <emitter>
+          <rate>14</rate>
+          <emitTime>0.03~0.3</emitTime>
+          <shape>circle(0.12)</shape>
+          <life>0.25~0.4</life>
+          <size>0.3~0.6</size>
+          <frame>fit</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>ambient</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <scale>0:0.3 outBack, 0.1:1.1, 0.3:1.1 outQuad, 0.42:0.3</scale>
+        <opacity>0:0, 0.05:0.16, 0.3:0.16, 0.42:0</opacity>
+        <color>#6fc4ff</color>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+       Where the shard lands: it breaks, and the spot it struck goes white with
+       frost for a second.
+       ══════════════════════════════════════════════════════════════════════ -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Ice_IceShard_Hit</defName>
+    <label>ice shard hit</label>
+    <duration>2</duration>
+    <layers>
+      <li>
+        <name>frost where it struck</name>
+        <element>Ice_Frost</element>
+        <plane>Ground</plane>
+        <time>0~1.9</time>
+        <scale>0.5</scale>
+        <frame>0:0, 0.3:0.3334, 1.2:0.6666, 1.9:0.999</frame>
+      </li>
+      <li>
+        <name>burst</name>
+        <element>Ice_Burst</element>
+        <time>0~0.5</time>
+        <scale>0.5</scale>
+        <rotation>40</rotation>
+        <glow>0:1, 0.3:0.2</glow>
+      </li>
+      <li>
+        <name>shards</name>
+        <element>Ice_Shard</element>
+        <emitter>
+          <burst>6</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>0~0.02</emitTime>
+          <shape>ring(0.05)</shape>
+          <radial>true</radial>
+          <angle>-18~18</angle>
+          <speed>4~8</speed>
+          <drag>3</drag>
+          <life>0.3~0.55</life>
+          <size>0.35~0.6</size>
+          <sizeOverLife>0:1, 0.55:1, 1:0</sizeOverLife>
+          <align>true</align>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>flash</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>0~0.12</time>
+        <scale>0:0.325 outExpo, 0.072:1.3</scale>
+        <opacity>0:1 outQuad, 0.12:0</opacity>
+        <color>#eafcff</color>
+      </li>
+      <li>
+        <name>glints</name>
+        <element>Ice_Glint</element>
+        <mode>Add</mode>
+        <upright>true</upright>
+        <position>(0,0)</position>
+        <emitter>
+          <rate>14</rate>
+          <perLevel>0.25</perLevel>
+          <emitTime>0.03~0.5</emitTime>
+          <shape>circle(0.35)</shape>
+          <life>0.3~0.55</life>
+          <size>0.4~0.8</size>
+          <frame>fit</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>ambient</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <time>0~0.7</time>
+        <scale>0:0.5 outExpo, 0.15:1.5, 0.7:1.8</scale>
+        <opacity>0:0.3 outQuad, 0.6:0</opacity>
+        <color>#6fc4ff</color>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+       Frost Lance, in flight: a spear of ice as long as a man is tall, a glint
+       running down it. Projectile; 0.15 to 0.5 loops in flight.
+       ══════════════════════════════════════════════════════════════════════ -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Ice_FrostLance</defName>
+    <label>frost lance</label>
+    <duration>0.75</duration>
+    <loop>0.15~0.5</loop>
+    <layers>
+      <li>
+        <name>halo</name>
+        <element>Glow_Soft</element>
+        <mode>Add</mode>
+        <position>(0,-0.6)</position>
+        <scale>0:(0.3,0.4) outBack, 0.15:(1,2.4), 0.5:(1,2.4) outQuad, 0.66:(0.2,0.5)</scale>
+        <opacity>0:0, 0.08:0.16, 0.5:0.16, 0.66:0</opacity>
+        <color>#6fc4ff</color>
+      </li>
+      <li>
+        <name>snow shaken off</name>
+        <element>Ice_Flake</element>
+        <position>(0,-1)</position>
+        <emitter>
+          <rate>16</rate>
+          <emitTime>0.05~0.5</emitTime>
+          <shape>circle(0.2)</shape>
+          <angle>160~200</angle>
+          <speed>0.5~2</speed>
+          <drag>2</drag>
+          <life>0.3~0.5</life>
+          <size>0.3~0.5</size>
+          <sizeOverLife>0:0.5, 0.3:1, 1:0</sizeOverLife>
+          <rotation>0~360</rotation>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>lance</name>
+        <element>Ice_Lance</element>
+        <scale>0:(0.6,0.25) overshoot, 0.15:(1.1,1.1), 0.5:(1.1,1.1) inQuad, 0.62:(0.4,0.5)</scale>
+        <glow>0.8</glow>
+        <frame>loop(16)</frame>
+      </li>
+      <li>
+        <name>glints left behind</name>
+        <element>Ice_Glint</element>
+        <mode>Add</mode>
+        <position>(0,-1)</position>
+        <emitter>
+          <rate>16</rate>
+          <emitTime>0.05~0.5</emitTime>
+          <shape>circle(0.15)</shape>
+          <life>0.25~0.4</life>
+          <size>0.3~0.7</size>
+          <frame>fit</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>ambient</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <scale>0:0.4 outBack, 0.15:1.6, 0.5:1.6 outQuad, 0.66:0.4</scale>
+        <opacity>0:0, 0.08:0.18, 0.5:0.18, 0.66:0</opacity>
+        <color>#6fc4ff</color>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+       Where the lance strikes: it breaks, and what it struck freezes. Crystals
+       shoot up out of the spot, stand a second, and break in their turn. From
+       level 4 it earns an impact frame.
+       ══════════════════════════════════════════════════════════════════════ -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Ice_FrostLance_Hit</defName>
+    <label>frost lance hit</label>
+    <duration>2.8</duration>
+    <shake>0:0.08</shake>
+    <layers>
+      <li>
+        <name>frost where it struck</name>
+        <element>Ice_Frost</element>
+        <plane>Ground</plane>
+        <time>0~2.5</time>
+        <scale>0.85</scale>
+        <frame>0:0, 0.3:0.3334, 1.6:0.6666, 2.5:0.999</frame>
+      </li>
+      <li>
+        <name>crystals where it struck</name>
+        <element>Ice_Tuft</element>
+        <time>0.03~1.6</time>
+        <upright>true</upright>
+        <scale>0.03:(1.15,0.402) overshoot, 0.19:(1.15,1.15)</scale>
+        <glow>0.7</glow>
+      </li>
+      <li>
+        <name>frost ring</name>
+        <element>Ice_Ring</element>
+        <plane>Ground</plane>
+        <time>0~0.75</time>
+        <scale>0.637</scale>
+        <rotation>40</rotation>
+      </li>
+      <li>
+        <name>burst</name>
+        <element>Ice_Burst</element>
+        <time>0~0.6</time>
+        <scale>0.85</scale>
+        <rotation>15</rotation>
+        <glow>0:1, 0.36:0.2</glow>
+      </li>
+      <li>
+        <name>shards</name>
+        <element>Ice_Shard</element>
+        <emitter>
+          <burst>11</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>0~0.02</emitTime>
+          <shape>ring(0.17)</shape>
+          <radial>true</radial>
+          <angle>-18~18</angle>
+          <speed>6.7~13.25</speed>
+          <drag>3</drag>
+          <life>0.3~0.55</life>
+          <size>0.5~0.9</size>
+          <sizeOverLife>0:1, 0.55:1, 1:0</sizeOverLife>
+          <align>true</align>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>flash</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>0~0.16</time>
+        <scale>0:0.489 outExpo, 0.096:1.955</scale>
+        <opacity>0:1 outQuad, 0.16:0</opacity>
+        <color>#eafcff</color>
+      </li>
+      <li>
+        <name>glints in the burst</name>
+        <element>Ice_Glint</element>
+        <mode>Add</mode>
+        <upright>true</upright>
+        <position>(0,0)</position>
+        <emitter>
+          <rate>18</rate>
+          <perLevel>0.25</perLevel>
+          <emitTime>0.05~0.6</emitTime>
+          <shape>circle(0.595)</shape>
+          <life>0.3~0.55</life>
+          <size>0.5~1.1</size>
+          <frame>fit</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>ice left lying</name>
+        <element>Ice_Chunk</element>
+        <mode>Lit</mode>
+        <emitter>
+          <burst>5</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>0~0.04</emitTime>
+          <shape>ring(0.255)</shape>
+          <radial>true</radial>
+          <angle>-24~24</angle>
+          <speed>2.85~7.125</speed>
+          <drag>2.6</drag>
+          <life>3~4.2</life>
+          <size>0.5~0.9</size>
+          <sizeOverLife>0:1, 0.72:1, 1:0</sizeOverLife>
+          <rotation>-25~25</rotation>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>glint rays</name>
+        <element>Impact_Rays</element>
+        <mode>Add</mode>
+        <time>0~0.16</time>
+        <scale>0:0.446 outExpo, 0.136:1.275</scale>
+        <rotation>30</rotation>
+        <opacity>0:1, 0.072:1 outQuad, 0.16:0</opacity>
+        <color>#eafcff</color>
+        <frame>hold(2)</frame>
+      </li>
+      <li>
+        <name>burst light</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <time>0~1.2</time>
+        <scale>0:0.51 outExpo, 0.18:1.87, 1.2:2.21</scale>
+        <opacity>0:0.4 outQuad, 1.2:0</opacity>
+        <color>#6fc4ff</color>
+      </li>
+      <li>
+        <name>frame ink</name>
+        <fromLevel>4</fromLevel>
+        <mode>Ink</mode>
+        <time>0~0.16</time>
+        <color>0:#0b1a4a hold, 0.06:#ffffff hold, 0.11:#0b1a4a</color>
+      </li>
+      <li>
+        <name>frame paper</name>
+        <fromLevel>4</fromLevel>
+        <mode>Paper</mode>
+        <time>0~0.16</time>
+        <color>0:#ffffff hold, 0.06:#0b1a4a hold, 0.11:#9be2ff</color>
+      </li>
+      <li>
+        <name>frame tone</name>
+        <fromLevel>4</fromLevel>
+        <element>Ink_Halftone</element>
+        <mode>Over</mode>
+        <time>0~0.16</time>
+        <rotation>20</rotation>
+        <color>0:#0b1a4a hold, 0.06:#ffffff hold, 0.11:#0b1a4a</color>
+        <scale>0:0.99 outExpo, 0.16:1.35</scale>
+      </li>
+      <li>
+        <name>frame lines</name>
+        <fromLevel>4</fromLevel>
+        <element>Ink_Wedge</element>
+        <mode>Over</mode>
+        <color>0:#0b1a4a hold, 0.06:#ffffff hold, 0.11:#0b1a4a</color>
+        <emitter>
+          <burst>44</burst>
+          <emitTime>0~0.005</emitTime>
+          <shape>ring(8.5)</shape>
+          <radial>true</radial>
+          <angle>177~183</angle>
+          <speed>1~3</speed>
+          <life>0.16~0.16</life>
+          <size>0.114~0.273</size>
+          <align>true</align>
+          <stretch>1.222</stretch>
+        </emitter>
+      </li>
+      <li>
+        <name>frame burst</name>
+        <fromLevel>4</fromLevel>
+        <element>Ink_Wedge</element>
+        <mode>Over</mode>
+        <color>0:#0b1a4a hold, 0.06:#ffffff hold, 0.11:#0b1a4a</color>
+        <emitter>
+          <burst>30</burst>
+          <emitTime>0~0.005</emitTime>
+          <shape>ring(0.12)</shape>
+          <radial>true</radial>
+          <angle>-4~4</angle>
+          <speed>1~5</speed>
+          <drag>3</drag>
+          <life>0.16~0.16</life>
+          <size>0.152~0.379</size>
+          <align>true</align>
+          <stretch>0.156</stretch>
+        </emitter>
+      </li>
+
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+       Glacial Spike: the ground under the target goes white, and at 0.4 s a stand
+       of spikes as tall as two men shoots up out of it. They stand a second and a
+       half and break. An impact frame from level 3.
+       ══════════════════════════════════════════════════════════════════════ -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Ice_GlacialSpike</defName>
+    <label>glacial spike</label>
+    <duration>3.2</duration>
+    <shake>0.4:0.14:0.2</shake>
+    <layers>
+      <li>
+        <name>frost first</name>
+        <element>Ice_Frost</element>
+        <plane>Ground</plane>
+        <time>0~2.9</time>
+        <scale>1.3</scale>
+        <frame>0:0, 0.38:0.3334, 2:0.6666, 2.9:0.999</frame>
+      </li>
+      <li>
+        <name>cold light under it</name>
+        <element>Glow_Soft</element>
+        <mode>Add</mode>
+        <plane>Ground</plane>
+        <time>0~0.5</time>
+        <scale>0:0.4 outQuad, 0.4:1.8</scale>
+        <opacity>0:0, 0.3:0.4, 0.5:0</opacity>
+        <color>#6fc4ff</color>
+      </li>
+      <li>
+        <name>spikes</name>
+        <element>Ice_Spikes</element>
+        <time>0.4~2.6</time>
+        <upright>true</upright>
+        <scale>0.4:(1.1,0.385) overshoot, 0.62:(1.1,1.1)</scale>
+        <glow>0.7</glow>
+        <frame>0.4:0, 0.74:0.3334, 1.9:0.6666, 2.6:0.999</frame>
+      </li>
+      <li>
+        <name>ground dust</name>
+        <element>Earth_Dust</element>
+        <mode>Lit</mode>
+        <plane>Ground</plane>
+        <emitter>
+          <burst>8</burst>
+          <emitTime>0.4~0.46</emitTime>
+          <shape>ring(0.4)</shape>
+          <radial>true</radial>
+          <angle>-20~20</angle>
+          <speed>3~6</speed>
+          <drag>2</drag>
+          <life>0.7~1.1</life>
+          <size>0.8~1.5</size>
+          <rotation>0~360</rotation>
+          <opacityOverLife>0:0, 0.2:0.5, 0.7:0.4, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>frost ring</name>
+        <element>Ice_Ring</element>
+        <plane>Ground</plane>
+        <time>0.4~1.2</time>
+        <scale>1.1</scale>
+        <rotation>20</rotation>
+      </li>
+      <li>
+        <name>thrown up with it</name>
+        <element>Ice_Shard</element>
+        <emitter>
+          <burst>14</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>0.4~0.42</emitTime>
+          <shape>ring(0.3)</shape>
+          <radial>true</radial>
+          <angle>-18~18</angle>
+          <speed>7~13</speed>
+          <drag>3</drag>
+          <life>0.3~0.55</life>
+          <size>0.5~0.9</size>
+          <sizeOverLife>0:1, 0.55:1, 1:0</sizeOverLife>
+          <align>true</align>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>ice left lying</name>
+        <element>Ice_Chunk</element>
+        <mode>Lit</mode>
+        <emitter>
+          <burst>6</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>0.4~0.44</emitTime>
+          <shape>ring(0.5)</shape>
+          <radial>true</radial>
+          <angle>-24~24</angle>
+          <speed>3~7</speed>
+          <drag>2.6</drag>
+          <life>3~4.2</life>
+          <size>0.5~0.9</size>
+          <sizeOverLife>0:1, 0.72:1, 1:0</sizeOverLife>
+          <rotation>-25~25</rotation>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>flash</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>0.4~0.56</time>
+        <scale>0.4:0.75 outExpo, 0.496:3</scale>
+        <opacity>0.4:1 outQuad, 0.56:0</opacity>
+        <color>#eafcff</color>
+      </li>
+      <li>
+        <name>glint rays</name>
+        <element>Impact_Rays</element>
+        <mode>Add</mode>
+        <time>0.4~0.56</time>
+        <scale>0.4:0.7 outExpo, 0.536:2</scale>
+        <rotation>15</rotation>
+        <opacity>0.4:1, 0.472:1 outQuad, 0.56:0</opacity>
+        <color>#eafcff</color>
+        <frame>hold(1)</frame>
+      </li>
+      <li>
+        <name>frame ink</name>
+        <fromLevel>3</fromLevel>
+        <mode>Ink</mode>
+        <time>0.4~0.56</time>
+        <color>0.4:#0b1a4a hold, 0.46:#ffffff hold, 0.51:#0b1a4a</color>
+      </li>
+      <li>
+        <name>frame paper</name>
+        <fromLevel>3</fromLevel>
+        <mode>Paper</mode>
+        <time>0.4~0.56</time>
+        <color>0.4:#ffffff hold, 0.46:#0b1a4a hold, 0.51:#9be2ff</color>
+      </li>
+      <li>
+        <name>frame tone</name>
+        <fromLevel>3</fromLevel>
+        <element>Ink_Halftone</element>
+        <mode>Over</mode>
+        <time>0.4~0.56</time>
+        <rotation>20</rotation>
+        <color>0.4:#0b1a4a hold, 0.46:#ffffff hold, 0.51:#0b1a4a</color>
+        <scale>0.4:1.54 outExpo, 0.56:2.1</scale>
+      </li>
+      <li>
+        <name>frame lines</name>
+        <fromLevel>3</fromLevel>
+        <element>Ink_Wedge</element>
+        <mode>Over</mode>
+        <color>0.4:#0b1a4a hold, 0.46:#ffffff hold, 0.51:#0b1a4a</color>
+        <emitter>
+          <burst>44</burst>
+          <emitTime>0.4~0.405</emitTime>
+          <shape>ring(11)</shape>
+          <radial>true</radial>
+          <angle>177~183</angle>
+          <speed>1~3</speed>
+          <life>0.16~0.16</life>
+          <size>0.142~0.341</size>
+          <align>true</align>
+          <stretch>1.281</stretch>
+        </emitter>
+      </li>
+      <li>
+        <name>frame burst</name>
+        <fromLevel>3</fromLevel>
+        <element>Ink_Wedge</element>
+        <mode>Over</mode>
+        <color>0.4:#0b1a4a hold, 0.46:#ffffff hold, 0.51:#0b1a4a</color>
+        <emitter>
+          <burst>30</burst>
+          <emitTime>0.4~0.405</emitTime>
+          <shape>ring(0.12)</shape>
+          <radial>true</radial>
+          <angle>-4~4</angle>
+          <speed>1~5</speed>
+          <drag>3</drag>
+          <life>0.16~0.16</life>
+          <size>0.189~0.473</size>
+          <align>true</align>
+          <stretch>0.244</stretch>
+        </emitter>
+      </li>
+
+      <li>
+        <name>glints</name>
+        <element>Ice_Glint</element>
+        <mode>Add</mode>
+        <upright>true</upright>
+        <position>(0,1)</position>
+        <emitter>
+          <rate>9</rate>
+          <perLevel>0.25</perLevel>
+          <emitTime>0.6~1.9</emitTime>
+          <shape>circle(0.9)</shape>
+          <life>0.3~0.55</life>
+          <size>0.5~1.1</size>
+          <frame>fit</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>breaking</name>
+        <element>Ice_Burst</element>
+        <time>1.9~2.5</time>
+        <position>(0,0.6)</position>
+        <scale>1.3</scale>
+        <rotation>60</rotation>
+        <glow>1.9:1, 2.26:0.2</glow>
+      </li>
+      <li>
+        <name>its pieces</name>
+        <element>Ice_Shard</element>
+        <position>(0,0.6)</position>
+        <emitter>
+          <burst>14</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>1.9~1.92</emitTime>
+          <shape>ring(0.4)</shape>
+          <radial>true</radial>
+          <angle>-18~18</angle>
+          <speed>5~10</speed>
+          <drag>3</drag>
+          <life>0.3~0.55</life>
+          <size>0.5~0.9</size>
+          <sizeOverLife>0:1, 0.55:1, 1:0</sizeOverLife>
+          <align>true</align>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>its pieces lying</name>
+        <element>Ice_Chunk</element>
+        <mode>Lit</mode>
+        <emitter>
+          <burst>7</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>1.9~1.94</emitTime>
+          <shape>ring(0.5)</shape>
+          <radial>true</radial>
+          <angle>-24~24</angle>
+          <speed>3~7</speed>
+          <drag>2.6</drag>
+          <life>3~4.2</life>
+          <size>0.5~0.9</size>
+          <sizeOverLife>0:1, 0.72:1, 1:0</sizeOverLife>
+          <rotation>-25~25</rotation>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>ambient</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <scale>0:1 outQuad, 0.4:2 outExpo, 0.6:3.6, 1.9:3.2 outQuad, 2.8:2.6</scale>
+        <opacity>0:0, 0.35:0.14, 0.4:0.44 outQuad, 0.9:0.2, 1.9:0.2 outQuad, 2.8:0</opacity>
+        <color>#6fc4ff</color>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+       Icefall: nothing marks the spot but frost creeping over it and a shadow that
+       deepens. At 0.95 s an icicle the size of a tree is in sight, point down, far
+       up the screen and at its full size; at 1.5 s it drives into the ground. It
+       breaks, and a crown of crystals is thrown up all round where it struck,
+       stands a second, and breaks in its turn. The ice it leaves lies and melts.
+       ══════════════════════════════════════════════════════════════════════ -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Ice_Icefall</defName>
+    <label>icefall</label>
+    <duration>4.8</duration>
+    <shake>1.5:0.2:0.3</shake>
+    <layers>
+      <li>
+        <name>frost first</name>
+        <element>Ice_Frost</element>
+        <plane>Ground</plane>
+        <time>0.1~4.3</time>
+        <scale>1.5</scale>
+        <frame>0.1:0, 1.2:0.3334, 3.3:0.6666, 4.3:0.999</frame>
+      </li>
+      <li>
+        <name>shadow</name>
+        <element>Shadow_Blob</element>
+        <mode>Lit</mode>
+        <plane>Ground</plane>
+        <time>0~1.6</time>
+        <position>(0,-0.2)</position>
+        <scale>0:1.04 outQuad, 0.7:2.6</scale>
+        <opacity>0:0, 0.6:0.55, 1.3:0.55 outQuad, 1.6:0</opacity>
+      </li>
+      <li>
+        <name>icicle</name>
+        <element>Ice_Berg</element>
+        <time>0.95~1.52</time>
+        <upright>true</upright>
+        <position>0.95:(0,34) inQuad, 1.5:(0,-0.35)</position>
+        <scale>1.25</scale>
+        <glow>0.6</glow>
+        <frame>loop(12)</frame>
+      </li>
+      <li>
+        <name>ground dust</name>
+        <element>Earth_Dust</element>
+        <mode>Lit</mode>
+        <plane>Ground</plane>
+        <emitter>
+          <burst>12</burst>
+          <emitTime>1.5~1.56</emitTime>
+          <shape>ring(0.5)</shape>
+          <radial>true</radial>
+          <angle>-20~20</angle>
+          <speed>4~8</speed>
+          <drag>2</drag>
+          <life>0.7~1.1</life>
+          <size>1~1.8</size>
+          <rotation>0~360</rotation>
+          <opacityOverLife>0:0, 0.2:0.5, 0.7:0.4, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>frost ring</name>
+        <element>Ice_Ring</element>
+        <plane>Ground</plane>
+        <time>1.5~2.4</time>
+        <scale>1.6</scale>
+        <rotation>30</rotation>
+      </li>
+      <li>
+        <name>outer ring</name>
+        <element>Ice_Ring</element>
+        <plane>Ground</plane>
+        <time>1.58~2.68</time>
+        <fromLevel>3</fromLevel>
+        <scale>2.3</scale>
+        <rotation>170</rotation>
+      </li>
+      <li>
+        <name>burst</name>
+        <element>Ice_Burst</element>
+        <time>1.5~2.2</time>
+        <position>(0,0.3)</position>
+        <scale>2.2</scale>
+        <rotation>25</rotation>
+        <glow>1.5:1, 1.92:0.2</glow>
+      </li>
+      <li>
+        <name>crown</name>
+        <element>Ice_Crown</element>
+        <time>1.5~3.7</time>
+        <upright>true</upright>
+        <scale>1.5:(1.25,0.438) overshoot, 1.72:(1.25,1.25)</scale>
+        <glow>0.7</glow>
+        <frame>1.5:0, 1.84:0.3334, 3:0.6666, 3.7:0.999</frame>
+      </li>
+      <li>
+        <name>the icicle, broken</name>
+        <element>Ice_Shard</element>
+        <emitter>
+          <burst>26</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>1.5~1.52</emitTime>
+          <shape>ring(0.4)</shape>
+          <radial>true</radial>
+          <angle>-18~18</angle>
+          <speed>9~17</speed>
+          <drag>3</drag>
+          <life>0.3~0.55</life>
+          <size>0.6~1.1</size>
+          <sizeOverLife>0:1, 0.55:1, 1:0</sizeOverLife>
+          <align>true</align>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>ice left lying</name>
+        <element>Ice_Chunk</element>
+        <mode>Lit</mode>
+        <emitter>
+          <burst>14</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>1.5~1.54</emitTime>
+          <shape>ring(0.6)</shape>
+          <radial>true</radial>
+          <angle>-24~24</angle>
+          <speed>4~10</speed>
+          <drag>2.6</drag>
+          <life>3~4.2</life>
+          <size>0.6~1.1</size>
+          <sizeOverLife>0:1, 0.72:1, 1:0</sizeOverLife>
+          <rotation>-25~25</rotation>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>flash</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>1.5~1.7</time>
+        <scale>1.5:1.25 outExpo, 1.62:5</scale>
+        <opacity>1.5:1 outQuad, 1.7:0</opacity>
+        <color>#eafcff</color>
+      </li>
+      <li>
+        <name>glint rays</name>
+        <element>Impact_Rays</element>
+        <mode>Add</mode>
+        <time>1.5~1.66</time>
+        <scale>1.5:1.05 outExpo, 1.636:3</scale>
+        <rotation>15</rotation>
+        <opacity>1.5:1, 1.572:1 outQuad, 1.66:0</opacity>
+        <color>#eafcff</color>
+        <frame>hold(1)</frame>
+      </li>
+      <li>
+        <name>frame ink</name>
+        <mode>Ink</mode>
+        <time>1.5~1.66</time>
+        <color>1.5:#0b1a4a hold, 1.56:#ffffff hold, 1.61:#0b1a4a</color>
+      </li>
+      <li>
+        <name>frame paper</name>
+        <mode>Paper</mode>
+        <time>1.5~1.66</time>
+        <color>1.5:#ffffff hold, 1.56:#0b1a4a hold, 1.61:#9be2ff</color>
+      </li>
+      <li>
+        <name>frame tone</name>
+        <element>Ink_Halftone</element>
+        <mode>Over</mode>
+        <time>1.5~1.66</time>
+        <rotation>20</rotation>
+        <color>1.5:#0b1a4a hold, 1.56:#ffffff hold, 1.61:#0b1a4a</color>
+        <scale>1.5:1.98 outExpo, 1.66:2.7</scale>
+      </li>
+      <li>
+        <name>frame lines</name>
+        <element>Ink_Wedge</element>
+        <mode>Over</mode>
+        <color>1.5:#0b1a4a hold, 1.56:#ffffff hold, 1.61:#0b1a4a</color>
+        <emitter>
+          <burst>44</burst>
+          <emitTime>1.5~1.505</emitTime>
+          <shape>ring(13)</shape>
+          <radial>true</radial>
+          <angle>177~183</angle>
+          <speed>1~3</speed>
+          <life>0.16~0.16</life>
+          <size>0.161~0.386</size>
+          <align>true</align>
+          <stretch>1.349</stretch>
+        </emitter>
+      </li>
+      <li>
+        <name>frame burst</name>
+        <element>Ink_Wedge</element>
+        <mode>Over</mode>
+        <color>1.5:#0b1a4a hold, 1.56:#ffffff hold, 1.61:#0b1a4a</color>
+        <emitter>
+          <burst>30</burst>
+          <emitTime>1.5~1.505</emitTime>
+          <shape>ring(0.12)</shape>
+          <radial>true</radial>
+          <angle>-4~4</angle>
+          <speed>1~5</speed>
+          <drag>3</drag>
+          <life>0.16~0.16</life>
+          <size>0.215~0.537</size>
+          <align>true</align>
+          <stretch>0.303</stretch>
+        </emitter>
+      </li>
+
+      <li>
+        <name>cold air</name>
+        <element>Ice_Mist</element>
+        <mode>Lit</mode>
+        <emitter>
+          <rate>7</rate>
+          <emitTime>1.6~3.2</emitTime>
+          <shape>circle(1.6)</shape>
+          <radial>true</radial>
+          <angle>-50~50</angle>
+          <speed>0.2~0.8</speed>
+          <life>1.0~1.6</life>
+          <size>0.7~1.3</size>
+          <sizeOverLife>0:0.2 outQuad, 0.3:1, 0.7:0.9, 1:0</sizeOverLife>
+          <rotation>-8~8</rotation>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>glints</name>
+        <element>Ice_Glint</element>
+        <mode>Add</mode>
+        <upright>true</upright>
+        <position>(0,0.8)</position>
+        <emitter>
+          <rate>10</rate>
+          <perLevel>0.25</perLevel>
+          <emitTime>1.9~3</emitTime>
+          <shape>circle(1.5)</shape>
+          <life>0.3~0.55</life>
+          <size>0.5~1.1</size>
+          <frame>fit</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>the crown breaking</name>
+        <element>Ice_Burst</element>
+        <time>3~3.6</time>
+        <position>(0,0.4)</position>
+        <scale>1.5</scale>
+        <rotation>80</rotation>
+        <glow>3:1, 3.36:0.2</glow>
+      </li>
+      <li>
+        <name>its pieces</name>
+        <element>Ice_Shard</element>
+        <emitter>
+          <burst>16</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>3~3.02</emitTime>
+          <shape>ring(0.7)</shape>
+          <radial>true</radial>
+          <angle>-18~18</angle>
+          <speed>4~9</speed>
+          <drag>3</drag>
+          <life>0.3~0.55</life>
+          <size>0.5~0.9</size>
+          <sizeOverLife>0:1, 0.55:1, 1:0</sizeOverLife>
+          <align>true</align>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>its pieces lying</name>
+        <element>Ice_Chunk</element>
+        <mode>Lit</mode>
+        <emitter>
+          <burst>9</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>3~3.04</emitTime>
+          <shape>ring(0.9)</shape>
+          <radial>true</radial>
+          <angle>-24~24</angle>
+          <speed>3~7</speed>
+          <drag>2.6</drag>
+          <life>3~4.2</life>
+          <size>0.5~0.9</size>
+          <sizeOverLife>0:1, 0.72:1, 1:0</sizeOverLife>
+          <rotation>-25~25</rotation>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>ambient</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <scale>0:1.5 outQuad, 1.5:2.5 outExpo, 1.7:5.5, 3.2:4.5 outQuad, 4.4:3</scale>
+        <opacity>0:0, 1.4:0.14, 1.5:0.46 outQuad, 2.2:0.22, 3.2:0.16 outQuad, 4.4:0</opacity>
+        <color>#6fc4ff</color>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+       Blizzard: for as long as the caster holds it (1.4 to 3.0 loops) driven snow
+       crosses nine cells of ground on a wind from the upper left, with shards of
+       ice in it. The ground goes white patch by patch, and small crystals keep
+       shooting up out of it and breaking. No edge is drawn: the storm is the zone.
+       On release the snow thins and the frost goes.
+       ══════════════════════════════════════════════════════════════════════ -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Ice_Blizzard</defName>
+    <label>blizzard</label>
+    <duration>4.8</duration>
+    <loop>1.4~3.0</loop>
+    <shake>0.6:0.03:0.8</shake>
+    <layers>
+      <li>
+        <name>dusk</name>
+        <element>Shadow_Blob</element>
+        <mode>Lit</mode>
+        <scale>0:7 outExpo, 0.8:15</scale>
+        <opacity>0:0, 0.8:0.5, 3:0.5 outQuad, 4:0</opacity>
+      </li>
+      <li>
+        <name>frost 1</name>
+        <element>Ice_Frost</element>
+        <plane>Ground</plane>
+        <time>0.2~4.4</time>
+        <position>(0,0)</position>
+        <scale>1.6</scale>
+        <rotation>0</rotation>
+        <frame>0.2:0, 1.4:0.3334, 3:0.6666, 4.4:0.999</frame>
+      </li>
+      <li>
+        <name>frost 2</name>
+        <element>Ice_Frost</element>
+        <plane>Ground</plane>
+        <time>0.35~4.4</time>
+        <position>(-2.6,1.4)</position>
+        <scale>1.2</scale>
+        <rotation>40</rotation>
+        <frame>0.35:0, 1.4:0.3334, 3:0.6666, 4.4:0.999</frame>
+      </li>
+      <li>
+        <name>frost 3</name>
+        <element>Ice_Frost</element>
+        <plane>Ground</plane>
+        <time>0.5~4.4</time>
+        <position>(2.7,-1.2)</position>
+        <scale>1.25</scale>
+        <rotation>80</rotation>
+        <frame>0.5:0, 1.4:0.3334, 3:0.6666, 4.4:0.999</frame>
+      </li>
+      <li>
+        <name>frost 4</name>
+        <element>Ice_Frost</element>
+        <plane>Ground</plane>
+        <time>0.65~4.4</time>
+        <position>(-1.6,-2.5)</position>
+        <scale>1.1</scale>
+        <rotation>120</rotation>
+        <frame>0.65:0, 1.4:0.3334, 3:0.6666, 4.4:0.999</frame>
+      </li>
+      <li>
+        <name>frost 5</name>
+        <element>Ice_Frost</element>
+        <plane>Ground</plane>
+        <time>0.8~4.4</time>
+        <position>(1.8,2.6)</position>
+        <scale>1.15</scale>
+        <rotation>160</rotation>
+        <frame>0.8:0, 1.4:0.3334, 3:0.6666, 4.4:0.999</frame>
+      </li>
+      <li>
+        <name>frost 6</name>
+        <element>Ice_Frost</element>
+        <plane>Ground</plane>
+        <time>0.95~4.4</time>
+        <position>(-3.6,-0.8)</position>
+        <scale>0.9</scale>
+        <rotation>200</rotation>
+        <frame>0.95:0, 1.4:0.3334, 3:0.6666, 4.4:0.999</frame>
+      </li>
+      <li>
+        <name>frost 7</name>
+        <element>Ice_Frost</element>
+        <plane>Ground</plane>
+        <time>1.1~4.4</time>
+        <position>(3.7,1.1)</position>
+        <scale>0.9</scale>
+        <rotation>240</rotation>
+        <frame>1.1:0, 1.4:0.3334, 3:0.6666, 4.4:0.999</frame>
+      </li>
+      <li>
+        <name>rime growing</name>
+        <element>Ice_Tuft</element>
+        <upright>true</upright>
+        <emitter>
+          <rate>3.5</rate>
+          <perLevel>0.25</perLevel>
+          <emitTime>0.9~3.0</emitTime>
+          <shape>circle(4)</shape>
+          <life>1.5~1.8</life>
+          <size>0.8~1.15</size>
+          <frame>fit</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>cold air</name>
+        <element>Ice_Mist</element>
+        <mode>Lit</mode>
+        <emitter>
+          <rate>10</rate>
+          <emitTime>0.5~3.1</emitTime>
+          <shape>circle(4.2)</shape>
+          <radial>true</radial>
+          <angle>-50~50</angle>
+          <speed>0.2~0.8</speed>
+          <life>1.0~1.6</life>
+          <size>0.7~1.3</size>
+          <sizeOverLife>0:0.2 outQuad, 0.3:1, 0.7:0.9, 1:0</sizeOverLife>
+          <rotation>-8~8</rotation>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>gale 1</name>
+        <element>Ice_Gale</element>
+        <time>0.3~4.4</time>
+        <position>(0,0.6)</position>
+        <scale>0.3:(0.3,0.3) outCubic, 0.8:(1.9,1.9), 3:(1.9,1.9) inQuad, 4.3:(0.2,0.2)</scale>
+        <frame>loop(14)</frame>
+      </li>
+      <li>
+        <name>gale 2</name>
+        <element>Ice_Gale</element>
+        <time>0.45~4.4</time>
+        <position>(-3.4,2.2)</position>
+        <scale>0.45:(0.3,0.3) outCubic, 0.95:(1.6,1.6), 3:(1.6,1.6) inQuad, 4.3:(0.2,0.2)</scale>
+        <frame>loop(16)</frame>
+      </li>
+      <li>
+        <name>gale 3</name>
+        <element>Ice_Gale</element>
+        <time>0.5~4.4</time>
+        <position>(3.6,-0.9)</position>
+        <scale>0.5:(0.3,0.3) outCubic, 1:(1.7,1.7), 3:(1.7,1.7) inQuad, 4.3:(0.2,0.2)</scale>
+        <frame>loop(12)</frame>
+      </li>
+      <li>
+        <name>gale 4</name>
+        <element>Ice_Gale</element>
+        <time>0.6~4.4</time>
+        <position>(-2.2,-2.8)</position>
+        <scale>0.6:(0.3,0.3) outCubic, 1.1:(1.5,1.5), 3:(1.5,1.5) inQuad, 4.3:(0.2,0.2)</scale>
+        <frame>loop(15)</frame>
+      </li>
+      <li>
+        <name>gale 5</name>
+        <element>Ice_Gale</element>
+        <time>0.7~4.4</time>
+        <position>(2.4,3.2)</position>
+        <scale>0.7:(0.3,0.3) outCubic, 1.2:(1.5,1.5), 3:(1.5,1.5) inQuad, 4.3:(0.2,0.2)</scale>
+        <frame>loop(13)</frame>
+      </li>
+      <li>
+        <name>gale 6</name>
+        <element>Ice_Gale</element>
+        <time>0.8~4.4</time>
+        <position>(-5.2,-0.4)</position>
+        <scale>0.8:(0.3,0.3) outCubic, 1.3:(1.3,1.3), 3:(1.3,1.3) inQuad, 4.3:(0.2,0.2)</scale>
+        <frame>loop(16)</frame>
+      </li>
+      <li>
+        <name>gale 7</name>
+        <element>Ice_Gale</element>
+        <time>0.85~4.4</time>
+        <position>(5.4,1.4)</position>
+        <scale>0.85:(0.3,0.3) outCubic, 1.35:(1.3,1.3), 3:(1.3,1.3) inQuad, 4.3:(0.2,0.2)</scale>
+        <frame>loop(14)</frame>
+      </li>
+      <li>
+        <name>driven ice</name>
+        <element>Ice_Shard</element>
+        <upright>true</upright>
+        <position>(-4.2,1.7)</position>
+        <emitter>
+          <rate>40</rate>
+          <perLevel>0.25</perLevel>
+          <emitTime>0.6~3.1</emitTime>
+          <shape>circle(4.6)</shape>
+          <angle>106~118</angle>
+          <speed>14~19</speed>
+          <life>0.5~0.7</life>
+          <size>0.7~1.3</size>
+          <sizeOverLife>0:0, 0.15:1, 0.8:1, 1:0</sizeOverLife>
+          <align>true</align>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>driven snow</name>
+        <element>Ice_Flake</element>
+        <upright>true</upright>
+        <position>(-2.6,1)</position>
+        <emitter>
+          <rate>60</rate>
+          <perLevel>0.25</perLevel>
+          <emitTime>0.5~3.2</emitTime>
+          <shape>circle(4.8)</shape>
+          <angle>104~120</angle>
+          <speed>6~9</speed>
+          <life>0.8~1.1</life>
+          <size>0.4~0.8</size>
+          <sizeOverLife>0:0, 0.15:1, 0.8:1, 1:0</sizeOverLife>
+          <rotation>0~360</rotation>
+          <spin>-200~200</spin>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>glints</name>
+        <element>Ice_Glint</element>
+        <mode>Add</mode>
+        <upright>true</upright>
+        <position>(0,0)</position>
+        <emitter>
+          <rate>14</rate>
+          <perLevel>0.25</perLevel>
+          <emitTime>0.8~3.1</emitTime>
+          <shape>circle(4.2)</shape>
+          <life>0.3~0.55</life>
+          <size>0.5~1.1</size>
+          <frame>fit</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>ambient</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <scale>0:2 outQuad, 1:8, 3:8 outQuad, 4.4:6</scale>
+        <opacity>0:0, 1:0.2, 3:0.2 outQuad, 4.4:0</opacity>
+        <color>#6fc4ff</color>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+       Glacier Rush: one stamp, and a glacier goes from the caster to the target in
+       half a second, wherever the target stands. A beam: the game plays it with
+       its travel set to the target, and <along> places things on that line.
+         0.0   frost runs out from the caster's feet
+         0.28  the front leaves: an emitter rides the line (<along>) laying plates
+               of ice on the ground and throwing up ridges of old ice behind it,
+               each of which stands two seconds and breaks on its own
+         0.75  it arrives: a mass of ice the size of a house is thrown up at the
+               target (impact frames). This is when it strikes
+         2.5   the mass breaks
+       The ridges are two bodies (Ice_Ridge, Ice_RidgeB) so the line is not one
+       shape repeated.
+       ══════════════════════════════════════════════════════════════════════ -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Ice_GlacierRush</defName>
+    <label>glacier rush</label>
+    <duration>4.2</duration>
+    <shake>0.28:0.08:0.45, 0.78:0.2:0.3</shake>
+    <reach>26</reach>
+    <layers>
+      <li>
+        <name>frost at the caster</name>
+        <element>Ice_Frost</element>
+        <plane>Ground</plane>
+        <time>0~2.2</time>
+        <scale>0.9</scale>
+        <frame>0:0, 0.3:0.3334, 1.4:0.6666, 2.2:0.999</frame>
+      </li>
+      <li>
+        <name>stamp</name>
+        <element>Ice_Ring</element>
+        <plane>Ground</plane>
+        <time>0.26~0.96</time>
+        <scale>0.9</scale>
+        <rotation>0</rotation>
+      </li>
+      <li>
+        <name>stamp light</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>0.26~0.4</time>
+        <scale>0.26:0.5 outExpo, 0.344:2</scale>
+        <opacity>0.26:1 outQuad, 0.4:0</opacity>
+        <color>#eafcff</color>
+      </li>
+      <li>
+        <name>ice under it</name>
+        <element>Ice_Slab</element>
+        <plane>Ground</plane>
+        <along>0:0.02, 0.28:0.05 inQuad, 0.75:1</along>
+        <emitter>
+          <rate>30</rate>
+          <emitTime>0.28~0.76</emitTime>
+          <shape>circle(0.5)</shape>
+          <life>2.2~2.6</life>
+          <size>1.1~1.5</size>
+          <rotation>0~360</rotation>
+          <frame>fit</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>ridge</name>
+        <element>Ice_Ridge</element>
+        <upright>true</upright>
+        <along>0:0.02, 0.28:0.05 inQuad, 0.75:1</along>
+        <emitter>
+          <rate>13</rate>
+          <perLevel>0.25</perLevel>
+          <emitTime>0.3~0.74</emitTime>
+          <shape>circle(0.4)</shape>
+          <life>2.0~2.3</life>
+          <size>0.75~1.1</size>
+          <frame>fit</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>ridge, the other shape</name>
+        <element>Ice_RidgeB</element>
+        <upright>true</upright>
+        <along>0:0.02, 0.28:0.05 inQuad, 0.75:1</along>
+        <seed>3</seed>
+        <emitter>
+          <rate>13</rate>
+          <perLevel>0.25</perLevel>
+          <emitTime>0.31~0.74</emitTime>
+          <shape>circle(0.45)</shape>
+          <life>2.0~2.3</life>
+          <size>0.75~1.1</size>
+          <frame>fit</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>thrown off the front</name>
+        <element>Ice_Shard</element>
+        <along>0:0.02, 0.28:0.05 inQuad, 0.75:1</along>
+        <emitter>
+          <rate>90</rate>
+          <perLevel>0.25</perLevel>
+          <emitTime>0.3~0.76</emitTime>
+          <shape>circle(0.5)</shape>
+          <angle>-70~70</angle>
+          <speed>5~11</speed>
+          <drag>3</drag>
+          <life>0.3~0.5</life>
+          <size>0.5~0.9</size>
+          <sizeOverLife>0:1, 0.55:1, 1:0</sizeOverLife>
+          <align>true</align>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>glints along it</name>
+        <element>Ice_Glint</element>
+        <mode>Add</mode>
+        <upright>true</upright>
+        <along>0:0.02, 0.28:0.05 inQuad, 0.75:1</along>
+        <emitter>
+          <rate>40</rate>
+          <emitTime>0.3~0.9</emitTime>
+          <shape>circle(0.8)</shape>
+          <life>0.3~0.55</life>
+          <size>0.5~1.1</size>
+          <frame>fit</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>the mass</name>
+        <element>Ice_Massif</element>
+        <time>0.72~3.3</time>
+        <upright>true</upright>
+        <along>0:1</along>
+        <scale>0.72:(1,0.35) overshoot, 0.96:(1,1)</scale>
+        <glow>0.6</glow>
+        <frame>0.72:0, 1.06:0.3334, 2.5:0.6666, 3.3:0.999</frame>
+      </li>
+      <li>
+        <name>ground dust</name>
+        <element>Earth_Dust</element>
+        <mode>Lit</mode>
+        <plane>Ground</plane>
+        <along>0:1</along>
+        <emitter>
+          <burst>14</burst>
+          <emitTime>0.76~0.82</emitTime>
+          <shape>ring(0.8)</shape>
+          <radial>true</radial>
+          <angle>-20~20</angle>
+          <speed>4~9</speed>
+          <drag>2</drag>
+          <life>0.7~1.1</life>
+          <size>1.2~2</size>
+          <rotation>0~360</rotation>
+          <opacityOverLife>0:0, 0.2:0.5, 0.7:0.4, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>frost ring</name>
+        <element>Ice_Ring</element>
+        <plane>Ground</plane>
+        <time>0.76~1.66</time>
+        <along>0:1</along>
+        <scale>1.8</scale>
+        <rotation>30</rotation>
+      </li>
+      <li>
+        <name>outer ring</name>
+        <element>Ice_Ring</element>
+        <plane>Ground</plane>
+        <time>0.84~1.94</time>
+        <along>0:1</along>
+        <scale>2.6</scale>
+        <rotation>150</rotation>
+      </li>
+      <li>
+        <name>thrown up with it</name>
+        <element>Ice_Shard</element>
+        <along>0:1</along>
+        <emitter>
+          <burst>30</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>0.76~0.78</emitTime>
+          <shape>ring(0.8)</shape>
+          <radial>true</radial>
+          <angle>-18~18</angle>
+          <speed>9~18</speed>
+          <drag>3</drag>
+          <life>0.3~0.55</life>
+          <size>0.6~1.2</size>
+          <sizeOverLife>0:1, 0.55:1, 1:0</sizeOverLife>
+          <align>true</align>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>ice left lying</name>
+        <element>Ice_Chunk</element>
+        <mode>Lit</mode>
+        <along>0:1</along>
+        <emitter>
+          <burst>14</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>0.76~0.8</emitTime>
+          <shape>ring(1)</shape>
+          <radial>true</radial>
+          <angle>-24~24</angle>
+          <speed>4~10</speed>
+          <drag>2.6</drag>
+          <life>3~4.2</life>
+          <size>0.6~1.1</size>
+          <sizeOverLife>0:1, 0.72:1, 1:0</sizeOverLife>
+          <rotation>-25~25</rotation>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>flash</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>0.76~0.96</time>
+        <along>0:1</along>
+        <scale>0.76:1.5 outExpo, 0.88:6</scale>
+        <opacity>0.76:1 outQuad, 0.96:0</opacity>
+        <color>#eafcff</color>
+      </li>
+      <li>
+        <name>glint rays</name>
+        <element>Impact_Rays</element>
+        <mode>Add</mode>
+        <time>0.76~0.92</time>
+        <along>0:1</along>
+        <scale>0.76:1.19 outExpo, 0.896:3.4</scale>
+        <rotation>20</rotation>
+        <opacity>0.76:1, 0.832:1 outQuad, 0.92:0</opacity>
+        <color>#eafcff</color>
+        <frame>hold(1)</frame>
+      </li>
+      <li>
+        <name>frame ink</name>
+        <mode>Ink</mode>
+        <time>0.76~0.92</time>
+        <color>0.76:#0b1a4a hold, 0.82:#ffffff hold, 0.87:#0b1a4a</color>
+      </li>
+      <li>
+        <name>frame paper</name>
+        <mode>Paper</mode>
+        <time>0.76~0.92</time>
+        <color>0.76:#ffffff hold, 0.82:#0b1a4a hold, 0.87:#9be2ff</color>
+      </li>
+      <li>
+        <name>frame tone</name>
+        <element>Ink_Halftone</element>
+        <mode>Over</mode>
+        <time>0.76~0.92</time>
+        <rotation>20</rotation>
+        <color>0.76:#0b1a4a hold, 0.82:#ffffff hold, 0.87:#0b1a4a</color>
+        <scale>0.76:2.42 outExpo, 0.92:3.3</scale>
+      </li>
+      <li>
+        <name>frame lines</name>
+        <element>Ink_Wedge</element>
+        <mode>Over</mode>
+        <color>0.76:#0b1a4a hold, 0.82:#ffffff hold, 0.87:#0b1a4a</color>
+        <emitter>
+          <burst>44</burst>
+          <emitTime>0.76~0.765</emitTime>
+          <shape>ring(15)</shape>
+          <radial>true</radial>
+          <angle>177~183</angle>
+          <speed>1~3</speed>
+          <life>0.16~0.16</life>
+          <size>0.178~0.427</size>
+          <align>true</align>
+          <stretch>1.422</stretch>
+        </emitter>
+      </li>
+      <li>
+        <name>frame burst</name>
+        <element>Ink_Wedge</element>
+        <mode>Over</mode>
+        <color>0.76:#0b1a4a hold, 0.82:#ffffff hold, 0.87:#0b1a4a</color>
+        <emitter>
+          <burst>30</burst>
+          <emitTime>0.76~0.765</emitTime>
+          <shape>ring(0.12)</shape>
+          <radial>true</radial>
+          <angle>-4~4</angle>
+          <speed>1~5</speed>
+          <drag>3</drag>
+          <life>0.16~0.16</life>
+          <size>0.237~0.593</size>
+          <align>true</align>
+          <stretch>0.356</stretch>
+        </emitter>
+      </li>
+
+      <li>
+        <name>glints</name>
+        <element>Ice_Glint</element>
+        <mode>Add</mode>
+        <upright>true</upright>
+        <along>0:1</along>
+        <position>(0,2)</position>
+        <emitter>
+          <rate>14</rate>
+          <perLevel>0.25</perLevel>
+          <emitTime>1.1~2.5</emitTime>
+          <shape>circle(2.2)</shape>
+          <life>0.3~0.55</life>
+          <size>0.5~1.1</size>
+          <frame>fit</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>cold air</name>
+        <element>Ice_Mist</element>
+        <mode>Lit</mode>
+        <along>0:1</along>
+        <emitter>
+          <rate>8</rate>
+          <emitTime>0.9~2.8</emitTime>
+          <shape>circle(2.4)</shape>
+          <radial>true</radial>
+          <angle>-50~50</angle>
+          <speed>0.2~0.8</speed>
+          <life>1.0~1.6</life>
+          <size>0.7~1.3</size>
+          <sizeOverLife>0:0.2 outQuad, 0.3:1, 0.7:0.9, 1:0</sizeOverLife>
+          <rotation>-8~8</rotation>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>the mass breaking</name>
+        <element>Ice_Burst</element>
+        <time>2.5~3.2</time>
+        <along>0:1</along>
+        <position>(0,1.6)</position>
+        <scale>2.6</scale>
+        <rotation>50</rotation>
+        <glow>2.5:1, 2.92:0.2</glow>
+      </li>
+      <li>
+        <name>its pieces</name>
+        <element>Ice_Shard</element>
+        <along>0:1</along>
+        <position>(0,1.2)</position>
+        <emitter>
+          <burst>34</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>2.5~2.52</emitTime>
+          <shape>ring(1.4)</shape>
+          <radial>true</radial>
+          <angle>-18~18</angle>
+          <speed>5~12</speed>
+          <drag>3</drag>
+          <life>0.3~0.55</life>
+          <size>0.6~1.2</size>
+          <sizeOverLife>0:1, 0.55:1, 1:0</sizeOverLife>
+          <align>true</align>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>its pieces lying</name>
+        <element>Ice_Chunk</element>
+        <mode>Lit</mode>
+        <along>0:1</along>
+        <emitter>
+          <burst>18</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>2.5~2.54</emitTime>
+          <shape>ring(1.6)</shape>
+          <radial>true</radial>
+          <angle>-24~24</angle>
+          <speed>3~8</speed>
+          <drag>2.6</drag>
+          <life>3~4.2</life>
+          <size>0.6~1.2</size>
+          <sizeOverLife>0:1, 0.72:1, 1:0</sizeOverLife>
+          <rotation>-25~25</rotation>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>ambient</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <along>0:1</along>
+        <scale>0:1 outQuad, 0.7:3 outExpo, 0.95:7, 2.5:6 outQuad, 3.6:4</scale>
+        <opacity>0:0, 0.7:0.14, 0.76:0.5 outQuad, 1.4:0.24, 2.5:0.2 outQuad, 3.6:0</opacity>
+        <color>#6fc4ff</color>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+       Absolute Zero: everything stops. One effect, played at the target. Its
+       bodies are its own: the flower's arm (Ice_Arm), the frozen ground
+       (Ice_Lake), the lotus (Ice_Lotus) and the aurora (Ice_Aurora).
+         0.0  the light goes, the air fills with snow that hangs instead of falling
+         2.0  a flower of carved ice opens on the ground from the target outward:
+              six arms, thirteen cells each, light running out along them as they
+              grow (Ice_Arm, laid six times round the point)
+         3.0  a lotus of ice as tall as a house opens at its heart, and six
+              smaller ones round it, one after another
+         3.3  the ground itself freezes: a lake of blue ice goes out from the
+              middle to 26 cells across in a third of a second
+         3.6  it is done: the impact frame is held as a negative for a third of a
+              second, and after it nothing moves. This is when it freezes
+         3.9  stillness. Glints open and close all over the field, a glint crosses
+              the lake twice, and curtains of cold light sway up the screen
+         6.0  it shatters, all of it at once (impact frames): the lake parts into
+              its plates, the lotuses break, the flower goes from its tips inward.
+              This is when it breaks
+         6.2  diamond dust comes down over the field for three seconds
+       It is one idea on purpose: the moment after, when nothing moves.
+       ══════════════════════════════════════════════════════════════════════ -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Ice_AbsoluteZero</defName>
+    <label>absolute zero</label>
+    <duration>10.4</duration>
+    <shake>3.6:0.2:0.4, 6:0.2:0.6</shake>
+    <reach>40</reach>
+    <layers>
+      <li>
+        <name>dusk</name>
+        <element>Shadow_Blob</element>
+        <mode>Lit</mode>
+        <scale>0:10 outQuad, 2:36</scale>
+        <opacity>0:0, 1.6:0.8, 6.2:0.8 outQuad, 8.6:0</opacity>
+      </li>
+      <li>
+        <name>snow that hangs</name>
+        <element>Ice_Flake</element>
+        <upright>true</upright>
+        <emitter>
+          <rate>50</rate>
+          <perLevel>0.2</perLevel>
+          <emitTime>0.3~3.5</emitTime>
+          <shape>circle(13)</shape>
+          <speed>0~0.12</speed>
+          <life>1.6~2.4</life>
+          <size>0.4~0.9</size>
+          <sizeOverLife>0:0, 0.15:1, 0.85:1, 1:0</sizeOverLife>
+          <rotation>0~360</rotation>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>cold air</name>
+        <element>Ice_Mist</element>
+        <mode>Lit</mode>
+        <emitter>
+          <rate>22</rate>
+          <emitTime>0.5~3.4</emitTime>
+          <shape>circle(11)</shape>
+          <radial>true</radial>
+          <angle>-50~50</angle>
+          <speed>0.2~0.8</speed>
+          <life>1.0~1.6</life>
+          <size>1.2~2.2</size>
+          <sizeOverLife>0:0.2 outQuad, 0.3:1, 0.7:0.9, 1:0</sizeOverLife>
+          <rotation>-8~8</rotation>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>the ground, frozen</name>
+        <element>Ice_Lake</element>
+        <plane>Ground</plane>
+        <time>3.3~6.95</time>
+        <scale>3.3:0.05 outExpo, 3.72:1</scale>
+        <glow>0.2</glow>
+        <frame>3.3:0.02 hold, 4.15:0.12 hold, 4.24:0.22 hold, 4.33:0.32 hold, 4.42:0.42 hold, 4.51:0.52 hold, 4.6:0.02 hold, 5.1:0.12 hold, 5.19:0.22 hold, 5.28:0.32 hold, 5.37:0.42 hold, 5.46:0.52 hold, 5.55:0.02 hold, 6:0.62 hold, 6.22:0.72 hold, 6.46:0.82 hold, 6.7:0.92 hold</frame>
+      </li>
+      <li>
+        <name>frost flower: arm 1</name>
+        <element>Ice_Arm</element>
+        <plane>Ground</plane>
+        <time>2~7.5</time>
+        <rotation>0</rotation>
+        <glow>0.35</glow>
+        <frame>2:0, 3.5:0.6, 6:0.6, 6.01:0.67, 7.3:0.999</frame>
+      </li>
+      <li>
+        <name>frost flower: arm 2</name>
+        <element>Ice_Arm</element>
+        <plane>Ground</plane>
+        <time>2~7.5</time>
+        <rotation>60</rotation>
+        <glow>0.35</glow>
+        <frame>2:0, 3.5:0.6, 6:0.6, 6.01:0.67, 7.3:0.999</frame>
+      </li>
+      <li>
+        <name>frost flower: arm 3</name>
+        <element>Ice_Arm</element>
+        <plane>Ground</plane>
+        <time>2~7.5</time>
+        <rotation>120</rotation>
+        <glow>0.35</glow>
+        <frame>2:0, 3.5:0.6, 6:0.6, 6.01:0.67, 7.3:0.999</frame>
+      </li>
+      <li>
+        <name>frost flower: arm 4</name>
+        <element>Ice_Arm</element>
+        <plane>Ground</plane>
+        <time>2~7.5</time>
+        <rotation>180</rotation>
+        <glow>0.35</glow>
+        <frame>2:0, 3.5:0.6, 6:0.6, 6.01:0.67, 7.3:0.999</frame>
+      </li>
+      <li>
+        <name>frost flower: arm 5</name>
+        <element>Ice_Arm</element>
+        <plane>Ground</plane>
+        <time>2~7.5</time>
+        <rotation>240</rotation>
+        <glow>0.35</glow>
+        <frame>2:0, 3.5:0.6, 6:0.6, 6.01:0.67, 7.3:0.999</frame>
+      </li>
+      <li>
+        <name>frost flower: arm 6</name>
+        <element>Ice_Arm</element>
+        <plane>Ground</plane>
+        <time>2~7.5</time>
+        <rotation>300</rotation>
+        <glow>0.35</glow>
+        <frame>2:0, 3.5:0.6, 6:0.6, 6.01:0.67, 7.3:0.999</frame>
+      </li>
+      <li>
+        <name>the ground taking</name>
+        <element>Ice_Tuft</element>
+        <upright>true</upright>
+        <emitter>
+          <rate>110</rate>
+          <perLevel>0.2</perLevel>
+          <emitTime>3.2~3.5</emitTime>
+          <shape>circle(12)</shape>
+          <life>3.7~3.9</life>
+          <size>0.8~1.4</size>
+          <frame>fit</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>lotus 2</name>
+        <element>Ice_Lotus</element>
+        <time>3.05~6.9</time>
+        <upright>true</upright>
+        <position>(4.1,6.235)</position>
+        <scale>3.05:(0.6,0.21) overshoot, 3.27:(0.6,0.6)</scale>
+        <glow>0.5</glow>
+        <frame>3.05:0, 3.52:0.3334, 4.76:0.6666, 4.761:0.3334, 6:0.6666, 6.9:0.999</frame>
+      </li>
+      <li>
+        <name>lotus 3</name>
+        <element>Ice_Lotus</element>
+        <time>3.12~6.9</time>
+        <upright>true</upright>
+        <position>(8.2,0)</position>
+        <scale>3.12:(0.65,0.227) overshoot, 3.34:(0.65,0.65)</scale>
+        <glow>0.5</glow>
+        <frame>3.12:0, 3.52:0.3334, 4.76:0.6666, 4.761:0.3334, 6:0.6666, 6.9:0.999</frame>
+      </li>
+      <li>
+        <name>lotus 4</name>
+        <element>Ice_Lotus</element>
+        <time>3.19~6.9</time>
+        <upright>true</upright>
+        <position>(4.1,-6.235)</position>
+        <scale>3.19:(0.7,0.245) overshoot, 3.41:(0.7,0.7)</scale>
+        <glow>0.5</glow>
+        <frame>3.19:0, 3.52:0.3334, 4.76:0.6666, 4.761:0.3334, 6:0.6666, 6.9:0.999</frame>
+      </li>
+      <li>
+        <name>lotus 5</name>
+        <element>Ice_Lotus</element>
+        <time>3.26~6.9</time>
+        <upright>true</upright>
+        <position>(-4.1,-6.235)</position>
+        <scale>3.26:(0.6,0.21) overshoot, 3.48:(0.6,0.6)</scale>
+        <glow>0.5</glow>
+        <frame>3.26:0, 3.52:0.3334, 4.76:0.6666, 4.761:0.3334, 6:0.6666, 6.9:0.999</frame>
+      </li>
+      <li>
+        <name>lotus 6</name>
+        <element>Ice_Lotus</element>
+        <time>3.33~6.9</time>
+        <upright>true</upright>
+        <position>(-8.2,0)</position>
+        <scale>3.33:(0.65,0.227) overshoot, 3.55:(0.65,0.65)</scale>
+        <glow>0.5</glow>
+        <frame>3.33:0, 3.52:0.3334, 4.76:0.6666, 4.761:0.3334, 6:0.6666, 6.9:0.999</frame>
+      </li>
+      <li>
+        <name>lotus 7</name>
+        <element>Ice_Lotus</element>
+        <time>3.4~6.9</time>
+        <upright>true</upright>
+        <position>(-4.1,6.235)</position>
+        <scale>3.4:(0.7,0.245) overshoot, 3.62:(0.7,0.7)</scale>
+        <glow>0.5</glow>
+        <frame>3.4:0, 3.52:0.3334, 4.76:0.6666, 4.761:0.3334, 6:0.6666, 6.9:0.999</frame>
+      </li>
+      <li>
+        <name>the lotus</name>
+        <element>Ice_Lotus</element>
+        <time>3~6.9</time>
+        <upright>true</upright>
+        <scale>3:(1.5,0.525) overshoot, 3.26:(1.5,1.5)</scale>
+        <glow>0.7</glow>
+        <frame>3:0, 3.5:0.3334, 4.75:0.6666, 4.751:0.3334, 6:0.6666, 6.9:0.999</frame>
+      </li>
+      <li>
+        <name>aurora 1</name>
+        <element>Ice_Aurora</element>
+        <mode>Add</mode>
+        <time>3.8~7.2</time>
+        <upright>true</upright>
+        <position>(0,9)</position>
+        <scale>(2.6,2.99)</scale>
+        <opacity>3.8:0, 4.5:0.8, 6:0.8 outQuad, 7.1:0</opacity>
+        <frame>loop(6)</frame>
+      </li>
+      <li>
+        <name>aurora 2</name>
+        <element>Ice_Aurora</element>
+        <mode>Add</mode>
+        <time>3.8~7.2</time>
+        <upright>true</upright>
+        <position>(-12,7.5)</position>
+        <scale>(2,2.3)</scale>
+        <opacity>3.8:0, 4.65:0.6, 6:0.6 outQuad, 7.1:0</opacity>
+        <frame>loop(7)</frame>
+      </li>
+      <li>
+        <name>aurora 3</name>
+        <element>Ice_Aurora</element>
+        <mode>Add</mode>
+        <time>3.8~7.2</time>
+        <upright>true</upright>
+        <position>(11.5,8)</position>
+        <scale>(2.1,2.415)</scale>
+        <opacity>3.8:0, 4.8:0.6, 6:0.6 outQuad, 7.1:0</opacity>
+        <frame>loop(5)</frame>
+      </li>
+      <li>
+        <name>aurora 4</name>
+        <element>Ice_Aurora</element>
+        <mode>Add</mode>
+        <time>3.8~7.2</time>
+        <upright>true</upright>
+        <position>(-4,13.5)</position>
+        <scale>(2.3,2.645)</scale>
+        <opacity>3.8:0, 4.95:0.45, 6:0.45 outQuad, 7.1:0</opacity>
+        <frame>loop(8)</frame>
+      </li>
+      <li>
+        <name>aurora 5</name>
+        <element>Ice_Aurora</element>
+        <mode>Add</mode>
+        <time>3.8~7.2</time>
+        <upright>true</upright>
+        <position>(6,14)</position>
+        <scale>(2.2,2.53)</scale>
+        <opacity>3.8:0, 5.1:0.45, 6:0.45 outQuad, 7.1:0</opacity>
+        <frame>loop(6)</frame>
+      </li>
+      <li>
+        <name>flash</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>3.6~4</time>
+        <scale>3.6:5.5 outExpo, 3.84:22</scale>
+        <opacity>3.6:1 outQuad, 4:0</opacity>
+        <color>#eafcff</color>
+      </li>
+      <li>
+        <name>glint rays</name>
+        <element>Impact_Rays</element>
+        <mode>Add</mode>
+        <time>3.6~3.8</time>
+        <scale>3.6:3.5 outExpo, 3.77:10</scale>
+        <rotation>12</rotation>
+        <opacity>3.6:1, 3.69:1 outQuad, 3.8:0</opacity>
+        <color>#eafcff</color>
+        <frame>hold(0)</frame>
+      </li>
+      <li>
+        <name>frame ink</name>
+        <mode>Ink</mode>
+        <time>3.6~3.76</time>
+        <color>3.6:#0b1a4a hold, 3.66:#ffffff hold, 3.71:#0b1a4a</color>
+      </li>
+      <li>
+        <name>frame paper</name>
+        <mode>Paper</mode>
+        <time>3.6~3.76</time>
+        <color>3.6:#ffffff hold, 3.66:#0b1a4a hold, 3.71:#9be2ff</color>
+      </li>
+      <li>
+        <name>frame negative</name>
+        <mode>Invert</mode>
+        <time>3.76~4.06</time>
+      </li>
+      <li>
+        <name>frame tone</name>
+        <element>Ink_Halftone</element>
+        <mode>Over</mode>
+        <time>3.6~3.76</time>
+        <rotation>20</rotation>
+        <color>3.6:#0b1a4a hold, 3.66:#ffffff hold, 3.71:#0b1a4a</color>
+        <scale>3.6:5.5 outExpo, 3.76:7.5</scale>
+      </li>
+      <li>
+        <name>frame lines</name>
+        <element>Ink_Wedge</element>
+        <mode>Over</mode>
+        <color>3.6:#0b1a4a hold, 3.66:#ffffff hold, 3.71:#0b1a4a</color>
+        <emitter>
+          <burst>44</burst>
+          <emitTime>3.6~3.605</emitTime>
+          <shape>ring(29)</shape>
+          <radial>true</radial>
+          <angle>177~183</angle>
+          <speed>1~3</speed>
+          <life>0.16~0.16</life>
+          <size>0.268~0.644</size>
+          <align>true</align>
+          <stretch>1.918</stretch>
+        </emitter>
+      </li>
+      <li>
+        <name>frame burst</name>
+        <element>Ink_Wedge</element>
+        <mode>Over</mode>
+        <color>3.6:#0b1a4a hold, 3.66:#ffffff hold, 3.71:#0b1a4a</color>
+        <emitter>
+          <burst>30</burst>
+          <emitTime>3.6~3.605</emitTime>
+          <shape>ring(0.12)</shape>
+          <radial>true</radial>
+          <angle>-4~4</angle>
+          <speed>1~5</speed>
+          <drag>3</drag>
+          <life>0.16~0.16</life>
+          <size>0.358~0.894</size>
+          <align>true</align>
+          <stretch>0.639</stretch>
+        </emitter>
+      </li>
+
+      <li>
+        <name>glints, everywhere</name>
+        <element>Ice_Glint</element>
+        <mode>Add</mode>
+        <upright>true</upright>
+        <emitter>
+          <rate>80</rate>
+          <perLevel>0.2</perLevel>
+          <emitTime>3.9~6</emitTime>
+          <shape>circle(12.5)</shape>
+          <life>0.35~0.7</life>
+          <size>0.6~1.6</size>
+          <frame>fit</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>glints on the lotus</name>
+        <element>Ice_Glint</element>
+        <mode>Add</mode>
+        <upright>true</upright>
+        <position>(0,4.5)</position>
+        <emitter>
+          <rate>14</rate>
+          <emitTime>3.9~6</emitTime>
+          <shape>circle(3.6)</shape>
+          <life>0.35~0.7</life>
+          <size>0.8~1.8</size>
+          <frame>fit</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>snow, hanging still</name>
+        <element>Ice_Flake</element>
+        <upright>true</upright>
+        <emitter>
+          <rate>40</rate>
+          <emitTime>3.6~5.4</emitTime>
+          <shape>circle(13)</shape>
+          <speed>0~0.03</speed>
+          <life>1.2~1.8</life>
+          <size>0.4~0.8</size>
+          <sizeOverLife>0:0, 0.1:1, 0.9:1, 1:0</sizeOverLife>
+          <rotation>0~360</rotation>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>breaking 1</name>
+        <element>Ice_Burst</element>
+        <time>6~6.8</time>
+        <position>(0,2.6)</position>
+        <scale>4.6</scale>
+        <rotation>0</rotation>
+        <glow>6:1, 6.48:0.2</glow>
+      </li>
+      <li>
+        <name>breaking 2</name>
+        <element>Ice_Burst</element>
+        <time>6.02~6.82</time>
+        <position>(4.1,7.035)</position>
+        <scale>2.4</scale>
+        <rotation>50</rotation>
+        <glow>6.02:1, 6.5:0.2</glow>
+      </li>
+      <li>
+        <name>breaking 3</name>
+        <element>Ice_Burst</element>
+        <time>6.04~6.84</time>
+        <position>(8.2,0.8)</position>
+        <scale>2.4</scale>
+        <rotation>100</rotation>
+        <glow>6.04:1, 6.52:0.2</glow>
+      </li>
+      <li>
+        <name>breaking 4</name>
+        <element>Ice_Burst</element>
+        <time>6.06~6.86</time>
+        <position>(4.1,-5.435)</position>
+        <scale>2.4</scale>
+        <rotation>150</rotation>
+        <glow>6.06:1, 6.54:0.2</glow>
+      </li>
+      <li>
+        <name>breaking 5</name>
+        <element>Ice_Burst</element>
+        <time>6.08~6.88</time>
+        <position>(-4.1,-5.435)</position>
+        <scale>2.4</scale>
+        <rotation>200</rotation>
+        <glow>6.08:1, 6.56:0.2</glow>
+      </li>
+      <li>
+        <name>breaking 6</name>
+        <element>Ice_Burst</element>
+        <time>6.1~6.9</time>
+        <position>(-8.2,0.8)</position>
+        <scale>2.4</scale>
+        <rotation>250</rotation>
+        <glow>6.1:1, 6.58:0.2</glow>
+      </li>
+      <li>
+        <name>breaking 7</name>
+        <element>Ice_Burst</element>
+        <time>6.12~6.92</time>
+        <position>(-4.1,7.035)</position>
+        <scale>2.4</scale>
+        <rotation>300</rotation>
+        <glow>6.12:1, 6.6:0.2</glow>
+      </li>
+      <li>
+        <name>the break going out</name>
+        <element>Ice_Ring</element>
+        <plane>Ground</plane>
+        <time>6~7.2</time>
+        <scale>4.2</scale>
+        <rotation>70</rotation>
+      </li>
+      <li>
+        <name>all of it, in pieces</name>
+        <element>Ice_Shard</element>
+        <emitter>
+          <burst>190</burst>
+          <perLevel>0.2</perLevel>
+          <emitTime>6~6.08</emitTime>
+          <shape>circle(11)</shape>
+          <angle>0~360</angle>
+          <speed>6~16</speed>
+          <drag>2.4</drag>
+          <life>0.5~0.9</life>
+          <size>0.7~1.5</size>
+          <sizeOverLife>0:1, 0.55:1, 1:0</sizeOverLife>
+          <align>true</align>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>ice left lying</name>
+        <element>Ice_Chunk</element>
+        <mode>Lit</mode>
+        <emitter>
+          <burst>80</burst>
+          <perLevel>0.2</perLevel>
+          <emitTime>6~6.1</emitTime>
+          <shape>circle(11.5)</shape>
+          <angle>0~360</angle>
+          <speed>2~7</speed>
+          <drag>2.6</drag>
+          <life>3~4.2</life>
+          <size>0.7~1.4</size>
+          <sizeOverLife>0:1, 0.72:1, 1:0</sizeOverLife>
+          <rotation>-25~25</rotation>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>flash</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>6~6.34</time>
+        <scale>6:5.5 outExpo, 6.204:22</scale>
+        <opacity>6:1 outQuad, 6.34:0</opacity>
+        <color>#eafcff</color>
+      </li>
+      <li>
+        <name>glint rays</name>
+        <element>Impact_Rays</element>
+        <mode>Add</mode>
+        <time>6~6.2</time>
+        <scale>6:3.15 outExpo, 6.17:9</scale>
+        <rotation>40</rotation>
+        <opacity>6:1, 6.09:1 outQuad, 6.2:0</opacity>
+        <color>#eafcff</color>
+        <frame>hold(0)</frame>
+      </li>
+      <li>
+        <name>second rays</name>
+        <element>Impact_Rays</element>
+        <mode>Add</mode>
+        <time>6.07~6.29</time>
+        <scale>6.07:4.2 outExpo, 6.257:12</scale>
+        <rotation>100</rotation>
+        <opacity>6.07:1, 6.169:1 outQuad, 6.29:0</opacity>
+        <color>#eafcff</color>
+        <frame>hold(3)</frame>
+      </li>
+      <li>
+        <name>frame ink</name>
+        <mode>Ink</mode>
+        <time>6~6.16</time>
+        <color>6:#0b1a4a hold, 6.06:#ffffff hold, 6.11:#0b1a4a</color>
+      </li>
+      <li>
+        <name>frame paper</name>
+        <mode>Paper</mode>
+        <time>6~6.16</time>
+        <color>6:#ffffff hold, 6.06:#0b1a4a hold, 6.11:#9be2ff</color>
+      </li>
+      <li>
+        <name>frame negative</name>
+        <mode>Invert</mode>
+        <time>6.16~6.24</time>
+      </li>
+      <li>
+        <name>frame tone</name>
+        <element>Ink_Halftone</element>
+        <mode>Over</mode>
+        <time>6~6.16</time>
+        <rotation>20</rotation>
+        <color>6:#0b1a4a hold, 6.06:#ffffff hold, 6.11:#0b1a4a</color>
+        <scale>6:5.5 outExpo, 6.16:7.5</scale>
+      </li>
+      <li>
+        <name>frame lines</name>
+        <element>Ink_Wedge</element>
+        <mode>Over</mode>
+        <color>6:#0b1a4a hold, 6.06:#ffffff hold, 6.11:#0b1a4a</color>
+        <emitter>
+          <burst>44</burst>
+          <emitTime>6~6.005</emitTime>
+          <shape>ring(29)</shape>
+          <radial>true</radial>
+          <angle>177~183</angle>
+          <speed>1~3</speed>
+          <life>0.16~0.16</life>
+          <size>0.268~0.644</size>
+          <align>true</align>
+          <stretch>1.918</stretch>
+        </emitter>
+      </li>
+      <li>
+        <name>frame burst</name>
+        <element>Ink_Wedge</element>
+        <mode>Over</mode>
+        <color>6:#0b1a4a hold, 6.06:#ffffff hold, 6.11:#0b1a4a</color>
+        <emitter>
+          <burst>30</burst>
+          <emitTime>6~6.005</emitTime>
+          <shape>ring(0.12)</shape>
+          <radial>true</radial>
+          <angle>-4~4</angle>
+          <speed>1~5</speed>
+          <drag>3</drag>
+          <life>0.16~0.16</life>
+          <size>0.358~0.894</size>
+          <align>true</align>
+          <stretch>0.639</stretch>
+        </emitter>
+      </li>
+
+      <li>
+        <name>diamond dust</name>
+        <element>Ice_Flake</element>
+        <upright>true</upright>
+        <position>(0,2)</position>
+        <emitter>
+          <rate>110</rate>
+          <perLevel>0.2</perLevel>
+          <emitTime>6.15~9</emitTime>
+          <shape>circle(12.5)</shape>
+          <angle>168~192</angle>
+          <speed>0.8~2</speed>
+          <life>1.2~1.9</life>
+          <size>0.4~0.9</size>
+          <sizeOverLife>0:0, 0.15:1, 0.8:1, 1:0</sizeOverLife>
+          <rotation>0~360</rotation>
+          <spin>-80~80</spin>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>diamond dust, catching the light</name>
+        <element>Ice_Glint</element>
+        <mode>Add</mode>
+        <upright>true</upright>
+        <emitter>
+          <rate>70</rate>
+          <perLevel>0.2</perLevel>
+          <emitTime>6.15~9.4</emitTime>
+          <shape>circle(12.5)</shape>
+          <life>0.3~0.6</life>
+          <size>0.5~1.4</size>
+          <frame>fit</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>ambient</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <scale>0:4 outQuad, 2:10, 3.6:12 outExpo, 3.8:19, 6:16 outExpo, 6.2:20, 8:15</scale>
+        <opacity>0:0, 2:0.12, 3.5:0.16, 3.6:0.6 outQuad, 4.4:0.1, 6:0.1, 6.02:0.6 outQuad, 7:0.2 outQuad, 9.6:0</opacity>
+        <color>#6fc4ff</color>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+</Defs>

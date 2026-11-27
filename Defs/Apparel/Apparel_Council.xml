@@ -1,0 +1,291 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+  <!-- THE MAGIC COUNCIL'S UNIFORM (2026-10-28). The Magic Council is the user's: an entity attached to Royalty's Empire, its law
+       enforcement, with its own hierarchy and experts in magic; its soldiers (wardens) wear this tunic and cap and are all
+       mages. The art is the user's sheet, cut and fitted to every body type by AManaOdyssey-Dev/Apparel/make_demo_apparel.py.
+       The user's calls: crafted once the Empire shares the pattern (a techprint, research MO_CouncilRegalia), a bonus that
+       leans on the mage's stats, the Shell layer, always white with gold for decoration (so no stuff: a stuff would tint it).
+       Every number is a placeholder of mine. The tag MagicCouncil lets an Acolyte, Knight or Praetor wear it as their dress
+       (Patches/MagicCouncil.xml); it is not RoyalTier2, which the Empire's nobles are generated from. -->
+
+  <ThingDef ParentName="ApparelBase">
+    <defName>MO_Apparel_CouncilTunic</defName>
+    <label>council tunic</label>
+    <description>The white service tunic of the Magic Council's wardens, the Empire's mage police. The gold star is the Council's; the weave is drawn with mana, and a mage who wears it casts quicker and holds more mana.\n\nAn Imperial acolyte, knight or praetor may wear it instead of formal dress.</description>
+    <tradeability>Sellable</tradeability>
+    <smeltable>false</smeltable>
+    <graphicData>
+      <texPath>Things/Pawn/Humanlike/Apparel/MO_CouncilTunic/MO_CouncilTunic</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+    <!-- Gold is small: a recipe asks ten times its costList count (as Royalty's prestige armour), so 1 is 10 gold. The
+         market value, which reads the costList as written, is set by hand to what is really spent. -->
+    <costList>
+      <Cloth>60</Cloth>
+      <Gold>1</Gold>
+    </costList>
+    <recipeMaker>
+      <researchPrerequisite>MO_CouncilRegalia</researchPrerequisite>
+      <workSpeedStat>GeneralLaborSpeed</workSpeedStat>
+      <workSkill>Crafting</workSkill>
+      <effectWorking>Tailor</effectWorking>
+      <soundWorking>Recipe_Tailor</soundWorking>
+      <recipeUsers>
+        <li>ElectricTailoringBench</li>
+        <li>HandTailoringBench</li>
+      </recipeUsers>
+      <unfinishedThingDef>UnfinishedApparel</unfinishedThingDef>
+      <useIngredientsForColor>false</useIngredientsForColor>
+      <skillRequirements>
+        <Crafting>6</Crafting>
+      </skillRequirements>
+      <displayPriority>230</displayPriority>
+    </recipeMaker>
+    <statBases>
+      <MaxHitPoints>160</MaxHitPoints>
+      <MarketValue>230</MarketValue>
+      <WorkToMake>10000</WorkToMake>
+      <Mass>1.2</Mass>
+      <Flammability>0.6</Flammability>
+      <ArmorRating_Sharp>0.12</ArmorRating_Sharp>
+      <ArmorRating_Blunt>0.04</ArmorRating_Blunt>
+      <ArmorRating_Heat>0.15</ArmorRating_Heat>
+      <Insulation_Cold>8</Insulation_Cold>
+      <Insulation_Heat>3</Insulation_Heat>
+      <EquipDelay>3</EquipDelay>
+    </statBases>
+    <equippedStatOffsets>
+      <MO_CastSpeed>0.06</MO_CastSpeed>
+      <MO_ManaReserve>40</MO_ManaReserve>
+      <MO_ManaRegen>0.12</MO_ManaRegen>
+      <ArrestSuccessChance>0.15</ArrestSuccessChance>
+    </equippedStatOffsets>
+    <thingCategories>
+      <li>ApparelArmor</li>
+    </thingCategories>
+    <apparel>
+      <!-- replaces the pawn's body: the art is drawn as it is, and nothing under it shows (Patches/HideBody.xml) -->
+      <renderSkipFlags>
+        <li>Body</li>
+      </renderSkipFlags>
+      <parentTagDef>Root</parentTagDef>
+      <bodyPartGroups>
+        <li>Torso</li>
+        <li>Shoulders</li>
+        <li>Arms</li>
+      </bodyPartGroups>
+      <wornGraphicPath>Things/Pawn/Humanlike/Apparel/MO_CouncilTunic/MO_CouncilTunic</wornGraphicPath>
+      <layers>
+        <li>Shell</li>
+      </layers>
+      <tags>
+        <li>MagicCouncil</li>
+      </tags>
+      <canBeDesiredForIdeo>false</canBeDesiredForIdeo>
+      <canBeGeneratedToSatisfyWarmth>false</canBeGeneratedToSatisfyWarmth>
+      <canBeGeneratedToSatisfyToxicEnvironmentResistance>false</canBeGeneratedToSatisfyToxicEnvironmentResistance>
+    </apparel>
+  </ThingDef>
+
+  <ThingDef ParentName="ApparelBase">
+    <defName>MO_Apparel_CouncilCap</defName>
+    <label>council cap</label>
+    <description>The white peaked cap of the Magic Council's wardens, the gold star of the Council on its front. A mage who wears it reaches further and spends a little less mana.\n\nAn Imperial acolyte, knight or praetor may wear it instead of formal headwear.</description>
+    <tradeability>Sellable</tradeability>
+    <smeltable>false</smeltable>
+    <graphicData>
+      <texPath>Things/Pawn/Humanlike/Apparel/MO_CouncilCap/MO_CouncilCap</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+    <costList>
+      <Cloth>20</Cloth>
+      <Gold>1</Gold>
+    </costList>
+    <recipeMaker>
+      <researchPrerequisite>MO_CouncilRegalia</researchPrerequisite>
+      <workSpeedStat>GeneralLaborSpeed</workSpeedStat>
+      <workSkill>Crafting</workSkill>
+      <effectWorking>Tailor</effectWorking>
+      <soundWorking>Recipe_Tailor</soundWorking>
+      <recipeUsers>
+        <li>ElectricTailoringBench</li>
+        <li>HandTailoringBench</li>
+      </recipeUsers>
+      <unfinishedThingDef>UnfinishedApparel</unfinishedThingDef>
+      <useIngredientsForColor>false</useIngredientsForColor>
+      <skillRequirements>
+        <Crafting>5</Crafting>
+      </skillRequirements>
+      <displayPriority>231</displayPriority>
+    </recipeMaker>
+    <statBases>
+      <MaxHitPoints>80</MaxHitPoints>
+      <MarketValue>140</MarketValue>
+      <WorkToMake>3500</WorkToMake>
+      <Mass>0.2</Mass>
+      <Flammability>0.6</Flammability>
+      <ArmorRating_Sharp>0.05</ArmorRating_Sharp>
+      <Insulation_Cold>2</Insulation_Cold>
+      <EquipDelay>1</EquipDelay>
+    </statBases>
+    <equippedStatOffsets>
+      <MO_CastRange>0.05</MO_CastRange>
+      <MO_ManaCostFactor>-0.03</MO_ManaCostFactor>
+      <MentalBreakThreshold>-0.02</MentalBreakThreshold>
+    </equippedStatOffsets>
+    <thingCategories>
+      <li>Headgear</li>
+    </thingCategories>
+    <apparel>
+      <parentTagDef>ApparelHead</parentTagDef>
+      <bodyPartGroups>
+        <li>UpperHead</li>
+      </bodyPartGroups>
+      <wornGraphicPath>Things/Pawn/Humanlike/Apparel/MO_CouncilCap/MO_CouncilCap</wornGraphicPath>
+      <layers>
+        <li>Overhead</li>
+      </layers>
+      <tags>
+        <li>MagicCouncil</li>
+      </tags>
+      <canBeDesiredForIdeo>false</canBeDesiredForIdeo>
+      <canBeGeneratedToSatisfyWarmth>false</canBeGeneratedToSatisfyWarmth>
+      <canBeGeneratedToSatisfyToxicEnvironmentResistance>false</canBeGeneratedToSatisfyToxicEnvironmentResistance>
+    </apparel>
+  </ThingDef>
+
+  <!-- THE TOP OF THE COUNCIL (2026-11-03, the user swapped the two: "the general armor becomes this new tunic, fitting better
+       with their soldiers, and the general armor becomes the council aegis, used by the council members (there is 3 council
+       members) ... reattribute the stats so the council members are OP and generals have proper magic military fight").
+       Five generals, three council members. Neither piece is crafted or stocked by traders: how a colony comes by one waits
+       on those people (bosses, not built). Every number is mine: the coat lies between a flak vest and marine armour, does
+       not slow its wearer, and gives what keeps a mage fighting in a line (speed, range, cooldown, regeneration); the aegis
+       is above any armour in the game and doubles a mage's damage. -->
+
+  <ThingDef ParentName="ApparelBase">
+    <defName>MO_Apparel_GeneralCoat</defName>
+    <label>general's coat</label>
+    <description>The field coat of a general of the Magic Council. There are five generals, and they lead the wardens into battle: a white double-breasted coat with the Council's gold buttons, a wine red cape across the chest and the gold star on its back. Its weave is drawn with mana and turns blades as a good armour does without slowing its wearer, and a mage in it casts quicker and further, strikes harder and comes back to a spell sooner.\n\nAn Imperial noble may wear it instead of formal dress.</description>
+    <tradeability>Sellable</tradeability>
+    <smeltable>false</smeltable>
+    <graphicData>
+      <texPath>Things/Pawn/Humanlike/Apparel/MO_GeneralCoat/MO_GeneralCoat</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+    <statBases>
+      <MaxHitPoints>350</MaxHitPoints>
+      <MarketValue>5000</MarketValue>
+      <Mass>6</Mass>
+      <Flammability>0.4</Flammability>
+      <ArmorRating_Sharp>0.9</ArmorRating_Sharp>
+      <ArmorRating_Blunt>0.35</ArmorRating_Blunt>
+      <ArmorRating_Heat>0.5</ArmorRating_Heat>
+      <Insulation_Cold>30</Insulation_Cold>
+      <Insulation_Heat>10</Insulation_Heat>
+      <EquipDelay>8</EquipDelay>
+    </statBases>
+    <equippedStatOffsets>
+      <MO_MagicDamage>0.30</MO_MagicDamage>
+      <MO_CastSpeed>0.25</MO_CastSpeed>
+      <MO_CastRange>0.20</MO_CastRange>
+      <MO_CooldownFactor>-0.20</MO_CooldownFactor>
+      <MO_ManaRegen>0.5</MO_ManaRegen>
+      <MO_ManaReserve>120</MO_ManaReserve>
+      <MO_ManaCostFactor>-0.10</MO_ManaCostFactor>
+      <MentalBreakThreshold>-0.04</MentalBreakThreshold>
+    </equippedStatOffsets>
+    <thingCategories>
+      <li>ApparelArmor</li>
+    </thingCategories>
+    <apparel>
+      <!-- replaces the pawn's body: the art is drawn as it is, and nothing under it shows (Patches/HideBody.xml) -->
+      <renderSkipFlags>
+        <li>Body</li>
+      </renderSkipFlags>
+      <parentTagDef>Root</parentTagDef>
+      <bodyPartGroups>
+        <li>Torso</li>
+        <li>Shoulders</li>
+        <li>Arms</li>
+        <li>Legs</li>
+      </bodyPartGroups>
+      <wornGraphicPath>Things/Pawn/Humanlike/Apparel/MO_GeneralCoat/MO_GeneralCoat</wornGraphicPath>
+      <layers>
+        <li>Middle</li>
+        <li>Shell</li>
+      </layers>
+      <tags>
+        <li>MagicCouncilGeneral</li>
+      </tags>
+      <canBeDesiredForIdeo>false</canBeDesiredForIdeo>
+      <canBeGeneratedToSatisfyWarmth>false</canBeGeneratedToSatisfyWarmth>
+      <canBeGeneratedToSatisfyToxicEnvironmentResistance>false</canBeGeneratedToSatisfyToxicEnvironmentResistance>
+    </apparel>
+  </ThingDef>
+
+  <ThingDef ParentName="ApparelBase">
+    <defName>MO_Apparel_CouncilAegis</defName>
+    <label>council aegis</label>
+    <description>The armour of an elder of the Magic Council. There are only three, and no one in the Empire's service stands above them: white enamelled plate with the Council's gold star, a dark cloak behind it and a pointed tabard. Its plates are drawn with mana and weigh next to nothing, and they turn what would pierce any armour made by hand. A mage in it strikes twice as hard, and every spell comes larger, quicker, further and cheaper, from a reserve no core could hold alone.\n\nAn Imperial noble may wear it instead of formal dress.</description>
+    <tradeability>Sellable</tradeability>
+    <smeltable>false</smeltable>
+    <graphicData>
+      <texPath>Things/Pawn/Humanlike/Apparel/MO_CouncilAegis/MO_CouncilAegis</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+    <statBases>
+      <MaxHitPoints>1200</MaxHitPoints>
+      <MarketValue>25000</MarketValue>
+      <Mass>12</Mass>
+      <Flammability>0</Flammability>
+      <ArmorRating_Sharp>1.6</ArmorRating_Sharp>
+      <ArmorRating_Blunt>1</ArmorRating_Blunt>
+      <ArmorRating_Heat>1.2</ArmorRating_Heat>
+      <Insulation_Cold>70</Insulation_Cold>
+      <Insulation_Heat>35</Insulation_Heat>
+      <EquipDelay>17</EquipDelay>
+    </statBases>
+    <equippedStatOffsets>
+      <MO_MagicDamage>1</MO_MagicDamage>
+      <MO_SpellPotency>0.75</MO_SpellPotency>
+      <MO_CastSpeed>0.50</MO_CastSpeed>
+      <MO_CastRange>0.40</MO_CastRange>
+      <MO_CooldownFactor>-0.40</MO_CooldownFactor>
+      <MO_ManaCostFactor>-0.40</MO_ManaCostFactor>
+      <MO_ManaReserve>500</MO_ManaReserve>
+      <MO_ManaRegen>1.5</MO_ManaRegen>
+      <MentalBreakThreshold>-0.10</MentalBreakThreshold>
+    </equippedStatOffsets>
+    <thingCategories>
+      <li>ApparelArmor</li>
+    </thingCategories>
+    <apparel>
+      <!-- replaces the pawn's body: the art is drawn as it is, and nothing under it shows (Patches/HideBody.xml) -->
+      <renderSkipFlags>
+        <li>Body</li>
+      </renderSkipFlags>
+      <parentTagDef>Root</parentTagDef>
+      <bodyPartGroups>
+        <li>Torso</li>
+        <li>Neck</li>
+        <li>Shoulders</li>
+        <li>Arms</li>
+        <li>Legs</li>
+      </bodyPartGroups>
+      <wornGraphicPath>Things/Pawn/Humanlike/Apparel/MO_CouncilAegis/MO_CouncilAegis</wornGraphicPath>
+      <layers>
+        <li>Middle</li>
+        <li>Shell</li>
+      </layers>
+      <tags>
+        <li>MagicCouncilMember</li>
+      </tags>
+      <useDeflectMetalEffect>true</useDeflectMetalEffect>
+      <canBeDesiredForIdeo>false</canBeDesiredForIdeo>
+      <canBeGeneratedToSatisfyWarmth>false</canBeGeneratedToSatisfyWarmth>
+      <canBeGeneratedToSatisfyToxicEnvironmentResistance>false</canBeGeneratedToSatisfyToxicEnvironmentResistance>
+    </apparel>
+  </ThingDef>
+
+</Defs>

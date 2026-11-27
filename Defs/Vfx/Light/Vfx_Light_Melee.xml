@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Light, close combat. The mage is in reach of what they strike.
+
+    Adept  Radiant Blade   MO_Light_RadiantBlade (at the caster, aimed: the stroke is drawn through the target 0.07 s into it)
+
+  Its body is Light_Stroke (elements/light_melee.mjs): a hair of light drawn
+  across the target, that opens into a blade the moment it is drawn and burns
+  away from the point back. As everything Light does, it lands with a flare
+  and a ring and leaves motes in the air; gold on gold saturates, so the glow
+  over it is kept low.
+-->
+<Defs>
+
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Light_RadiantBlade</defName>
+    <label>radiant blade</label>
+    <duration>1.2</duration>
+    <shake>0.07:0.09:0.1</shake>
+    <layers>
+      <li>
+        <name>stroke</name>
+        <element>Light_Stroke</element>
+        <time>0~1.05</time>
+        <frame>0:0, 0.05:0.10, 0.08:0.16, 0.40:0.42, 1.05:0.999</frame>
+        <glow>0:0.9, 0.08:0.6, 0.4:0.4 outQuad, 1.05:0</glow>
+      </li>
+      <li>
+        <name>flare where it ends</name>
+        <element>Light_Flare</element>
+        <mode>Add</mode>
+        <time>0.05~0.4</time>
+        <position>(1.05,2.1)</position>
+        <scale>0.05:0.4 outExpo, 0.14:1, 0.4:0.6</scale>
+        <opacity>0.05:1, 0.2:0.8 outQuad, 0.4:0</opacity>
+      </li>
+      <li>
+        <name>ring it lets go</name>
+        <element>Light_Ring</element>
+        <mode>Add</mode>
+        <plane>Ground</plane>
+        <time>0.07~0.5</time>
+        <position>(0,1.25)</position>
+        <scale>0.07:0.3 outExpo, 0.4:0.8</scale>
+        <opacity>0.07:0.8, 0.3:0.5 outQuad, 0.5:0</opacity>
+      </li>
+      <li>
+        <name>sparks off the cut</name>
+        <element>Light_Spark</element>
+        <mode>Add</mode>
+        <position>(0,1.3)</position>
+        <emitter>
+          <burst>16</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>0.06~0.08</emitTime>
+          <shape>circle(0.5)</shape>
+          <angle>20~70</angle>
+          <speed>4~10</speed>
+          <drag>4</drag>
+          <life>0.2~0.4</life>
+          <size>0.3~0.55</size>
+          <align>true</align>
+          <opacityOverLife>0:1, 0.7:1, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>motes left in the air</name>
+        <element>Light_Mote</element>
+        <mode>Add</mode>
+        <position>(0,1.3)</position>
+        <emitter>
+          <rate>16</rate>
+          <perLevel>0.25</perLevel>
+          <emitTime>0.1~0.6</emitTime>
+          <shape>box(1.8,1.4)</shape>
+          <angle>-40~40</angle>
+          <speed>0.2~0.8</speed>
+          <life>0.6~1.0</life>
+          <size>0.25~0.5</size>
+          <opacityOverLife>0:0, 0.2:1, 0.7:1, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>cut flash</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>0.06~0.16</time>
+        <color>#fff1c0</color>
+        <position>(0,1.3)</position>
+        <scale>0.06:0.5 outExpo, 0.12:1.8</scale>
+        <opacity>0.06:0.6 outQuad, 0.16:0</opacity>
+      </li>
+      <li>
+        <name>frame ink</name>
+        <fromLevel>4</fromLevel>
+        <mode>Ink</mode>
+        <time>0.07~0.11</time>
+        <color>#2a1a06</color>
+      </li>
+      <li>
+        <name>frame paper</name>
+        <fromLevel>4</fromLevel>
+        <mode>Paper</mode>
+        <time>0.07~0.11</time>
+        <color>#fff8e0</color>
+      </li>
+      <li>
+        <name>ambient</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <color>#ff9426</color>
+        <position>(0,1.2)</position>
+        <scale>0:0.5 outExpo, 0.07:1 outExpo, 0.15:1.9, 1.2:2.1</scale>
+        <opacity>0:0, 0.07:0.35 outQuad, 1.2:0</opacity>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+</Defs>

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Patch>
+
+  <!-- Apparel that replaces the pawn's body (Defs/Apparel: renderSkipFlags Body, parentTagDef Root) needs the game's Body skip flag and
+       the Humanlike body node to answer to it. RimWorld 1.7 has both. 1.6's data could not be read to check, and the mods must stay 1.6
+       compatible, so each is added only where it is missing. -->
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/RenderSkipFlagDef[defName="Body"]</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs</xpath>
+      <value>
+        <RenderSkipFlagDef>
+          <defName>Body</defName>
+        </RenderSkipFlagDef>
+      </value>
+    </nomatch>
+  </Operation>
+
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/PawnRenderTreeDef[defName="Humanlike"]/root/children/li[tagDef="Body"]/skipFlag</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/PawnRenderTreeDef[defName="Humanlike"]/root/children/li[tagDef="Body"]</xpath>
+      <value>
+        <skipFlag>Body</skipFlag>
+      </value>
+    </nomatch>
+  </Operation>
+
+</Patch>

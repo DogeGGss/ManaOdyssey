@@ -1,0 +1,165 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+  <!-- The CLOUD affinity tree, AUTHORED (first written by AManaOdyssey-Dev/UI/gen_tree_cloud.py). A node opens
+       when it is linked to a learned node BELOW it; the two lowest (Shade, Cloud Shot) are linked to the
+       core. x, y in pixels of the tree (y down, the core at 0, 336). Every number of every passive is a
+       PLACEHOLDER. Design notes: the head of gen_tree_cloud.py. -->
+
+  <ManaOdyssey.MagicTreeDef>
+    <defName>MO_Tree_Cloud</defName>
+    <affinity>Cloud</affinity>
+    <tierHeight>560</tierHeight>
+    <core>0,336</core>
+    <nav>
+      <li>Nimbus</li>
+      <li>Cirrus</li>
+      <li>Cumulus</li>
+      <li>Stratus</li>
+    </nav>
+    <nodes>
+      <li><id>shade</id><spell>MO_Spell_Cloud_Shade</spell><pos>-240,-98</pos></li>
+      <li><id>cloudshot</id><spell>MO_Spell_Cloud_CloudShot</spell><pos>240,-98</pos></li>
+      <li><id>fogbreath</id><spell>MO_Spell_Cloud_FogBreath</spell><pos>0,-322</pos></li>
+      <li><id>litter</id><spell>MO_Spell_Cloud_CloudLitter</spell><pos>-690,-406</pos></li>
+      <li><id>cloudbed</id><spell>MO_Spell_Cloud_CloudBed</spell><pos>-780,-742</pos></li>
+      <li><id>cloudstep</id><spell>MO_Spell_Cloud_CloudStep</spell><pos>-435,-700</pos></li>
+      <li><id>lullaby</id><spell>MO_Spell_Cloud_LullabyPalm</spell><pos>-180,-770</pos></li>
+      <li><id>cloudburst</id><spell>MO_Spell_Cloud_Cloudburst</spell><pos>150,-728</pos></li>
+      <li><id>shroud</id><spell>MO_Spell_Cloud_Shroud</spell><pos>525,-700</pos></li>
+      <li><id>sunshaft</id><spell>MO_Spell_Cloud_Sunshaft</spell><pos>-750,-1316</pos></li>
+      <li><id>cloudfist</id><spell>MO_Spell_Cloud_CloudFist</spell><pos>120,-1302</pos></li>
+      <li><id>fogbank</id><spell>MO_Spell_Cloud_FogBank</spell><pos>570,-1302</pos></li>
+      <li><id>cloudroof</id><spell>MO_Spell_Cloud_CloudRoof</spell><pos>-810,-1848</pos></li>
+      <li><id>nephele</id><spell>MO_Spell_Cloud_Nephele</spell><pos>-390,-1862</pos></li>
+      <li><id>downburst</id><spell>MO_Spell_Cloud_Downburst</spell><pos>0,-1848</pos></li>
+      <li><id>whiteout</id><spell>MO_Spell_Cloud_Whiteout</spell><pos>510,-1862</pos></li>
+      <li><id>skywalk</id><spell>MO_Spell_Cloud_Skywalk</spell><pos>-390,-2408</pos></li>
+      <li><id>hailstorm</id><spell>MO_Spell_Cloud_Hailstorm</spell><pos>0,-2380</pos></li>
+      <li><id>squall</id><spell>MO_Spell_Cloud_Squall</spell><pos>510,-2422</pos></li>
+      <li><id>titan</id><spell>MO_Spell_Cloud_CloudTitan</spell><pos>-90,-2968</pos></li>
+      <li><id>heavenfall</id><spell>MO_Spell_Cloud_Heavenfall</spell><pos>0,-3486</pos></li>
+      <li><id>silverlining</id><passive>Notable</passive><label>silver lining</label><path>Nimbus</path><pos>-450,-224</pos><effects><li><stat>Healing</stat><value>10</value></li></effects></li>
+      <li><id>featherbed</id><passive>Notable</passive><label>featherbed</label><path>Nimbus</path><pos>-750,-1022</pos><effects><li><stat>Healing</stat><value>15</value></li><li><stat>Duration</stat><value>10</value><path>Nimbus</path></li></effects></li>
+      <li><id>softlanding</id><passive>Notable</passive><label>soft landing</label><path>Cirrus</path><pos>-315,-1008</pos><effects><li><stat>Duration</stat><value>15</value><path>Cirrus</path></li><li><stat>Cooldown</stat><value>-10</value><path>Cirrus</path></li></effects></li>
+      <li><id>thunderhead</id><passive>Notable</passive><label>thunderhead</label><path>Cumulus</path><pos>270,-994</pos><effects><li><stat>Potency</stat><value>8</value><path>Cumulus</path></li><li><stat>Area</stat><value>8</value><path>Cumulus</path></li></effects></li>
+      <li><id>mistborn</id><passive>Notable</passive><label>mistborn</label><path>Stratus</path><pos>555,-1022</pos><effects><li><stat>Duration</stat><value>15</value><path>Stratus</path></li><li><stat>Area</stat><value>10</value><path>Stratus</path></li></effects></li>
+      <li><id>haven</id><passive>Notable</passive><label>haven</label><path>Nimbus</path><pos>-555,-1540</pos><effects><li><stat>Healing</stat><value>20</value></li><li><stat>Regen</stat><value>10</value></li></effects></li>
+      <li><id>cumulonimbus</id><passive>Notable</passive><label>cumulonimbus</label><path>Cumulus</path><pos>60,-1568</pos><effects><li><stat>Potency</stat><value>12</value><path>Cumulus</path></li><li><stat>Knockback</stat><value>15</value></li></effects></li>
+      <li><id>whitesilence</id><passive>Notable</passive><label>white silence</label><path>Stratus</path><pos>540,-1568</pos><effects><li><stat>Stun</stat><value>20</value></li><li><stat>HeldCost</stat><value>-15</value></li></effects></li>
+      <li><id>abovetheclouds</id><passive>Notable</passive><label>above the clouds</label><path>Cirrus</path><pos>-195,-2660</pos><effects><li><stat>CastTime</stat><value>-12</value></li><li><stat>Range</stat><value>10</value></li></effects></li>
+      <li><id>rainofmercy</id><passive>Notable</passive><label>rain of mercy</label><path>Stratus</path><pos>390,-2688</pos><effects><li><stat>Healing</stat><value>20</value></li><li><stat>Area</stat><value>10</value><path>Stratus</path></li></effects></li>
+      <li><id>stormking</id><passive>Notable</passive><label>storm king</label><path>Cumulus</path><pos>-240,-3178</pos><effects><li><stat>Potency</stat><value>10</value></li><li><stat>MaxMana</stat><value>10</value></li></effects></li>
+      <li><id>clearday</id><passive>Notable</passive><label>clear day</label><path>Stratus</path><pos>240,-3178</pos><effects><li><stat>Healing</stat><value>10</value></li><li><stat>Regen</stat><value>10</value></li></effects></li>
+      <li><id>cloudnine</id><passive>Keystone</passive><label>cloud nine</label><path>Nimbus</path><pos>-600,-2100</pos><effects><li><stat>Healing</stat><value>40</value></li><li><stat>Range</stat><value>-25</value></li></effects></li>
+      <li><id>heavyskies</id><passive>Keystone</passive><label>heavy skies</label><path>Cumulus</path><pos>-195,-2114</pos><effects><li><stat>Area</stat><value>35</value></li><li><stat>CastTime</stat><value>30</value></li></effects></li>
+      <li><id>lostinwhite</id><passive>Keystone</passive><label>lost in white</label><path>Stratus</path><pos>255,-2100</pos><effects><li><stat>Duration</stat><value>40</value><path>Stratus</path></li><li><stat>Stun</stat><value>30</value></li><li><stat>Potency</stat><value>-20</value></li></effects></li>
+      <li><id>p_litter_cloudbed_1</id><passive>Small</passive><path>Nimbus</path><pos>-741,-598</pos><effects><li><stat>Healing</stat><value>8</value></li></effects></li>
+      <li><id>p_silverlining_cloudstep_1</id><passive>Small</passive><path>Cirrus</path><pos>-442,-462</pos><effects><li><stat>Duration</stat><value>10</value><path>Cirrus</path></li></effects></li>
+      <li><id>p_fogbreath_lullaby_1</id><passive>Small</passive><path>Cirrus</path><pos>-115,-609</pos><effects><li><stat>Cooldown</stat><value>-6</value><path>Cirrus</path></li></effects></li>
+      <li><id>p_fogbreath_cloudburst_1</id><passive>Small</passive><path>Cumulus</path><pos>54,-468</pos><effects><li><stat>Potency</stat><value>4</value><path>Cumulus</path></li></effects></li>
+      <li><id>p_cloudshot_cloudburst_1</id><passive>Small</passive><path>Cumulus</path><pos>195,-413</pos><effects><li><stat>Area</stat><value>6</value><path>Cumulus</path></li></effects></li>
+      <li><id>p_cloudshot_shroud_1</id><passive>Small</passive><path>Stratus</path><pos>382,-399</pos><effects><li><stat>Duration</stat><value>8</value><path>Stratus</path></li></effects></li>
+      <li><id>p_featherbed_sunshaft_1</id><passive>Small</passive><path>Nimbus</path><pos>-750,-1169</pos><effects><li><stat>Cost</stat><value>-8</value><path>Nimbus</path></li></effects></li>
+      <li><id>p_thunderhead_cloudfist_1</id><passive>Small</passive><path>Cumulus</path><pos>190,-1159</pos><effects><li><stat>Knockback</stat><value>8</value></li></effects></li>
+      <li><id>p_cloudburst_cloudfist_1</id><passive>Small</passive><path>Cumulus</path><pos>135,-1015</pos><effects><li><stat>Potency</stat><value>4</value><path>Cumulus</path></li></effects></li>
+      <li><id>p_mistborn_fogbank_1</id><passive>Small</passive><path>Stratus</path><pos>562,-1162</pos><effects><li><stat>Stun</stat><value>8</value></li></effects></li>
+      <li><id>p_sunshaft_haven_1</id><passive>Small</passive><path>Nimbus</path><pos>-652,-1428</pos><effects><li><stat>Duration</stat><value>10</value><path>Nimbus</path></li></effects></li>
+      <li><id>p_softlanding_haven_1</id><passive>Small</passive><path>Cirrus</path><pos>-435,-1274</pos><effects><li><stat>Regen</stat><value>6</value></li></effects></li>
+      <li><id>p_haven_cloudroof_1</id><passive>Small</passive><path>Nimbus</path><pos>-700,-1716</pos><effects><li><stat>Healing</stat><value>8</value></li></effects></li>
+      <li><id>p_softlanding_nephele_1</id><passive>Small</passive><path>Cirrus</path><pos>-340,-1293</pos><effects><li><stat>Duration</stat><value>10</value><path>Cirrus</path></li></effects></li>
+      <li><id>p_softlanding_nephele_2</id><passive>Small</passive><path>Cirrus</path><pos>-365,-1577</pos><effects><li><stat>Cooldown</stat><value>-6</value><path>Cirrus</path></li></effects></li>
+      <li><id>p_whitesilence_whiteout_1</id><passive>Small</passive><path>Stratus</path><pos>524,-1725</pos><effects><li><stat>HeldCost</stat><value>-8</value></li></effects></li>
+      <li><id>p_cumulonimbus_whiteout_1</id><passive>Small</passive><path>Cumulus</path><pos>301,-1725</pos><effects><li><stat>Area</stat><value>6</value><path>Cumulus</path></li></effects></li>
+      <li><id>p_nephele_skywalk_1</id><passive>Small</passive><path>Cirrus</path><pos>-390,-2135</pos><effects><li><stat>Regen</stat><value>6</value></li></effects></li>
+      <li><id>p_downburst_hailstorm_1</id><passive>Small</passive><path>Cumulus</path><pos>0,-2114</pos><effects><li><stat>Knockback</stat><value>8</value></li></effects></li>
+      <li><id>p_whiteout_squall_1</id><passive>Small</passive><path>Stratus</path><pos>510,-2142</pos><effects><li><stat>Duration</stat><value>8</value><path>Stratus</path></li></effects></li>
+      <li><id>p_skywalk_abovetheclouds_1</id><passive>Small</passive><path>Cirrus</path><pos>-292,-2534</pos><effects><li><stat>Duration</stat><value>10</value><path>Cirrus</path></li></effects></li>
+      <li><id>p_abovetheclouds_titan_1</id><passive>Small</passive><path>Cumulus</path><pos>-135,-2836</pos><effects><li><stat>Potency</stat><value>4</value><path>Cumulus</path></li></effects></li>
+      <li><id>p_rainofmercy_clearday_1</id><passive>Small</passive><path>Stratus</path><pos>315,-2933</pos><effects><li><stat>Stun</stat><value>8</value></li></effects></li>
+      <li><id>p_hailstorm_clearday_1</id><passive>Small</passive><path>Cumulus</path><pos>80,-2646</pos><effects><li><stat>Area</stat><value>6</value><path>Cumulus</path></li></effects></li>
+      <li><id>p_hailstorm_clearday_2</id><passive>Small</passive><path>Cumulus</path><pos>160,-2912</pos><effects><li><stat>Knockback</stat><value>8</value></li></effects></li>
+      <li><id>elephant</id><spell>MO_Spell_Cloud_CloudElephant</spell><pos>600,-2968</pos></li>
+      <li><id>qilin</id><spell>MO_Spell_Cloud_Qilin</spell><pos>480,-3486</pos></li>
+    </nodes>
+    <links>
+      <li>core shade</li>
+      <li>core cloudshot</li>
+      <li>shade fogbreath</li>
+      <li>cloudshot fogbreath</li>
+      <li>shade silverlining</li>
+      <li>silverlining litter</li>
+      <li>litter p_litter_cloudbed_1</li>
+      <li>p_litter_cloudbed_1 cloudbed</li>
+      <li>silverlining p_silverlining_cloudstep_1</li>
+      <li>p_silverlining_cloudstep_1 cloudstep</li>
+      <li>fogbreath p_fogbreath_lullaby_1</li>
+      <li>p_fogbreath_lullaby_1 lullaby</li>
+      <li>fogbreath p_fogbreath_cloudburst_1</li>
+      <li>p_fogbreath_cloudburst_1 cloudburst</li>
+      <li>cloudshot p_cloudshot_cloudburst_1</li>
+      <li>p_cloudshot_cloudburst_1 cloudburst</li>
+      <li>cloudshot p_cloudshot_shroud_1</li>
+      <li>p_cloudshot_shroud_1 shroud</li>
+      <li>cloudbed featherbed</li>
+      <li>cloudstep softlanding</li>
+      <li>lullaby softlanding</li>
+      <li>cloudburst thunderhead</li>
+      <li>shroud mistborn</li>
+      <li>featherbed p_featherbed_sunshaft_1</li>
+      <li>p_featherbed_sunshaft_1 sunshaft</li>
+      <li>thunderhead p_thunderhead_cloudfist_1</li>
+      <li>p_thunderhead_cloudfist_1 cloudfist</li>
+      <li>cloudburst p_cloudburst_cloudfist_1</li>
+      <li>p_cloudburst_cloudfist_1 cloudfist</li>
+      <li>mistborn p_mistborn_fogbank_1</li>
+      <li>p_mistborn_fogbank_1 fogbank</li>
+      <li>sunshaft p_sunshaft_haven_1</li>
+      <li>p_sunshaft_haven_1 haven</li>
+      <li>softlanding p_softlanding_haven_1</li>
+      <li>p_softlanding_haven_1 haven</li>
+      <li>cloudfist cumulonimbus</li>
+      <li>fogbank whitesilence</li>
+      <li>haven p_haven_cloudroof_1</li>
+      <li>p_haven_cloudroof_1 cloudroof</li>
+      <li>haven nephele</li>
+      <li>softlanding p_softlanding_nephele_1</li>
+      <li>p_softlanding_nephele_1 p_softlanding_nephele_2</li>
+      <li>p_softlanding_nephele_2 nephele</li>
+      <li>cumulonimbus downburst</li>
+      <li>whitesilence p_whitesilence_whiteout_1</li>
+      <li>p_whitesilence_whiteout_1 whiteout</li>
+      <li>cumulonimbus p_cumulonimbus_whiteout_1</li>
+      <li>p_cumulonimbus_whiteout_1 whiteout</li>
+      <li>cloudroof cloudnine</li>
+      <li>nephele cloudnine</li>
+      <li>nephele heavyskies</li>
+      <li>downburst heavyskies</li>
+      <li>downburst lostinwhite</li>
+      <li>whiteout lostinwhite</li>
+      <li>nephele p_nephele_skywalk_1</li>
+      <li>p_nephele_skywalk_1 skywalk</li>
+      <li>downburst p_downburst_hailstorm_1</li>
+      <li>p_downburst_hailstorm_1 hailstorm</li>
+      <li>whiteout p_whiteout_squall_1</li>
+      <li>p_whiteout_squall_1 squall</li>
+      <li>skywalk p_skywalk_abovetheclouds_1</li>
+      <li>p_skywalk_abovetheclouds_1 abovetheclouds</li>
+      <li>hailstorm abovetheclouds</li>
+      <li>squall rainofmercy</li>
+      <li>abovetheclouds p_abovetheclouds_titan_1</li>
+      <li>p_abovetheclouds_titan_1 titan</li>
+      <li>titan stormking</li>
+      <li>rainofmercy p_rainofmercy_clearday_1</li>
+      <li>p_rainofmercy_clearday_1 clearday</li>
+      <li>hailstorm p_hailstorm_clearday_1</li>
+      <li>p_hailstorm_clearday_1 p_hailstorm_clearday_2</li>
+      <li>p_hailstorm_clearday_2 clearday</li>
+      <li>stormking heavenfall</li>
+      <li>clearday heavenfall</li>
+      <li>squall elephant</li>
+      <li>elephant qilin</li>
+    </links>
+  </ManaOdyssey.MagicTreeDef>
+
+</Defs>

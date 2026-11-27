@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+
+  <!-- The Magic Council's stars (Council/Notoriety.cs). -->
+  <MO_Stars_Label>Magic Council</MO_Stars_Label>
+  <MO_Stars_Title>MAGIC COUNCIL: {RANK} ({N} of 6 stars)</MO_Stars_Title>
+  <MO_Stars_Up>The Magic Council's notice of your colony rises: {RANK}, {N} of 6 stars.</MO_Stars_Up>
+  <MO_Stars_Down>The Magic Council's notice of your colony falls: {RANK}, {N} of 6 stars.</MO_Stars_Down>
+  <MO_Stars_None>The Magic Council no longer watches your colony.</MO_Stars_None>
+  <MO_Stars_AtWar>At war with the Empire: while the colony has a mage, the Council never lets it below {N} stars.</MO_Stars_AtWar>
+  <MO_Stars_Wanted>MOST WANTED</MO_Stars_Wanted>
+  <MO_Stars_Lately>LATELY</MO_Stars_Lately>
+  <MO_Stars_Next>NEXT: {RANK}. {DOES}</MO_Stars_Next>
+  <MO_Stars_Fades>A star fades after {DAYS} more quiet days.</MO_Stars_Fades>
+
+  <MO_Stars_Rank1>Noticed</MO_Stars_Rank1>
+  <MO_Stars_Rank2>Fined</MO_Stars_Rank2>
+  <MO_Stars_Rank3>Wanted</MO_Stars_Rank3>
+  <MO_Stars_Rank4>Hunted</MO_Stars_Rank4>
+  <MO_Stars_Rank5>Task force</MO_Stars_Rank5>
+  <MO_Stars_Rank6>Edict of Erasure</MO_Stars_Rank6>
+  <MO_Stars_Does1>An inspector and two wardens come to count your mages. A strong mage registered for a fee is off the Council's books.</MO_Stars_Does1>
+  <MO_Stars_Does2>A squad of wardens comes to demand a fine sized on the colony's wealth. Paying takes a star off; refusing is a fight, and a third star.</MO_Stars_Does2>
+  <MO_Stars_Does3>A warrant is out for your most wanted mage. Bounty hunters come for it, and the bounty grows. The Council is openly hostile.</MO_Stars_Does3>
+  <MO_Stars_Does4>Squads land to carry off the wanted mage. {KILL} Bounty hunters still come.</MO_Stars_Does4>
+  <MO_Stars_Does5>A general comes with a large squad. {KILL} Squads and bounty hunters still come between.</MO_Stars_Does5>
+  <MO_Stars_Does6>The Council means to erase the colony. Generals and an elder come, and God spells fall until it is over.</MO_Stars_Does6>
+
+  <MO_Stars_Why_Spell>{PAWN} cast {SPELL} ({TIER}), and the Council felt it.</MO_Stars_Why_Spell>
+  <MO_Stars_Why_Forbidden>{PAWN} cast {SPELL}, an art only the Council's own may use.</MO_Stars_Why_Forbidden>
+  <MO_Stars_Why_Killed>{PAWN} killed {VICTIM}, {WHAT}.</MO_Stars_Why_Killed>
+  <MO_Stars_Why_KilledBy>{KILLER} killed {VICTIM}, {WHAT}. {PAWN} answers for it.</MO_Stars_Why_KilledBy>
+  <MO_Stars_Why_Bribed>The colony paid the Council {FEE} silver to look away.</MO_Stars_Why_Bribed>
+  <MO_Letter_Bribe>Bribe · {FEE}</MO_Letter_Bribe>
+  <MO_Bribe_Confirm>Pay the Magic Council {FEE} silver to take one star off?\n\nIt can be paid again in {DAYS} days.</MO_Bribe_Confirm>
+  <MO_Bribe_Nothing>The Council holds nothing against the colony.</MO_Bribe_Nothing>
+  <MO_Bribe_AtWar>At war with the Empire, the Council cannot be paid under {N} stars.</MO_Bribe_AtWar>
+  <MO_Bribe_Floor>A strong mage who is not registered keeps one star. Register them at the next census.</MO_Bribe_Floor>
+  <MO_Bribe_Wait>The Council was paid not long ago. It can be paid again in {DAYS} days.</MO_Bribe_Wait>
+  <MO_Stars_Why_Strong>{PAWNS}: too strong a mage to go unnoticed.</MO_Stars_Why_Strong>
+  <MO_Stars_Why_Quiet>Quiet days. The Council looks elsewhere.</MO_Stars_Why_Quiet>
+  <MO_Stars_Why_Gone>{PAWN} is gone, and the Council's notice of them with them.</MO_Stars_Why_Gone>
+  <MO_Stars_Why_Dev>(dev)</MO_Stars_Why_Dev>
+  <MO_Stars_Victim_Warden>a warden of the Council</MO_Stars_Victim_Warden>
+  <MO_Stars_Victim_General>a general of the Council</MO_Stars_Victim_General>
+  <MO_Stars_Victim_Elder>an elder of the Council</MO_Stars_Victim_Elder>
+  <MO_Stars_Victim_Noble>a noble of the Empire</MO_Stars_Victim_Noble>
+
+  <!-- The Council's letter (UI/Window_CouncilLetter.cs). -->
+  <MO_Letter_Notice>Notice on the colony of {COLONY}</MO_Letter_Notice>
+  <MO_Letter_Count>{N} of 6 stars</MO_Letter_Count>
+  <MO_Letter_What>{AFFINITY} · core stage {N}</MO_Letter_What>
+  <MO_Letter_Warrant>Warrant</MO_Letter_Warrant>
+  <MO_Letter_Next>Next</MO_Letter_Next>
+  <MO_Letter_Last>Max</MO_Letter_Last>
+  <MO_Letter_NothingPast>This is the highest rank.</MO_Letter_NothingPast>
+  <MO_Letter_Today>today</MO_Letter_Today>
+  <MO_Letter_DayAgo>1 day ago</MO_Letter_DayAgo>
+  <MO_Letter_DaysAgo>{N} days ago</MO_Letter_DaysAgo>
+  <MO_Letter_Close>Close</MO_Letter_Close>
+  <MO_Letter_NoneWanted>None of your mages is on the Council's books.</MO_Letter_NoneWanted>
+  <MO_Letter_NothingLately>Nothing yet.</MO_Letter_NothingLately>
+
+  <!-- What the Council sends (Council/CouncilEvents.cs). -->
+  <MO_Stars_Why_Registered>{PAWNS}: registered with the Council for {FEE} silver.</MO_Stars_Why_Registered>
+  <MO_Stars_Why_Paid>The colony paid the Council's fine of {FEE} silver.</MO_Stars_Why_Paid>
+  <MO_Stars_Why_Refused>The colony refused the Council's fine.</MO_Stars_Why_Refused>
+  <MO_Council_CensusLabel>Council census</MO_Council_CensusLabel>
+  <MO_Council_CensusText>An inspector of the Magic Council and three wardens have come to count your mages.
+
+Strong enough to be on the Council's books: {PAWNS}. Registered for {FEE} silver, they are off them, and their strength alone no longer draws the Council's notice.
+
+The inspector waits one day for an answer.</MO_Council_CensusText>
+  <MO_Council_CensusNone>An inspector of the Magic Council and three wardens have come to count your mages. None of them is strong enough to be on the Council's books.</MO_Council_CensusNone>
+  <MO_Council_Register>Register them ({FEE} silver)</MO_Council_Register>
+  <MO_Council_Decline>Decline</MO_Council_Decline>
+  <MO_Council_FineLabel>Council fine</MO_Council_FineLabel>
+  <MO_Council_FineText>A squad of the Magic Council's wardens demands a fine of {FEE} silver, sized on the colony's wealth.
+
+Paying takes a star off. Refusing, or not answering within a day, is a fight and a third star: the Council turns hostile.</MO_Council_FineText>
+  <MO_Council_Pay>Pay {FEE} silver</MO_Council_Pay>
+  <MO_Council_Refuse>Refuse</MO_Council_Refuse>
+  <MO_Council_NeedSilver>Needs {FEE} silver in storage or in the home area</MO_Council_NeedSilver>
+  <MO_Council_WarrantLabel>Bounty hunters</MO_Council_WarrantLabel>
+  <MO_Council_WarrantText>The Magic Council's warrant for {PAWN} now carries a bounty of {BOUNTY} silver, and {FACTION} have come to collect it.</MO_Council_WarrantText>
+  <MO_Council_KidnapLabel>Council squad</MO_Council_KidnapLabel>
+  <MO_Council_KidnapText>A squad of {N} wardens of the Magic Council has landed to carry off {PAWN}. {KILL}</MO_Council_KidnapText>
+  <MO_Council_Kills>They are here to kill.</MO_Council_Kills>
+  <MO_Council_Spares>They do not kill. Your people are only knocked out.</MO_Council_Spares>
+  <MO_Council_TaskForceLabel>Council task force</MO_Council_TaskForceLabel>
+  <MO_Council_TaskForceText>{LEADERS}, a general of the Magic Council, has landed with {N} wardens. {KILL}</MO_Council_TaskForceText>
+  <MO_Council_TaskForceTextNoGeneral>A task force of {N} wardens of the Magic Council has landed. {KILL}</MO_Council_TaskForceTextNoGeneral>
+  <MO_Council_EdictLabel>Edict of Erasure</MO_Council_EdictLabel>
+  <MO_Council_EdictText>The Magic Council has come to erase the colony: {LEADERS} and {N} wardens. God spells will fall.</MO_Council_EdictText>
+  <MO_Council_YourMages>your mages</MO_Council_YourMages>
+  <MO_Council_Hostile>The Council is hostile: its peaceful visits stop at three stars.</MO_Council_Hostile>
+  <MO_Council_NotSent>The Council could not send anyone here.</MO_Council_NotSent>
+  <MO_Council_NoStars>The colony has no stars: the Council sends nothing.</MO_Council_NoStars>
+
+  <!-- The Council's end, and its page in the stars letter (2026-11-14) -->
+  <MO_Council_DisbandedLabel>The Magic Council is no more</MO_Council_DisbandedLabel>
+  <MO_Council_DisbandedText>The three elders of the Magic Council are dead. Without them the Council has disbanded: its generals and wardens scatter, it no longer keeps count of your colony's mages, and it will send no one again.</MO_Council_DisbandedText>
+  <MO_Stars_Why_Disbanded>The Magic Council disbanded: its three elders are dead.</MO_Stars_Why_Disbanded>
+  <MO_Letter_Council>The Council</MO_Letter_Council>
+  <MO_Status_Sub>The Magic Council's members</MO_Status_Sub>
+  <MO_Status_Active>Active</MO_Status_Active>
+  <MO_Status_Disbanded>Disbanded</MO_Status_Disbanded>
+  <MO_Status_Count>{ELDERS} of 3 elders · {GENERALS} of 5 generals left</MO_Status_Count>
+  <MO_Status_Rule>The Council disbands when all three elders are dead.</MO_Status_Rule>
+  <MO_Status_Elders>Elders</MO_Status_Elders>
+  <MO_Status_Generals>Generals</MO_Status_Generals>
+  <MO_Status_Dead>Dead</MO_Status_Dead>
+  <MO_Status_Captive>Captive</MO_Status_Captive>
+  <MO_Status_Left>Joined you</MO_Status_Left>
+  <MO_Status_Unknown>Unknown</MO_Status_Unknown>
+  <MO_Status_Back>Back</MO_Status_Back>
+
+</LanguageData>

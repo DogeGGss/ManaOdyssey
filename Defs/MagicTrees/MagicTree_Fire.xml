@@ -1,0 +1,198 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+  <!-- The FIRE affinity tree, AUTHORED, read by the game and by the page that designs the trees (first written by AManaOdyssey-Dev/UI/gen_tree_fire.py, hand-edited
+       after that). A node opens when it is linked to a learned node BELOW it; the two lowest (Ember Bolt,
+       Ember Fist) are linked to the core. x, y in pixels of the tree (y down, the core at 0, 336). Every
+       number of every passive is a PLACEHOLDER. Design notes: the Notion page "Fire affinity tree". -->
+
+  <ManaOdyssey.MagicTreeDef>
+    <defName>MO_Tree_Fire</defName>
+    <affinity>Fire</affinity>
+    <tierHeight>560</tierHeight>
+    <core>0,336</core>
+    <nav>
+      <li>Sear</li>
+      <li>Blaze</li>
+      <li>Cinder</li>
+      <li>Phoenix</li>
+      <li>Hearth</li>
+    </nav>
+    <nodes>
+      <li><id>emberbolt</id><spell>MO_Spell_Fire_EmberBolt</spell><pos>-240,-98</pos></li>
+      <li><id>emberfist</id><spell>MO_Spell_Fire_EmberFist</spell><pos>240,-98</pos></li>
+      <li><id>flamespray</id><spell>MO_Spell_Fire_FlameSpray</spell><pos>0,-308</pos></li>
+      <li><id>kindle</id><spell>MO_Spell_Fire_Kindle</spell><pos>-570,-336</pos></li>
+      <li><id>snuff</id><spell>MO_Spell_Fire_Snuff</spell><pos>-840,-462</pos></li>
+      <li><id>hearthlight</id><spell>MO_Spell_Fire_Hearthlight</spell><pos>-840,-756</pos></li>
+      <li><id>fireball</id><spell>MO_Spell_Fire_Fireball</spell><pos>-360,-672</pos></li>
+      <li><id>cindermine</id><spell>MO_Spell_Fire_CinderMine</spell><pos>-75,-756</pos></li>
+      <li><id>flameslash</id><spell>MO_Spell_Fire_FlameSlash</spell><pos>225,-686</pos></li>
+      <li><id>risingsun</id><spell>MO_Spell_Fire_RisingSun</spell><pos>480,-700</pos></li>
+      <li><id>burningbrand</id><spell>MO_Spell_Fire_BurningBrand</spell><pos>960,-756</pos></li>
+      <li><id>cauterize</id><spell>MO_Spell_Fire_Cauterize</spell><pos>-840,-1288</pos></li>
+      <li><id>flamelance</id><spell>MO_Spell_Fire_FlameLance</spell><pos>-570,-1260</pos></li>
+      <li><id>wallfire</id><spell>MO_Spell_Fire_WallOfFire</spell><pos>-75,-1316</pos></li>
+      <li><id>searing</id><spell>MO_Spell_Fire_SearingThrust</spell><pos>225,-1288</pos></li>
+      <li><id>hundred</id><spell>MO_Spell_Fire_HundredEmbers</spell><pos>480,-1288</pos></li>
+      <li><id>innerfurnace</id><spell>MO_Spell_Fire_InnerFurnace</spell><pos>720,-1344</pos></li>
+      <li><id>flamecloak</id><spell>MO_Spell_Fire_FlameCloak</spell><pos>960,-1288</pos></li>
+      <li><id>purifying</id><spell>MO_Spell_Fire_PurifyingFlame</spell><pos>-840,-1820</pos></li>
+      <li><id>flamepillar</id><spell>MO_Spell_Fire_FlamePillar</spell><pos>-345,-1820</pos></li>
+      <li><id>heathaze</id><spell>MO_Spell_Fire_HeatHaze</spell><pos>-75,-1876</pos></li>
+      <li><id>whirl</id><spell>MO_Spell_Fire_WhirlOfFlame</spell><pos>150,-1820</pos></li>
+      <li><id>crescent</id><spell>MO_Spell_Fire_CrescentWave</spell><pos>360,-1904</pos></li>
+      <li><id>rallying</id><spell>MO_Spell_Fire_RallyingFlame</spell><pos>720,-1848</pos></li>
+      <li><id>salamander</id><spell>MO_Spell_Fire_Salamander</spell><pos>990,-1820</pos></li>
+      <li><id>meteor</id><spell>MO_Spell_Fire_Meteor</spell><pos>-345,-2380</pos></li>
+      <li><id>firestorm</id><spell>MO_Spell_Fire_Firestorm</spell><pos>-75,-2436</pos></li>
+      <li><id>blazingdash</id><spell>MO_Spell_Fire_BlazingDash</spell><pos>390,-2436</pos></li>
+      <li><id>rebirth</id><spell>MO_Spell_Fire_PhoenixRebirth</spell><pos>960,-2380</pos></li>
+      <li><id>sunlance</id><spell>MO_Spell_Fire_SunLance</spell><pos>-510,-2940</pos></li>
+      <li><id>fallingstar</id><spell>MO_Spell_Fire_FallingStar</spell><pos>450,-2940</pos></li>
+      <li><id>fallensun</id><spell>MO_Spell_Fire_FallenSun</spell><pos>0,-3486</pos></li>
+      <li><id>tinder</id><passive>Notable</passive><label>tinder</label><path>Hearth</path><pos>-420,-210</pos><effects><li><stat>IgniteChance</stat><value>10</value></li></effects></li>
+      <li><id>hearthkeeper</id><passive>Notable</passive><label>hearthkeeper</label><path>Hearth</path><pos>-870,-1022</pos><effects><li><stat>Cost</stat><value>-20</value><path>Hearth</path></li><li><stat>Duration</stat><value>20</value><path>Hearth</path></li></effects></li>
+      <li><id>blazingheart</id><passive>Notable</passive><label>blazing heart</label><path>Blaze</path><pos>-360,-1022</pos><effects><li><stat>Potency</stat><value>12</value><path>Blaze</path></li></effects></li>
+      <li><id>scorched</id><passive>Notable</passive><label>scorched earth</label><path>Cinder</path><pos>-75,-1036</pos><effects><li><stat>GroundFire</stat><value>40</value></li><li><stat>Duration</stat><value>10</value><path>Cinder</path></li></effects></li>
+      <li><id>edge</id><passive>Notable</passive><label>edge of the pyre</label><path>Sear</path><pos>225,-994</pos><effects><li><stat>Cost</stat><value>-15</value><path>Sear</path></li><li><stat>Cooldown</stat><value>-15</value><path>Sear</path></li></effects></li>
+      <li><id>knuckles</id><passive>Notable</passive><label>iron knuckles</label><path>Sear</path><pos>480,-1008</pos><effects><li><stat>Potency</stat><value>15</value><path>Sear</path></li><li><stat>Stun</stat><value>25</value></li></effects></li>
+      <li><id>stoked</id><passive>Notable</passive><label>stoked furnace</label><path>Sear</path><pos>720,-1596</pos><effects><li><stat>Duration</stat><value>25</value><path>Sear</path></li><li><stat>MaxMana</stat><value>10</value></li></effects></li>
+      <li><id>brood</id><passive>Notable</passive><label>brood of embers</label><path>Phoenix</path><pos>990,-1568</pos><effects><li><stat>Kept</stat><value>1</value></li><li><stat>Duration</stat><value>15</value><path>Phoenix</path></li></effects></li>
+      <li><id>pyre</id><passive>Notable</passive><label>pyre eye</label><path>Blaze</path><pos>-585,-2086</pos><effects><li><stat>Range</stat><value>15</value><path>Blaze</path></li><li><stat>CastTime</stat><value>-10</value><path>Blaze</path></li></effects></li>
+      <li><id>dancer</id><passive>Notable</passive><label>ember dancer</label><path>Sear</path><pos>540,-2114</pos><effects><li><stat>CastTime</stat><value>-20</value><path>Sear</path></li><li><stat>Cooldown</stat><value>-10</value><path>Sear</path></li></effects></li>
+      <li><id>undying</id><passive>Notable</passive><label>undying flame</label><path>Phoenix</path><pos>960,-2856</pos><effects><li><stat>Duration</stat><value>25</value><path>Phoenix</path></li><li><stat>Regen</stat><value>15</value></li></effects></li>
+      <li><id>sunforged</id><passive>Notable</passive><label>sunforged</label><path>Blaze</path><pos>-240,-3178</pos><effects><li><stat>Potency</stat><value>10</value></li></effects></li>
+      <li><id>starborn</id><passive>Notable</passive><label>starborn</label><path>Sear</path><pos>240,-3178</pos><effects><li><stat>CastTime</stat><value>-10</value></li><li><stat>Cooldown</stat><value>-10</value></li></effects></li>
+      <li><id>pact</id><passive>Keystone</passive><label>pyromancer's pact</label><path>Blaze</path><pos>-210,-2100</pos><effects><li><stat>Potency</stat><value>25</value></li><li><stat>Cost</stat><value>30</value></li></effects></li>
+      <li><id>embers</id><passive>Keystone</passive><label>body of embers</label><path>Sear</path><pos>240,-2086</pos><effects><li><stat>Cost</stat><value>-50</value><path>Sear</path></li><li><stat>Cost</stat><value>50</value><notPath>Sear</notPath></li></effects></li>
+      <li><id>eternal</id><passive>Keystone</passive><label>eternal flame</label><path>Phoenix</path><pos>840,-2100</pos><effects><li><stat>Duration</stat><value>40</value></li><li><stat>Potency</stat><value>-15</value></li></effects></li>
+      <li><id>p_kindle_hearthlight_1</id><passive>Small</passive><path>Hearth</path><pos>-743,-605</pos><effects><li><stat>Cost</stat><value>-8</value><path>Hearth</path></li></effects></li>
+      <li><id>p_emberbolt_fireball_1</id><passive>Small</passive><path>Blaze</path><pos>-300,-385</pos><effects><li><stat>Potency</stat><value>4</value><path>Blaze</path></li></effects></li>
+      <li><id>p_flamespray_cindermine_1</id><passive>Small</passive><path>Cinder</path><pos>-51,-610</pos><effects><li><stat>GroundFire</stat><value>10</value></li></effects></li>
+      <li><id>p_emberfist_flameslash_1</id><passive>Small</passive><path>Sear</path><pos>232,-392</pos><effects><li><stat>Potency</stat><value>4</value><path>Sear</path></li></effects></li>
+      <li><id>p_emberfist_risingsun_1</id><passive>Small</passive><path>Sear</path><pos>360,-399</pos><effects><li><stat>Cooldown</stat><value>-6</value><path>Sear</path></li></effects></li>
+      <li><id>p_emberfist_burningbrand_1</id><passive>Small</passive><path>Phoenix</path><pos>480,-317</pos><effects><li><stat>Duration</stat><value>10</value><path>Phoenix</path></li></effects></li>
+      <li><id>p_emberfist_burningbrand_2</id><passive>Small</passive><path>Phoenix</path><pos>796,-606</pos><effects><li><stat>MaxMana</stat><value>8</value></li></effects></li>
+      <li><id>p_fireball_flamelance_1</id><passive>Small</passive><path>Blaze</path><pos>-465,-966</pos><effects><li><stat>Range</stat><value>8</value><path>Blaze</path></li></effects></li>
+      <li><id>p_risingsun_innerfurnace_1</id><passive>Small</passive><path>Sear</path><pos>600,-1022</pos><effects><li><stat>IgniteChance</stat><value>5</value></li></effects></li>
+      <li><id>p_burningbrand_innerfurnace_1</id><passive>Small</passive><path>Phoenix</path><pos>857,-1009</pos><effects><li><stat>Cooldown</stat><value>-6</value><path>Phoenix</path></li></effects></li>
+      <li><id>p_burningbrand_flamecloak_1</id><passive>Small</passive><path>Phoenix</path><pos>960,-1022</pos><effects><li><stat>Duration</stat><value>10</value><path>Phoenix</path></li></effects></li>
+      <li><id>p_cauterize_purifying_1</id><passive>Small</passive><path>Hearth</path><pos>-840,-1554</pos><effects><li><stat>Duration</stat><value>10</value></li></effects></li>
+      <li><id>p_blazingheart_flamepillar_1</id><passive>Small</passive><path>Blaze</path><pos>-355,-1288</pos><effects><li><stat>CastTime</stat><value>-5</value><path>Blaze</path></li></effects></li>
+      <li><id>p_blazingheart_flamepillar_2</id><passive>Small</passive><path>Blaze</path><pos>-350,-1554</pos><effects><li><stat>Potency</stat><value>4</value><path>Blaze</path></li></effects></li>
+      <li><id>p_wallfire_heathaze_1</id><passive>Small</passive><path>Cinder</path><pos>-75,-1576</pos><effects><li><stat>Duration</stat><value>10</value><path>Cinder</path></li></effects></li>
+      <li><id>p_searing_whirl_1</id><passive>Small</passive><path>Sear</path><pos>188,-1554</pos><effects><li><stat>Potency</stat><value>4</value><path>Sear</path></li></effects></li>
+      <li><id>p_searing_crescent_1</id><passive>Small</passive><path>Sear</path><pos>288,-1574</pos><effects><li><stat>Cooldown</stat><value>-6</value><path>Sear</path></li></effects></li>
+      <li><id>p_flamelance_pyre_1</id><passive>Small</passive><path>Blaze</path><pos>-575,-1535</pos><effects><li><stat>Range</stat><value>8</value><path>Blaze</path></li></effects></li>
+      <li><id>p_flamelance_pyre_2</id><passive>Small</passive><path>Blaze</path><pos>-580,-1811</pos><effects><li><stat>CastTime</stat><value>-5</value><path>Blaze</path></li></effects></li>
+      <li><id>p_hundred_dancer_1</id><passive>Small</passive><path>Sear</path><pos>500,-1563</pos><effects><li><stat>IgniteChance</stat><value>5</value></li></effects></li>
+      <li><id>p_hundred_dancer_2</id><passive>Small</passive><path>Sear</path><pos>520,-1839</pos><effects><li><stat>Potency</stat><value>4</value><path>Sear</path></li></effects></li>
+      <li><id>p_flamepillar_meteor_1</id><passive>Small</passive><path>Blaze</path><pos>-345,-2100</pos><effects><li><stat>Potency</stat><value>4</value><path>Blaze</path></li></effects></li>
+      <li><id>p_heathaze_firestorm_1</id><passive>Small</passive><path>Cinder</path><pos>-75,-2136</pos><effects><li><stat>HeldCost</stat><value>-10</value></li></effects></li>
+      <li><id>p_whirl_firestorm_1</id><passive>Small</passive><path>Sear</path><pos>38,-2128</pos><effects><li><stat>Cooldown</stat><value>-6</value><path>Sear</path></li></effects></li>
+      <li><id>p_crescent_blazingdash_1</id><passive>Small</passive><path>Sear</path><pos>373,-2133</pos><effects><li><stat>IgniteChance</stat><value>5</value></li></effects></li>
+      <li><id>p_salamander_rebirth_1</id><passive>Small</passive><path>Phoenix</path><pos>975,-2100</pos><effects><li><stat>MaxMana</stat><value>8</value></li></effects></li>
+      <li><id>p_pyre_sunlance_1</id><passive>Small</passive><path>Blaze</path><pos>-548,-2513</pos><effects><li><stat>Range</stat><value>8</value><path>Blaze</path></li></effects></li>
+      <li><id>p_meteor_sunlance_1</id><passive>Small</passive><path>Blaze</path><pos>-427,-2660</pos><effects><li><stat>CastTime</stat><value>-5</value><path>Blaze</path></li></effects></li>
+      <li><id>p_blazingdash_fallingstar_1</id><passive>Small</passive><path>Sear</path><pos>420,-2688</pos><effects><li><stat>Potency</stat><value>4</value><path>Sear</path></li></effects></li>
+      <li><id>p_rebirth_undying_1</id><passive>Small</passive><path>Phoenix</path><pos>960,-2618</pos><effects><li><stat>Cooldown</stat><value>-6</value><path>Phoenix</path></li></effects></li>
+      <li><id>p_firestorm_sunforged_1</id><passive>Small</passive><path>Cinder</path><pos>-130,-2683</pos><effects><li><stat>GroundFire</stat><value>10</value></li></effects></li>
+      <li><id>p_firestorm_sunforged_2</id><passive>Small</passive><path>Cinder</path><pos>-185,-2931</pos><effects><li><stat>Duration</stat><value>10</value><path>Cinder</path></li></effects></li>
+    </nodes>
+    <links>
+      <li>core emberbolt</li>
+      <li>core emberfist</li>
+      <li>emberbolt flamespray</li>
+      <li>emberfist flamespray</li>
+      <li>emberbolt tinder</li>
+      <li>tinder kindle</li>
+      <li>kindle snuff</li>
+      <li>kindle p_kindle_hearthlight_1</li>
+      <li>p_kindle_hearthlight_1 hearthlight</li>
+      <li>emberbolt p_emberbolt_fireball_1</li>
+      <li>p_emberbolt_fireball_1 fireball</li>
+      <li>flamespray p_flamespray_cindermine_1</li>
+      <li>p_flamespray_cindermine_1 cindermine</li>
+      <li>fireball cindermine</li>
+      <li>emberfist p_emberfist_flameslash_1</li>
+      <li>p_emberfist_flameslash_1 flameslash</li>
+      <li>emberfist p_emberfist_risingsun_1</li>
+      <li>p_emberfist_risingsun_1 risingsun</li>
+      <li>emberfist p_emberfist_burningbrand_1</li>
+      <li>p_emberfist_burningbrand_1 p_emberfist_burningbrand_2</li>
+      <li>p_emberfist_burningbrand_2 burningbrand</li>
+      <li>hearthlight hearthkeeper</li>
+      <li>fireball blazingheart</li>
+      <li>cindermine scorched</li>
+      <li>flameslash edge</li>
+      <li>risingsun knuckles</li>
+      <li>hearthkeeper cauterize</li>
+      <li>fireball p_fireball_flamelance_1</li>
+      <li>p_fireball_flamelance_1 flamelance</li>
+      <li>scorched wallfire</li>
+      <li>edge searing</li>
+      <li>knuckles hundred</li>
+      <li>risingsun p_risingsun_innerfurnace_1</li>
+      <li>p_risingsun_innerfurnace_1 innerfurnace</li>
+      <li>burningbrand p_burningbrand_innerfurnace_1</li>
+      <li>p_burningbrand_innerfurnace_1 innerfurnace</li>
+      <li>burningbrand p_burningbrand_flamecloak_1</li>
+      <li>p_burningbrand_flamecloak_1 flamecloak</li>
+      <li>innerfurnace stoked</li>
+      <li>flamecloak brood</li>
+      <li>cauterize p_cauterize_purifying_1</li>
+      <li>p_cauterize_purifying_1 purifying</li>
+      <li>blazingheart p_blazingheart_flamepillar_1</li>
+      <li>p_blazingheart_flamepillar_1 p_blazingheart_flamepillar_2</li>
+      <li>p_blazingheart_flamepillar_2 flamepillar</li>
+      <li>wallfire p_wallfire_heathaze_1</li>
+      <li>p_wallfire_heathaze_1 heathaze</li>
+      <li>searing p_searing_whirl_1</li>
+      <li>p_searing_whirl_1 whirl</li>
+      <li>searing p_searing_crescent_1</li>
+      <li>p_searing_crescent_1 crescent</li>
+      <li>stoked rallying</li>
+      <li>brood salamander</li>
+      <li>flamelance p_flamelance_pyre_1</li>
+      <li>p_flamelance_pyre_1 p_flamelance_pyre_2</li>
+      <li>p_flamelance_pyre_2 pyre</li>
+      <li>hundred p_hundred_dancer_1</li>
+      <li>p_hundred_dancer_1 p_hundred_dancer_2</li>
+      <li>p_hundred_dancer_2 dancer</li>
+      <li>flamepillar pact</li>
+      <li>heathaze pact</li>
+      <li>whirl embers</li>
+      <li>crescent embers</li>
+      <li>rallying eternal</li>
+      <li>salamander eternal</li>
+      <li>flamepillar p_flamepillar_meteor_1</li>
+      <li>p_flamepillar_meteor_1 meteor</li>
+      <li>heathaze p_heathaze_firestorm_1</li>
+      <li>p_heathaze_firestorm_1 firestorm</li>
+      <li>whirl p_whirl_firestorm_1</li>
+      <li>p_whirl_firestorm_1 firestorm</li>
+      <li>crescent p_crescent_blazingdash_1</li>
+      <li>p_crescent_blazingdash_1 blazingdash</li>
+      <li>dancer blazingdash</li>
+      <li>salamander p_salamander_rebirth_1</li>
+      <li>p_salamander_rebirth_1 rebirth</li>
+      <li>pyre p_pyre_sunlance_1</li>
+      <li>p_pyre_sunlance_1 sunlance</li>
+      <li>meteor p_meteor_sunlance_1</li>
+      <li>p_meteor_sunlance_1 sunlance</li>
+      <li>blazingdash p_blazingdash_fallingstar_1</li>
+      <li>p_blazingdash_fallingstar_1 fallingstar</li>
+      <li>rebirth p_rebirth_undying_1</li>
+      <li>p_rebirth_undying_1 undying</li>
+      <li>sunlance sunforged</li>
+      <li>firestorm p_firestorm_sunforged_1</li>
+      <li>p_firestorm_sunforged_1 p_firestorm_sunforged_2</li>
+      <li>p_firestorm_sunforged_2 sunforged</li>
+      <li>fallingstar starborn</li>
+      <li>sunforged fallensun</li>
+      <li>starborn fallensun</li>
+    </links>
+  </ManaOdyssey.MagicTreeDef>
+
+</Defs>

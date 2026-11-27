@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+  <!-- THE MANA DOMAIN of Earth: its mage's FORM (2026-11-22, the user: "the pawn actually transformed into a sort of visually
+       spirit ... with an all lighted form using the pawn body type"), WRITTEN by AManaOdyssey-Dev/Domains/make_domains.py.
+       <form> draws the mage's own picture lit (Vfx/VfxGround.cs, VfxForm): its colours are the affinity's God circle's
+       (its pulse toward its release flash the body, its pool the halo, the flash its heart).
+       Its own motes rise off them. Held while the domain lasts. -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Earth_DomainForm</defName>
+    <label>earth domain form</label>
+    <duration>2</duration>
+    <loop>0.6~1.6</loop>
+    <form>
+      <fill>#ffdb95</fill>
+      <glow>#d9962e</glow>
+      <core>#fff0c8</core>
+      <opacity>0.88</opacity>
+      <open>0.6</open>
+      <close>0.4</close>
+      <flicker>0.3</flicker>
+    </form>
+    <layers>
+      <li>
+        <name>rising</name>
+        <element>Earth_Mote</element>
+        <mode>Add</mode>
+        <upright>true</upright>
+        <position>(0,0.12)</position>
+        <emitter>
+          <rate>30</rate>
+          <emitTime>0.1~1.6</emitTime>
+          <shape>box(0.62,0.95)</shape>
+          <angle>-14~14</angle>
+          <speed>0.25~0.6</speed>
+          <drag>0.4</drag>
+          <accel>(0,1.5)</accel>
+          <life>0.5~0.95</life>
+          <size>0.1~0.24</size>
+          <sizeOverLife>0:0.4 outQuad, 0.2:1, 1:0.25</sizeOverLife>
+          <opacityOverLife>0:0, 0.15:1, 0.7:0.8, 1:0</opacityOverLife>
+          <colorOverLife>0:#ffffff, 0.5:#ffd98a, 1:#c9781f</colorOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>light under them</name>
+        <element>Glow_Soft</element>
+        <mode>Add</mode>
+        <plane>Ground</plane>
+        <color>#d9962e</color>
+        <scale>0:0.6 outQuad, 0.5:1.7</scale>
+        <opacity>0:0, 0.5:0.4, 1.6:0.4 outQuad, 2:0</opacity>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+</Defs>

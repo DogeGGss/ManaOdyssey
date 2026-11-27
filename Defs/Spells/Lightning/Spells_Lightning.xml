@@ -1,0 +1,723 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Lightning spells: how each one is put together out of effects. Same format as
+  Defs/Spells/Fire/Spells_Fire.xml, where every field of a step is explained.
+  The game casts a spell from this file and the Forge studio stages the same file.
+
+  The tree is a first proposal that mirrors the other affinities' shape (seven
+  tiers, four paths, 16 combat spells and 5 for the colony). Names and tiers are open.
+
+  ROLE OVERHAUL, 2026-10-12. Every affinity was given a role (Notion: "Affinity
+  roles: audit and reorganisation") and the spells repeated in every affinity
+  left the trees. From this file: storm fence, arc lamp.
+  They are not deleted: their SpellDefs are in
+  AManaOdyssey-Dev/Shelf/Spells/Spells_Lightning_shelved.xml and their effects are still
+  in Defs/Vfx. Do not re-run the scaffold script of this affinity: it would write
+  them back.
+
+  REACH (2026-10-22: the pass made for Fire and raw mana on 2026-10-15, after
+  the user's "they need more reach", carried over; the bands are Fire's, see
+  the head of Spells_Fire.xml). <range> is the reach at spell level 1; it
+  grows with the level and the potency as the spell's sizes do. By what a
+  spell is for (MY numbers, not reviewed):
+    thrown or cast at enemies    Spark Bolt 20, Chain Lightning 20 (it jumps on
+                                 from there), Thunderbolt 24, Lightning Spear
+                                 26, Thunderclap 26, Thunder Dragon 28,
+                                 Judgement 34
+    holds and areas              Static Snare 18, Ball Lightning 22,
+                                 Thunderstorm 26
+    movement (Lightning's role:  Flash Step 16, Flash Strike 14 (cast for real:
+    further than any other       it grows with the level), Storm Ascension 30
+    affinity's moves; only raw
+    mana's Teleport and Gate
+    reach more)
+    summons, the colony          Raiju 14, Charge 14, Lightning Rod 18
+    by touch                     Jolt 6, Arc Weld 6 (Fire's Cauterize)
+    close on purpose             Arc Spray 7 (its picture drawn x1.2)
+  Beams longer than the 14 cells the game draws past the edge of the screen
+  have a <reach> on their effect: Chain Lightning 22, Flash Step 18, Flash
+  Strike 16.
+
+  WHERE A SPELL'S CIRCLE IS (2026-10-20, the user: "lets apply the new casting circle logics (the ones
+  we did for mana and fire spells) for all the other affinities"; the rule is raw mana's and Fire's, see
+  the heads of Spells_Mana.xml and Spells_Fire.xml; which spell goes where is MY sorting, not reviewed):
+
+    UNDER THE CASTER   Thunder Mantle (on themselves); Flash Step, Storm
+                       Ascension, Flash Strike (the mage is what moves). Nothing
+                       written.
+    IN FRONT           something is THROWN out of it: Spark Bolt, Chain
+                       Lightning, Lightning Spear, Arc Spray. The cast step has
+                       <stand> and <ahead>, what is thrown (or poured out in
+                       front of the hands) the same <ahead>; <scale> and <ahead>
+                       are Fire's tier for tier: 0.75 and 0.8 Novice, 0.62 and
+                       0.85 Adept, 0.54 and 0.95 Expert, 0.44 and 1.05 Saint.
+    AT THE TARGET      INSTANCED: made to appear at a place or on someone,
+                       nothing travels there: Thunderbolt, Thunderclap, Thunder
+                       Dragon, Judgement, Ball Lightning, Thunderstorm, Raiju,
+                       Charge, Arc Weld, Lightning Rod; and with <follow> (cast
+                       ON someone, it rides them) Jolt, Static Snare (Static
+                       Snare were given <follow> on their own effect too, so that
+                       circle and effect stay together).
+
+  MANA CAST (2026-10-24, the spell integration: every spell but Flash Strike got its <cast> block in this pass; the
+  design and every number are MINE, unreviewed, not seen in game; the report is
+  AManaOdyssey-Dev/SpellIntegration/Lightning.md). Lightning's role is MOVEMENT (the roles page: "never where it was:
+  blinks, speed, strike and gone. Stops machines"): Flash Step is a blink that comes back every five seconds, Thunder
+  Mantle the strongest speed in the mod, Storm Ascension goes up into the storm and comes down anywhere within thirty
+  cells as a strike. Its damage is quick and jumps, about four fifths of Fire's, and starts no fire. A STRIKE deals
+  MO_Static (a burn, kept off by what keeps off heat, with the electric sound of the game's EMP), which also stuns
+  whoever it hurts for half a second; what hits AGAIN AND AGAIN (Arc Spray's fan, the arcs a great strike leaves on the
+  ground) deals Burn, so that it shocks without holding anyone stunned for as long as it lasts. The great strikes
+  (Thunderclap, Thunder Dragon, Judgement) also send out the game's EMP, which stops machines (mechanoids and turrets)
+  and breaks shield belts and hurts no flesh. Its mark is SHOCKED (MO_Lightning_Shocked,
+  Defs/ManaCast/ManaCast_Lightning.xml): whoever its lightning hurts moves slower and takes longer to aim for four
+  seconds, worse with every new shock, three at most. What Static and Dynamo pour out is HELD: Arc Spray, Thunderstorm,
+  Charge and Arc Weld go on for as long as the caster stands and holds them. A spell cast on someone says on whom
+  (<who>): Enemies for a bolt or a hold, Allies for Jolt. Steps were given an <id>, and a <mark> where the picture lands
+  later than it starts, so that what a spell does happens <on> the moment its picture lands. No picture was changed.
+-->
+<Defs>
+
+  <!-- ══ Thunder ══ -->
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Lightning_SparkBolt</defName>
+    <label>spark bolt</label>
+    <description>A dart of lightning thrown at one target. The first spell of the Thunder path.</description>
+    <affinity>Lightning</affinity>
+    <path>Thunder</path>
+    <tier>Novice</tier>
+    <target>Pawn</target>
+    <range>20</range>
+    <steps>
+      <li><fx>MO_Lightning_Cast_Novice</fx><id>cast</id><stand>true</stand><ahead>0.8</ahead><scale>0.75</scale></li>
+      <li><fx>MO_Lightning_SparkBolt</fx><id>bolt</id><ahead>0.8</ahead><after>cast</after><to>Target</to><flight>0.16</flight></li>
+      <li><fx>MO_Lightning_SparkBolt_Hit</fx><after>bolt</after><at>Target</at></li>
+    </steps>
+    <!-- Thrown AT an enemy, toward where they are when the cast ends. It flies straight and faster than any other bolt -->
+    <!-- (fifty cells a second): it strikes the first enemy in its way, which need not be the one it was meant for. A burn, -->
+    <!-- a little softer than Fire's Ember Bolt, and whoever it hurts is shocked (slower, slower to aim). -->
+    <cast>
+      <aim>Thing</aim>
+      <who>Enemies</who>
+      <cooldown>1.5</cooldown>
+      <flights>
+        <li><step>bolt</step><speed>50</speed></li>
+      </flights>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Strike"><on>bolt</on><damage>10</damage><damageDef>MO_Static</damageDef><armorPenetration>0.2</armorPenetration><onHit><hediff>MO_Lightning_Shocked</hediff><severity>1</severity></onHit></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Lightning_ChainLightning</defName>
+    <label>chain lightning</label>
+    <description>A braid of lightning from the hands to the target, which jumps on from it to the next one, and the next.</description>
+    <affinity>Lightning</affinity>
+    <path>Thunder</path>
+    <tier>Adept</tier>
+    <target>Pawn</target>
+    <range>20</range>
+    <steps>
+      <li><fx>MO_Lightning_Cast_Adept</fx><id>cast</id><stand>true</stand><ahead>0.85</ahead><scale>0.62</scale></li>
+      <li><fx>MO_Lightning_ChainLightning</fx><id>braid</id><ahead>0.85</ahead><after>cast</after><to>Target</to><span>true</span></li>
+      <li><fx>MO_Lightning_ChainLightning_Jump</fx><after>cast</after><delay>0.03</delay><at>Target</at></li>
+    </steps>
+    <!-- Cast ON an enemy, in sight: the braid strikes them the moment the circle lets go, then leaps to the nearest enemy -->
+    <!-- within five cells of them that it can see, and from there to the next: three in all (one more at potency 1.5, -->
+    <!-- 2.25, 3), each blow four fifths of the one before, never twice the same, never a friend. Each one struck is -->
+    <!-- stunned half a second and shocked. The braid is drawn from the hands to the first and, with <link>, again from -->
+    <!-- each one struck to the next (the chain plays it for every leap and the spell still plays it as its own). The jump -->
+    <!-- effect at the target still shows its own links at fixed places: an art pass could take them out. -->
+    <!-- The Raiju throws this spell. -->
+    <cast>
+      <aim>Thing</aim>
+      <who>Enemies</who>
+      <cooldown>6</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Chain"><link>braid</link><damage>15</damage><damageDef>MO_Static</damageDef><armorPenetration>0.25</armorPenetration><jumps>2</jumps><range>5</range><falloff>0.8</falloff><stun>0.5</stun><onHit><hediff>MO_Lightning_Shocked</hediff><severity>1</severity></onHit></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Lightning_Thunderbolt</defName>
+    <label>thunderbolt</label>
+    <description>Lightning called down from the sky onto the target.</description>
+    <affinity>Lightning</affinity>
+    <path>Thunder</path>
+    <tier>Expert</tier>
+    <target>Pawn</target>
+    <range>24</range>
+    <steps>
+      <li><fx>MO_Lightning_Cast_Expert</fx><id>cast</id><at>Target</at></li>
+      <!-- The air charges, the leader feels its way down, and the bolt strikes 0.42 s in: that is its moment. -->
+      <li><fx>MO_Lightning_Thunderbolt</fx><id>bolt</id><mark>0.42</mark><after>cast</after><at>Target</at></li>
+    </steps>
+    <!-- Aimed at a spot in sight, under open sky. 0.42 s after the circle lets go the bolt strikes: everyone within a -->
+    <!-- cell and a half, friend or enemy, is burned, stunned for a second (a turret too) and shocked. Short, so a target -->
+    <!-- that keeps walking can be missed. -->
+    <cast>
+      <aim>Point</aim>
+      <openSky>true</openSky>
+      <cooldown>10</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Burst"><on>bolt</on><radius>1.5</radius><damage>40</damage><damageDef>MO_Static</damageDef><armorPenetration>0.4</armorPenetration><stun>1</stun><onHit><hediff>MO_Lightning_Shocked</hediff><severity>1</severity></onHit></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Lightning_LightningSpear</defName>
+    <label>lightning spear</label>
+    <description>A javelin of forged lightning, thrown; it is driven into the ground and bursts.</description>
+    <affinity>Lightning</affinity>
+    <path>Thunder</path>
+    <tier>Saint</tier>
+    <target>Pawn</target>
+    <range>26</range>
+    <steps>
+      <li><fx>MO_Lightning_Cast_Saint</fx><id>cast</id><stand>true</stand><ahead>1.05</ahead><scale>0.44</scale></li>
+      <li><fx>MO_Lightning_LightningSpear</fx><id>spear</id><ahead>1.05</ahead><after>cast</after><to>Target</to><flight>0.22</flight></li>
+      <!-- Driven into the ground, it charges and comes undone 0.3 s in: that is its moment. -->
+      <li><fx>MO_Lightning_LightningSpear_Hit</fx><id>burst</id><mark>0.3</mark><after>spear/end</after><at>Target</at></li>
+    </steps>
+    <!-- Aimed at a SPOT, thrown straight (forty cells a second): it stops at the first enemy or wall in its way, and -->
+    <!-- whoever it runs into is run through first. Where it stops it is driven into the ground and 0.3 s later bursts: -->
+    <!-- everyone within two and a half cells, friends too, is burned, stunned a second and a half and shocked. -->
+    <cast>
+      <aim>Point</aim>
+      <cooldown>15</cooldown>
+      <flights>
+        <li><step>spear</step><speed>40</speed></li>
+      </flights>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Strike"><on>spear</on><damage>20</damage><damageDef>MO_Static</damageDef><armorPenetration>0.5</armorPenetration></li>
+        <li Class="ManaOdyssey.SpellEffect_Burst"><on>burst</on><radius>2.5</radius><damage>55</damage><damageDef>MO_Static</damageDef><armorPenetration>0.5</armorPenetration><stun>1.5</stun><onHit><hediff>MO_Lightning_Shocked</hediff><severity>1</severity></onHit></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Lightning_Thunderclap</defName>
+    <label>thunderclap</label>
+    <description>A heavy bolt, and the thunder made visible: a ring of lightning racing out over the ground.</description>
+    <affinity>Lightning</affinity>
+    <path>Thunder</path>
+    <tier>King</tier>
+    <target>Pawn</target>
+    <range>26</range>
+    <steps>
+      <li><fx>MO_Lightning_Cast_King</fx><id>cast</id><at>Target</at></li>
+      <!-- The ground charges for a second; the heavy bolt slams down 0.9 s in, and the rings race out from it: that is its moment. -->
+      <li><fx>MO_Lightning_Thunderclap</fx><id>clap</id><mark>0.9</mark><after>cast</after><at>Target</at></li>
+    </steps>
+    <!-- Aimed at a spot under open sky; the caster does not have to see it. 0.9 s after the circle lets go the heavy -->
+    <!-- bolt slams down: within three cells everyone is burned hard and stunned two seconds. The ring races out six cells: -->
+    <!-- everyone in it, friends too, is burned again (at full strength to its edge), stunned a second and shocked. And it -->
+    <!-- carries the game's EMP: every machine in it stops (mechanoids and turrets, for several seconds) and every shield -->
+    <!-- belt breaks; it does nothing to flesh. -->
+    <cast>
+      <aim>Point</aim>
+      <openSky>true</openSky>
+      <lineOfSight>false</lineOfSight>
+      <cooldown>45</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Burst"><on>clap</on><radius>3</radius><damage>70</damage><damageDef>MO_Static</damageDef><armorPenetration>0.6</armorPenetration><stun>2</stun></li>
+        <li Class="ManaOdyssey.SpellEffect_Burst"><on>clap</on><radius>6</radius><damage>25</damage><damageDef>MO_Static</damageDef><armorPenetration>0.3</armorPenetration><falloff>false</falloff><stun>1</stun><onHit><hediff>MO_Lightning_Shocked</hediff><severity>1</severity></onHit></li>
+        <li Class="ManaOdyssey.SpellEffect_Burst"><on>clap</on><radius>6</radius><damage>15</damage><damageDef>EMP</damageDef><falloff>false</falloff></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Lightning_ThunderDragon</defName>
+    <label>thunder dragon</label>
+    <description>A dragon of lightning dives out of the sky onto the target.</description>
+    <affinity>Lightning</affinity>
+    <path>Thunder</path>
+    <tier>Emperor</tier>
+    <target>Pawn</target>
+    <range>28</range>
+    <steps>
+      <li><fx>MO_Lightning_Cast_Emperor</fx><id>cast</id><at>Target</at></li>
+      <!-- It is already in the sky as the circle lets go; its jaws hit the ground 1.7 s after it appears: that is its moment. -->
+      <li><fx>MO_Lightning_ThunderDragon</fx><id>dragon</id><mark>1.7</mark><after>cast</after><delay>-0.4</delay><at>Target</at></li>
+    </steps>
+    <!-- Aimed at a spot under open sky; the caster does not have to see it. The dragon hits the ground 1.3 s after the -->
+    <!-- circle lets go: within five and a half cells everyone, friends too, is burned very hard, stunned two and a half -->
+    <!-- seconds and shocked; its EMP stops every machine within eight cells and breaks every shield belt there. Then for -->
+    <!-- three seconds arcs run over the ground it struck: whoever stays there is burned a little, twice a second, and kept -->
+    <!-- shocked (Burn, not Static, which would keep them stunned all the while). -->
+    <cast>
+      <aim>Point</aim>
+      <openSky>true</openSky>
+      <lineOfSight>false</lineOfSight>
+      <cooldown>75</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Burst"><on>dragon</on><radius>5.5</radius><damage>120</damage><damageDef>MO_Static</damageDef><armorPenetration>0.7</armorPenetration><stun>2.5</stun><onHit><hediff>MO_Lightning_Shocked</hediff><severity>1</severity></onHit></li>
+        <li Class="ManaOdyssey.SpellEffect_Burst"><on>dragon</on><radius>8</radius><damage>20</damage><damageDef>EMP</damageDef><falloff>false</falloff></li>
+        <li Class="ManaOdyssey.SpellEffect_Zone"><on>dragon</on><radius>5.5</radius><duration>3</duration><interval>0.5</interval><damage>2</damage><damageDef>Burn</damageDef><hediff>MO_Lightning_Shocked</hediff><severity>0.5</severity></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Lightning_Judgement</defName>
+    <label>judgement</label>
+    <description>The heavens strike once: one bolt, the width of a house.</description>
+    <affinity>Lightning</affinity>
+    <path>Thunder</path>
+    <tier>God</tier>
+    <target>Pawn</target>
+    <range>34</range>
+    <steps>
+      <li><fx>MO_Lightning_Cast_God</fx><id>cast</id><at>Target</at></li>
+      <!-- The storm has been gathering since before the circle lets go; the bolt strikes 4.6 s after it begins: that is its moment. -->
+      <li><fx>MO_Lightning_Judgement</fx><id>judgement</id><mark>4.6</mark><after>cast</after><delay>-1.2</delay><at>Target</at></li>
+    </steps>
+    <!-- Aimed at a spot under open sky; the caster does not have to see it. The bolt strikes 3.4 s after the circle lets -->
+    <!-- go. Within four cells, under the bolt itself, whatever it touches is burned past any armour and stunned three -->
+    <!-- seconds. The rings run out twelve cells: everyone in them, friends too, is burned, stunned four seconds and -->
+    <!-- shocked. Its EMP stops every machine within fifteen cells and breaks every shield belt. Then for four seconds -->
+    <!-- arcs run over nine cells of ground: whoever stays there is burned twice a second and kept shocked (Burn: the -->
+    <!-- stun is the bolt's, the arcs only shock). -->
+    <cast>
+      <aim>Point</aim>
+      <openSky>true</openSky>
+      <lineOfSight>false</lineOfSight>
+      <cooldown>600</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Burst"><on>judgement</on><radius>4</radius><damage>250</damage><damageDef>MO_Static</damageDef><armorPenetration>1</armorPenetration><stun>3</stun></li>
+        <li Class="ManaOdyssey.SpellEffect_Burst"><on>judgement</on><radius>12</radius><damage>80</damage><damageDef>MO_Static</damageDef><armorPenetration>0.6</armorPenetration><stun>4</stun><onHit><hediff>MO_Lightning_Shocked</hediff><severity>1</severity></onHit></li>
+        <li Class="ManaOdyssey.SpellEffect_Burst"><on>judgement</on><radius>15</radius><damage>30</damage><damageDef>EMP</damageDef><falloff>false</falloff></li>
+        <li Class="ManaOdyssey.SpellEffect_Zone"><on>judgement</on><radius>9</radius><duration>4</duration><interval>0.5</interval><damage>3</damage><damageDef>Burn</damageDef><hediff>MO_Lightning_Shocked</hediff><severity>0.5</severity></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <!-- ══ Static ══ -->
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Lightning_ArcSpray</defName>
+    <label>arc spray</label>
+    <description>Lightning thrown out of the caster's hands, for as long as it is held.</description>
+    <affinity>Lightning</affinity>
+    <path>Static</path>
+    <tier>Novice</tier>
+    <target>Pawn</target>
+    <range>7</range>
+    <steps>
+      <li><fx>MO_Lightning_Cast_Novice</fx><id>cast</id><stand>true</stand><ahead>0.8</ahead><scale>0.75</scale></li>
+      <li><fx>MO_Lightning_ArcSpray</fx><scale>1.2</scale><ahead>0.8</ahead><after>cast</after><hold>1.5</hold><aim>true</aim></li>
+    </steps>
+    <!-- Aimed in a direction and HELD, up to two and a half seconds: a fan forty degrees wide and seven cells deep in -->
+    <!-- front of the caster. Four times a second everyone in it that the caster can see, friends too, is burned a -->
+    <!-- little and shocked again, so whoever stays in it is soon convulsing. It harms people only: walls, crops and what -->
+    <!-- lies on the ground are left alone. Burn and not Static: Static stuns half a second at every hit, and four hits a -->
+    <!-- second would hold everyone in the fan stunned for as long as it is held, from a Novice spell. -->
+    <cast>
+      <aim>Direction</aim>
+      <cooldown>3</cooldown>
+      <channel>2.5</channel>
+      <length>7</length>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Cone"><angle>40</angle><interval>0.25</interval><damage>2</damage><damageDef>Burn</damageDef><pawnsOnly>true</pawnsOnly><onHit><hediff>MO_Lightning_Shocked</hediff><severity>1</severity></onHit></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Lightning_StaticSnare</defName>
+    <label>static snare</label>
+    <description>Posts of charge stand round the target and hold them where they are.</description>
+    <affinity>Lightning</affinity>
+    <path>Static</path>
+    <tier>Adept</tier>
+    <target>Pawn</target>
+    <range>18</range>
+    <steps>
+      <li><fx>MO_Lightning_Cast_Adept</fx><id>cast</id><at>Target</at><follow>true</follow></li>
+      <li><fx>MO_Lightning_StaticSnare</fx><id>snare</id><after>cast</after><at>Target</at><follow>true</follow><hold>1.8</hold></li>
+    </steps>
+    <!-- Cast ON an enemy (a berserk colonist is one, to the game): for five seconds (longer a level) they cannot take a -->
+    <!-- step from where they stand, and their hands shake (they take longer to aim). They can still shoot and strike -->
+    <!-- what is in reach: it holds, it does not fell. The posts stay round them for as long as it holds (the hediff plays -->
+    <!-- them) and let go all at once when it ends. -->
+    <cast>
+      <aim>Thing</aim>
+      <who>Enemies</who>
+      <cooldown>12</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Hediff"><step>snare</step><hediff>MO_Lightning_Snared</hediff><duration>5</duration><byLevel>true</byLevel></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Lightning_BallLightning</defName>
+    <label>ball lightning</label>
+    <description>Globes of lightning drift through the area on their own, and burst where they end up.</description>
+    <affinity>Lightning</affinity>
+    <path>Static</path>
+    <tier>Saint</tier>
+    <target>Pawn</target>
+    <range>22</range>
+    <steps>
+      <li><fx>MO_Lightning_Cast_Saint</fx><id>cast</id><at>Target</at></li>
+      <!-- The globes drift for four seconds and pop at 4.0, 4.25 and 4.5 s: the first pop is its moment. -->
+      <li><fx>MO_Lightning_BallLightning</fx><id>balls</id><mark>4</mark><after>cast</after><at>Target</at></li>
+    </steps>
+    <!-- Aimed at a spot in sight. For four seconds the globes drift three and a half cells round it, dropping arcs to the -->
+    <!-- ground: whoever stands there, friend or enemy, is burned a little every second (Burn: no stun until the pops). -->
+    <!-- Then they pop, three in half a second (one more at potency 1.5, 2.25, 3), each on an enemy standing in the area -->
+    <!-- half the time and anywhere in it otherwise: everyone within a cell and a half of a pop is burned, stunned a second -->
+    <!-- and shocked. The pops fall where the game puts them, not where the picture's globes end up. -->
+    <cast>
+      <aim>Point</aim>
+      <cooldown>20</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Zone"><radius>3.5</radius><duration>4</duration><interval>1</interval><damage>2</damage><damageDef>Burn</damageDef></li>
+        <li Class="ManaOdyssey.SpellEffect_Barrage">
+          <on>balls</on>
+          <count>3</count>
+          <duration>0.5</duration>
+          <radius>3.5</radius>
+          <seek>0.5</seek>
+          <effects>
+            <li Class="ManaOdyssey.SpellEffect_Burst"><radius>1.4</radius><damage>35</damage><damageDef>MO_Static</damageDef><armorPenetration>0.4</armorPenetration><stun>1</stun><onHit><hediff>MO_Lightning_Shocked</hediff><severity>1</severity></onHit></li>
+          </effects>
+        </li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Lightning_Thunderstorm</defName>
+    <label>thunderstorm</label>
+    <description>A storm cloud rains lightning on twelve cells of ground, for as long as the caster channels it.</description>
+    <affinity>Lightning</affinity>
+    <path>Static</path>
+    <tier>King</tier>
+    <target>Pawn</target>
+    <range>26</range>
+    <steps>
+      <li><fx>MO_Lightning_Cast_King</fx><id>cast</id><at>Target</at></li>
+      <li><fx>MO_Lightning_Thunderstorm</fx><after>cast</after><at>Target</at><hold>4</hold></li>
+    </steps>
+    <!-- Aimed at a spot under open sky and HELD, up to twenty seconds; the caster stands and holds it. The cloud stands -->
+    <!-- over the spot and a bolt falls about three times a second within five cells of it, half of them on an enemy -->
+    <!-- standing there and the rest anywhere: everyone within a cell of a bolt, friend or enemy, is burned, stunned half a -->
+    <!-- second and shocked. The bolts the game strikes with are not the picture's own, which fall where they like. -->
+    <cast>
+      <aim>Point</aim>
+      <openSky>true</openSky>
+      <cooldown>60</cooldown>
+      <channel>20</channel>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Barrage">
+          <bound>true</bound>
+          <interval>0.35</interval>
+          <radius>5</radius>
+          <seek>0.5</seek>
+          <effects>
+            <li Class="ManaOdyssey.SpellEffect_Burst"><radius>1.2</radius><damage>22</damage><damageDef>MO_Static</damageDef><armorPenetration>0.4</armorPenetration><stun>0.5</stun><onHit><hediff>MO_Lightning_Shocked</hediff><severity>1</severity></onHit></li>
+          </effects>
+        </li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <!-- ══ Raiju ══ -->
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Lightning_FlashStep</defName>
+    <label>flash step</label>
+    <description>The mage goes from here to there as a bolt.</description>
+    <affinity>Lightning</affinity>
+    <path>Raiju</path>
+    <tier>Novice</tier>
+    <target>Cell</target>
+    <range>16</range>
+    <steps>
+      <li><fx>MO_Lightning_Cast_Novice</fx><id>cast</id></li>
+      <li><fx>MO_Lightning_FlashStep</fx><after>cast</after><to>Target</to><span>true</span></li>
+      <li><fx>MO_Lightning_FlashStep_Arrive</fx><after>cast</after><delay>0.05</delay><at>Target</at></li>
+    </steps>
+    <!-- Aimed at a spot in sight that they can stand on: a quick cast (the circle has only to be built), and they are -->
+    <!-- there a twentieth of a second after it lets go, as the bolt lands. Further and sooner again than raw mana's -->
+    <!-- Blink: Lightning is the affinity that moves. It hurts no one. -->
+    <cast>
+      <aim>Point</aim>
+      <landing>true</landing>
+      <quick>true</quick>
+      <castTime>0.3</castTime>
+      <cooldown>5</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Teleport"><delay>0.05</delay></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Lightning_ThunderMantle</defName>
+    <label>thunder mantle</label>
+    <description>The caster wears lightning: they run, cast and recover faster while it lasts.</description>
+    <affinity>Lightning</affinity>
+    <path>Raiju</path>
+    <tier>Expert</tier>
+    <target>Self</target>
+    <steps>
+      <li><fx>MO_Lightning_Cast_Expert</fx><id>cast</id></li>
+      <li><fx>MO_Lightning_ThunderMantle</fx><id>mantle</id><after>cast</after><hold>3</hold></li>
+    </steps>
+    <!-- No aiming. For forty-five seconds the caster runs a great deal faster, aims sooner, is ready to strike or shoot -->
+    <!-- again sooner, and casts their spells faster with shorter cooldowns (HediffCompProperties_CastSpeed: x0.9 and -->
+    <!-- x0.92 at level 1, raised to the spell's level). How much is in the hediff, a stage a level. The mantle stays on -->
+    <!-- them for as long as it lasts (the hediff plays it). -->
+    <cast>
+      <aim>Self</aim>
+      <cooldown>75</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Hediff"><at>Caster</at><step>mantle</step><hediff>MO_Lightning_ThunderMantle</hediff><duration>45</duration><severityByLevel>true</severityByLevel></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <!-- SUMMON: written by AManaOdyssey-Dev/Summons/make_summons.py -->
+    <!-- defName kept from the spell this summon replaced: saves, the tree and every kit still name it. -->
+    <defName>MO_Spell_Lightning_Raiju</defName>
+    <label>raiju</label>
+    <description>Calls a raiju to the target spot. A spirit of lightning: chain lightning leaps from it through its summoner's enemies. It follows its summoner and fights at their side for 60 seconds, then goes back into lightning; beaten, it goes at once.</description>
+    <affinity>Lightning</affinity>
+    <path>Raiju</path>
+    <tier>Saint</tier>
+    <target>Cell</target>
+    <range>14</range>
+    <steps>
+      <li><fx>MO_Lightning_Cast_Saint</fx><id>cast</id><at>Target</at></li>
+      <li><fx>MO_Lightning_Raiju_Summon</fx><id>summon</id><mark>1.4</mark><after>cast</after><at>Target</at></li>
+      <!-- The spirit itself. Held here only so it can be looked at: a real summon lasts as long as the spirit does. -->
+      <li><fx>MO_Lightning_Spirit</fx><id>spirit</id><after>summon</after><at>Target</at><hold>6</hold></li>
+    </steps>
+    <cast>
+      <aim>Point</aim>
+      <cooldown>90</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Burst"><on>summon</on><radius>1.5</radius><damage>15</damage><damageDef>MO_Static</damageDef><stun>0.5</stun></li>
+        <li Class="ManaOdyssey.SpellEffect_Summon"><on>summon</on><step>spirit</step><kind>MO_Summon_Raiju</kind><count>1</count><duration>60</duration><casts>MO_Spell_Lightning_ChainLightning</casts><detect>14</detect><interval>3</interval></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Lightning_StormAscension</defName>
+    <label>storm ascension</label>
+    <description>The mage goes up into the sky as lightning and comes down on the target.</description>
+    <affinity>Lightning</affinity>
+    <path>Raiju</path>
+    <tier>King</tier>
+    <target>Cell</target>
+    <range>30</range>
+    <steps>
+      <li><fx>MO_Lightning_Cast_King</fx><id>cast</id></li>
+      <li><fx>MO_Lightning_StormAscension_Up</fx><id>up</id><mark>0.6</mark><after>cast</after></li>
+      <!-- They come down as a strike 0.14 s into it: that is its moment. -->
+      <li><fx>MO_Lightning_StormAscension_Down</fx><id>down</id><mark>0.14</mark><after>up</after><delay>0.7</delay><at>Target</at></li>
+    </steps>
+    <!-- Aimed at a spot under open sky that they can stand on; it need not be in sight. A quick cast (the circle has only -->
+    <!-- to be built: about two seconds). 0.6 s after it lets go they go up as a bolt: from then until they are down they -->
+    <!-- are not drawn, their enemies lose sight of them, every blow meant for them is taken and they can do nothing. -->
+    <!-- 0.84 s later they come down on the spot as a strike: they are there, and everyone within two and a half cells -->
+    <!-- but them, friend or enemy, is burned, stunned a second and a half and shocked. They show again a sixth of a second -->
+    <!-- after the strike (one second is the shortest a timed hediff lasts here). -->
+    <cast>
+      <aim>Point</aim>
+      <landing>true</landing>
+      <openSky>true</openSky>
+      <lineOfSight>false</lineOfSight>
+      <quick>true</quick>
+      <castTime>1</castTime>
+      <cooldown>40</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Hediff"><on>up</on><at>Caster</at><hediff>MO_Lightning_Ascended</hediff><duration>1</duration></li>
+        <li Class="ManaOdyssey.SpellEffect_Teleport"><on>down</on></li>
+        <li Class="ManaOdyssey.SpellEffect_Burst"><on>down</on><radius>2.4</radius><damage>45</damage><damageDef>MO_Static</damageDef><armorPenetration>0.5</armorPenetration><stun>1.5</stun><spareCaster>true</spareCaster><onHit><hediff>MO_Lightning_Shocked</hediff><severity>1</severity></onHit></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <!-- ══ Dynamo ══ -->
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Lightning_Charge</defName>
+    <label>charge</label>
+    <description>Pours lightning into a battery.</description>
+    <affinity>Lightning</affinity>
+    <path>Dynamo</path>
+    <tier>Novice</tier>
+    <target>Cell</target>
+    <range>14</range>
+    <steps>
+      <li><fx>MO_Lightning_Cast_Novice</fx><id>cast</id><at>Target</at></li>
+      <li><fx>MO_Lightning_Charge</fx><after>cast</after><at>Target</at><hold>2</hold></li>
+    </steps>
+    <!-- Aimed at a battery (the spot it stands on) and HELD, up to eight seconds: twice a second every battery within a -->
+    <!-- cell of the spot is given 8 Wd (more a level), 128 Wd for a whole hold at level 1. Mana into stored power, paid -->
+    <!-- for as long as it is held; its minute of cooldown keeps it an emergency, not a power plant. Without a battery -->
+    <!-- there it does nothing. -->
+    <cast>
+      <aim>Point</aim>
+      <cooldown>60</cooldown>
+      <channel>8</channel>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Barrage">
+          <bound>true</bound>
+          <interval>0.5</interval>
+          <radius>0</radius>
+          <seek>0</seek>
+          <effects>
+            <li Class="ManaOdyssey.SpellEffect_Power"><radius>1</radius><energy>8</energy></li>
+          </effects>
+        </li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Lightning_Jolt</defName>
+    <label>jolt</label>
+    <description>One shock across an ally's chest: it starts a stopped heart and wakes the downed.</description>
+    <affinity>Lightning</affinity>
+    <path>Dynamo</path>
+    <tier>Novice</tier>
+    <target>Pawn</target>
+    <range>6</range>
+    <steps>
+      <li><fx>MO_Lightning_Cast_Novice</fx><id>cast</id><at>Target</at><follow>true</follow></li>
+      <!-- The bolt jumps between the hands 0.14 s in: that is its moment. -->
+      <li><fx>MO_Lightning_Jolt</fx><id>jolt</id><mark>0.14</mark><after>cast</after><at>Target</at><follow>true</follow></li>
+    </steps>
+    <!-- Cast ON an ally within six cells (a touch: the reach does not grow), or on the caster. When the shock goes -->
+    <!-- through them a heart attack is over and an anaesthetic is shaken off, and for thirty seconds (longer a level) -->
+    <!-- they feel half their pain and are a little more awake: whoever was down from pain or half out gets up and can -->
+    <!-- walk to safety. What put them down is still there when it passes. It closes no wound. -->
+    <cast>
+      <aim>Thing</aim>
+      <who>Allies</who>
+      <fixedRange>true</fixedRange>
+      <cooldown>6</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Heal">
+          <on>jolt</on>
+          <amount>0</amount>
+          <cure>
+            <li>HeartAttack</li>
+            <li>Anesthetic</li>
+          </cure>
+        </li>
+        <li Class="ManaOdyssey.SpellEffect_Hediff"><on>jolt</on><hediff>MO_Lightning_Jolted</hediff><duration>30</duration><byLevel>true</byLevel></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Lightning_ArcWeld</defName>
+    <label>arc weld</label>
+    <description>A welding arc that mends what is broken: walls, machines, mechanoids.</description>
+    <affinity>Lightning</affinity>
+    <path>Dynamo</path>
+    <tier>Expert</tier>
+    <target>Cell</target>
+    <range>6</range>
+    <steps>
+      <li><fx>MO_Lightning_Cast_Expert</fx><id>cast</id><at>Target</at></li>
+      <li><fx>MO_Lightning_ArcWeld</fx><after>cast</after><at>Target</at><hold>2</hold></li>
+    </steps>
+    <!-- Aimed at a spot within six cells (a touch: the reach does not grow) and HELD, up to eight seconds: twice a second -->
+    <!-- every building within a cell of it (walls, doors, machines, turrets) gets 15 hit points back, and every mechanoid -->
+    <!-- there has its wounds closed by as much, whoever's they are. 240 for a whole hold at level 1, more a level. -->
+    <cast>
+      <aim>Point</aim>
+      <fixedRange>true</fixedRange>
+      <cooldown>20</cooldown>
+      <channel>8</channel>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Barrage">
+          <bound>true</bound>
+          <interval>0.5</interval>
+          <radius>0</radius>
+          <seek>0</seek>
+          <effects>
+            <li Class="ManaOdyssey.SpellEffect_Repair"><radius>1</radius><amount>15</amount><buildings>true</buildings><mechs>true</mechs></li>
+          </effects>
+        </li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Lightning_LightningRod</defName>
+    <label>lightning rod</label>
+    <description>Plants a rod of lightning that every storm strikes instead of the colony.</description>
+    <affinity>Lightning</affinity>
+    <path>Dynamo</path>
+    <tier>Saint</tier>
+    <target>Cell</target>
+    <range>18</range>
+    <steps>
+      <li><fx>MO_Lightning_Cast_Saint</fx><id>cast</id><at>Target</at></li>
+      <!-- The rod rises and is struck 1.2 s in: that is its moment. -->
+      <li><fx>MO_Lightning_LightningRod</fx><id>rod</id><mark>1.2</mark><after>cast</after><at>Target</at></li>
+    </steps>
+    <!-- Aimed at a spot in sight under open sky. When the rod is struck (1.2 s in) it stands there for a day, glowing: -->
+    <!-- every strike of a thunderstorm, dry or rainy, that would fall within thirty cells of it strikes the rod instead -->
+    <!-- (MO_Lightning_Rod is a storm rod: Patches/StormRod.xml). A strike is still the game's own, a small fiery blast on -->
+    <!-- the rod's cell: whoever stands beside the rod is burned, and for as long as the rod stands no fire lives within -->
+    <!-- three cells of it (more a level), so what the strikes set alight goes out at once. A flashstorm's strikes are not -->
+    <!-- drawn to it (the game makes them in its own code). -->
+    <cast>
+      <aim>Point</aim>
+      <openSky>true</openSky>
+      <cooldown>300</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Spawn"><on>rod</on><thing>MO_Lightning_Rod</thing><duration>1000</duration></li>
+        <li Class="ManaOdyssey.SpellEffect_Zone"><on>rod</on><radius>3</radius><duration>1000</duration><interval>1</interval><extinguish>true</extinguish></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <!-- ══ Close combat (2026-10-12: one blow struck by hand for every affinity; Fire has its Sear path) ══ -->
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Lightning_FlashStrike</defName>
+    <label>flash strike</label>
+    <description>The mage is beside someone in a flash, cuts once, and is back where they stood before the thunder.</description>
+    <affinity>Lightning</affinity>
+    <path>Raiju</path>
+    <tier>Adept</tier>
+    <target>Pawn</target>
+    <range>14</range>
+    <steps>
+      <li><fx>MO_Lightning_Cast_Adept</fx><id>cast</id></li>
+      <!-- The mage as a bolt, there and back: the way back is the second half of this one effect. -->
+      <li><fx>MO_Lightning_FlashStrike</fx><id>flash</id><after>cast</after><to>Target</to><span>true</span></li>
+      <!-- The one blow, on the target: it lands 0.05 s in. -->
+      <li><fx>MO_Lightning_FlashStrike_Cut</fx><id>cut</id><mark>0.05</mark><after>cast</after><at>Target</at><aim>true</aim></li>
+    </steps>
+    <!-- Aimed at someone in sight, from a distance: the caster does not walk. They are beside the target in an -->
+    <!-- instant, strike once (a burn, half a second of stun), and a fifth of a second later they are back where -->
+    <!-- they stood. If there is no room beside the target the blow still lands and the caster does not move. -->
+    <cast>
+      <aim>Thing</aim>
+      <castTime>0.4</castTime>
+      <cooldown>6</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_FlashStrike"><on>cut</on><damage>22</damage><armorPenetration>0.3</armorPenetration><stun>0.5</stun><away>0.2</away></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+</Defs>

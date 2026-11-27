@@ -1,0 +1,238 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  METAL'S FIFTH PATH, MECHANIST (2026-11-15; the user: "a whole mech branch ... ultimately linked to mechanoids and
+  mechanitor role, similar to how vanilla psycast extended did it"). BIOTECH ONLY: every Def here carries
+  MayRequire="Ludeon.RimWorld.Biotech", so without Biotech the path is simply not there. Code: ManaCast/MechMagic.cs.
+
+  The user's three answers (2026-11-16): (1) the support spells work for ANY Metal mage on the colony's mechs, a mechlink
+  only adds (the path's bandwidth and control-group passives, keeping mechs); (2) a mech the magic makes or takes
+  (Scrapborn, Override, Reforge) is kept for good only by a mechanitor mage with free bandwidth for it, else it lasts a
+  while and falls; (3) a Metal mage is NOT a mechanitor without a mechlink.
+
+  The nine spells, their names, tiers and every number are MINE (unreviewed). `mechs` in a cast refuses anything but a
+  mechanoid (or a mechanoid's wreck). Effects in Defs/Vfx/Metal/Vfx_Metal_Mech.xml, hediffs in
+  Defs/ManaCast/ManaCast_Metal_Mech.xml.
+-->
+<Defs>
+
+  <ManaOdyssey.SpellDef MayRequire="Ludeon.RimWorld.Biotech">
+    <defName>MO_Spell_Metal_Jumpstart</defName>
+    <label>jumpstart</label>
+    <description>Pours the mage's mana into one of their side's mechs as power: a third of a full charge, more at higher levels.</description>
+    <affinity>Metal</affinity>
+    <path>Mechanist</path>
+    <tier>Novice</tier>
+    <target>Pawn</target>
+    <range>18</range>
+    <steps>
+      <li><fx>MO_Metal_Cast_Novice</fx><id>cast</id><at>Target</at><follow>true</follow></li>
+      <li><fx>MO_Metal_Jumpstart</fx><after>cast</after><at>Target</at><follow>true</follow></li>
+    </steps>
+    <cast>
+      <aim>Thing</aim>
+      <who>Allies</who>
+      <mechs>true</mechs>
+      <cooldown>10</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_MechPower"><energy>30</energy></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef MayRequire="Ludeon.RimWorld.Biotech">
+    <defName>MO_Spell_Metal_FieldWeld</defName>
+    <label>field weld</label>
+    <description>Welds a mech's damage shut where it stands.</description>
+    <affinity>Metal</affinity>
+    <path>Mechanist</path>
+    <tier>Novice</tier>
+    <target>Pawn</target>
+    <range>14</range>
+    <steps>
+      <li><fx>MO_Metal_Cast_Novice</fx><id>cast</id><at>Target</at><follow>true</follow></li>
+      <li><fx>MO_Metal_FieldWeld</fx><after>cast</after><at>Target</at><follow>true</follow></li>
+    </steps>
+    <cast>
+      <aim>Thing</aim>
+      <who>Allies</who>
+      <mechs>true</mechs>
+      <cooldown>12</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Heal"><amount>40</amount><scars>true</scars></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef MayRequire="Ludeon.RimWorld.Biotech">
+    <defName>MO_Spell_Metal_Overclock</defName>
+    <label>overclock</label>
+    <description>Drives a mech past its limits for a minute: it moves, shoots and strikes faster, and burns its power twice as fast.</description>
+    <affinity>Metal</affinity>
+    <path>Mechanist</path>
+    <tier>Adept</tier>
+    <target>Pawn</target>
+    <range>16</range>
+    <steps>
+      <li><fx>MO_Metal_Cast_Adept</fx><id>cast</id><at>Target</at><follow>true</follow></li>
+      <li><fx>MO_Metal_Overclock</fx><after>cast</after><at>Target</at><follow>true</follow></li>
+    </steps>
+    <cast>
+      <aim>Thing</aim>
+      <who>Allies</who>
+      <mechs>true</mechs>
+      <cooldown>30</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Hediff"><hediff>MO_Mech_Overclocked</hediff><duration>60</duration></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef MayRequire="Ludeon.RimWorld.Biotech">
+    <defName>MO_Spell_Metal_MagneticPulse</defName>
+    <label>magnetic pulse</label>
+    <description>A pulse of magnetism at a spot: every enemy mech in it is struck and stunned for a few seconds. Nothing else is touched.</description>
+    <affinity>Metal</affinity>
+    <path>Mechanist</path>
+    <tier>Adept</tier>
+    <target>Cell</target>
+    <range>22</range>
+    <steps>
+      <li><fx>MO_Metal_Cast_Adept</fx><id>cast</id><at>Target</at></li>
+      <li><fx>MO_Metal_MagneticPulse</fx><id>pulse</id><mark>0.25</mark><after>cast</after><at>Target</at></li>
+    </steps>
+    <cast>
+      <aim>Point</aim>
+      <cooldown>20</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_MechPulse"><on>pulse</on><radius>5</radius><damage>6</damage><stun>4</stun></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef MayRequire="Ludeon.RimWorld.Biotech">
+    <defName>MO_Spell_Metal_IronShell</defName>
+    <label>iron shell</label>
+    <description>Wraps a mech in a shell of magnetised steel that takes the blows meant for it until it breaks.</description>
+    <affinity>Metal</affinity>
+    <path>Mechanist</path>
+    <tier>Expert</tier>
+    <target>Pawn</target>
+    <range>16</range>
+    <steps>
+      <li><fx>MO_Metal_Cast_Expert</fx><id>cast</id><at>Target</at><follow>true</follow></li>
+      <li><fx>MO_Metal_IronShell</fx><after>cast</after><at>Target</at><follow>true</follow></li>
+    </steps>
+    <cast>
+      <aim>Thing</aim>
+      <who>Allies</who>
+      <mechs>true</mechs>
+      <cooldown>25</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Hediff"><hediff>MO_Mech_Shelled</hediff><duration>30</duration></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef MayRequire="Ludeon.RimWorld.Biotech">
+    <defName>MO_Spell_Metal_Override</defName>
+    <label>override</label>
+    <description>Seizes an enemy mech with magnetism: it fights for the mage for a minute, then shuts down for good. A mechanitor mage with free bandwidth for it keeps it. A mech bound to a mechanitor cannot be seized.</description>
+    <affinity>Metal</affinity>
+    <path>Mechanist</path>
+    <tier>Saint</tier>
+    <target>Pawn</target>
+    <range>20</range>
+    <steps>
+      <li><fx>MO_Metal_Cast_Saint</fx><id>cast</id><at>Target</at><follow>true</follow></li>
+      <li><fx>MO_Metal_Override</fx><id>override</id><mark>1</mark><after>cast</after><at>Target</at><follow>true</follow></li>
+    </steps>
+    <cast>
+      <aim>Thing</aim>
+      <who>Enemies</who>
+      <mechs>true</mechs>
+      <cooldown>60</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_TakeMech"><on>override</on><hediff>MO_Mech_Overridden</hediff><seconds>60</seconds></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef MayRequire="Ludeon.RimWorld.Biotech">
+    <defName>MO_Spell_Metal_Scrapborn</defName>
+    <label>scrapborn</label>
+    <description>Builds a real mech out of steel and mana where the mage aims: a militor, then a scorcher, a legionary, a tesseron and a centurion as the spell grows. It fights for a minute and a half, then comes apart into slag. A mechanitor mage with free bandwidth for it keeps it.</description>
+    <affinity>Metal</affinity>
+    <path>Mechanist</path>
+    <tier>King</tier>
+    <target>Cell</target>
+    <range>16</range>
+    <steps>
+      <li><fx>MO_Metal_Cast_King</fx><id>cast</id><at>Target</at></li>
+      <li><fx>MO_Metal_Scrapborn</fx><id>forge</id><mark>1.4</mark><after>cast</after><at>Target</at></li>
+    </steps>
+    <cast>
+      <aim>Point</aim>
+      <cooldown>120</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Scrapborn">
+          <on>forge</on>
+          <hediff>MO_Mech_Scrapborn</hediff>
+          <seconds>90</seconds>
+          <kinds>
+            <li>Mech_Militor</li>
+            <li>Mech_Scorcher</li>
+            <li>Mech_Legionary</li>
+            <li>Mech_Tesseron</li>
+            <li>Mech_Centurion</li>
+          </kinds>
+        </li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef MayRequire="Ludeon.RimWorld.Biotech">
+    <defName>MO_Spell_Metal_Reforge</defName>
+    <label>reforge</label>
+    <description>Melts a mech's wreck back together: it stands up whole and fights for the mage for two minutes, then shuts down again. A mechanitor mage with free bandwidth for it keeps it.</description>
+    <affinity>Metal</affinity>
+    <path>Mechanist</path>
+    <tier>Emperor</tier>
+    <target>Pawn</target>
+    <range>14</range>
+    <steps>
+      <li><fx>MO_Metal_Cast_Emperor</fx><id>cast</id><at>Target</at><follow>true</follow></li>
+      <li><fx>MO_Metal_Reforge</fx><id>reforge</id><mark>1.5</mark><after>cast</after><at>Target</at><follow>true</follow></li>
+    </steps>
+    <cast>
+      <aim>Thing</aim>
+      <targets><li>Corpse</li></targets>
+      <mechs>true</mechs>
+      <cooldown>180</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Reforge"><on>reforge</on><hediff>MO_Mech_Reforged</hediff><seconds>120</seconds></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef MayRequire="Ludeon.RimWorld.Biotech">
+    <defName>MO_Spell_Metal_MachineGod</defName>
+    <label>machine god</label>
+    <description>Until dawn, every mech on the map that no mechanitor oversees serves the mage, enemy mechs too; at dawn those it took shut down. The mage's own mechs are overclocked until dawn.</description>
+    <affinity>Metal</affinity>
+    <path>Mechanist</path>
+    <tier>God</tier>
+    <target>Self</target>
+    <steps>
+      <li><fx>MO_Metal_Cast_God</fx><id>cast</id></li>
+      <li><fx>MO_Metal_MachineGod</fx><id>god</id><mark>2</mark><after>cast</after><at>Caster</at></li>
+    </steps>
+    <cast>
+      <aim>Self</aim>
+      <cooldown>1200</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_MachineGod"><on>god</on><hediff>MO_Mech_Taken</hediff><own>MO_Mech_Overclocked</own><touch>MO_Metal_MachineTouch</touch></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+</Defs>

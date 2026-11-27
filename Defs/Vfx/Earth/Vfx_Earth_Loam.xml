@@ -1,0 +1,617 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Earth, Loam path: earth for the colony.
+
+    Novice   Excavate        MO_Earth_Excavate
+    Novice   Till            MO_Earth_Till
+    Adept    Mend Stone      MO_Earth_MendStone
+    Expert   Fertile Ground  MO_Earth_FertileGround
+    Saint    Stone Shelter   MO_Earth_StoneShelter (closed at 1.6 s)
+
+  Sizes are for potency 1 at spell level 1. The game plays an effect larger
+  through its scale (potency, and 20% per spell level); <perLevel> on an
+  emitter throws that much more per level, and a layer with <fromLevel> only
+  exists from that level up.
+
+  Every Earth spell has a body made for it (VfxForge/elements/earth.mjs and
+  earth_works.mjs). Stone is solid and has straight sides; only dust is soft.
+  Things come up OUT of the ground: a fang is not scaled up from nothing, it
+  is driven up through the ground line by its own flipbook, which is why
+  those layers carry a <frame> track and not a scale. Stone that is thrown
+  lands and lies there. Nothing here draws the edge of a zone or marks a
+  target, and nothing is dithered.
+
+  Reading a layer:
+    <mode>   Lit  = alpha, darkened by night        (dust, craters, thrown stone)
+             Post = alpha, always full bright       (the bodies; the default)
+             Add  = additive light                  (glows, flashes)
+             The game draws every Lit layer, then every Post, then every Add.
+    <plane>  Ground is under pawns and buildings, Overhead (default) above.
+    tracks   "time:value ease, time:value". The ease shapes the segment that
+             LEAVES its key. Times are seconds on the effect's own timeline.
+
+  First written by AManaOdyssey-Dev/VfxForge/tools/scaffold_earth.py, then
+  edited by hand. This file is the source of truth, not the script.
+-->
+<Defs>
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+       Excavate: a face of rock comes apart (Earth_Crumble). It cracks along its
+       own joints, the pieces drop away one by one, and what was rock is rubble.
+       ══════════════════════════════════════════════════════════════════════ -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Earth_Excavate</defName>
+    <label>excavate</label>
+    <duration>2.4</duration>
+    <shake>0.2:0.04</shake>
+    <layers>
+      <li>
+        <name>seam</name>
+        <element>Impact_Rays</element>
+        <mode>Add</mode>
+        <time>0~0.2</time>
+        <scale>0:0.3 outExpo, 0.16:0.9</scale>
+        <rotation>15</rotation>
+        <opacity>0:0.8, 0.1:0.7 outQuad, 0.2:0</opacity>
+        <color>#ffe2a8</color>
+        <frame>hold(2)</frame>
+      </li>
+      <li>
+        <name>rock face</name>
+        <element>Earth_Crumble</element>
+        <time>0~1.3</time>
+        <scale>0.95</scale>
+      </li>
+      <li>
+        <name>dust</name>
+        <element>Earth_Dust</element>
+        <mode>Lit</mode>
+        <upright>true</upright>
+        <emitter>
+          <burst>6</burst>
+          <emitTime>0.25~0.3</emitTime>
+          <shape>circle(0.6)</shape>
+          <angle>-40~40</angle>
+          <speed>0.3~1</speed>
+          <accel>(0,0.4)</accel>
+          <life>0.7~1.1</life>
+          <size>0.5~1.0</size>
+          <rotation>0~360</rotation>
+        </emitter>
+      </li>
+      <li>
+        <name>falling dust</name>
+        <element>Earth_Dust</element>
+        <mode>Lit</mode>
+        <upright>true</upright>
+        <emitter>
+          <rate>9</rate>
+          <emitTime>0.25~1.0</emitTime>
+          <shape>circle(0.6)</shape>
+          <angle>160~200</angle>
+          <speed>0.3~1</speed>
+          <life>0.5~0.8</life>
+          <size>0.4~0.8</size>
+          <rotation>0~360</rotation>
+        </emitter>
+      </li>
+      <li>
+        <name>rubble</name>
+        <element>Earth_Shard</element>
+        <mode>Lit</mode>
+        <emitter>
+          <burst>8</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>0.36~0.38</emitTime>
+          <shape>ring(0.4)</shape>
+          <radial>true</radial>
+          <angle>-24~24</angle>
+          <speed>1.5~4</speed>
+          <drag>2.8</drag>
+          <life>0.7~1.9</life>
+          <size>0.3~0.6</size>
+          <rotation>0~360</rotation>
+          <spin>-420~420</spin>
+          <opacityOverLife>0:1, 0.85:1, 1:0</opacityOverLife>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>grit</name>
+        <element>Earth_Pebble</element>
+        <mode>Lit</mode>
+        <upright>true</upright>
+        <emitter>
+          <rate>24</rate>
+          <emitTime>0.2~1.0</emitTime>
+          <shape>circle(0.7)</shape>
+          <angle>140~220</angle>
+          <speed>0.5~2</speed>
+          <accel>(0,-9)</accel>
+          <life>0.4~0.6</life>
+          <size>0.4~0.8</size>
+          <rotation>0~360</rotation>
+        </emitter>
+      </li>
+      <li>
+        <name>ambient</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <time>0~1.4</time>
+        <scale>0:0.6 outQuad, 0.3:1.8, 1.4:2</scale>
+        <opacity>0:0, 0.2:0.22, 0.9:0.2 outQuad, 1.4:0</opacity>
+        <color>#d9962e</color>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+       Till: furrows open across a patch of ground, one after another, as if a
+       plough went over it with nobody at the handles (Earth_Furrows).
+       ══════════════════════════════════════════════════════════════════════ -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Earth_Till</defName>
+    <label>till</label>
+    <duration>2.8</duration>
+    <layers>
+      <li>
+        <name>furrows</name>
+        <element>Earth_Furrows</element>
+        <mode>Lit</mode>
+        <plane>Ground</plane>
+        <opacity>0:1, 2.1:1 inQuad, 2.7:0</opacity>
+        <frame>0:0, 1.2:0.999</frame>
+      </li>
+      <li>
+        <name>turned clods</name>
+        <element>Earth_Pebble</element>
+        <mode>Lit</mode>
+        <upright>true</upright>
+        <position>0:(-1.3,0.6) linear, 1.2:(1.3,-0.6)</position>
+        <color>#7a5c44</color>
+        <emitter>
+          <rate>26</rate>
+          <emitTime>0.05~1.2</emitTime>
+          <shape>box(0.4,1.2)</shape>
+          <angle>-30~30</angle>
+          <speed>1~2.6</speed>
+          <accel>(0,-11)</accel>
+          <land>true</land>
+          <life>0.4~0.7</life>
+          <size>0.3~0.7</size>
+          <sizeOverLife>0:1, 0.8:1, 1:0</sizeOverLife>
+          <rotation>0~360</rotation>
+        </emitter>
+      </li>
+      <li>
+        <name>dust</name>
+        <element>Earth_Dust</element>
+        <mode>Lit</mode>
+        <plane>Ground</plane>
+        <position>0:(-1.3,0) linear, 1.2:(1.3,0)</position>
+        <emitter>
+          <rate>6</rate>
+          <emitTime>0.1~1.2</emitTime>
+          <shape>box(0.3,1.6)</shape>
+          <speed>0.2~0.6</speed>
+          <life>0.5~0.8</life>
+          <size>0.4~0.7</size>
+          <rotation>0~360</rotation>
+          <opacityOverLife>0:0, 0.3:0.5, 0.7:0.4, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>ambient</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <time>0~1.8</time>
+        <scale>0:0.8 outQuad, 0.5:2.2, 1.8:2.4</scale>
+        <opacity>0:0, 0.3:0.16, 1.2:0.16 outQuad, 1.8:0</opacity>
+        <color>#d9962e</color>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+       Mend Stone: cracks in a wall close (Earth_Mend). Light runs into them, they
+       draw shut from their tips to the middle, and a seam of light is all that is
+       left before it fades.
+       ══════════════════════════════════════════════════════════════════════ -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Earth_MendStone</defName>
+    <label>mend stone</label>
+    <duration>1.6</duration>
+    <layers>
+      <li>
+        <name>drawn in</name>
+        <element>Earth_Pebble</element>
+        <mode>Lit</mode>
+        <emitter>
+          <burst>10</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>0.1~0.5</emitTime>
+          <shape>ring(1.0)</shape>
+          <radial>true</radial>
+          <angle>174~186</angle>
+          <speed>2.2~3</speed>
+          <life>0.3~0.36</life>
+          <size>0.3~0.6</size>
+          <sizeOverLife>0:1, 1:0.3</sizeOverLife>
+          <rotation>0~360</rotation>
+        </emitter>
+      </li>
+      <li>
+        <name>cracks</name>
+        <element>Earth_Mend</element>
+        <time>0~1.25</time>
+        <scale>0.95</scale>
+        <glow>0:0, 0.3:1, 1.0:1, 1.25:0</glow>
+      </li>
+      <li>
+        <name>motes</name>
+        <element>Earth_Mote</element>
+        <mode>Add</mode>
+        <upright>true</upright>
+        <emitter>
+          <burst>10</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>0.7~1.0</emitTime>
+          <shape>circle(0.5)</shape>
+          <angle>-25~25</angle>
+          <speed>0.4~1.1</speed>
+          <accel>(0,0.8)</accel>
+          <life>0.4~0.6</life>
+          <size>0.12~0.26</size>
+          <opacityOverLife>0:0, 0.2:1, 0.7:0.8, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>closed</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>0.85~1.05</time>
+        <scale>0.85:0.375 outExpo, 0.97:1.5</scale>
+        <opacity>0.85:1 outQuad, 1.05:0</opacity>
+        <color>#ffe2a8</color>
+      </li>
+      <li>
+        <name>ambient</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <scale>0:0.6 outQuad, 0.5:1.7, 1.5:2</scale>
+        <opacity>0:0, 0.4:0.26, 0.9:0.3 outQuad, 1.5:0</opacity>
+        <color>#d9962e</color>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+       Fertile Ground: a patch of ground goes dark and rich, and green comes up out
+       of it (Earth_Loam). The one earth effect with a living colour in it.
+       ══════════════════════════════════════════════════════════════════════ -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Earth_FertileGround</defName>
+    <label>fertile ground</label>
+    <duration>3.4</duration>
+    <layers>
+      <li>
+        <name>loam</name>
+        <element>Earth_Loam</element>
+        <mode>Lit</mode>
+        <plane>Ground</plane>
+        <scale>1.1</scale>
+        <opacity>0:1, 2.7:1 inQuad, 3.3:0</opacity>
+        <frame>0:0, 1.9:0.999</frame>
+      </li>
+      <li>
+        <name>sinking light</name>
+        <element>Earth_Mote</element>
+        <mode>Add</mode>
+        <upright>true</upright>
+        <position>(0,0.8)</position>
+        <emitter>
+          <rate>22</rate>
+          <emitTime>0~0.8</emitTime>
+          <shape>box(2.4,0.6)</shape>
+          <angle>176~184</angle>
+          <speed>0.8~1.6</speed>
+          <life>0.4~0.6</life>
+          <size>0.12~0.26</size>
+          <opacityOverLife>0:0, 0.2:1, 0.7:0.8, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>green light</name>
+        <element>Earth_Mote</element>
+        <mode>Add</mode>
+        <upright>true</upright>
+        <color>#b8f08a</color>
+        <emitter>
+          <burst>14</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>0.9~1.8</emitTime>
+          <shape>circle(1.2)</shape>
+          <angle>-20~20</angle>
+          <speed>0.3~0.9</speed>
+          <accel>(0,0.6)</accel>
+          <life>0.5~0.8</life>
+          <size>0.12~0.28</size>
+          <opacityOverLife>0:0, 0.3:1, 0.5:0.3, 0.7:1, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>ambient</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <scale>0:1 outQuad, 0.8:2.6, 2.6:2.8</scale>
+        <opacity>0:0, 0.5:0.22, 1.9:0.26 outQuad, 2.8:0</opacity>
+        <color>#c9b24a</color>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+       Stone Shelter: four walls come up out of the ground around a spot, block by
+       block, leaving a doorway (Earth_Shelter). The square is closed at 1.6 s,
+       which is when the game puts real walls there.
+       ══════════════════════════════════════════════════════════════════════ -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Earth_StoneShelter</defName>
+    <label>stone shelter</label>
+    <duration>3.2</duration>
+    <shake>0.2:0.04:1.3</shake>
+    <layers>
+      <li>
+        <name>broken ground</name>
+        <element>Ground_Crack</element>
+        <mode>Lit</mode>
+        <plane>Ground</plane>
+        <scale>1</scale>
+        <rotation>45</rotation>
+        <opacity>0:0, 0.05:1, 2.2:1, 3:0</opacity>
+        <frame>0:0 outQuad, 0.8:0.6</frame>
+      </li>
+      <li>
+        <name>foot dust</name>
+        <element>Earth_Dust</element>
+        <mode>Lit</mode>
+        <plane>Ground</plane>
+        <emitter>
+          <rate>8</rate>
+          <emitTime>0.1~1.6</emitTime>
+          <shape>ring(1.9)</shape>
+          <speed>0.3~1.2</speed>
+          <life>0.6~0.9</life>
+          <size>0.5~1.0</size>
+          <rotation>0~360</rotation>
+          <opacityOverLife>0:0, 0.2:0.42, 0.7:0.32, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>thrown grit</name>
+        <element>Earth_Pebble</element>
+        <mode>Lit</mode>
+        <upright>true</upright>
+        <emitter>
+          <rate>24</rate>
+          <perLevel>0.25</perLevel>
+          <emitTime>0.1~1.6</emitTime>
+          <shape>ring(1.9)</shape>
+          <angle>-35~35</angle>
+          <speed>2~5</speed>
+          <accel>(0,-13)</accel>
+          <land>true</land>
+          <life>0.9~1.5</life>
+          <size>0.4~0.9</size>
+          <rotation>0~360</rotation>
+          <opacityOverLife>0:1, 0.8:1, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>the walls come: dust north</name>
+        <element>Earth_Dust</element>
+        <mode>Lit</mode>
+        <plane>Ground</plane>
+        <position>(0,2)</position>
+        <emitter>
+          <burst>4</burst>
+          <emitTime>1.6~1.68</emitTime>
+          <shape>box(4.6,0.3)</shape>
+          <speed>0.8~2.2</speed>
+          <drag>2</drag>
+          <life>0.8~1.2</life>
+          <size>1~1.9</size>
+          <rotation>0~360</rotation>
+          <opacityOverLife>0:0, 0.2:0.42, 0.7:0.32, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>the walls come: dust south</name>
+        <element>Earth_Dust</element>
+        <mode>Lit</mode>
+        <plane>Ground</plane>
+        <position>(0,-2)</position>
+        <emitter>
+          <burst>4</burst>
+          <emitTime>1.6~1.68</emitTime>
+          <shape>box(4.6,0.3)</shape>
+          <speed>0.8~2.2</speed>
+          <drag>2</drag>
+          <life>0.8~1.2</life>
+          <size>1~1.9</size>
+          <rotation>0~360</rotation>
+          <opacityOverLife>0:0, 0.2:0.42, 0.7:0.32, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>the walls come: dust east</name>
+        <element>Earth_Dust</element>
+        <mode>Lit</mode>
+        <plane>Ground</plane>
+        <position>(2,0)</position>
+        <emitter>
+          <burst>4</burst>
+          <emitTime>1.6~1.68</emitTime>
+          <shape>box(0.3,4.6)</shape>
+          <speed>0.8~2.2</speed>
+          <drag>2</drag>
+          <life>0.8~1.2</life>
+          <size>1~1.9</size>
+          <rotation>0~360</rotation>
+          <opacityOverLife>0:0, 0.2:0.42, 0.7:0.32, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>the walls come: dust west</name>
+        <element>Earth_Dust</element>
+        <mode>Lit</mode>
+        <plane>Ground</plane>
+        <position>(-2,0)</position>
+        <emitter>
+          <burst>4</burst>
+          <emitTime>1.6~1.68</emitTime>
+          <shape>box(0.3,4.6)</shape>
+          <speed>0.8~2.2</speed>
+          <drag>2</drag>
+          <life>0.8~1.2</life>
+          <size>1~1.9</size>
+          <rotation>0~360</rotation>
+          <opacityOverLife>0:0, 0.2:0.42, 0.7:0.32, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>the walls come: stones north</name>
+        <element>Earth_Pebble</element>
+        <mode>Lit</mode>
+        <upright>true</upright>
+        <position>(0,2)</position>
+        <emitter>
+          <burst>6</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>1.6~1.64</emitTime>
+          <shape>box(4.6,0.3)</shape>
+          <angle>-40~40</angle>
+          <speed>2.7~6.5</speed>
+          <accel>(0,-13)</accel>
+          <land>true</land>
+          <life>0.9~1.5</life>
+          <size>0.4~0.9</size>
+          <rotation>0~360</rotation>
+          <opacityOverLife>0:1, 0.8:1, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>the walls come: stones south</name>
+        <element>Earth_Pebble</element>
+        <mode>Lit</mode>
+        <upright>true</upright>
+        <position>(0,-2)</position>
+        <emitter>
+          <burst>6</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>1.6~1.64</emitTime>
+          <shape>box(4.6,0.3)</shape>
+          <angle>-40~40</angle>
+          <speed>2.7~6.5</speed>
+          <accel>(0,-13)</accel>
+          <land>true</land>
+          <life>0.9~1.5</life>
+          <size>0.4~0.9</size>
+          <rotation>0~360</rotation>
+          <opacityOverLife>0:1, 0.8:1, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>the walls come: stones east</name>
+        <element>Earth_Pebble</element>
+        <mode>Lit</mode>
+        <upright>true</upright>
+        <position>(2,0)</position>
+        <emitter>
+          <burst>6</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>1.6~1.64</emitTime>
+          <shape>box(0.3,4.6)</shape>
+          <angle>-40~40</angle>
+          <speed>2.7~6.5</speed>
+          <accel>(0,-13)</accel>
+          <land>true</land>
+          <life>0.9~1.5</life>
+          <size>0.4~0.9</size>
+          <rotation>0~360</rotation>
+          <opacityOverLife>0:1, 0.8:1, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>the walls come: stones west</name>
+        <element>Earth_Pebble</element>
+        <mode>Lit</mode>
+        <upright>true</upright>
+        <position>(-2,0)</position>
+        <emitter>
+          <burst>6</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>1.6~1.64</emitTime>
+          <shape>box(0.3,4.6)</shape>
+          <angle>-40~40</angle>
+          <speed>2.7~6.5</speed>
+          <accel>(0,-13)</accel>
+          <land>true</land>
+          <life>0.9~1.5</life>
+          <size>0.4~0.9</size>
+          <rotation>0~360</rotation>
+          <opacityOverLife>0:1, 0.8:1, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>the walls come: hanging dust</name>
+        <element>Earth_Dust</element>
+        <mode>Lit</mode>
+        <upright>true</upright>
+        <emitter>
+          <burst>3</burst>
+          <emitTime>1.62~1.85</emitTime>
+          <shape>circle(2.6)</shape>
+          <angle>-30~30</angle>
+          <speed>0.2~0.7</speed>
+          <drag>0.8</drag>
+          <accel>(0,0.25)</accel>
+          <life>1.6~2.3</life>
+          <size>3~4.7</size>
+          <rotation>0~360</rotation>
+          <spin>-20~20</spin>
+          <opacityOverLife>0:0, 0.15:0.36, 0.6:0.22, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>closed</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>1.6~1.8</time>
+        <scale>1.6:0.8 outExpo, 1.72:3.2</scale>
+        <opacity>1.6:1 outQuad, 1.8:0</opacity>
+        <color>#fff0c8</color>
+      </li>
+      <li>
+        <name>glint rays</name>
+        <element>Impact_Rays</element>
+        <mode>Add</mode>
+        <time>1.6~1.74</time>
+        <scale>1.6:0.63 outExpo, 1.719:1.8</scale>
+        <rotation>20</rotation>
+        <opacity>1.6:1, 1.663:1 outQuad, 1.74:0</opacity>
+        <color>#fff3d6</color>
+        <frame>hold(2)</frame>
+      </li>
+      <li>
+        <name>ambient</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <scale>0:1 outQuad, 0.8:3, 1.6:3.4, 3:3</scale>
+        <opacity>0:0, 0.5:0.2, 1.55:0.24, 1.6:0.44 outQuad, 3:0</opacity>
+        <color>#d9962e</color>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+</Defs>

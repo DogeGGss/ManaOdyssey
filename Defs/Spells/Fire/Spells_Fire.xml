@@ -1,0 +1,1022 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Fire spells: how each one is put together out of effects.
+
+  This file has two readers. The game plays a spell from it (SpellCaster),
+  and the Forge studio plays the same spell in its Spells view. Change a
+  step here and both follow.
+
+  REACH (2026-10-15; the user: "the overall range of spells for mana and fire
+  ... is way too small, you need to offer more range as they're mage, it's a
+  ranged playstyle for most of it, they need more reach"). <range> is the
+  reach at spell level 1; it grows with the level (x1.8 at 5) and with
+  potency, as the spell's sizes do. By what a spell is for (MY numbers):
+    thrown, cast at a place or on an enemy   about 20 to 34 cells, more a tier
+                                             (a bow reaches 24 to 31, a rifle 31)
+    on an ally, placed utility, summons      12 to 18
+    movement (dash, leap)                    12 to 18
+    a cone or a shove in front of the hands  6 or 7: it is meant close
+    by touch / by hand                       Cauterize 6 (it does not grow),
+                                             the blows struck by hand 1.5
+  A Direction spell's <length> is how far it goes; where its picture has a
+  fixed length the step was given a <scale> to match (Flame Spray 1.4).
+
+  WHERE A SPELL'S CIRCLE IS (2026-10-15, the user: "let's apply the same
+  casting circle logics we did for the mana spells for the fire spells"; the
+  rule is raw mana's, see the head of Spells_Mana.xml; which spell goes where
+  is MY sorting, not reviewed):
+
+    UNDER THE CASTER   the fire is the mage's own, or the mage is what moves:
+                       Flame Cloak, Phoenix Rebirth, Inner Furnace, Rallying
+                       Flame, Purifying Flame (on themselves); every blow
+                       struck by hand (Ember Fist, Flame Slash, Rising Sun,
+                       Hundred Embers, Searing Thrust, Whirl of Flame: the
+                       caster walks up and strikes, the circle goes with
+                       them); Blazing Dash and Falling Star (the mage is what
+                       flies). Nothing written.
+    IN FRONT           something is THROWN out of it: Ember Bolt, Fireball,
+                       Flame Lance, Flame Spray, Crescent Wave, Kindle. The
+                       cast step has <stand> and <ahead>, what is thrown the
+                       same <ahead>. Fire's circles are the size of raw
+                       mana's tier for tier, so the same numbers: <scale> 0.75
+                       Novice, 0.62 Adept, 0.54 Expert, 0.44 Saint (Crescent
+                       Wave, the first circle in front that has a band),
+                       <ahead> 0.8, 0.85, 0.95, 1.05.
+    AT THE TARGET      INSTANCED: fire made to appear at a place or on
+                       someone, nothing travels there: Flame Pillar, Meteor,
+                       Sun Lance, Fallen Sun, Cinder Mine, Wall of Fire (the
+                       middle of the line; while the second end is chosen,
+                       the middle of the line so far), Heat Haze, Firestorm,
+                       Salamander, Snuff, Hearthlight, and with <follow>
+                       (cast ON someone) Burning Brand and Cauterize.
+
+  A step:
+    <fx>        the effect to play (a VfxDef)
+    <id>        a name later steps can start from: the moment this step
+                arrives (a flight), is released (a held loop) or starts
+    <mark>      puts that moment a fixed time after the step starts instead
+    <after>     start at the moment of the step with that id ...
+    <delay>     ... plus this many seconds (alone: seconds after the cast began)
+    <at>        Caster (default) or Target. On the caster it follows them. At the
+                target it stays where the target stood when the spell was cast,
+                unless <follow>true</follow>: then it rides the targeted pawn
+                (a buff on a person, not something on the ground).
+                On the CAST step (the circle), <at>Target</at> makes the
+                spell INSTANCED: its circle is where the spell is aimed and
+                not under the caster. While the player aims, it is under
+                the cursor
+    <from> <to> a flight between two anchors (Caster, Target, Sky) over
+                <flight> seconds, or with <span>true</span> a beam along it
+    <curve>     a flight that CURVES: how far it swings out to one side, as a
+                share of its length ("0.1~0.6": each flight takes its own).
+                The effect turns as it flies and what it sheds stays along
+                the curve. <curveAt> (0 to 1, 0.5 unless given) is where
+                along the line it is pulled out: nearer 0, it swings out at
+                once and comes in almost straight, as what homes in does
+    <every>     a STREAM: the flight is launched again that often, in
+                seconds, for as long as the step is held (its <hold>; cast
+                for real and held, for as long as the caster holds). What
+                comes <after> it plays for every one that arrives, where it
+                arrived. A stream swings left and right in turn
+    <scatter>   each flight lands within that many cells of the target
+    <stand>     a placed effect STANDS: upright and facing the target, as a
+                circle held out in front of the caster is, instead of lying
+                on the ground. It is drawn flattened along the aim and
+                turns with it (while the player aims, toward the cursor)
+    <ahead>     that many cells toward the target from the caster: where a
+                circle held in front of the hands is, and where a flight
+                that comes out of it starts
+    <spread>    each flight leaves from up to that many cells to either
+                side of its start: out of a circle, not out of one point
+                (both grow with level and potency: <spread> as the picture
+                does, <ahead> by a third of that, so that a circle drawn
+                larger keeps its distance from the caster)
+    <hold>      a looping effect stays this long past its first loop
+    <releaseAt> a looping effect is released at that step's moment
+    <scale>     play the effect at another size
+    <aim>       turn it to face from the caster to the target
+    <line>      a row of <count> copies across the aim, <spacing> cells
+                apart, each starting <stagger> seconds after the last
+
+  <cast> is MANA CAST: how the spell is cast in the game and what it does to
+  the world. The studio does not read it. In it:
+    <aim>       Self, Point (a spot on the ground), Thing (someone), Direction
+                (a cone or a beam from the caster) or Line (drawn with two clicks)
+    <who>       for a Thing: Allies (a heal, a buff) or Enemies (a bolt, a curse);
+                unset, anyone. Someone else is refused while aiming
+    <targets>   for a Thing that is not a person: a list of Pawn, Building,
+                Item, Corpse, Plant (a wall to mend, a body to raise)
+    <castTime>  seconds in the circle (unset: the tier's), <cooldown>
+    <channel>   for a HELD spell, the longest it can be held; <steer> lets its
+                aim be moved while it is
+    <length>    how far a Direction spell reaches, or how long a Line can be
+    <flights>   how fast a flying step flies, and whether it is lobbed (<arc>)
+                or straight (it then stops at the first wall or enemy)
+    <effects>   what it does. Each one happens <on> the moment of a step (its
+                id), or when the spell is let go
+    <fixedRange> the spell's <range> does not grow (a spell cast by touch)
+    <melee>     a spell struck BY HAND: the caster goes to whoever it is aimed at
+                and casts when they touch. No range to pick within
+    <weapon>    what the caster has to hold to cast it: Melee (any melee
+                weapon), Slashing (one that cuts: sword, knife, axe) or
+                Piercing (one that stabs: spear, sword, knife). Unset: anything
+    <quick>     the circle lets go as soon as it is built and the cast time is
+                up, without waiting for the end of a turn: for a blow
+    <landing>   the caster ends up ON the spot aimed at (a dash, a leap): it
+                has to be somewhere they can stand
+    In <flights>: <pierce> lets a straight flight cut through that many
+                enemies, striking each, before the one that stops it; <width>
+                catches enemies that far to each side of its line; <homing>
+                is GUIDED: it goes over everything, follows the one it was
+                thrown at and strikes them when it arrives, wherever they are
+  Every number in these blocks is a first placeholder. Sizes, damage and the
+  spell's <range> grow with the caster's potency and the spell's level (the
+  range by as much as the sizes, so a bigger area does not reach back over
+  its caster); times do not.
+
+  Nothing here says what a spell costs, or how it is learned.
+-->
+<Defs>
+
+  <!-- ══ Blaze ══ -->
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Fire_EmberBolt</defName>
+    <label>ember bolt</label>
+    <description>A dart of fire thrown at one target. The first spell of the Blaze path.</description>
+    <affinity>Fire</affinity>
+    <path>Blaze</path>
+    <tier>Novice</tier>
+    <target>Pawn</target>
+    <range>20</range>
+    <steps>
+      <li><fx>MO_Fire_Cast_Novice</fx><id>cast</id><stand>true</stand><ahead>0.8</ahead><scale>0.75</scale></li>
+      <li><fx>MO_Fire_EmberBolt</fx><id>bolt</id><ahead>0.8</ahead><after>cast</after><to>Target</to><flight>0.32</flight></li>
+      <li><fx>MO_Fire_EmberBolt_Hit</fx><after>bolt</after><at>Target</at></li>
+    </steps>
+    <!-- Aimed at someone, thrown at where they are when the cast ends, and it flies straight: it strikes the -->
+    <!-- first enemy in its way, which need not be the one it was meant for. -->
+    <cast>
+      <aim>Thing</aim>
+      <who>Enemies</who>
+      <cooldown>1.5</cooldown>
+      <flights>
+        <li><step>bolt</step><speed>30</speed></li>
+      </flights>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Strike"><on>bolt</on><damage>12</damage><armorPenetration>0.2</armorPenetration><ignite>0.15</ignite></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Fire_Fireball</defName>
+    <label>fireball</label>
+    <description>A ball of fire that bursts where it lands.</description>
+    <affinity>Fire</affinity>
+    <path>Blaze</path>
+    <tier>Adept</tier>
+    <target>Pawn</target>
+    <range>22</range>
+    <steps>
+      <li><fx>MO_Fire_Cast_Adept</fx><id>cast</id><stand>true</stand><ahead>0.85</ahead><scale>0.62</scale></li>
+      <li><fx>MO_Fire_Fireball</fx><id>ball</id><ahead>0.85</ahead><after>cast</after><to>Target</to><flight>0.6</flight></li>
+      <li><fx>MO_Fire_Impact</fx><after>ball</after><at>Target</at></li>
+    </steps>
+    <!-- Aimed at a SPOT. With the cast and the flight, a moving target has to be led. It is lobbed over -->
+    <!-- everything and bursts where it lands; what it burns may stay alight (wildfire). -->
+    <cast>
+      <aim>Point</aim>
+      <cooldown>4</cooldown>
+      <flights>
+        <li><step>ball</step><speed>18</speed><arc>true</arc></li>
+      </flights>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Burst"><on>ball</on><radius>1.9</radius><damage>25</damage><armorPenetration>0.3</armorPenetration></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Fire_FlameLance</defName>
+    <label>flame lance</label>
+    <description>A beam of fire from the caster to the target, burning everything on its line.</description>
+    <affinity>Fire</affinity>
+    <path>Blaze</path>
+    <tier>Expert</tier>
+    <target>Pawn</target>
+    <range>22</range>
+    <steps>
+      <li><fx>MO_Fire_Cast_Expert</fx><id>cast</id><stand>true</stand><ahead>0.95</ahead><scale>0.54</scale></li>
+      <li><fx>MO_Fire_FlameLance</fx><id>lance</id><ahead>0.95</ahead><after>cast</after><to>Target</to><span>true</span></li>
+      <li><fx>MO_Fire_Impact</fx><after>cast</after><delay>0.08</delay><at>Target</at><scale>0.8</scale></li>
+    </steps>
+    <!-- Aimed in a direction and HELD: for as long as it is, the beam hits everything on its line every fifth -->
+    <!-- of a second, and goes through all of it up to the first wall. -->
+    <cast>
+      <aim>Direction</aim>
+      <cooldown>8</cooldown>
+      <channel>3</channel>
+      <length>22</length>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Beam"><step>lance</step><interval>0.2</interval><pulse>1</pulse><damage>7</damage><armorPenetration>0.6</armorPenetration><groundFire>0.03</groundFire></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Fire_FlamePillar</defName>
+    <label>flame pillar</label>
+    <description>The ground at the target heats and splits, then a column of fire erupts from it.</description>
+    <affinity>Fire</affinity>
+    <path>Blaze</path>
+    <tier>Saint</tier>
+    <target>Pawn</target>
+    <range>24</range>
+    <steps>
+      <li><fx>MO_Fire_Cast_Saint</fx><id>cast</id><at>Target</at></li>
+      <!-- The ground splits for 1.5 s, then the column erupts: that is its moment. -->
+      <li><fx>MO_Fire_FlamePillar</fx><id>pillar</id><mark>1.5</mark><after>cast</after><at>Target</at></li>
+    </steps>
+    <!-- Aimed at a spot. The ground there splits for a second and a half before the column erupts: it punishes -->
+    <!-- what stands still, and can be walked out of. -->
+    <cast>
+      <aim>Point</aim>
+      <cooldown>12</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Burst"><on>pillar</on><radius>2.5</radius><damage>70</damage><armorPenetration>0.5</armorPenetration></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Fire_Meteor</defName>
+    <label>meteor</label>
+    <description>A burning boulder called down from the sky onto the target.</description>
+    <affinity>Fire</affinity>
+    <path>Blaze</path>
+    <tier>King</tier>
+    <target>Pawn</target>
+    <range>28</range>
+    <steps>
+      <li><fx>MO_Fire_Cast_King</fx><id>cast</id><at>Target</at></li>
+      <li><fx>MO_Fire_Meteor</fx><id>rock</id><mark>1.8</mark><after>cast</after><delay>0.3</delay><at>Target</at></li>
+      <li><fx>MO_Fire_Meteor_Mark</fx><after>cast</after><at>Target</at><releaseAt>rock</releaseAt></li>
+      <li><fx>MO_Fire_Meteor_Impact</fx><after>rock</after><at>Target</at></li>
+    </steps>
+    <!-- Aimed at a spot under open sky; the caster does not have to see it. The rock lands two seconds after the -->
+    <!-- cast ends. -->
+    <cast>
+      <aim>Point</aim>
+      <cooldown>30</cooldown>
+      <lineOfSight>false</lineOfSight>
+      <openSky>true</openSky>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Burst"><on>rock</on><radius>5</radius><damage>110</damage><armorPenetration>0.8</armorPenetration><groundFire>0.3</groundFire></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Fire_SunLance</defName>
+    <label>sun lance</label>
+    <description>A shaft of sunlight held on the target for as long as the caster channels it.</description>
+    <affinity>Fire</affinity>
+    <path>Blaze</path>
+    <tier>Emperor</tier>
+    <target>Pawn</target>
+    <range>28</range>
+    <steps>
+      <li><fx>MO_Fire_Cast_Emperor</fx><id>cast</id><at>Target</at></li>
+      <li><fx>MO_Fire_SunLance</fx><id>shaft</id><after>cast</after><at>Target</at><hold>2.4</hold></li>
+    </steps>
+    <!-- Aimed at a spot and HELD. The shaft stands there and burns what is under it; click the spell again while -->
+    <!-- it is held to walk it somewhere else. It follows at its own pace. -->
+    <cast>
+      <aim>Point</aim>
+      <cooldown>45</cooldown>
+      <channel>10</channel>
+      <steer>true</steer>
+      <steerSpeed>2.5</steerSpeed>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Lance"><step>shaft</step><radius>1.5</radius><interval>0.25</interval><damage>14</damage><armorPenetration>0.6</armorPenetration><groundFire>0.15</groundFire></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Fire_FallenSun</defName>
+    <label>fallen sun</label>
+    <description>A sun falls on the target. Everything within a dozen cells burns.</description>
+    <affinity>Fire</affinity>
+    <path>Blaze</path>
+    <tier>God</tier>
+    <target>Pawn</target>
+    <range>34</range>
+    <steps>
+      <li><fx>MO_Fire_Cast_God</fx><id>cast</id><at>Target</at></li>
+      <!-- It is already falling as the circle lets go, and lands 4.8 s after it appears. -->
+      <li><fx>MO_Fire_FallenSun</fx><id>sun</id><mark>4.8</mark><after>cast</after><delay>-1.2</delay><at>Target</at></li>
+    </steps>
+    <!-- Aimed at a spot; the caster does not have to see it. The sun appears before the cast is over and lands -->
+    <!-- 3.6 s after it. -->
+    <cast>
+      <aim>Point</aim>
+      <cooldown>600</cooldown>
+      <lineOfSight>false</lineOfSight>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_BreakRoof"><on>sun</on><radius>6</radius></li>
+        <li Class="ManaOdyssey.SpellEffect_Burst"><on>sun</on><radius>12</radius><damage>280</damage><armorPenetration>1</armorPenetration><groundFire>0.4</groundFire></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <!-- ══ Cinder ══ -->
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Fire_FlameSpray</defName>
+    <label>flame spray</label>
+    <description>A gout of fire in front of the caster, for as long as it is held.</description>
+    <affinity>Fire</affinity>
+    <path>Cinder</path>
+    <tier>Novice</tier>
+    <target>Pawn</target>
+    <range>7</range>
+    <steps>
+      <li><fx>MO_Fire_Cast_Novice</fx><id>cast</id><stand>true</stand><ahead>0.8</ahead><scale>0.75</scale></li>
+      <li><fx>MO_Fire_FlameSpray</fx><scale>1.4</scale><ahead>0.8</ahead><after>cast</after><hold>1.5</hold><aim>true</aim></li>
+    </steps>
+    <!-- Aimed in a direction and HELD: a cone in front of the caster, hit five times a second. Low damage; it -->
+    <!-- is there to set things alight. -->
+    <cast>
+      <aim>Direction</aim>
+      <cooldown>3</cooldown>
+      <channel>2.5</channel>
+      <length>7</length>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Cone"><angle>50</angle><interval>0.2</interval><damage>2.5</damage><groundFire>0.1</groundFire></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Fire_CinderMine</defName>
+    <label>cinder mine</label>
+    <description>A rune written on the ground that bursts into fire when an enemy steps on it or right beside it.</description>
+    <affinity>Fire</affinity>
+    <path>Cinder</path>
+    <tier>Adept</tier>
+    <target>Pawn</target>
+    <range>16</range>
+    <steps>
+      <li><fx>MO_Fire_Cast_Adept</fx><id>cast</id><at>Target</at></li>
+      <li><fx>MO_Fire_CinderMine</fx><id>mine</id><after>cast</after><at>Target</at><hold>1.6</hold></li>
+      <li><fx>MO_Fire_Impact</fx><id>burst</id><after>mine</after><at>Target</at><scale>0.75</scale></li>
+    </steps>
+    <!-- Aimed at a spot: the rune is written there and waits. It bursts when an enemy of the caster comes within -->
+    <!-- <trigger> cells of it (1.5: its cell and the eight round it) and is not behind a wall. Friends, visitors -->
+    <!-- and calm animals do not set it off. Three can be kept; a fourth replaces the oldest. -->
+    <cast>
+      <aim>Point</aim>
+      <cooldown>2</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Spawn"><step>mine</step><burstStep>burst</burstStep><thing>MO_CinderMine</thing><radius>1.9</radius><trigger>1.5</trigger><duration>600</duration><damage>30</damage><limit>3</limit></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Fire_WallOfFire</defName>
+    <label>wall of fire</label>
+    <description>A wall of flame across the caster's line of sight.</description>
+    <affinity>Fire</affinity>
+    <path>Cinder</path>
+    <tier>Expert</tier>
+    <target>Pawn</target>
+    <range>18</range>
+    <steps>
+      <li><fx>MO_Fire_Cast_Expert</fx><id>cast</id><at>Target</at></li>
+      <li><fx>MO_Fire_WallOfFire</fx><id>wall</id><after>cast</after><at>Target</at><hold>2.4</hold><line><count>9</count><spacing>1</spacing><stagger>0.05</stagger></line></li>
+    </steps>
+    <!-- Drawn: one click where the wall starts, one where it ends, up to nine cells. Spellfire stands on that -->
+    <!-- line for twenty seconds. It burns whoever is in it and never spreads. -->
+    <cast>
+      <aim>Line</aim>
+      <cooldown>20</cooldown>
+      <length>9</length>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Zone"><step>wall</step><shape>Line</shape><duration>20</duration><interval>0.5</interval><damage>6</damage><perCell>true</perCell><stagger>0.05</stagger></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Fire_HeatHaze</defName>
+    <label>heat haze</label>
+    <description>An area where the air itself burns: no flame, only heat.</description>
+    <affinity>Fire</affinity>
+    <path>Cinder</path>
+    <tier>Saint</tier>
+    <target>Pawn</target>
+    <range>22</range>
+    <steps>
+      <li><fx>MO_Fire_Cast_Saint</fx><id>cast</id><at>Target</at></li>
+      <li><fx>MO_Fire_HeatHaze</fx><id>haze</id><after>cast</after><at>Target</at><hold>3</hold></li>
+    </steps>
+    <!-- Aimed at a spot. No flame and no damage: heatstroke builds on everyone inside for half a minute. -->
+    <cast>
+      <aim>Point</aim>
+      <cooldown>40</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Zone"><step>haze</step><hediff>Heatstroke</hediff><radius>6</radius><duration>30</duration><interval>1</interval><severity>0.015</severity></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Fire_Firestorm</defName>
+    <label>firestorm</label>
+    <description>A storm of fire with twisters walking in it, for as long as the caster channels it.</description>
+    <affinity>Fire</affinity>
+    <path>Cinder</path>
+    <tier>King</tier>
+    <target>Pawn</target>
+    <range>26</range>
+    <steps>
+      <li><fx>MO_Fire_Cast_King</fx><id>cast</id><at>Target</at></li>
+      <li><fx>MO_Fire_Firestorm</fx><id>storm</id><after>cast</after><at>Target</at><hold>4</hold></li>
+    </steps>
+    <!-- Aimed at a spot and HELD, up to twenty-five seconds: spellfire over the whole area for as long as the -->
+    <!-- caster stands and holds it. -->
+    <cast>
+      <aim>Point</aim>
+      <cooldown>60</cooldown>
+      <channel>25</channel>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Zone"><step>storm</step><radius>7</radius><bound>true</bound><interval>0.5</interval><damage>9</damage></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <!-- ══ Phoenix ══ -->
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Fire_BurningBrand</defName>
+    <label>burning brand</label>
+    <description>Sets an ally's weapon alight.</description>
+    <affinity>Fire</affinity>
+    <path>Phoenix</path>
+    <tier>Adept</tier>
+    <target>Pawn</target>
+    <range>12</range>
+    <steps>
+      <li><fx>MO_Fire_Cast_Adept</fx><id>cast</id><at>Target</at><follow>true</follow></li>
+      <li><fx>MO_Fire_BurningBrand</fx><id>brand</id><after>cast</after><at>Target</at><follow>true</follow><hold>2</hold></li>
+    </steps>
+    <!-- Aimed at an ally: their attacks burn for a minute. -->
+    <cast>
+      <aim>Thing</aim>
+      <who>Allies</who>
+      <cooldown>10</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Hediff"><step>brand</step><hediff>MO_Fire_BurningBrand</hediff><duration>60</duration></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Fire_FlameCloak</defName>
+    <label>flame cloak</label>
+    <description>Wraps the caster in circling flames.</description>
+    <affinity>Fire</affinity>
+    <path>Phoenix</path>
+    <tier>Expert</tier>
+    <target>Self</target>
+    <steps>
+      <li><fx>MO_Fire_Cast_Expert</fx><id>cast</id></li>
+      <li><fx>MO_Fire_FlameCloak</fx><id>cloak</id><after>cast</after><hold>3</hold></li>
+    </steps>
+    <!-- No aiming. For forty-five seconds the caster cannot be set alight, shrugs off heat and cold, and burns -->
+    <!-- whoever strikes them in melee. -->
+    <cast>
+      <aim>Self</aim>
+      <cooldown>60</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Hediff"><at>Caster</at><step>cloak</step><hediff>MO_Fire_FlameCloak</hediff><duration>45</duration></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <!-- SUMMON: written by AManaOdyssey-Dev/Summons/make_summons.py -->
+    <!-- defName kept from the spell this summon replaced: saves, the tree and every kit still name it. -->
+    <defName>MO_Spell_Fire_Salamander</defName>
+    <label>salamander</label>
+    <description>Calls a salamander to the target spot. A spirit of fire: it throws fireballs at its summoner's enemies. It follows its summoner and fights at their side for 60 seconds, then goes back into fire; beaten, it goes at once.</description>
+    <affinity>Fire</affinity>
+    <path>Phoenix</path>
+    <tier>Saint</tier>
+    <target>Cell</target>
+    <range>14</range>
+    <steps>
+      <li><fx>MO_Fire_Cast_Saint</fx><id>cast</id><at>Target</at></li>
+      <li><fx>MO_Fire_Salamander_Summon</fx><id>summon</id><mark>0.5</mark><after>cast</after><at>Target</at></li>
+      <!-- The spirit itself. Held here only so the studio can show it: in the game the spirit plays it, for as -->
+      <!-- long as it stays. -->
+      <li><fx>MO_Fire_Spirit</fx><id>spirit</id><after>summon</after><at>Target</at><hold>6</hold></li>
+      <!-- The spirit destroyed: it goes in a burst and leaves nothing. The studio shows it after the spirit; in -->
+      <!-- the game it plays only if an enemy destroys it (a spirit whose time is up just fades). -->
+      <li><fx>MO_Fire_Impact</fx><id>death</id><after>spirit</after><at>Target</at><scale>0.7</scale></li>
+    </steps>
+    <cast>
+      <aim>Point</aim>
+      <cooldown>90</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Summon"><on>summon</on><step>spirit</step><kind>MO_Summon_Salamander</kind><count>1</count><duration>60</duration><casts>MO_Spell_Fire_Fireball</casts><detect>14</detect><interval>3</interval></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Fire_PhoenixRebirth</defName>
+    <label>phoenix rebirth</label>
+    <description>A phoenix settles on the mage for a time. If they die while it waits, they burn away and rise again from their embers, whole. It answers once.</description>
+    <affinity>Fire</affinity>
+    <path>Phoenix</path>
+    <tier>King</tier>
+    <target>Self</target>
+    <steps>
+      <li><fx>MO_Fire_Cast_King</fx><id>cast</id></li>
+      <!-- The phoenix that waits on the mage. In the game the ward plays it, for as long as it lasts. -->
+      <li><fx>MO_Fire_PhoenixWard</fx><id>ward</id><after>cast</after><hold>3</hold></li>
+      <!-- The death and the return. Here so the studio shows the whole spell; in the game it plays if and when -->
+      <!-- the mage dies (the ward's Rebirth comp names it), never at the cast. -->
+      <li><fx>MO_Fire_PhoenixRebirth</fx><after>ward</after></li>
+    </steps>
+    <!-- No aiming. The caster is warded for <duration> seconds, more with each level of the spell. If they die -->
+    <!-- while it lasts: the blast, their body burns away, and 1.7 s later they stand there again, healed, their -->
+    <!-- weapon back in their hand. Once: the ward is spent. On a map only, not in a caravan. -->
+    <cast>
+      <aim>Self</aim>
+      <cooldown>300</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Hediff"><at>Caster</at><step>ward</step><hediff>MO_Fire_PhoenixRebirth</hediff><duration>120</duration><byLevel>true</byLevel></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <!-- ══ Sear ══ -->
+  <!-- Close combat (2026-10-12). The path and its name are a proposal. Its first four spells (Ember Fist, Flame -->
+  <!-- Slash, Inner Furnace, Rallying Flame) were proposed and built in one pass; the next seven (Rising Sun, Hundred -->
+  <!-- Embers, Searing Thrust, Whirl of Flame, Crescent Wave, Blazing Dash, Falling Star) were picked from a list. -->
+  <!-- Tiers and every number are placeholders. -->
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Fire_EmberFist</defName>
+    <label>ember fist</label>
+    <description>The mage closes with someone and drives a fist of flame into them.</description>
+    <affinity>Fire</affinity>
+    <path>Sear</path>
+    <tier>Novice</tier>
+    <target>Pawn</target>
+    <range>1.5</range>
+    <steps>
+      <li><fx>MO_Fire_Cast_Novice</fx><id>cast</id></li>
+      <!-- The blow lands 0.09 s into it: that is its moment. -->
+      <li><fx>MO_Fire_EmberFist</fx><id>fist</id><mark>0.09</mark><after>cast</after><aim>true</aim></li>
+    </steps>
+    <!-- Aimed at someone, anywhere the caster can walk to: they run in and punch. One target: it is burned, -->
+    <!-- may catch fire, and is staggered (slowed) for a second and a half. If they have stepped out of reach -->
+    <!-- by the time the fist lands, it hits air. -->
+    <cast>
+      <aim>Thing</aim>
+      <melee>true</melee>
+      <quick>true</quick>
+      <castTime>0.3</castTime>
+      <cooldown>3</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Strike"><on>fist</on><damage>16</damage><armorPenetration>0.25</armorPenetration><ignite>0.35</ignite><stagger>1.5</stagger></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Fire_FlameSlash</defName>
+    <label>flame slash</label>
+    <description>The mage closes with someone and cuts a blade of fire across everything in front of them. It is made with a blade: they need a melee weapon that cuts in hand.</description>
+    <affinity>Fire</affinity>
+    <path>Sear</path>
+    <tier>Adept</tier>
+    <target>Pawn</target>
+    <range>1.5</range>
+    <steps>
+      <li><fx>MO_Fire_Cast_Adept</fx><id>cast</id></li>
+      <!-- The stroke crosses 0.12 s into it. -->
+      <li><fx>MO_Fire_FlameSlash</fx><id>slash</id><mark>0.12</mark><after>cast</after><aim>true</aim></li>
+    </steps>
+    <!-- Aimed at someone: the caster runs in and strikes toward them. Every ENEMY in an arc 130 degrees wide -->
+    <!-- and <length> cells deep is hit once (and the one aimed at, whoever they are). It spares friends. -->
+    <!-- Only with a slashing melee weapon in hand (a sword, a knife, an axe): without one its button is greyed out. -->
+    <cast>
+      <aim>Thing</aim>
+      <melee>true</melee>
+      <weapon>Slashing</weapon>
+      <quick>true</quick>
+      <castTime>0.3</castTime>
+      <cooldown>6</cooldown>
+      <length>2.5</length>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Sweep"><on>slash</on><angle>130</angle><damage>18</damage><armorPenetration>0.3</armorPenetration><ignite>0.3</ignite></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Fire_InnerFurnace</defName>
+    <label>inner furnace</label>
+    <description>The mage stokes their own body like a furnace: for a time they are faster, stronger and harder to hit.</description>
+    <affinity>Fire</affinity>
+    <path>Sear</path>
+    <tier>Expert</tier>
+    <target>Self</target>
+    <steps>
+      <li><fx>MO_Fire_Cast_Expert</fx><id>cast</id></li>
+      <li><fx>MO_Fire_InnerFurnace</fx><id>furnace</id><after>cast</after><hold>3</hold></li>
+    </steps>
+    <!-- No aiming. For forty seconds the caster moves faster, strikes harder and more often, is harder to hit -->
+    <!-- in melee and feels less pain. How much is in the hediff, one stage per level of the spell. -->
+    <cast>
+      <aim>Self</aim>
+      <cooldown>90</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Hediff"><at>Caster</at><step>furnace</step><hediff>MO_Fire_InnerFurnace</hediff><duration>40</duration><severityByLevel>true</severityByLevel></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Fire_RallyingFlame</defName>
+    <label>rallying flame</label>
+    <description>The mage plants a standard of flame. Everyone of theirs around it takes fire from it: faster, stronger, surer.</description>
+    <affinity>Fire</affinity>
+    <path>Sear</path>
+    <tier>Saint</tier>
+    <target>Self</target>
+    <steps>
+      <li><fx>MO_Fire_Cast_Saint</fx><id>cast</id></li>
+      <!-- The standard is planted 0.35 s into it: that is when everyone catches. -->
+      <li><fx>MO_Fire_RallyStandard</fx><id>rally</id><mark>0.35</mark><after>cast</after></li>
+      <!-- What each of them carries. Here on the caster so the studio shows it; in the game the hediff plays it -->
+      <!-- on everyone it reached, for as long as it lasts. -->
+      <li><fx>MO_Fire_Rallied</fx><id>rallied</id><after>rally</after><hold>3</hold></li>
+    </steps>
+    <!-- No aiming. Everyone of the caster's faction within <radius> cells of them, the caster too, is rallied for -->
+    <!-- thirty seconds: faster, hitting harder and truer. A lesser share than Inner Furnace, and the two add up. -->
+    <cast>
+      <aim>Self</aim>
+      <cooldown>120</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Hediff"><on>rally</on><step>rallied</step><hediff>MO_Fire_Rallied</hediff><radius>7</radius><duration>30</duration><severityByLevel>true</severityByLevel></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Fire_RisingSun</defName>
+    <label>rising sun</label>
+    <description>The mage closes with someone and drives a blow up through them: a sun comes up out of the ground under them, and they are stunned.</description>
+    <affinity>Fire</affinity>
+    <path>Sear</path>
+    <tier>Adept</tier>
+    <target>Pawn</target>
+    <range>1.5</range>
+    <steps>
+      <li><fx>MO_Fire_Cast_Adept</fx><id>cast</id></li>
+      <!-- Played where they stand. The blow lands 0.1 s into it. -->
+      <li><fx>MO_Fire_RisingSun</fx><id>sun</id><mark>0.1</mark><after>cast</after><at>Target</at></li>
+    </steps>
+    <!-- Aimed at someone: the caster runs in and strikes. One target: burned, perhaps set alight, and STUNNED -->
+    <!-- for a second (they can do nothing). Missed if they have stepped out of reach. -->
+    <cast>
+      <aim>Thing</aim>
+      <melee>true</melee>
+      <quick>true</quick>
+      <castTime>0.3</castTime>
+      <cooldown>7</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Strike"><on>sun</on><damage>22</damage><armorPenetration>0.3</armorPenetration><ignite>0.3</ignite><stun>1</stun></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Fire_HundredEmbers</defName>
+    <label>hundred embers</label>
+    <description>The mage closes with someone and hits them again and again, faster than can be counted, for as long as they can keep it up.</description>
+    <affinity>Fire</affinity>
+    <path>Sear</path>
+    <tier>Expert</tier>
+    <target>Pawn</target>
+    <range>1.5</range>
+    <steps>
+      <li><fx>MO_Fire_Cast_Expert</fx><id>cast</id></li>
+      <li><fx>MO_Fire_HundredEmbers</fx><id>flurry</id><after>cast</after><aim>true</aim><hold>1.5</hold></li>
+    </steps>
+    <!-- Aimed at someone: the caster runs in and HOLDS a flurry on them for a second and a half: a blow every -->
+    <!-- fifth of a second, eight in all, each landing only if they are still within reach. It ends early if -->
+    <!-- they go down. -->
+    <cast>
+      <aim>Thing</aim>
+      <melee>true</melee>
+      <quick>true</quick>
+      <castTime>0.3</castTime>
+      <cooldown>9</cooldown>
+      <channel>1.5</channel>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Flurry"><step>flurry</step><interval>0.2</interval><damage>4.5</damage><armorPenetration>0.2</armorPenetration><ignite>0.1</ignite></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Fire_SearingThrust</defName>
+    <label>searing thrust</label>
+    <description>The mage closes with someone and runs a lance of flame out along their weapon, through them and through whoever stands behind them. It is made with a point: they need a melee weapon that stabs in hand.</description>
+    <affinity>Fire</affinity>
+    <path>Sear</path>
+    <tier>Expert</tier>
+    <target>Pawn</target>
+    <range>1.5</range>
+    <steps>
+      <li><fx>MO_Fire_Cast_Expert</fx><id>cast</id></li>
+      <!-- The point is out 0.12 s into it. -->
+      <li><fx>MO_Fire_SearingThrust</fx><id>thrust</id><mark>0.12</mark><after>cast</after><aim>true</aim></li>
+    </steps>
+    <!-- Aimed at someone: the caster runs in and thrusts toward them. Every ENEMY on a line <length> cells long -->
+    <!-- is run through (a sweep 18 degrees wide is a line), with high armour penetration. It stops at walls. -->
+    <!-- Only with a piercing melee weapon in hand (a spear, a sword, a knife). -->
+    <cast>
+      <aim>Thing</aim>
+      <melee>true</melee>
+      <weapon>Piercing</weapon>
+      <quick>true</quick>
+      <castTime>0.3</castTime>
+      <cooldown>7</cooldown>
+      <length>3.6</length>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Sweep"><on>thrust</on><angle>18</angle><damage>26</damage><armorPenetration>0.7</armorPenetration><ignite>0.25</ignite></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Fire_WhirlOfFlame</defName>
+    <label>whirl of flame</label>
+    <description>The mage closes with someone and carries a blade of fire all the way round: every enemy around them is cut. It is made with a blade: they need a melee weapon that cuts in hand.</description>
+    <affinity>Fire</affinity>
+    <path>Sear</path>
+    <tier>Saint</tier>
+    <target>Pawn</target>
+    <range>1.5</range>
+    <steps>
+      <li><fx>MO_Fire_Cast_Saint</fx><id>cast</id></li>
+      <!-- The blade is half way round 0.18 s into it. -->
+      <li><fx>MO_Fire_WhirlOfFlame</fx><id>whirl</id><mark>0.18</mark><after>cast</after><aim>true</aim></li>
+    </steps>
+    <!-- Aimed at someone: the caster runs in and spins. Every ENEMY within <length> cells of them, all round, is -->
+    <!-- cut once and staggered. It spares friends. Only with a slashing melee weapon in hand. -->
+    <cast>
+      <aim>Thing</aim>
+      <melee>true</melee>
+      <weapon>Slashing</weapon>
+      <quick>true</quick>
+      <castTime>0.3</castTime>
+      <cooldown>10</cooldown>
+      <length>2.4</length>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Sweep"><on>whirl</on><angle>360</angle><damage>24</damage><armorPenetration>0.3</armorPenetration><ignite>0.3</ignite><stagger>1</stagger></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Fire_CrescentWave</defName>
+    <label>crescent wave</label>
+    <description>The mage cuts the air and the stroke leaves the blade: a crescent of fire that flies on, through the first enemies it meets. It is made with a blade: they need a melee weapon that cuts in hand.</description>
+    <affinity>Fire</affinity>
+    <path>Sear</path>
+    <tier>Saint</tier>
+    <target>Cell</target>
+    <range>16</range>
+    <steps>
+      <li><fx>MO_Fire_Cast_Saint</fx><id>cast</id><stand>true</stand><ahead>1.05</ahead><scale>0.44</scale></li>
+      <li><fx>MO_Fire_CrescentWave</fx><id>wave</id><ahead>1.05</ahead><after>cast</after><to>Target</to><flight>0.5</flight></li>
+      <!-- Each one it cuts, and where it ends. -->
+      <li><fx>MO_Fire_CrescentWave_Cut</fx><after>wave</after><at>Target</at></li>
+    </steps>
+    <!-- Aimed in a DIRECTION, from where the caster stands: the wave flies <length> cells that way, straight. -->
+    <!-- It cuts through the first three enemies in its way (those within a cell of its line) and stops at the -->
+    <!-- fourth, or at a wall. It passes friends. Only with a slashing melee weapon in hand. -->
+    <cast>
+      <aim>Direction</aim>
+      <weapon>Slashing</weapon>
+      <quick>true</quick>
+      <castTime>0.4</castTime>
+      <cooldown>9</cooldown>
+      <length>16</length>
+      <flights>
+        <li><step>wave</step><speed>16</speed><pierce>3</pierce><width>1</width></li>
+      </flights>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Strike"><on>wave</on><damage>22</damage><armorPenetration>0.35</armorPenetration><ignite>0.3</ignite></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Fire_BlazingDash</defName>
+    <label>blazing dash</label>
+    <description>The mage is gone from where they stood and is standing somewhere else: every enemy on the line between has been burned, and the line is on fire.</description>
+    <affinity>Fire</affinity>
+    <path>Sear</path>
+    <tier>King</tier>
+    <target>Cell</target>
+    <range>12</range>
+    <steps>
+      <li><fx>MO_Fire_Cast_King</fx><id>cast</id></li>
+      <!-- A span along the dash, from where they stood to where they land. -->
+      <li><fx>MO_Fire_BlazingDash</fx><id>dash</id><after>cast</after><to>Target</to><span>true</span></li>
+    </steps>
+    <!-- Aimed at a spot they can stand on, in a straight line with nothing solid in the way: they dash there, -->
+    <!-- THROUGH whoever stands between. Every enemy on the line is struck and staggered as they pass, and most -->
+    <!-- of the line is left burning (not the cell they land on). It spares friends. -->
+    <cast>
+      <aim>Point</aim>
+      <landing>true</landing>
+      <quick>true</quick>
+      <castTime>0.3</castTime>
+      <cooldown>14</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Dash"><flyer>MO_SpellDash</flyer><damage>28</damage><armorPenetration>0.3</armorPenetration><ignite>0.5</ignite><stagger>1</stagger><trail>0.7</trail></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Fire_FallingStar</defName>
+    <label>falling star</label>
+    <description>The mage leaps, and comes down as a star: where they land the ground is stamped with it, and everything around them is blasted.</description>
+    <affinity>Fire</affinity>
+    <path>Sear</path>
+    <tier>Emperor</tier>
+    <target>Cell</target>
+    <range>18</range>
+    <steps>
+      <li><fx>MO_Fire_Cast_Emperor</fx><id>cast</id></li>
+      <!-- The flight. In the game it is played on the mage as they leap, and its moment is their landing. -->
+      <li><fx>MO_Fire_FallingStar_Flight</fx><id>leap</id><after>cast</after><to>Target</to><flight>0.6</flight></li>
+      <li><fx>MO_Fire_FallingStar_Land</fx><after>leap</after><at>Target</at></li>
+    </steps>
+    <!-- Aimed at a spot they can stand on, under open sky; it need not be in sight (they go over what is in the -->
+    <!-- way). They leap there, and the landing is a burst round them that does not hurt THEM: everyone else in -->
+    <!-- it is hit, friends too. -->
+    <cast>
+      <aim>Point</aim>
+      <landing>true</landing>
+      <openSky>true</openSky>
+      <lineOfSight>false</lineOfSight>
+      <quick>true</quick>
+      <castTime>0.5</castTime>
+      <cooldown>30</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Leap"><flyer>MO_SpellLeap</flyer><step>leap</step></li>
+        <li Class="ManaOdyssey.SpellEffect_Burst"><on>leap</on><radius>3.2</radius><damage>55</damage><armorPenetration>0.5</armorPenetration><spareCaster>true</spareCaster></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <!-- ══ Hearth ══ -->
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Fire_Kindle</defName>
+    <label>kindle</label>
+    <description>Lights a fire at the target spot.</description>
+    <affinity>Fire</affinity>
+    <path>Hearth</path>
+    <tier>Novice</tier>
+    <target>Cell</target>
+    <range>16</range>
+    <steps>
+      <li><fx>MO_Fire_Cast_Novice</fx><id>cast</id><stand>true</stand><ahead>0.8</ahead><scale>0.75</scale></li>
+      <li><fx>MO_Fire_EmberBolt</fx><id>spark</id><ahead>0.8</ahead><after>cast</after><to>Target</to><flight>0.3</flight><scale>0.6</scale></li>
+      <li><fx>MO_Fire_Kindle</fx><after>spark</after><at>Target</at></li>
+    </steps>
+    <!-- Aimed at a spot: the spark flies there and lights it. Wildfire: it spreads to what can burn. On bare -->
+    <!-- ground, where the game has nothing to burn, it still burns for <fuel> seconds and then dies. -->
+    <cast>
+      <aim>Point</aim>
+      <cooldown>1</cooldown>
+      <flights>
+        <li><step>spark</step><speed>18</speed></li>
+      </flights>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Ignite"><on>spark</on><size>0.5</size><fuel>20</fuel></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Fire_Snuff</defName>
+    <label>snuff</label>
+    <description>Puts out the fires in an area.</description>
+    <affinity>Fire</affinity>
+    <path>Hearth</path>
+    <tier>Novice</tier>
+    <target>Cell</target>
+    <range>18</range>
+    <steps>
+      <li><fx>MO_Fire_Cast_Novice</fx><id>cast</id><at>Target</at></li>
+      <li><fx>MO_Fire_Snuff</fx><after>cast</after><at>Target</at></li>
+    </steps>
+    <!-- Aimed at a spot: every fire within four cells goes out, on the ground and on people, spellfire included. -->
+    <cast>
+      <aim>Point</aim>
+      <cooldown>2</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Extinguish"><radius>4</radius></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Fire_Hearthlight</defName>
+    <label>hearthlight</label>
+    <description>Hangs a warm ember in the air that lights and heats a room.</description>
+    <affinity>Fire</affinity>
+    <path>Hearth</path>
+    <tier>Adept</tier>
+    <target>Cell</target>
+    <range>12</range>
+    <steps>
+      <li><fx>MO_Fire_Cast_Adept</fx><id>cast</id><at>Target</at></li>
+      <li><fx>MO_Fire_Hearthlight</fx><id>ember</id><after>cast</after><at>Target</at><hold>3</hold></li>
+    </steps>
+    <!-- Aimed at a spot: the ember hangs there, lighting and warming the room, for a quarter of a day. Two can -->
+    <!-- be kept. -->
+    <cast>
+      <aim>Point</aim>
+      <cooldown>5</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Spawn"><step>ember</step><thing>MO_Hearthlight</thing><duration>250</duration><limit>2</limit></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Fire_Cauterize</defName>
+    <label>cauterize</label>
+    <description>Sears a wound shut.</description>
+    <affinity>Fire</affinity>
+    <path>Hearth</path>
+    <tier>Expert</tier>
+    <target>Pawn</target>
+    <range>6</range>
+    <steps>
+      <li><fx>MO_Fire_Cast_Expert</fx><id>cast</id><at>Target</at><follow>true</follow></li>
+      <li><fx>MO_Fire_Cauterize</fx><after>cast</after><at>Target</at><follow>true</follow></li>
+    </steps>
+    <!-- Aimed at someone next to the caster: every bleeding wound is tended at once, and it costs them a burn. -->
+    <cast>
+      <aim>Thing</aim>
+      <who>Allies</who>
+      <cooldown>10</cooldown>
+      <fixedRange>true</fixedRange>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Cauterize"><quality>0.5</quality><burn>4</burn></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Fire_PurifyingFlame</defName>
+    <label>purifying flame</label>
+    <description>A gentle flame that burns away filth and sickness around the caster.</description>
+    <affinity>Fire</affinity>
+    <path>Hearth</path>
+    <tier>Saint</tier>
+    <target>Self</target>
+    <steps>
+      <li><fx>MO_Fire_Cast_Saint</fx><id>cast</id></li>
+      <li><fx>MO_Fire_PurifyingFlame</fx><after>cast</after></li>
+    </steps>
+    <!-- No aiming. Filth, blood and corpses within five cells of the caster are burned away. -->
+    <cast>
+      <aim>Self</aim>
+      <cooldown>30</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Purge"><at>Caster</at><radius>5</radius></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+</Defs>

@@ -1,0 +1,158 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+  <!-- The EXPLOSION affinity tree, AUTHORED (first written by AManaOdyssey-Dev/UI/gen_tree_explosion.py). A
+       node opens when it is linked to a learned node BELOW it; the two lowest (Blast Bead, Blast Knuckle) are
+       linked to the core. x, y in pixels of the tree (y down, the core at 0, 336). Every number of every
+       passive is a PLACEHOLDER. Design notes: the head of gen_tree_explosion.py. -->
+
+  <ManaOdyssey.MagicTreeDef>
+    <defName>MO_Tree_Explosion</defName>
+    <affinity>Explosion</affinity>
+    <tierHeight>560</tierHeight>
+    <core>0,336</core>
+    <nav>
+      <li>Detonation</li>
+      <li>Charges</li>
+      <li>Nova</li>
+      <li>Demolition</li>
+    </nav>
+    <nodes>
+      <li><id>bead</id><spell>MO_Spell_Explosion_BlastBead</spell><pos>-240,-98</pos></li>
+      <li><id>knuckle</id><spell>MO_Spell_Explosion_BlastKnuckle</spell><pos>240,-98</pos></li>
+      <li><id>sticky</id><spell>MO_Spell_Explosion_StickyCharge</spell><pos>0,-322</pos></li>
+      <li><id>firework</id><spell>MO_Spell_Explosion_Firework</spell><pos>-660,-406</pos></li>
+      <li><id>quarry</id><spell>MO_Spell_Explosion_QuarryCharge</spell><pos>-735,-756</pos></li>
+      <li><id>mine</id><spell>MO_Spell_Explosion_BlastMine</spell><pos>-360,-700</pos></li>
+      <li><id>chainblast</id><spell>MO_Spell_Explosion_ChainBlast</spell><pos>105,-742</pos></li>
+      <li><id>blaststep</id><spell>MO_Spell_Explosion_BlastStep</spell><pos>495,-700</pos></li>
+      <li><id>breach</id><spell>MO_Spell_Explosion_Breach</spell><pos>-750,-1316</pos></li>
+      <li><id>cord</id><spell>MO_Spell_Explosion_DetonationCord</spell><pos>-390,-1288</pos></li>
+      <li><id>implosion</id><spell>MO_Spell_Explosion_Implosion</spell><pos>90,-1302</pos></li>
+      <li><id>demolition</id><spell>MO_Spell_Explosion_Demolition</spell><pos>-840,-1848</pos></li>
+      <li><id>mist</id><spell>MO_Spell_Explosion_IgnitionMist</spell><pos>-420,-1862</pos></li>
+      <li><id>clusterstar</id><spell>MO_Spell_Explosion_ClusterStar</spell><pos>0,-1848</pos></li>
+      <li><id>wisp</id><spell>MO_Spell_Explosion_BlastWisp</spell><pos>510,-1862</pos></li>
+      <li><id>bombardment</id><spell>MO_Spell_Explosion_Bombardment</spell><pos>-660,-2422</pos></li>
+      <li><id>manabomb</id><spell>MO_Spell_Explosion_ManaBomb</spell><pos>0,-2380</pos></li>
+      <li><id>groundzero</id><spell>MO_Spell_Explosion_GroundZero</spell><pos>645,-2422</pos></li>
+      <li><id>chainreaction</id><spell>MO_Spell_Explosion_ChainReaction</spell><pos>-60,-2968</pos></li>
+      <li><id>cataclysm</id><spell>MO_Spell_Explosion_Cataclysm</spell><pos>0,-3486</pos></li>
+      <li><id>shortfuse</id><passive>Notable</passive><label>short fuse</label><path>Charges</path><pos>-450,-224</pos><effects><li><stat>CastTime</stat><value>-10</value></li></effects></li>
+      <li><id>blastingpowder</id><passive>Notable</passive><label>blasting powder</label><path>Demolition</path><pos>-690,-1022</pos><effects><li><stat>Cost</stat><value>-20</value><path>Demolition</path></li><li><stat>Area</stat><value>10</value><path>Demolition</path></li></effects></li>
+      <li><id>shrapnel</id><passive>Notable</passive><label>shrapnel</label><path>Detonation</path><pos>-135,-994</pos><effects><li><stat>Area</stat><value>10</value><path>Charges</path></li><li><stat>Potency</stat><value>8</value><path>Detonation</path></li></effects></li>
+      <li><id>recoil</id><passive>Notable</passive><label>recoil</label><path>Nova</path><pos>540,-1008</pos><effects><li><stat>Knockback</stat><value>20</value></li><li><stat>Range</stat><value>10</value><path>Nova</path></li></effects></li>
+      <li><id>sapper</id><passive>Notable</passive><label>sapper</label><path>Charges</path><pos>-600,-1568</pos><effects><li><stat>Duration</stat><value>15</value><path>Charges</path></li><li><stat>CastTime</stat><value>-15</value><path>Demolition</path></li></effects></li>
+      <li><id>criticalmass</id><passive>Notable</passive><label>critical mass</label><path>Detonation</path><pos>30,-1582</pos><effects><li><stat>Potency</stat><value>12</value><path>Detonation</path></li><li><stat>Area</stat><value>8</value><path>Detonation</path></li></effects></li>
+      <li><id>shockwave</id><passive>Notable</passive><label>shockwave</label><path>Nova</path><pos>540,-1512</pos><effects><li><stat>Knockback</stat><value>20</value></li><li><stat>Stun</stat><value>15</value></li></effects></li>
+      <li><id>saturation</id><passive>Notable</passive><label>saturation</label><path>Charges</path><pos>-330,-2660</pos><effects><li><stat>Area</stat><value>15</value><path>Charges</path></li><li><stat>HeldCost</stat><value>-15</value></li></effects></li>
+      <li><id>laststand</id><passive>Notable</passive><label>last stand</label><path>Nova</path><pos>480,-2688</pos><effects><li><stat>Potency</stat><value>15</value><path>Nova</path></li><li><stat>Regen</stat><value>10</value></li></effects></li>
+      <li><id>unstablecore</id><passive>Notable</passive><label>unstable core</label><path>Detonation</path><pos>-240,-3178</pos><effects><li><stat>Potency</stat><value>10</value></li><li><stat>MaxMana</stat><value>10</value></li></effects></li>
+      <li><id>finalflash</id><passive>Notable</passive><label>final flash</label><path>Nova</path><pos>240,-3178</pos><effects><li><stat>Area</stat><value>10</value></li><li><stat>CastTime</stat><value>-10</value></li></effects></li>
+      <li><id>volatile</id><passive>Keystone</passive><label>volatile</label><path>Charges</path><pos>-630,-2100</pos><effects><li><stat>Potency</stat><value>30</value></li><li><stat>Cost</stat><value>40</value></li></effects></li>
+      <li><id>overpressure</id><passive>Keystone</passive><label>overpressure</label><path>Detonation</path><pos>-210,-2114</pos><effects><li><stat>Area</stat><value>40</value></li><li><stat>Potency</stat><value>-15</value></li></effects></li>
+      <li><id>pointblank</id><passive>Keystone</passive><label>point blank</label><path>Nova</path><pos>255,-2100</pos><effects><li><stat>Potency</stat><value>40</value></li><li><stat>Range</stat><value>-40</value></li></effects></li>
+      <li><id>p_firework_quarry_1</id><passive>Small</passive><path>Demolition</path><pos>-703,-606</pos><effects><li><stat>Cost</stat><value>-8</value><path>Demolition</path></li></effects></li>
+      <li><id>p_shortfuse_mine_1</id><passive>Small</passive><path>Charges</path><pos>-405,-462</pos><effects><li><stat>Area</stat><value>6</value><path>Charges</path></li></effects></li>
+      <li><id>p_sticky_mine_1</id><passive>Small</passive><path>Charges</path><pos>-130,-458</pos><effects><li><stat>Duration</stat><value>8</value><path>Charges</path></li></effects></li>
+      <li><id>p_sticky_chainblast_1</id><passive>Small</passive><path>Detonation</path><pos>71,-606</pos><effects><li><stat>Potency</stat><value>5</value><path>Detonation</path></li></effects></li>
+      <li><id>p_knuckle_blaststep_1</id><passive>Small</passive><path>Nova</path><pos>368,-399</pos><effects><li><stat>Knockback</stat><value>10</value></li></effects></li>
+      <li><id>p_blastingpowder_breach_1</id><passive>Small</passive><path>Demolition</path><pos>-720,-1169</pos><effects><li><stat>Area</stat><value>6</value><path>Demolition</path></li></effects></li>
+      <li><id>p_shrapnel_cord_1</id><passive>Small</passive><path>Charges</path><pos>-280,-1162</pos><effects><li><stat>Cooldown</stat><value>-6</value><path>Charges</path></li></effects></li>
+      <li><id>p_mine_cord_1</id><passive>Small</passive><path>Charges</path><pos>-375,-994</pos><effects><li><stat>Area</stat><value>6</value><path>Charges</path></li></effects></li>
+      <li><id>p_shrapnel_implosion_1</id><passive>Small</passive><path>Detonation</path><pos>-15,-1159</pos><effects><li><stat>Area</stat><value>5</value><path>Detonation</path></li></effects></li>
+      <li><id>p_chainblast_implosion_1</id><passive>Small</passive><path>Detonation</path><pos>97,-1022</pos><effects><li><stat>Range</stat><value>5</value><path>Detonation</path></li></effects></li>
+      <li><id>p_breach_sapper_1</id><passive>Small</passive><path>Demolition</path><pos>-675,-1442</pos><effects><li><stat>CastTime</stat><value>-6</value><path>Demolition</path></li></effects></li>
+      <li><id>p_recoil_shockwave_1</id><passive>Small</passive><path>Nova</path><pos>540,-1176</pos><effects><li><stat>Potency</stat><value>4</value><path>Nova</path></li></effects></li>
+      <li><id>p_recoil_shockwave_2</id><passive>Small</passive><path>Nova</path><pos>540,-1344</pos><effects><li><stat>Cooldown</stat><value>-6</value><path>Nova</path></li></effects></li>
+      <li><id>p_implosion_shockwave_1</id><passive>Small</passive><path>Detonation</path><pos>315,-1407</pos><effects><li><stat>Potency</stat><value>5</value><path>Detonation</path></li></effects></li>
+      <li><id>p_sapper_demolition_1</id><passive>Small</passive><path>Demolition</path><pos>-728,-1718</pos><effects><li><stat>Cost</stat><value>-8</value><path>Demolition</path></li></effects></li>
+      <li><id>p_cord_mist_1</id><passive>Small</passive><path>Charges</path><pos>-400,-1479</pos><effects><li><stat>Duration</stat><value>8</value><path>Charges</path></li></effects></li>
+      <li><id>p_cord_mist_2</id><passive>Small</passive><path>Charges</path><pos>-413,-1731</pos><effects><li><stat>Cooldown</stat><value>-6</value><path>Charges</path></li></effects></li>
+      <li><id>p_shockwave_wisp_1</id><passive>Small</passive><path>Nova</path><pos>522,-1724</pos><effects><li><stat>Knockback</stat><value>10</value></li></effects></li>
+      <li><id>p_clusterstar_manabomb_1</id><passive>Small</passive><path>Detonation</path><pos>0,-2114</pos><effects><li><stat>Area</stat><value>5</value><path>Detonation</path></li></effects></li>
+      <li><id>p_wisp_groundzero_1</id><passive>Small</passive><path>Nova</path><pos>578,-2142</pos><effects><li><stat>Potency</stat><value>4</value><path>Nova</path></li></effects></li>
+      <li><id>p_bombardment_saturation_1</id><passive>Small</passive><path>Charges</path><pos>-495,-2541</pos><effects><li><stat>Area</stat><value>6</value><path>Charges</path></li></effects></li>
+      <li><id>p_saturation_chainreaction_1</id><passive>Small</passive><path>Detonation</path><pos>-176,-2836</pos><effects><li><stat>Range</stat><value>5</value><path>Detonation</path></li></effects></li>
+      <li><id>p_laststand_finalflash_1</id><passive>Small</passive><path>Nova</path><pos>360,-2933</pos><effects><li><stat>Cooldown</stat><value>-6</value><path>Nova</path></li></effects></li>
+      <li><id>p_manabomb_finalflash_1</id><passive>Small</passive><path>Detonation</path><pos>80,-2646</pos><effects><li><stat>Potency</stat><value>5</value><path>Detonation</path></li></effects></li>
+      <li><id>p_manabomb_finalflash_2</id><passive>Small</passive><path>Detonation</path><pos>160,-2912</pos><effects><li><stat>Area</stat><value>5</value><path>Detonation</path></li></effects></li>
+    </nodes>
+    <links>
+      <li>core bead</li>
+      <li>core knuckle</li>
+      <li>bead sticky</li>
+      <li>knuckle sticky</li>
+      <li>bead shortfuse</li>
+      <li>shortfuse firework</li>
+      <li>firework p_firework_quarry_1</li>
+      <li>p_firework_quarry_1 quarry</li>
+      <li>shortfuse p_shortfuse_mine_1</li>
+      <li>p_shortfuse_mine_1 mine</li>
+      <li>sticky p_sticky_mine_1</li>
+      <li>p_sticky_mine_1 mine</li>
+      <li>sticky p_sticky_chainblast_1</li>
+      <li>p_sticky_chainblast_1 chainblast</li>
+      <li>knuckle p_knuckle_blaststep_1</li>
+      <li>p_knuckle_blaststep_1 blaststep</li>
+      <li>quarry blastingpowder</li>
+      <li>mine shrapnel</li>
+      <li>chainblast shrapnel</li>
+      <li>blaststep recoil</li>
+      <li>blastingpowder p_blastingpowder_breach_1</li>
+      <li>p_blastingpowder_breach_1 breach</li>
+      <li>shrapnel p_shrapnel_cord_1</li>
+      <li>p_shrapnel_cord_1 cord</li>
+      <li>mine p_mine_cord_1</li>
+      <li>p_mine_cord_1 cord</li>
+      <li>shrapnel p_shrapnel_implosion_1</li>
+      <li>p_shrapnel_implosion_1 implosion</li>
+      <li>chainblast p_chainblast_implosion_1</li>
+      <li>p_chainblast_implosion_1 implosion</li>
+      <li>breach p_breach_sapper_1</li>
+      <li>p_breach_sapper_1 sapper</li>
+      <li>cord sapper</li>
+      <li>implosion criticalmass</li>
+      <li>recoil p_recoil_shockwave_1</li>
+      <li>p_recoil_shockwave_1 p_recoil_shockwave_2</li>
+      <li>p_recoil_shockwave_2 shockwave</li>
+      <li>implosion p_implosion_shockwave_1</li>
+      <li>p_implosion_shockwave_1 shockwave</li>
+      <li>sapper p_sapper_demolition_1</li>
+      <li>p_sapper_demolition_1 demolition</li>
+      <li>sapper mist</li>
+      <li>cord p_cord_mist_1</li>
+      <li>p_cord_mist_1 p_cord_mist_2</li>
+      <li>p_cord_mist_2 mist</li>
+      <li>criticalmass clusterstar</li>
+      <li>shockwave p_shockwave_wisp_1</li>
+      <li>p_shockwave_wisp_1 wisp</li>
+      <li>demolition volatile</li>
+      <li>mist volatile</li>
+      <li>mist overpressure</li>
+      <li>clusterstar overpressure</li>
+      <li>clusterstar pointblank</li>
+      <li>wisp pointblank</li>
+      <li>mist bombardment</li>
+      <li>clusterstar p_clusterstar_manabomb_1</li>
+      <li>p_clusterstar_manabomb_1 manabomb</li>
+      <li>wisp p_wisp_groundzero_1</li>
+      <li>p_wisp_groundzero_1 groundzero</li>
+      <li>bombardment p_bombardment_saturation_1</li>
+      <li>p_bombardment_saturation_1 saturation</li>
+      <li>manabomb saturation</li>
+      <li>groundzero laststand</li>
+      <li>saturation p_saturation_chainreaction_1</li>
+      <li>p_saturation_chainreaction_1 chainreaction</li>
+      <li>chainreaction unstablecore</li>
+      <li>laststand p_laststand_finalflash_1</li>
+      <li>p_laststand_finalflash_1 finalflash</li>
+      <li>manabomb p_manabomb_finalflash_1</li>
+      <li>p_manabomb_finalflash_1 p_manabomb_finalflash_2</li>
+      <li>p_manabomb_finalflash_2 finalflash</li>
+      <li>unstablecore cataclysm</li>
+      <li>finalflash cataclysm</li>
+    </links>
+  </ManaOdyssey.MagicTreeDef>
+
+</Defs>

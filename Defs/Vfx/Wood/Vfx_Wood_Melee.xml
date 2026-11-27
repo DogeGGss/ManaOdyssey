@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Wood, close combat. The mage is in reach of what they strike.
+
+    Novice  Root Fist   MO_Wood_RootFist (at the caster, aimed: the roots are shut 0.14 s into it, and stay shut 2.5 s)
+
+  Its body is Wood_Grip (elements/wood_melee.mjs): the arm as a beam of
+  timber, its hand four roots that close round the target. The flipbook only
+  grows: this effect plays it forward, holds its last frame for as long as
+  the stun the spell gives (2.5 s), and plays it back, so the timber goes
+  back into the arm instead of fading. Change one, change the other.
+-->
+<Defs>
+
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Wood_RootFist</defName>
+    <label>root fist</label>
+    <duration>3.2</duration>
+    <shake>0.12:0.08:0.1</shake>
+    <layers>
+      <li>
+        <name>grip</name>
+        <element>Wood_Grip</element>
+        <time>0~3.15</time>
+        <frame>0:0, 0.16:0.999, 2.64:0.999, 3.15:0</frame>
+        <glow>0:0.6, 0.3:0.25</glow>
+      </li>
+      <li>
+        <name>bark thrown off the arm</name>
+        <element>Wood_Chip</element>
+        <position>(0,0.4)</position>
+        <emitter>
+          <burst>10</burst>
+          <emitTime>0~0.06</emitTime>
+          <shape>circle(0.2)</shape>
+          <angle>-60~60</angle>
+          <speed>2~6</speed>
+          <drag>3</drag>
+          <life>0.3~0.55</life>
+          <size>0.2~0.4</size>
+          <sizeOverLife>0:1, 0.6:1, 1:0</sizeOverLife>
+          <rotation>0~360</rotation>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>thrown up as it shuts</name>
+        <element>Wood_Chip</element>
+        <position>(0,1.4)</position>
+        <emitter>
+          <burst>12</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>0.11~0.14</emitTime>
+          <shape>ring(0.45)</shape>
+          <radial>true</radial>
+          <angle>-25~25</angle>
+          <speed>2~6</speed>
+          <drag>3.5</drag>
+          <life>0.3~0.6</life>
+          <size>0.2~0.4</size>
+          <sizeOverLife>0:1, 0.6:1, 1:0</sizeOverLife>
+          <rotation>0~360</rotation>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>leaves</name>
+        <element>Wood_Leaf</element>
+        <position>(0,1.4)</position>
+        <emitter>
+          <burst>6</burst>
+          <emitTime>0.12~0.18</emitTime>
+          <shape>circle(0.5)</shape>
+          <angle>0~360</angle>
+          <speed>0.6~2</speed>
+          <drag>2</drag>
+          <life>0.7~1.2</life>
+          <size>0.2~0.35</size>
+          <rotation>0~360</rotation>
+          <sizeOverLife>0:1, 0.7:1, 1:0</sizeOverLife>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>shut flash</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>0.12~0.24</time>
+        <color>#fff1c6</color>
+        <position>(0,1.4)</position>
+        <scale>0.12:0.5 outExpo, 0.18:1.7</scale>
+        <opacity>0.12:0.5 outQuad, 0.24:0</opacity>
+      </li>
+      <li>
+        <name>ambient</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <color>#d99a3a</color>
+        <position>(0,1.1)</position>
+        <scale>0:0.5 outExpo, 0.14:1.6, 2.6:1.6 outQuad, 3.2:1.2</scale>
+        <opacity>0:0, 0.12:0.3 outQuad, 0.5:0.1, 2.6:0.1 outQuad, 3.2:0</opacity>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+</Defs>

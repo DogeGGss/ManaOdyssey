@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  The SPELLFORGE's own hediffs (Forge/ForgeEffects.cs): the aura a spell of one's own leaves on its mage. What it raises,
+  by how much and for how long are the spell's (SpellEffect_Aura), and so is its picture (its look's own). MINE.
+-->
+<Defs>
+
+  <HediffDef>
+    <defName>MO_Forge_Aura</defName>
+    <label>aura of their own</label>
+    <description>The aura of a spell this mage made for themselves. While it lasts it raises what it was made to raise.</description>
+    <hediffClass>ManaOdyssey.Forge.Hediff_ForgedAura</hediffClass>
+    <defaultLabelColor>(0.72, 0.86, 1)</defaultLabelColor>
+    <isBad>false</isBad>
+    <comps>
+      <li Class="HediffCompProperties_Disappears">
+        <disappearsAfterTicks>1200</disappearsAfterTicks>
+        <showRemainingTime>true</showRemainingTime>
+      </li>
+      <li Class="ManaOdyssey.HediffCompProperties_SpellFx" />
+    </comps>
+  </HediffDef>
+
+  <HediffDef>
+    <defName>MO_Forge_AuraWard</defName>
+    <label>ward of their own</label>
+    <description>The ward of a spell this mage made for themselves. It takes the blows meant for them until it has taken what it can, or until it fades.</description>
+    <hediffClass>ManaOdyssey.Forge.Hediff_ForgedAura</hediffClass>
+    <defaultLabelColor>(0.72, 0.86, 1)</defaultLabelColor>
+    <isBad>false</isBad>
+    <comps>
+      <li Class="HediffCompProperties_Disappears">
+        <disappearsAfterTicks>1200</disappearsAfterTicks>
+        <showRemainingTime>true</showRemainingTime>
+      </li>
+      <li Class="ManaOdyssey.HediffCompProperties_SpellFx" />
+      <li Class="ManaOdyssey.HediffCompProperties_Ward">
+        <points>1</points>
+      </li>
+    </comps>
+  </HediffDef>
+
+</Defs>

@@ -1,0 +1,178 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+  <!-- The BLOOD affinity tree, AUTHORED (first written by AManaOdyssey-Dev/UI/gen_tree_blood.py). A node opens
+       when it is linked to a learned node BELOW it; the two lowest (Transfuse, Leech) are linked to the
+       core. x, y in pixels of the tree (y down, the core at 0, 336). Every number of every passive is a
+       PLACEHOLDER. Design notes: the head of gen_tree_blood.py. -->
+
+  <ManaOdyssey.MagicTreeDef>
+    <defName>MO_Tree_Blood</defName>
+    <affinity>Blood</affinity>
+    <tierHeight>560</tierHeight>
+    <core>0,336</core>
+    <nav>
+      <li>Vein</li>
+      <li>Hemorrhage</li>
+      <li>Covenant</li>
+      <li>Transfusion</li>
+    </nav>
+    <nodes>
+      <li><id>transfuse</id><spell>MO_Spell_Blood_Transfuse</spell><pos>-210,-98</pos></li>
+      <li><id>leech</id><spell>MO_Spell_Blood_Leech</spell><pos>210,-98</pos></li>
+      <li><id>stanch</id><spell>MO_Spell_Blood_Stanch</spell><pos>0,-322</pos></li>
+      <li><id>needle</id><spell>MO_Spell_Blood_BloodNeedle</spell><pos>510,-364</pos></li>
+      <li><id>pact</id><spell>MO_Spell_Blood_BloodPact</spell><pos>-330,-728</pos></li>
+      <li><id>openveins</id><spell>MO_Spell_Blood_OpenVeins</spell><pos>30,-700</pos></li>
+      <li><id>rend</id><spell>MO_Spell_Blood_Rend</spell><pos>285,-770</pos></li>
+      <li><id>whip</id><spell>MO_Spell_Blood_BloodWhip</spell><pos>585,-714</pos></li>
+      <li><id>vitalize</id><spell>MO_Spell_Blood_Vitalize</spell><pos>-750,-1316</pos></li>
+      <li><id>armor</id><spell>MO_Spell_Blood_CrimsonArmor</spell><pos>-390,-1288</pos></li>
+      <li><id>bloodbind</id><spell>MO_Spell_Blood_BloodBind</spell><pos>60,-1302</pos></li>
+      <li><id>hemoburst</id><spell>MO_Spell_Blood_Hemoburst</spell><pos>540,-1288</pos></li>
+      <li><id>purge</id><spell>MO_Spell_Blood_Purge</spell><pos>-870,-1848</pos></li>
+      <li><id>sanguis</id><spell>MO_Spell_Blood_Sanguis</spell><pos>-480,-1862</pos></li>
+      <li><id>marionette</id><spell>MO_Spell_Blood_Marionette</spell><pos>90,-1848</pos></li>
+      <li><id>scythe</id><spell>MO_Spell_Blood_CrimsonScythe</spell><pos>570,-1862</pos></li>
+      <li><id>undying</id><spell>MO_Spell_Blood_Undying</spell><pos>-510,-2422</pos></li>
+      <li><id>exsanguinate</id><spell>MO_Spell_Blood_Exsanguinate</spell><pos>90,-2380</pos></li>
+      <li><id>thorngarden</id><spell>MO_Spell_Blood_ThornGarden</spell><pos>600,-2408</pos></li>
+      <li><id>serpent</id><spell>MO_Spell_Blood_CrimsonSerpent</spell><pos>240,-2940</pos></li>
+      <li><id>rupture</id><spell>MO_Spell_Blood_Rupture</spell><pos>585,-2968</pos></li>
+      <li><id>bloodofages</id><spell>MO_Spell_Blood_BloodOfAges</spell><pos>-360,-3444</pos></li>
+      <li><id>crimsonheart</id><spell>MO_Spell_Blood_CrimsonHeart</spell><pos>390,-3486</pos></li>
+      <li><id>lifeblood</id><passive>Notable</passive><label>lifeblood</label><path>Transfusion</path><pos>-450,-308</pos><effects><li><stat>Healing</stat><value>10</value></li></effects></li>
+      <li><id>warmblood</id><passive>Notable</passive><label>warm blood</label><path>Transfusion</path><pos>-660,-924</pos><effects><li><stat>Healing</stat><value>15</value></li><li><stat>Duration</stat><value>10</value><path>Transfusion</path></li></effects></li>
+      <li><id>pulse</id><passive>Notable</passive><label>pulse</label><path>Covenant</path><pos>-135,-1022</pos><effects><li><stat>Duration</stat><value>15</value><path>Covenant</path></li><li><stat>Leech</stat><value>5</value></li></effects></li>
+      <li><id>frenzy</id><passive>Notable</passive><label>frenzy</label><path>Vein</path><pos>435,-1022</pos><effects><li><stat>Potency</stat><value>8</value><path>Hemorrhage</path></li><li><stat>Cooldown</stat><value>-10</value><path>Vein</path></li></effects></li>
+      <li><id>circulation</id><passive>Notable</passive><label>circulation</label><path>Transfusion</path><pos>-585,-1568</pos><effects><li><stat>Healing</stat><value>20</value></li><li><stat>Regen</stat><value>10</value></li></effects></li>
+      <li><id>bloodlust</id><passive>Notable</passive><label>bloodlust</label><path>Vein</path><pos>300,-1540</pos><effects><li><stat>Leech</stat><value>8</value></li><li><stat>Potency</stat><value>8</value><path>Vein</path></li></effects></li>
+      <li><id>ichor</id><passive>Notable</passive><label>ichor</label><path>Transfusion</path><pos>-780,-2436</pos><effects><li><stat>Duration</stat><value>20</value><path>Transfusion</path></li><li><stat>Cost</stat><value>-15</value><path>Transfusion</path></li></effects></li>
+      <li><id>oldblood</id><passive>Notable</passive><label>old blood</label><path>Covenant</path><pos>-540,-2688</pos><effects><li><stat>Healing</stat><value>15</value></li><li><stat>MaxMana</stat><value>10</value></li></effects></li>
+      <li><id>redtide</id><passive>Notable</passive><label>red tide</label><path>Hemorrhage</path><pos>360,-2660</pos><effects><li><stat>Area</stat><value>15</value><path>Hemorrhage</path></li><li><stat>Potency</stat><value>8</value></li></effects></li>
+      <li><id>eternalyouth</id><passive>Notable</passive><label>eternal youth</label><path>Transfusion</path><pos>-450,-3024</pos><effects><li><stat>Regen</stat><value>15</value></li><li><stat>Duration</stat><value>15</value></li></effects></li>
+      <li><id>heartbeat</id><passive>Notable</passive><label>heartbeat</label><path>Hemorrhage</path><pos>420,-3192</pos><effects><li><stat>Potency</stat><value>10</value></li><li><stat>Leech</stat><value>5</value></li></effects></li>
+      <li><id>martyr</id><passive>Keystone</passive><label>martyr</label><path>Transfusion</path><pos>-690,-2100</pos><effects><li><stat>Healing</stat><value>40</value></li><li><stat>MaxMana</stat><value>-20</value></li></effects></li>
+      <li><id>bloodthirst</id><passive>Keystone</passive><label>bloodthirst</label><path>Vein</path><pos>-195,-2114</pos><effects><li><stat>Leech</stat><value>20</value></li><li><stat>Regen</stat><value>-30</value></li></effects></li>
+      <li><id>berserk</id><passive>Keystone</passive><label>berserk</label><path>Hemorrhage</path><pos>330,-2100</pos><effects><li><stat>Potency</stat><value>30</value></li><li><stat>Healing</stat><value>-30</value></li></effects></li>
+      <li><id>p_lifeblood_pact_1</id><passive>Small</passive><path>Covenant</path><pos>-407,-459</pos><effects><li><stat>Duration</stat><value>10</value><path>Covenant</path></li></effects></li>
+      <li><id>p_stanch_pact_1</id><passive>Small</passive><path>Covenant</path><pos>-119,-468</pos><effects><li><stat>Ward</stat><value>6</value></li></effects></li>
+      <li><id>p_stanch_openveins_1</id><passive>Small</passive><path>Vein</path><pos>11,-458</pos><effects><li><stat>Leech</stat><value>3</value></li></effects></li>
+      <li><id>p_leech_openveins_1</id><passive>Small</passive><path>Vein</path><pos>120,-399</pos><effects><li><stat>Duration</stat><value>8</value><path>Vein</path></li></effects></li>
+      <li><id>p_leech_rend_1</id><passive>Small</passive><path>Vein</path><pos>248,-434</pos><effects><li><stat>Stun</stat><value>6</value></li></effects></li>
+      <li><id>p_needle_whip_1</id><passive>Small</passive><path>Hemorrhage</path><pos>561,-600</pos><effects><li><stat>Potency</stat><value>4</value><path>Hemorrhage</path></li></effects></li>
+      <li><id>p_lifeblood_warmblood_1</id><passive>Small</passive><path>Transfusion</path><pos>-555,-616</pos><effects><li><stat>Healing</stat><value>8</value></li></effects></li>
+      <li><id>p_warmblood_vitalize_1</id><passive>Small</passive><path>Transfusion</path><pos>-714,-1161</pos><effects><li><stat>Cost</stat><value>-8</value><path>Transfusion</path></li></effects></li>
+      <li><id>p_pulse_armor_1</id><passive>Small</passive><path>Covenant</path><pos>-262,-1155</pos><effects><li><stat>MaxMana</stat><value>4</value></li></effects></li>
+      <li><id>p_pact_armor_1</id><passive>Small</passive><path>Covenant</path><pos>-360,-1008</pos><effects><li><stat>Duration</stat><value>10</value><path>Covenant</path></li></effects></li>
+      <li><id>p_pulse_bloodbind_1</id><passive>Small</passive><path>Vein</path><pos>-38,-1162</pos><effects><li><stat>Leech</stat><value>3</value></li></effects></li>
+      <li><id>p_openveins_bloodbind_1</id><passive>Small</passive><path>Vein</path><pos>45,-1001</pos><effects><li><stat>Duration</stat><value>8</value><path>Vein</path></li></effects></li>
+      <li><id>p_frenzy_hemoburst_1</id><passive>Small</passive><path>Hemorrhage</path><pos>488,-1155</pos><effects><li><stat>Range</stat><value>5</value><path>Hemorrhage</path></li></effects></li>
+      <li><id>p_whip_hemoburst_1</id><passive>Small</passive><path>Hemorrhage</path><pos>562,-1001</pos><effects><li><stat>Area</stat><value>5</value><path>Hemorrhage</path></li></effects></li>
+      <li><id>p_vitalize_circulation_1</id><passive>Small</passive><path>Transfusion</path><pos>-668,-1442</pos><effects><li><stat>Regen</stat><value>5</value></li></effects></li>
+      <li><id>p_circulation_purge_1</id><passive>Small</passive><path>Transfusion</path><pos>-737,-1718</pos><effects><li><stat>Healing</stat><value>8</value></li></effects></li>
+      <li><id>p_armor_sanguis_1</id><passive>Small</passive><path>Covenant</path><pos>-420,-1479</pos><effects><li><stat>Ward</stat><value>6</value></li></effects></li>
+      <li><id>p_armor_sanguis_2</id><passive>Small</passive><path>Covenant</path><pos>-459,-1731</pos><effects><li><stat>MaxMana</stat><value>4</value></li></effects></li>
+      <li><id>p_bloodlust_marionette_1</id><passive>Small</passive><path>Vein</path><pos>180,-1716</pos><effects><li><stat>Stun</stat><value>6</value></li></effects></li>
+      <li><id>p_bloodbind_marionette_1</id><passive>Small</passive><path>Vein</path><pos>70,-1484</pos><effects><li><stat>Leech</stat><value>3</value></li></effects></li>
+      <li><id>p_bloodbind_marionette_2</id><passive>Small</passive><path>Vein</path><pos>83,-1723</pos><effects><li><stat>Duration</stat><value>8</value><path>Vein</path></li></effects></li>
+      <li><id>p_bloodlust_scythe_1</id><passive>Small</passive><path>Hemorrhage</path><pos>454,-1724</pos><effects><li><stat>Potency</stat><value>4</value><path>Hemorrhage</path></li></effects></li>
+      <li><id>p_hemoburst_scythe_1</id><passive>Small</passive><path>Hemorrhage</path><pos>550,-1479</pos><effects><li><stat>Range</stat><value>5</value><path>Hemorrhage</path></li></effects></li>
+      <li><id>p_hemoburst_scythe_2</id><passive>Small</passive><path>Hemorrhage</path><pos>563,-1731</pos><effects><li><stat>Area</stat><value>5</value><path>Hemorrhage</path></li></effects></li>
+      <li><id>p_sanguis_undying_1</id><passive>Small</passive><path>Covenant</path><pos>-495,-2142</pos><effects><li><stat>Duration</stat><value>10</value><path>Covenant</path></li></effects></li>
+      <li><id>p_marionette_exsanguinate_1</id><passive>Small</passive><path>Vein</path><pos>90,-2114</pos><effects><li><stat>Stun</stat><value>6</value></li></effects></li>
+      <li><id>p_scythe_thorngarden_1</id><passive>Small</passive><path>Hemorrhage</path><pos>585,-2135</pos><effects><li><stat>Potency</stat><value>4</value><path>Hemorrhage</path></li></effects></li>
+      <li><id>p_purge_ichor_1</id><passive>Small</passive><path>Transfusion</path><pos>-825,-2142</pos><effects><li><stat>Cost</stat><value>-8</value><path>Transfusion</path></li></effects></li>
+      <li><id>p_oldblood_eternalyouth_1</id><passive>Small</passive><path>Transfusion</path><pos>-495,-2856</pos><effects><li><stat>Regen</stat><value>5</value></li></effects></li>
+    </nodes>
+    <links>
+      <li>core transfuse</li>
+      <li>core leech</li>
+      <li>transfuse stanch</li>
+      <li>leech stanch</li>
+      <li>transfuse lifeblood</li>
+      <li>leech needle</li>
+      <li>lifeblood p_lifeblood_pact_1</li>
+      <li>p_lifeblood_pact_1 pact</li>
+      <li>stanch p_stanch_pact_1</li>
+      <li>p_stanch_pact_1 pact</li>
+      <li>stanch p_stanch_openveins_1</li>
+      <li>p_stanch_openveins_1 openveins</li>
+      <li>leech p_leech_openveins_1</li>
+      <li>p_leech_openveins_1 openveins</li>
+      <li>leech p_leech_rend_1</li>
+      <li>p_leech_rend_1 rend</li>
+      <li>needle rend</li>
+      <li>needle p_needle_whip_1</li>
+      <li>p_needle_whip_1 whip</li>
+      <li>lifeblood p_lifeblood_warmblood_1</li>
+      <li>p_lifeblood_warmblood_1 warmblood</li>
+      <li>pact pulse</li>
+      <li>openveins pulse</li>
+      <li>rend frenzy</li>
+      <li>whip frenzy</li>
+      <li>warmblood p_warmblood_vitalize_1</li>
+      <li>p_warmblood_vitalize_1 vitalize</li>
+      <li>pulse p_pulse_armor_1</li>
+      <li>p_pulse_armor_1 armor</li>
+      <li>pact p_pact_armor_1</li>
+      <li>p_pact_armor_1 armor</li>
+      <li>pulse p_pulse_bloodbind_1</li>
+      <li>p_pulse_bloodbind_1 bloodbind</li>
+      <li>openveins p_openveins_bloodbind_1</li>
+      <li>p_openveins_bloodbind_1 bloodbind</li>
+      <li>frenzy p_frenzy_hemoburst_1</li>
+      <li>p_frenzy_hemoburst_1 hemoburst</li>
+      <li>whip p_whip_hemoburst_1</li>
+      <li>p_whip_hemoburst_1 hemoburst</li>
+      <li>vitalize p_vitalize_circulation_1</li>
+      <li>p_vitalize_circulation_1 circulation</li>
+      <li>armor circulation</li>
+      <li>bloodbind bloodlust</li>
+      <li>hemoburst bloodlust</li>
+      <li>circulation p_circulation_purge_1</li>
+      <li>p_circulation_purge_1 purge</li>
+      <li>circulation sanguis</li>
+      <li>armor p_armor_sanguis_1</li>
+      <li>p_armor_sanguis_1 p_armor_sanguis_2</li>
+      <li>p_armor_sanguis_2 sanguis</li>
+      <li>bloodlust p_bloodlust_marionette_1</li>
+      <li>p_bloodlust_marionette_1 marionette</li>
+      <li>bloodbind p_bloodbind_marionette_1</li>
+      <li>p_bloodbind_marionette_1 p_bloodbind_marionette_2</li>
+      <li>p_bloodbind_marionette_2 marionette</li>
+      <li>bloodlust p_bloodlust_scythe_1</li>
+      <li>p_bloodlust_scythe_1 scythe</li>
+      <li>hemoburst p_hemoburst_scythe_1</li>
+      <li>p_hemoburst_scythe_1 p_hemoburst_scythe_2</li>
+      <li>p_hemoburst_scythe_2 scythe</li>
+      <li>purge martyr</li>
+      <li>sanguis martyr</li>
+      <li>sanguis bloodthirst</li>
+      <li>marionette bloodthirst</li>
+      <li>marionette berserk</li>
+      <li>scythe berserk</li>
+      <li>sanguis p_sanguis_undying_1</li>
+      <li>p_sanguis_undying_1 undying</li>
+      <li>marionette p_marionette_exsanguinate_1</li>
+      <li>p_marionette_exsanguinate_1 exsanguinate</li>
+      <li>scythe p_scythe_thorngarden_1</li>
+      <li>p_scythe_thorngarden_1 thorngarden</li>
+      <li>purge p_purge_ichor_1</li>
+      <li>p_purge_ichor_1 ichor</li>
+      <li>undying oldblood</li>
+      <li>ichor oldblood</li>
+      <li>exsanguinate redtide</li>
+      <li>thorngarden redtide</li>
+      <li>redtide serpent</li>
+      <li>redtide rupture</li>
+      <li>oldblood p_oldblood_eternalyouth_1</li>
+      <li>p_oldblood_eternalyouth_1 eternalyouth</li>
+      <li>serpent heartbeat</li>
+      <li>rupture heartbeat</li>
+      <li>heartbeat crimsonheart</li>
+      <li>eternalyouth bloodofages</li>
+    </links>
+  </ManaOdyssey.MagicTreeDef>
+
+</Defs>

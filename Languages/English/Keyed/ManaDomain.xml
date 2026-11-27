@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <!-- Mana Domains (ManaCast/ManaDomain.cs), 2026-11-22. -->
+  <MO_Path_Domain>Mana Domain</MO_Path_Domain>
+  <MO_Cast_InNullDomain>{PAWN} is inside a hostile Anti-Magic domain: no spell can be cast there.</MO_Cast_InNullDomain>
+  <MO_Domain_Clash>{A}'s and {B}'s mana domains clash.</MO_Domain_Clash>
+  <MO_Domain_Shattered>{PAWN}'s mana domain shatters.</MO_Domain_Shattered>
+</LanguageData>

@@ -1,0 +1,762 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Blood spells: how each one is put together out of effects. Same format as
+  Defs/Spells/Fire/Spells_Fire.xml, where every field of a step is explained.
+  The game casts a spell from this file and the Forge studio stages the same file.
+
+  Blood is a SECONDARY affinity (since 2026-11-04; it was a special one). The tree is a first proposal in the other affinities' shape
+  (seven tiers, four paths, 16 combat spells and 5 for the colony). Names and tiers are open.
+
+  ROLE OVERHAUL, 2026-10-12. Every affinity was given a role (Notion: "Affinity
+  roles: audit and reorganisation") and the spells repeated in every affinity
+  left the trees. From this file: crimson lantern.
+  They are not deleted: their SpellDefs are in
+  AManaOdyssey-Dev/Shelf/Spells/Spells_Blood_shelved.xml and their effects are still
+  in Defs/Vfx. Do not re-run the scaffold script of this affinity: it would write
+  them back.
+  SECOND GOD SPELLS, 2026-10-18. The special affinities each have a second God
+  spell that only they could have (the user: "they should be all second god
+  spells"): Light, Second Dawn; Dark, Hollowing; Blood, Blood of Ages. They are
+  looks only for now, like the rest of this affinity: what they are to do is in
+  their descriptions and in Notion ("Special affinities: the second God spells").
+
+  Rupture (Emperor, Vein) was added the same day: the user asked for "a spell
+  just below god ... where he can explode someone".
+
+  REACH (2026-10-22: the pass made for Fire and raw mana on 2026-10-15, after
+  the user's "they need more reach", carried over; the bands are Fire's, see
+  the head of Spells_Fire.xml). <range> is the reach at spell level 1; it
+  grows with the level and the potency as the spell's sizes do. By what a
+  spell is for (MY numbers, not reviewed):
+  Blood fights close (its role is melee, as Fire's), but what it throws or
+  casts on someone reaches as far as anyone's.
+    thrown or cast at enemies    Blood Needle 20, Hemoburst 22, Thorn Garden 26,
+                                 Crimson Serpent 20 (its body is drawn from the
+                                 caster to the target), Crimson Heart 34
+    on someone in sight          Open Veins 20, Blood Bind 20, Marionette 22,
+                                 Rupture 26, Blood of Ages 20
+    on an ally, summons          Transfuse 14, Vitalize 14, Purge 12, Sanguis
+                                 14
+    by touch                     Stanch 6 (Fire's Cauterize)
+    close on purpose, kept       Blood Whip 3 and Leech 3 ("close combat with
+                                 reach", 2026-10-12), Crimson Scythe 4 (as far
+                                 as its blade sweeps); Rend by hand
+  Beams longer than the 14 cells the game draws past the edge of the screen
+  have a <reach> on their effect: Crimson Serpent 22, Transfuse 16.
+
+  WHERE A SPELL'S CIRCLE IS (2026-10-20, the user: "lets apply the new casting circle logics (the ones
+  we did for mana and fire spells) for all the other affinities"; the rule is raw mana's and Fire's, see
+  the heads of Spells_Mana.xml and Spells_Fire.xml; which spell goes where is MY sorting, not reviewed):
+
+    UNDER THE CASTER   Exsanguinate, Blood Pact, Crimson Armor, Undying (on
+                       themselves); Blood Whip, Crimson Scythe, Rend (struck or
+                       swung by hand: the caster closes and strikes, the circle
+                       goes with them); Crimson Serpent (it bursts out of the
+                       ground beside the caster); Leech, Transfuse, Blood of Ages
+                       (a link held between the two, or a pull, or something
+                       drawn back into the caster: as raw mana's Transfer and
+                       Drain, whose links would start in mid-air once a circle in
+                       front had gone). Nothing written.
+    IN FRONT           something is THROWN out of it: Blood Needle. The cast step
+                       has <stand> and <ahead>, what is thrown (or poured out in
+                       front of the hands) the same <ahead>; <scale> and <ahead>
+                       are Fire's tier for tier: 0.75 and 0.8 Novice, 0.62 and
+                       0.85 Adept, 0.54 and 0.95 Expert, 0.44 and 1.05 Saint.
+    AT THE TARGET      INSTANCED: made to appear at a place or on someone,
+                       nothing travels there: Thorn Garden, Crimson Heart,
+                       Sanguis; and with <follow> (cast ON someone, it rides
+                       them) Blood Bind, Hemoburst, Marionette, Open Veins,
+                       Purge, Rupture, Stanch, Vitalize (Hemoburst, Blood Bind
+                       were given <follow> on their own effect too, so that
+                       circle and effect stay together).
+
+  MANA CAST (2026-10-24, the spell integration: every spell got its <cast> block in this pass; the design and every
+  number are MINE, unreviewed, not seen in game; the report is AManaOdyssey-Dev/SpellIntegration/Blood.md). Blood's role
+  is MELEE and SUSTAIN (with Fire): it hurts close and drinks what it hurts, opens wounds and closes them, and pays in
+  its own blood for power. A blow that cuts leaves BLOOD'S MARK, OPENED (MO_Blood_Opened, Defs/ManaCast/ManaCast_Blood.xml):
+  the wounds bleed two and a half times as fast and close half as fast, for twelve seconds. A blow that LEECHES gives the
+  caster back that share of the damage it really did to flesh, as closed wounds, the worst first (Rend already did).
+  What it costs the caster is paid in blood too: Transfuse and Blood Pact cut the caster (SpellEffect_Heal casterCost).
+  A spell cast on someone says on whom (<who>): Allies for a heal or a blessing, Enemies for a blow or a curse. Steps
+  were given an <id>, and a <mark> where the picture lands later than it starts, so that what a spell does happens <on>
+  the moment its picture lands. No picture was changed.
+-->
+<Defs>
+
+  <!-- ══ Hemorrhage ══ -->
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Blood_BloodNeedle</defName>
+    <label>blood needle</label>
+    <description>A needle of blood, its point hardened to crystal, thrown at one target. The first spell of the Hemorrhage path.</description>
+    <affinity>Blood</affinity>
+    <path>Hemorrhage</path>
+    <tier>Novice</tier>
+    <target>Pawn</target>
+    <range>20</range>
+    <steps>
+      <li><fx>MO_Blood_Cast_Novice</fx><id>cast</id><stand>true</stand><ahead>0.8</ahead><scale>0.75</scale></li>
+      <li><fx>MO_Blood_BloodNeedle</fx><id>needle</id><ahead>0.8</ahead><after>cast</after><to>Target</to><flight>0.24</flight></li>
+      <li><fx>MO_Blood_BloodNeedle_Hit</fx><after>needle</after><at>Target</at></li>
+    </steps>
+    <!-- Thrown AT an enemy, toward where they are when the cast ends. It flies straight and strikes the first enemy in -->
+    <!-- its way. A stab through some armour: it bleeds (opened), and a quarter of what it did comes back to the caster. -->
+    <!-- The spell cast all day, and the one Sanguis throws. -->
+    <cast>
+      <aim>Thing</aim>
+      <who>Enemies</who>
+      <cooldown>1.5</cooldown>
+      <flights>
+        <li><step>needle</step><speed>28</speed></li>
+      </flights>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Strike"><on>needle</on><damage>11</damage><damageDef>Stab</damageDef><armorPenetration>0.3</armorPenetration><leech>0.25</leech><onHit><hediff>MO_Blood_Opened</hediff><severity>1</severity></onHit></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Blood_BloodWhip</defName>
+    <label>blood whip</label>
+    <description>A lash of blood from the caster's hand: close combat with reach. It cracks on a target up to three cells away.</description>
+    <affinity>Blood</affinity>
+    <path>Hemorrhage</path>
+    <tier>Adept</tier>
+    <target>Pawn</target>
+    <range>3</range>
+    <steps>
+      <li><fx>MO_Blood_Cast_Adept</fx><id>cast</id></li>
+      <!-- It cracks 0.42 s into it: that is its moment. -->
+      <li><fx>MO_Blood_BloodWhip</fx><id>crack</id><mark>0.42</mark><after>cast</after><to>Target</to><span>true</span></li>
+    </steps>
+    <!-- Cast ON an enemy within three cells (more a level): a quick lash (a blow, not a ritual: 0.4 s). It cuts, the wound -->
+    <!-- is opened, it staggers them a moment, and over a third of what it did comes back to the caster. It lands on -->
+    <!-- them wherever they have gone by the time it cracks. -->
+    <cast>
+      <aim>Thing</aim>
+      <who>Enemies</who>
+      <quick>true</quick>
+      <castTime>0.4</castTime>
+      <cooldown>4</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Strike"><on>crack</on><damage>17</damage><damageDef>Cut</damageDef><armorPenetration>0.3</armorPenetration><stagger>0.8</stagger><leech>0.35</leech><onHit><hediff>MO_Blood_Opened</hediff><severity>1</severity></onHit></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Blood_Hemoburst</defName>
+    <label>hemoburst</label>
+    <description>The target's own blood beats twice and breaks out of them as spikes.</description>
+    <affinity>Blood</affinity>
+    <path>Hemorrhage</path>
+    <tier>Expert</tier>
+    <target>Pawn</target>
+    <range>22</range>
+    <steps>
+      <li><fx>MO_Blood_Cast_Expert</fx><id>cast</id><at>Target</at><follow>true</follow></li>
+      <!-- Their blood breaks out of them 0.85 s in: that is its moment. -->
+      <li><fx>MO_Blood_Hemoburst</fx><id>burst</id><mark>0.85</mark><after>cast</after><at>Target</at><follow>true</follow></li>
+    </steps>
+    <!-- Cast ON an enemy in sight; it follows them and cannot miss: when the spikes break out (0.85 s in) they are -->
+    <!-- stabbed from inside, through nearly all armour, staggered and opened, and over a third of the damage comes -->
+    <!-- back to the caster. The spell that cannot be hidden behind. -->
+    <cast>
+      <aim>Thing</aim>
+      <who>Enemies</who>
+      <cooldown>10</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Strike"><on>burst</on><damage>26</damage><damageDef>Stab</damageDef><armorPenetration>0.5</armorPenetration><stagger>1.2</stagger><leech>0.35</leech><onHit><hediff>MO_Blood_Opened</hediff><severity>1</severity></onHit></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Blood_CrimsonScythe</defName>
+    <label>crimson scythe</label>
+    <description>A great crescent blade of hardened blood sweeps everything within reach in front of the caster.</description>
+    <affinity>Blood</affinity>
+    <path>Hemorrhage</path>
+    <tier>Saint</tier>
+    <target>Pawn</target>
+    <range>4</range>
+    <steps>
+      <li><fx>MO_Blood_Cast_Saint</fx><id>cast</id></li>
+      <!-- The blade sweeps 0.45 s in: that is its moment. -->
+      <li><fx>MO_Blood_CrimsonScythe</fx><id>sweep</id><mark>0.45</mark><after>cast</after><aim>true</aim></li>
+    </steps>
+    <!-- Aimed in a DIRECTION, from where the caster stands: a quick blow (half a second). Every ENEMY in an arc 160 -->
+    <!-- degrees wide and four cells deep (more a level) is cut, staggered and opened, and four tenths of what it did -->
+    <!-- comes back to the caster. It spares friends. -->
+    <cast>
+      <aim>Direction</aim>
+      <quick>true</quick>
+      <castTime>0.5</castTime>
+      <cooldown>10</cooldown>
+      <length>4</length>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Sweep"><on>sweep</on><angle>160</angle><damage>30</damage><damageDef>Cut</damageDef><armorPenetration>0.4</armorPenetration><stagger>1</stagger><leech>0.4</leech><onHit><hediff>MO_Blood_Opened</hediff><severity>1</severity></onHit></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Blood_ThornGarden</defName>
+    <label>thorn garden</label>
+    <description>The ground round the target bleeds into a pool, and thorns of hardened blood erupt from all of it.</description>
+    <affinity>Blood</affinity>
+    <path>Hemorrhage</path>
+    <tier>King</tier>
+    <target>Pawn</target>
+    <range>26</range>
+    <steps>
+      <li><fx>MO_Blood_Cast_King</fx><id>cast</id><at>Target</at></li>
+      <!-- The thorns erupt 1.0 s in: that is its moment. -->
+      <li><fx>MO_Blood_ThornGarden</fx><id>thorns</id><mark>1.0</mark><after>cast</after><at>Target</at></li>
+    </steps>
+    <!-- Aimed at a SPOT: the ground there bleeds for a second before the thorns erupt, so it punishes what stands still -->
+    <!-- and can be walked out of. Everyone within three and a half cells, friends too, is stabbed (less toward the edge) -->
+    <!-- and opened, and a quarter of what it did to enemies comes back to the caster. The pool stays twelve seconds: it -->
+    <!-- stabs whoever stands in it a little every second and they wade at half pace. -->
+    <cast>
+      <aim>Point</aim>
+      <cooldown>40</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Burst"><on>thorns</on><radius>3.6</radius><damage>50</damage><damageDef>Stab</damageDef><armorPenetration>0.4</armorPenetration><spareCaster>true</spareCaster><leech>0.25</leech><onHit><hediff>MO_Blood_Opened</hediff><severity>1</severity></onHit></li>
+        <li Class="ManaOdyssey.SpellEffect_Zone"><on>thorns</on><radius>3.6</radius><duration>12</duration><interval>1</interval><damage>3</damage><damageDef>Stab</damageDef><hediff>MO_Blood_Mired</hediff><severity>0.5</severity><leech>0.2</leech></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Blood_CrimsonSerpent</defName>
+    <label>crimson serpent</label>
+    <description>A serpent of blood bursts out of the ground beside the caster and strikes the target.</description>
+    <affinity>Blood</affinity>
+    <path>Hemorrhage</path>
+    <tier>Emperor</tier>
+    <target>Pawn</target>
+    <range>20</range>
+    <steps>
+      <li><fx>MO_Blood_Cast_Emperor</fx><id>cast</id></li>
+      <!-- The jaws close on the target 0.9 s in: that is its moment. -->
+      <li><fx>MO_Blood_CrimsonSerpent</fx><id>strike</id><mark>0.9</mark><after>cast</after><to>Target</to><span>true</span></li>
+    </steps>
+    <!-- Cast ON an enemy in sight; the serpent strikes them wherever they have gone by the time its jaws close (0.9 s in): -->
+    <!-- fangs through armour, a second and a half of being held in its jaws (stunned), the wound opened, and half of what -->
+    <!-- it did comes back to the caster. The Emperor's single answer to whatever stands in the way. -->
+    <cast>
+      <aim>Thing</aim>
+      <who>Enemies</who>
+      <cooldown>20</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Strike"><on>strike</on><damage>70</damage><damageDef>Stab</damageDef><armorPenetration>0.6</armorPenetration><stagger>1.5</stagger><stun>1.5</stun><leech>0.5</leech><onHit><hediff>MO_Blood_Opened</hediff><severity>1</severity></onHit></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Blood_CrimsonHeart</defName>
+    <label>crimson heart</label>
+    <description>A heart of blood the size of a keep beats three times over the battlefield, and bursts.</description>
+    <affinity>Blood</affinity>
+    <path>Hemorrhage</path>
+    <tier>God</tier>
+    <target>Pawn</target>
+    <range>34</range>
+    <steps>
+      <li><fx>MO_Blood_Cast_God</fx><id>cast</id><at>Target</at></li>
+      <!-- It beats at 3.0 and 4.15 s and BURSTS at 5.3 s: that is its moment (the beats are a warning, the picture's own). -->
+      <li><fx>MO_Blood_CrimsonHeart</fx><id>heart</id><mark>5.3</mark><after>cast</after><delay>-1.2</delay><at>Target</at></li>
+    </steps>
+    <!-- Aimed at a SPOT, in sight. The heart beats twice over it (time to run, if anyone sees it coming) and on the -->
+    <!-- third the whole field is struck: everyone within twelve cells but the caster, friends too, takes a blast of 220 -->
+    <!-- and is opened, and a third of what it did to enemies comes back to the caster. Where it burst the ground is a -->
+    <!-- flood for twelve seconds: it stabs whoever stands in it every second and they wade at half pace. The rain of -->
+    <!-- blood closes the wounds of every ally within fourteen cells (thirty points, the bleeding tended). -->
+    <cast>
+      <aim>Point</aim>
+      <cooldown>600</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Burst"><on>heart</on><radius>12</radius><damage>220</damage><damageDef>Bomb</damageDef><armorPenetration>0.5</armorPenetration><spareCaster>true</spareCaster><leech>0.3</leech><onHit><hediff>MO_Blood_Opened</hediff><severity>1</severity></onHit></li>
+        <li Class="ManaOdyssey.SpellEffect_Zone"><on>heart</on><radius>14</radius><duration>12</duration><interval>1</interval><damage>5</damage><damageDef>Cut</damageDef><hediff>MO_Blood_Mired</hediff><severity>0.5</severity><leech>0.1</leech></li>
+        <li Class="ManaOdyssey.SpellEffect_Heal"><on>heart</on><radius>14</radius><amount>30</amount><tend>true</tend><tendQuality>0.6</tendQuality></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <!-- ══ Vein ══ -->
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Blood_Leech</defName>
+    <label>leech</label>
+    <description>Draws the blood of a target within reach into the caster, for as long as it is held.</description>
+    <affinity>Blood</affinity>
+    <path>Vein</path>
+    <tier>Novice</tier>
+    <target>Pawn</target>
+    <range>3</range>
+    <steps>
+      <li><fx>MO_Blood_Cast_Novice</fx><id>cast</id></li>
+      <li><fx>MO_Blood_Leech</fx><after>cast</after><to>Target</to><span>true</span><hold>1.5</hold></li>
+    </steps>
+    <!-- Cast ON an enemy within three cells and HELD, up to two and a half seconds: the caster stands and drinks. A -->
+    <!-- narrow cone three cells deep (more a level) toward where they stood when it began, and only people are -->
+    <!-- touched. Every third of a second it cuts a little through armour, takes a little of their blood (blood loss) -->
+    <!-- and gives four fifths of what it cut back to the caster as closed wounds. A target that steps out of the cone -->
+    <!-- is no longer drunk: it works on the cells it was aimed at, not on a person who walks. -->
+    <cast>
+      <aim>Thing</aim>
+      <who>Enemies</who>
+      <cooldown>6</cooldown>
+      <channel>2.4</channel>
+      <length>3</length>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Cone"><angle>44</angle><interval>0.3</interval><damage>2.2</damage><damageDef>Cut</damageDef><armorPenetration>0.5</armorPenetration><pawnsOnly>true</pawnsOnly><leech>0.8</leech><onHit><hediff>BloodLoss</hediff><severity>0.02</severity></onHit></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Blood_OpenVeins</defName>
+    <label>open veins</label>
+    <description>Opens wounds of light across the target, which bleed.</description>
+    <affinity>Blood</affinity>
+    <path>Vein</path>
+    <tier>Adept</tier>
+    <target>Pawn</target>
+    <range>20</range>
+    <steps>
+      <li><fx>MO_Blood_Cast_Adept</fx><id>cast</id><at>Target</at><follow>true</follow></li>
+      <li><fx>MO_Blood_OpenVeins</fx><after>cast</after><at>Target</at><follow>true</follow></li>
+    </steps>
+    <!-- Cast ON an enemy in sight; it follows them. Four small cuts across them, one after another (four points each, -->
+    <!-- through a little armour), and for twenty-four seconds their wounds are opened: they bleed two and a half times -->
+    <!-- as fast and close half as fast. The spell that wins by waiting; it does little by itself. -->
+    <cast>
+      <aim>Thing</aim>
+      <who>Enemies</who>
+      <cooldown>8</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Strike"><damage>4</damage><damageDef>Cut</damageDef><armorPenetration>0.2</armorPenetration><hits>4</hits></li>
+        <li Class="ManaOdyssey.SpellEffect_Hediff"><hediff>MO_Blood_Opened</hediff><duration>24</duration></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Blood_BloodBind</defName>
+    <label>blood bind</label>
+    <description>Blood wells up round the target and sets into crystal round them, holding them.</description>
+    <affinity>Blood</affinity>
+    <path>Vein</path>
+    <tier>Expert</tier>
+    <target>Pawn</target>
+    <range>20</range>
+    <steps>
+      <li><fx>MO_Blood_Cast_Expert</fx><id>cast</id><at>Target</at><follow>true</follow></li>
+      <li><fx>MO_Blood_BloodBind</fx><id>bind</id><after>cast</after><at>Target</at><follow>true</follow><hold>1.8</hold></li>
+    </steps>
+    <!-- Cast ON an enemy in sight; it follows them. For six seconds (longer a level) they are held in crystal: they -->
+    <!-- cannot take a step or dodge, though they can still strike and shoot. The crystal stays on them for as long as -->
+    <!-- it holds (the hediff plays it). Rooted, not taken out of the fight: the answer to a runner or a kiter. -->
+    <cast>
+      <aim>Thing</aim>
+      <who>Enemies</who>
+      <cooldown>20</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Hediff"><step>bind</step><hediff>MO_Blood_Bound</hediff><duration>6</duration><byLevel>true</byLevel></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Blood_Marionette</defName>
+    <label>marionette</label>
+    <description>Threads of blood from a crystal bar over the target: the caster works them like a puppet.</description>
+    <affinity>Blood</affinity>
+    <path>Vein</path>
+    <tier>Saint</tier>
+    <target>Pawn</target>
+    <range>22</range>
+    <steps>
+      <li><fx>MO_Blood_Cast_Saint</fx><id>cast</id><at>Target</at><follow>true</follow></li>
+      <li><fx>MO_Blood_Marionette</fx><after>cast</after><at>Target</at><follow>true</follow><hold>2.5</hold></li>
+    </steps>
+    <!-- Cast ON an enemy in sight; it follows them. The puppet fights for the caster's side for eight seconds (longer -->
+    <!-- a level), then goes back to its own: it turns on its own friends, and they on it. Kept by a hediff that -->
+    <!-- remembers its faction (a save in between is safe). The strings are drawn for the first two and a half seconds. -->
+    <cast>
+      <aim>Thing</aim>
+      <who>Enemies</who>
+      <cooldown>45</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Control"><duration>8</duration></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Blood_Exsanguinate</defName>
+    <label>exsanguinate</label>
+    <description>Draws blood out of everything round the caster into a sphere over them, and takes it in.</description>
+    <affinity>Blood</affinity>
+    <path>Vein</path>
+    <tier>King</tier>
+    <target>Self</target>
+    <steps>
+      <li><fx>MO_Blood_Cast_King</fx><id>cast</id></li>
+      <!-- The sphere is full and falls into them 3.75 s in: that is its moment. -->
+      <li><fx>MO_Blood_Exsanguinate</fx><id>drain</id><mark>3.75</mark><after>cast</after><hold>2.4</hold></li>
+    </steps>
+    <!-- No aiming. Blood is drawn up for three and three quarter seconds, and then taken in: every ENEMY within six and a -->
+    <!-- half cells all round the caster (more a level; friends are spared) is cut through armour, loses a quarter of -->
+    <!-- their blood (blood loss) and gives nine tenths of what it cost them to the caster as closed wounds; and the -->
+    <!-- caster takes the blood in: their bleeding is tended and some of their own blood loss is gone. -->
+    <cast>
+      <aim>Self</aim>
+      <cooldown>50</cooldown>
+      <length>6.5</length>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Sweep"><on>drain</on><angle>360</angle><damage>18</damage><damageDef>Cut</damageDef><armorPenetration>0.6</armorPenetration><leech>0.9</leech><onHit><hediff>BloodLoss</hediff><severity>0.25</severity></onHit></li>
+        <li Class="ManaOdyssey.SpellEffect_Heal"><on>drain</on><at>Caster</at><amount>12</amount><tend>true</tend><tendQuality>0.6</tendQuality><bloodLoss>0.4</bloodLoss></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <!-- Asked for on 2026-10-18 ("for blood add a spell just below god ... where he can explode someone"). Past
+       Hemoburst: the one it is cast on bursts. What happens in them follows them; the burst, 2 s later, is where it
+       happens. -->
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Blood_Rupture</defName>
+    <label>rupture</label>
+    <description>Lights up the veins of someone in sight and races their heart until they burst, throwing their blood over everything near them.</description>
+    <affinity>Blood</affinity>
+    <path>Vein</path>
+    <tier>Emperor</tier>
+    <target>Pawn</target>
+    <range>26</range>
+    <steps>
+      <li><fx>MO_Blood_Cast_Emperor</fx><id>cast</id><at>Target</at><follow>true</follow></li>
+      <li><fx>MO_Blood_Rupture_Swell</fx><after>cast</after><at>Target</at><follow>true</follow></li>
+      <!-- They burst 2 s after the swell begins: the step starts then, and that is its moment. -->
+      <li><fx>MO_Blood_Rupture</fx><id>burst</id><after>cast</after><delay>2</delay><at>Target</at></li>
+    </steps>
+    <!-- Cast ON an enemy in sight; it follows them. For two seconds their veins are lit, their heart races, they -->
+    <!-- bleed three times as fast and cannot take a step (so the burst, which the picture plays where they stood, is -->
+    <!-- where they are). Then they burst: a blast of 300 through every kind of armour on them (flesh does not survive it; -->
+    <!-- something too big or too hard is only hurt), and their blood is thrown over everyone within four and a half -->
+    <!-- cells, friends too: a blast of 40, the wounds opened, a third of it drunk by the caster. This KILLS. -->
+    <cast>
+      <aim>Thing</aim>
+      <who>Enemies</who>
+      <cooldown>90</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Hediff"><hediff>MO_Blood_Swelling</hediff><duration>2.1</duration></li>
+        <li Class="ManaOdyssey.SpellEffect_Strike"><on>burst</on><damage>300</damage><damageDef>Bomb</damageDef><armorPenetration>1</armorPenetration></li>
+        <li Class="ManaOdyssey.SpellEffect_Burst"><on>burst</on><radius>4.5</radius><damage>40</damage><damageDef>Bomb</damageDef><armorPenetration>0.3</armorPenetration><spareCaster>true</spareCaster><leech>0.3</leech><onHit><hediff>MO_Blood_Opened</hediff><severity>1</severity></onHit></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <!-- ══ Covenant ══ -->
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Blood_BloodPact</defName>
+    <label>blood pact</label>
+    <description>The caster gives their blood to the spell and takes it back stronger.</description>
+    <affinity>Blood</affinity>
+    <path>Covenant</path>
+    <tier>Adept</tier>
+    <target>Self</target>
+    <steps>
+      <li><fx>MO_Blood_Cast_Adept</fx><id>cast</id></li>
+      <li><fx>MO_Blood_BloodPact</fx><after>cast</after></li>
+    </steps>
+    <!-- No aiming. The caster is CUT for ten points of their own blood (through any armour: the price is paid, on a -->
+    <!-- random part of the body), and for forty-five seconds they are stronger: faster, hitting harder and truer, dulled to -->
+    <!-- pain, casting and recovering quicker, and every blow they strike lays a cut on top. How much is in the hediff, -->
+    <!-- one stage per level of the spell. Not to be cast at the edge of death. -->
+    <cast>
+      <aim>Self</aim>
+      <cooldown>60</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Heal"><at>Caster</at><amount>0</amount><casterCost>10</casterCost></li>
+        <li Class="ManaOdyssey.SpellEffect_Hediff"><at>Caster</at><hediff>MO_Blood_Pledge</hediff><duration>45</duration><severityByLevel>true</severityByLevel></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Blood_CrimsonArmor</defName>
+    <label>crimson armor</label>
+    <description>The caster's blood sets into armour of ruby over their shoulders and chest.</description>
+    <affinity>Blood</affinity>
+    <path>Covenant</path>
+    <tier>Expert</tier>
+    <target>Self</target>
+    <steps>
+      <li><fx>MO_Blood_Cast_Expert</fx><id>cast</id></li>
+      <li><fx>MO_Blood_CrimsonArmor</fx><id>armor</id><after>cast</after><hold>3</hold></li>
+    </steps>
+    <!-- No aiming. For sixty seconds the caster's armour is better against blades and blows (a fifth more at level 1, -->
+    <!-- nearly half at level 5). The ruby stays on them for as long as it lasts (the hediff plays it). -->
+    <cast>
+      <aim>Self</aim>
+      <cooldown>75</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Hediff"><at>Caster</at><step>armor</step><hediff>MO_Blood_Plated</hediff><duration>60</duration><severityByLevel>true</severityByLevel></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <!-- SUMMON: written by AManaOdyssey-Dev/Summons/make_summons.py -->
+    <!-- defName kept from the spell this summon replaced: saves, the tree and every kit still name it. -->
+    <defName>MO_Spell_Blood_Sanguis</defName>
+    <label>sanguis</label>
+    <description>Calls a sanguis to the target spot. A spirit of blood: it shoots blood needles at its summoner's enemies. It follows its summoner and fights at their side for 60 seconds, then goes back into blood; beaten, it goes at once.</description>
+    <affinity>Blood</affinity>
+    <path>Covenant</path>
+    <tier>Saint</tier>
+    <target>Cell</target>
+    <range>14</range>
+    <steps>
+      <li><fx>MO_Blood_Cast_Saint</fx><id>cast</id><at>Target</at></li>
+      <li><fx>MO_Blood_Sanguis_Summon</fx><id>summon</id><mark>1.4</mark><after>cast</after><at>Target</at></li>
+      <!-- The spirit itself. Held here only so it can be looked at: a real summon lasts as long as the spirit does. -->
+      <li><fx>MO_Blood_Spirit</fx><id>spirit</id><after>summon</after><at>Target</at><hold>6</hold></li>
+    </steps>
+    <cast>
+      <aim>Point</aim>
+      <cooldown>90</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Summon"><on>summon</on><step>spirit</step><kind>MO_Summon_Sanguis</kind><count>1</count><duration>60</duration><casts>MO_Spell_Blood_BloodNeedle</casts><detect>14</detect><interval>2.5</interval></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Blood_Undying</defName>
+    <label>undying</label>
+    <description>When the mage falls, their blood winds round them into a cocoon, beats, and they stand up out of it.</description>
+    <affinity>Blood</affinity>
+    <path>Covenant</path>
+    <tier>King</tier>
+    <target>Self</target>
+    <steps>
+      <li><fx>MO_Blood_Cast_King</fx><id>cast</id></li>
+      <!-- The cocoon. In the game the ward plays it if and when the mage dies (the ward's Rebirth comp names it), never -->
+      <!-- at the cast: the Hediff effect owns this step. -->
+      <li><fx>MO_Blood_Undying</fx><id>cocoon</id><after>cast</after></li>
+    </steps>
+    <!-- No aiming. The caster is warded for three minutes (more with each level of the spell). If they die while it -->
+    <!-- lasts: their blood winds round the body into a cocoon, and three and a fifth seconds later they stand there again, -->
+    <!-- healed, their weapon back in their hand. Once: the ward is spent. On a map only, not in a caravan. -->
+    <cast>
+      <aim>Self</aim>
+      <cooldown>360</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Hediff"><at>Caster</at><step>cocoon</step><hediff>MO_Blood_UndyingWard</hediff><duration>180</duration><byLevel>true</byLevel></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <!-- ══ Transfusion ══ -->
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Blood_Transfuse</defName>
+    <label>transfuse</label>
+    <description>Carries the caster's blood into an ally as light: it heals them.</description>
+    <affinity>Blood</affinity>
+    <path>Transfusion</path>
+    <tier>Novice</tier>
+    <target>Pawn</target>
+    <range>14</range>
+    <steps>
+      <li><fx>MO_Blood_Cast_Novice</fx><id>cast</id></li>
+      <!-- The light reaches them 0.6 s in: that is its moment. -->
+      <li><fx>MO_Blood_Transfuse</fx><id>flow</id><mark>0.6</mark><after>cast</after><to>Target</to><span>true</span><hold>1.5</hold></li>
+    </steps>
+    <!-- Cast ON an ally in sight (or on the caster, which only costs them): fourteen points of their wounds close, the -->
+    <!-- worst first (more a level), and every bleeding wound is tended, about as well as a middling doctor would. The -->
+    <!-- price is the caster's own blood: they are cut for four points. -->
+    <cast>
+      <aim>Thing</aim>
+      <who>Allies</who>
+      <cooldown>3</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Heal"><on>flow</on><amount>14</amount><tend>true</tend><tendQuality>0.6</tendQuality><casterCost>4</casterCost></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Blood_Stanch</defName>
+    <label>stanch</label>
+    <description>Seals a bleeding wound under a crystal of its own blood.</description>
+    <affinity>Blood</affinity>
+    <path>Transfusion</path>
+    <tier>Novice</tier>
+    <target>Pawn</target>
+    <range>6</range>
+    <steps>
+      <li><fx>MO_Blood_Cast_Novice</fx><id>cast</id><at>Target</at><follow>true</follow></li>
+      <li><fx>MO_Blood_Stanch</fx><after>cast</after><at>Target</at><follow>true</follow></li>
+    </steps>
+    <!-- Cast ON an ally within six cells (it does not grow): every bleeding wound is tended well, three points of their -->
+    <!-- wounds close and a tenth of their blood loss is gone. And for twenty-five seconds a crystal of their blood sits -->
+    <!-- over them: new wounds hardly bleed. Fire's Cauterize without the burn, and without the reach. -->
+    <cast>
+      <aim>Thing</aim>
+      <who>Allies</who>
+      <cooldown>6</cooldown>
+      <fixedRange>true</fixedRange>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Heal"><amount>3</amount><tend>true</tend><tendQuality>0.9</tendQuality><bloodLoss>0.1</bloodLoss></li>
+        <li Class="ManaOdyssey.SpellEffect_Hediff"><hediff>MO_Blood_Sealed</hediff><duration>25</duration></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Blood_Vitalize</defName>
+    <label>vitalize</label>
+    <description>An ally's heart beats strong and steady: they feel no pain and their hands are quicker in a fight.</description>
+    <affinity>Blood</affinity>
+    <path>Transfusion</path>
+    <tier>Expert</tier>
+    <target>Pawn</target>
+    <range>14</range>
+    <steps>
+      <li><fx>MO_Blood_Cast_Expert</fx><id>cast</id><at>Target</at><follow>true</follow></li>
+      <li><fx>MO_Blood_Vitalize</fx><id>beat</id><after>cast</after><at>Target</at><follow>true</follow><hold>2</hold></li>
+    </steps>
+    <!-- Cast ON an ally in sight, or on the caster; it follows them. For forty seconds their heart beats strong: they feel -->
+    <!-- very little pain, strike and aim quicker (a tenth at level 1, three tenths at level 5), and their wounds close -->
+    <!-- half a point a second, bleeding tended as it comes. The heart stays over them for as long as it lasts (the hediff -->
+    <!-- plays it). -->
+    <cast>
+      <aim>Thing</aim>
+      <who>Allies</who>
+      <cooldown>40</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Hediff"><step>beat</step><hediff>MO_Blood_Vigour</hediff><duration>40</duration><severityByLevel>true</severityByLevel></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Blood_Purge</defName>
+    <label>purge</label>
+    <description>Draws sickness out of an ally as black ichor and burns it away.</description>
+    <affinity>Blood</affinity>
+    <path>Transfusion</path>
+    <tier>Saint</tier>
+    <target>Pawn</target>
+    <range>12</range>
+    <steps>
+      <li><fx>MO_Blood_Cast_Saint</fx><id>cast</id><at>Target</at><follow>true</follow></li>
+      <li><fx>MO_Blood_Purge</fx><after>cast</after><at>Target</at><follow>true</follow></li>
+    </steps>
+    <!-- Cast ON an ally in sight, or on the caster: the sicknesses are taken out of them outright (wound infection, food -->
+    <!-- poisoning, toxic buildup, tox gas, the flu, the plague, malaria, sleeping sickness, gut worms, muscle parasites, -->
+    <!-- fibrous and sensory mechanites, lung rot, scaria) and eight points of their wounds close, the bleeding tended. -->
+    <cast>
+      <aim>Thing</aim>
+      <who>Allies</who>
+      <cooldown>15</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Heal">
+          <amount>8</amount>
+          <tend>true</tend>
+          <tendQuality>0.6</tendQuality>
+          <cure>
+            <li>WoundInfection</li>
+            <li>FoodPoisoning</li>
+            <li>ToxicBuildup</li>
+            <li MayRequire="Ludeon.RimWorld.Biotech">ToxGasExposure</li>
+            <li>Flu</li>
+            <li>Plague</li>
+            <li>Malaria</li>
+            <li>SleepingSickness</li>
+            <li>GutWorms</li>
+            <li>MuscleParasites</li>
+            <li>FibrousMechanites</li>
+            <li>SensoryMechanites</li>
+            <li>LungRot</li>
+            <li>Scaria</li>
+          </cure>
+        </li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <!-- The second God spell (2026-10-18; the user: "I like blood of ages"). Four effects timed together: the target's
+       hourglass, the caster's from 1.6 s, and the years crossing from 2.5 s (from 1.2 s before the circle lets go):
+       one drop every 0.06 s for 2.5 s, each a 0.7 s flight, each landing in the caster's hourglass. -->
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Blood_BloodOfAges</defName>
+    <label>blood of ages</label>
+    <description>Shuts someone inside an hourglass of their own blood and drinks it dry. Their years go into the caster: they grow old and may die of it, and the caster grows younger and sheds the ills of age.</description>
+    <affinity>Blood</affinity>
+    <path>Transfusion</path>
+    <tier>God</tier>
+    <target>Pawn</target>
+    <range>20</range>
+    <steps>
+      <li><fx>MO_Blood_Cast_God</fx><id>cast</id></li>
+      <!-- Their glass cracks at 5.3 s and BREAKS at 5.66: the years are taken then, a moment before, as it empties. -->
+      <li><fx>MO_Blood_BloodOfAges</fx><id>glass</id><mark>5.66</mark><after>cast</after><delay>-1.2</delay><at>Target</at></li>
+      <li><fx>MO_Blood_BloodOfAges_Youth</fx><after>cast</after><delay>0.4</delay></li>
+      <li><fx>MO_Blood_BloodOfAges_Year</fx><id>year</id><after>cast</after><delay>1.3</delay><from>Target</from><to>Caster</to><flight>0.7</flight><hold>2.5</hold><every>0.06</every><curve>0.14~0.2</curve></li>
+      <li><fx>MO_Blood_BloodOfAges_Drink</fx><after>year</after></li>
+    </steps>
+    <!-- Cast ON someone in sight (anyone: a colonist who asks for it grows old too; the Ichor variant turns it round -->
+    <!-- onto an ally). They are shut in the hourglass (the crystal takes 300 points of blows meant for them and they cannot -->
+    <!-- move or act) for 4.8 s, until the glass breaks. As it breaks eighty years are taken from them: they are old, the -->
+    <!-- body ages with them, and whoever is past one and a half times the span of their kind dies of it (a human of any -->
+    <!-- age past forty). The caster grows ten years younger (never under a year old) and sheds the ills of age. The years -->
+    <!-- do not heal them. This KILLS and AGES. -->
+    <cast>
+      <aim>Thing</aim>
+      <cooldown>600</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Hediff"><hediff>MO_Blood_ShutIn</hediff><duration>4.8</duration></li>
+        <li Class="ManaOdyssey.SpellEffect_Age"><on>glass</on><years>80</years><casterYears>-10</casterYears><minAge>18</minAge><cureAge>true</cureAge><kill>true</kill></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <!-- ══ Close combat (2026-10-12: one blow struck by hand for every affinity; Fire has its Sear path) ══ -->
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Blood_Rend</defName>
+    <label>rend</label>
+    <description>The mage closes with someone and rakes them open. The wound bleeds, and part of what it cost them comes back to the mage: their own wounds close by that much.</description>
+    <affinity>Blood</affinity>
+    <path>Vein</path>
+    <tier>Adept</tier>
+    <target>Pawn</target>
+    <range>1.5</range>
+    <steps>
+      <li><fx>MO_Blood_Cast_Adept</fx><id>cast</id></li>
+      <!-- The claws are across the target 0.06 s into it: that is its moment. -->
+      <li><fx>MO_Blood_Rend</fx><id>rend</id><mark>0.06</mark><after>cast</after><aim>true</aim></li>
+    </steps>
+    <!-- Aimed at someone: the caster walks in and rakes them. A scratch wound (it bleeds), and half of the damage -->
+    <!-- it really did, after armour, closes the caster's own wounds, the worst first. Only from flesh: nothing -->
+    <!-- comes back from a machine. Missed if they have stepped out of reach. -->
+    <cast>
+      <aim>Thing</aim>
+      <melee>true</melee>
+      <quick>true</quick>
+      <castTime>0.3</castTime>
+      <cooldown>5</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Strike"><on>rend</on><damage>18</damage><damageDef>Scratch</damageDef><armorPenetration>0.3</armorPenetration><leech>0.5</leech></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+</Defs>

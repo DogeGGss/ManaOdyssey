@@ -1,0 +1,826 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Fire, Phoenix path: the mage's own body and their allies.
+
+    Adept   Burning Brand     MO_Fire_BurningBrand (held, attached to the ally)
+    Expert  Flame Cloak       MO_Fire_FlameCloak (held, attached to the mage)
+    Saint   Salamander        MO_Fire_Salamander_Summon (where the spirit appears;
+                              when it dies, play MO_Fire_Impact)
+    King    Phoenix Rebirth   MO_Fire_PhoenixWard (held, attached to the mage while the
+                              ward lasts), MO_Fire_PhoenixRebirth (the death blast, then
+                              the return: played where they died, if they do)
+
+  The two held effects are played attached to a pawn (VfxPlayer.PlayAttached)
+  and follow it. Sizes are for potency 1 at spell level 1.
+-->
+<Defs>
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+       Burning Brand: a weapon set alight. A flash and a flame as it catches,
+       then a small flame and a few embers at the weapon hand for as long as
+       it lasts (0.5 to 1.1 loops).
+       ══════════════════════════════════════════════════════════════════════ -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Fire_BurningBrand</defName>
+    <label>burning brand</label>
+    <duration>1.6</duration>
+    <loop>0.5~1.1</loop>
+    <layers>
+      <li>
+        <name>catch ring</name>
+        <element>Ring_Shock</element>
+        <mode>Add</mode>
+        <plane>Ground</plane>
+        <time>0~0.4</time>
+        <color>#ffd9a0</color>
+        <scale>0.6</scale>
+        <opacity>0.7</opacity>
+      </li>
+      <li>
+        <name>hand light</name>
+        <element>Glow_Soft</element>
+        <mode>Add</mode>
+        <color>#ff7a1a</color>
+        <position>(0.26,0.08)</position>
+        <scale>0:0.2 outExpo, 0.3:0.8, 1.1:0.8 outQuad, 1.5:0.3</scale>
+        <opacity>0:0, 0.2:0.45, 0.5:0.3 inOutSine, 0.8:0.45 inOutSine, 1.1:0.3 outQuad, 1.5:0</opacity>
+      </li>
+      <li>
+        <name>catch flame</name>
+        <element>Fire_Flame</element>
+        <upright>true</upright>
+        <time>0~0.55</time>
+        <position>(0,-0.25)</position>
+        <scale>0:0 overshoot, 0.16:0.4, 0.4:0.36 inQuad, 0.55:0</scale>
+        <frame>loop(20)</frame>
+        <glow>0.8</glow>
+      </li>
+      <li>
+        <name>weapon flame</name>
+        <element>Fire_Flame</element>
+        <upright>true</upright>
+        <time>0.3~1.5</time>
+        <position>(0.27,0.02)</position>
+        <scale>0.3:0 overshoot, 0.5:0.2, 1.1:0.2 inQuad, 1.45:0</scale>
+        <frame>loop(20)</frame>
+        <glow>0.7</glow>
+      </li>
+      <li>
+        <name>embers</name>
+        <element>Fire_Ember</element>
+        <mode>Add</mode>
+        <upright>true</upright>
+        <position>(0.26,0.1)</position>
+        <emitter>
+          <burst>8</burst>
+          <rate>9</rate>
+          <emitTime>0.05~1.15</emitTime>
+          <shape>circle(0.14)</shape>
+          <angle>-25~25</angle>
+          <speed>0.3~1</speed>
+          <accel>(0,1.4)</accel>
+          <life>0.4~0.7</life>
+          <size>0.08~0.18</size>
+          <opacityOverLife>0:0, 0.15:1, 0.7:0.8, 1:0</opacityOverLife>
+          <colorOverLife>0:#ffffff, 0.5:#ffc533, 1:#dd2c12</colorOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>catch flash</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>0~0.3</time>
+        <color>#ffe2a8</color>
+        <scale>0:0.4 outExpo, 0.25:2.4</scale>
+        <opacity>0:0.9 outQuad, 0.3:0</opacity>
+      </li>
+      <li>
+        <name>ambient</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <color>#ff5a1c</color>
+        <scale>0:0.3 outExpo, 0.5:1.0, 1.1:1.0 outQuad, 1.6:1.2</scale>
+        <opacity>0:0, 0.1:0.4 outQuad, 0.5:0.18, 1.1:0.18 outQuad, 1.6:0</opacity>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+       Flame Cloak: a ring on the ground under the mage and four flames
+       circling them. The flames ride a spinning null and spin the other way
+       themselves, so they circle without tipping over. That only cancels if
+       a flame has existed exactly as long as the orbit, which is why the
+       flames have no <time> of their own and wait at scale 0 instead.
+       0.6 to 1.4 loops.
+       ══════════════════════════════════════════════════════════════════════ -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Fire_FlameCloak</defName>
+    <label>flame cloak</label>
+    <duration>2</duration>
+    <loop>0.6~1.4</loop>
+    <layers>
+      <li>
+        <name>ground ring</name>
+        <element>Fire_CircleAdeptOuter</element>
+        <plane>Ground</plane>
+        <scale>0:0.2 overshoot, 0.4:0.62, 1.4:0.62 outExpo, 1.9:0.8</scale>
+        <spin>55</spin>
+        <opacity>0:0, 0.1:1, 1.4:1 outQuad, 1.9:0</opacity>
+        <glow>0:0, 0.2:0.8, 1.4:0.8 outQuad, 1.9:0</glow>
+      </li>
+      <li>
+        <name>aura</name>
+        <element>Glow_Soft</element>
+        <mode>Add</mode>
+        <color>#ff6a16</color>
+        <scale>0:0.3 outExpo, 0.4:1.5, 0.6:1.5 inOutSine, 1.0:1.7 inOutSine, 1.4:1.5 outQuad, 1.9:2.2</scale>
+        <opacity>0:0, 0.3:0.4, 1.4:0.4 outQuad, 1.9:0</opacity>
+      </li>
+      <li>
+        <name>donned</name>
+        <element>Fire_Burst</element>
+        <time>0~0.42</time>
+        <rotation>110</rotation>
+        <scale>0:0.12 outExpo, 0.15:0.36, 0.42:0.44</scale>
+        <glow>0:0.7, 0.4:0</glow>
+      </li>
+      <li>
+        <name>orbit</name>
+        <spin>160</spin>
+      </li>
+      <li>
+        <name>flame 1</name>
+        <element>Fire_Flame</element>
+        <parent>orbit</parent>
+        <position>(0,0.55)</position>
+        <scale>0:0, 0.15:0 overshoot, 0.4:0.25, 1.4:0.25 inQuad, 1.8:0</scale>
+        <spin>-160</spin>
+        <frame>loop(18)</frame>
+        <glow>0.65</glow>
+      </li>
+      <li>
+        <name>flame 2</name>
+        <element>Fire_Flame</element>
+        <parent>orbit</parent>
+        <position>(0.55,0)</position>
+        <scale>0:0, 0.2:0 overshoot, 0.45:0.25, 1.4:0.25 inQuad, 1.8:0</scale>
+        <spin>-160</spin>
+        <frame>loop(18)</frame>
+        <glow>0.65</glow>
+      </li>
+      <li>
+        <name>flame 3</name>
+        <element>Fire_Flame</element>
+        <parent>orbit</parent>
+        <position>(0,-0.55)</position>
+        <scale>0:0, 0.25:0 overshoot, 0.5:0.25, 1.4:0.25 inQuad, 1.8:0</scale>
+        <spin>-160</spin>
+        <frame>loop(18)</frame>
+        <glow>0.65</glow>
+      </li>
+      <li>
+        <name>flame 4</name>
+        <element>Fire_Flame</element>
+        <parent>orbit</parent>
+        <position>(-0.55,0)</position>
+        <scale>0:0, 0.3:0 overshoot, 0.55:0.25, 1.4:0.25 inQuad, 1.8:0</scale>
+        <spin>-160</spin>
+        <frame>loop(18)</frame>
+        <glow>0.65</glow>
+      </li>
+      <li>
+        <name>embers</name>
+        <element>Fire_Ember</element>
+        <mode>Add</mode>
+        <upright>true</upright>
+        <emitter>
+          <rate>20</rate>
+          <emitTime>0.1~1.5</emitTime>
+          <shape>ring(0.6)</shape>
+          <angle>-20~20</angle>
+          <speed>0.3~1.1</speed>
+          <accel>(0,1.6)</accel>
+          <life>0.4~0.8</life>
+          <size>0.1~0.22</size>
+          <opacityOverLife>0:0, 0.15:1, 0.7:0.8, 1:0</opacityOverLife>
+          <colorOverLife>0:#ffffff, 0.5:#ffc533, 1:#dd2c12</colorOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>ambient</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <color>#ff5a1c</color>
+        <scale>0:0.4 outExpo, 0.6:1.5, 1.4:1.5 outQuad, 2:1.8</scale>
+        <opacity>0:0, 0.15:0.5 outQuad, 0.6:0.26 inOutSine, 1.0:0.32 inOutSine, 1.4:0.26 outQuad, 2:0</opacity>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+       Salamander, the moment it is summoned: a circle opens on the ground, a
+       jet of fire rises out of it, and the spirit is standing there.
+       ══════════════════════════════════════════════════════════════════════ -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Fire_Salamander_Summon</defName>
+    <label>salamander summon</label>
+    <duration>1.5</duration>
+    <shake>0.3:0.05</shake>
+    <layers>
+      <li>
+        <name>pool</name>
+        <element>Glow_Soft</element>
+        <mode>Add</mode>
+        <plane>Ground</plane>
+        <color>#ff6418</color>
+        <scale>0:0.3 outExpo, 0.3:1.7, 1.5:2.2</scale>
+        <opacity>0:0, 0.2:0.55, 0.9:0.5 outQuad, 1.5:0</opacity>
+      </li>
+      <li>
+        <name>circle outer</name>
+        <element>Fire_CircleAdeptOuter</element>
+        <plane>Ground</plane>
+        <scale>0:0.3 overshoot, 0.3:0.9, 1.0:0.9 outExpo, 1.4:1.1</scale>
+        <rotation>0:-80 outQuart, 0.5:0</rotation>
+        <spin>30</spin>
+        <opacity>0:0, 0.08:1, 1.0:1 outQuad, 1.4:0</opacity>
+        <glow>0:0, 0.2:0.9, 1.0:0.9 outQuad, 1.4:0</glow>
+      </li>
+      <li>
+        <name>circle inner</name>
+        <element>Fire_CircleAdeptInner</element>
+        <plane>Ground</plane>
+        <time>0.06~1.4</time>
+        <scale>0.06:1.2 outExpo, 0.4:0.9, 1.0:0.9 outExpo, 1.35:0.75</scale>
+        <spin>-40</spin>
+        <opacity>0.06:0, 0.25:1, 1.0:1 outQuad, 1.3:0</opacity>
+        <glow>0.06:0, 0.25:0.8, 1.0:0.8 outQuad, 1.3:0</glow>
+      </li>
+      <li>
+        <name>arrival burst</name>
+        <element>Fire_Burst</element>
+        <time>0.3~0.85</time>
+        <rotation>250</rotation>
+        <scale>0.3:0.25 outExpo, 0.48:0.75, 0.85:0.85</scale>
+        <glow>0.3:0.9, 0.8:0</glow>
+      </li>
+      <li>
+        <name>jet</name>
+        <element>Fire_Pillar</element>
+        <upright>true</upright>
+        <time>0.28~1.05</time>
+        <scale>0.28:(0.4,0.2) outExpo, 0.4:(0.7,0.55), 1.05:(0.6,0.6)</scale>
+        <glow>0.28:1, 0.9:0.6 outQuad, 1.05:0</glow>
+      </li>
+      <li>
+        <name>sparks</name>
+        <element>Fire_Spark</element>
+        <mode>Add</mode>
+        <emitter>
+          <burst>16</burst>
+          <emitTime>0.3~0.31</emitTime>
+          <shape>ring(0.15)</shape>
+          <radial>true</radial>
+          <angle>-10~10</angle>
+          <speed>3~7</speed>
+          <drag>4.5</drag>
+          <life>0.25~0.5</life>
+          <size>0.4~0.8</size>
+          <align>true</align>
+          <stretch>0.12</stretch>
+          <opacityOverLife>0:1, 0.6:1, 1:0</opacityOverLife>
+          <colorOverLife>0:#ffffff, 0.5:#ffc533, 1:#ff7a1a</colorOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>embers</name>
+        <element>Fire_Ember</element>
+        <mode>Add</mode>
+        <upright>true</upright>
+        <emitter>
+          <burst>14</burst>
+          <rate>16</rate>
+          <emitTime>0.3~1.0</emitTime>
+          <shape>circle(0.5)</shape>
+          <angle>-25~25</angle>
+          <speed>0.5~2</speed>
+          <accel>(0,1.5)</accel>
+          <life>0.5~0.9</life>
+          <size>0.12~0.28</size>
+          <opacityOverLife>0:1, 0.7:0.85, 1:0</opacityOverLife>
+          <colorOverLife>0:#ffffff, 0.35:#ffc533, 1:#dd2c12</colorOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>flash</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>0.28~0.55</time>
+        <color>#fff3d0</color>
+        <scale>0.28:0.8 outExpo, 0.42:4.5</scale>
+        <opacity>0.28:1 outQuad, 0.55:0</opacity>
+      </li>
+      <li>
+        <name>arrival rays</name>
+        <element>Impact_Rays</element>
+        <mode>Add</mode>
+        <time>0.3~0.5</time>
+        <color>#ffe9c4</color>
+        <scale>0.3:0.5 outExpo, 0.46:1.5</scale>
+        <frame>hold(1)</frame>
+        <opacity>0.3:1, 0.38:1 outQuad, 0.5:0</opacity>
+      </li>
+      <li>
+        <name>ambient</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <color>#ff5a1c</color>
+        <scale>0:0.5 outExpo, 0.3:1.2 outExpo, 0.5:2.6, 1.5:2.9</scale>
+        <opacity>0:0, 0.28:0.25, 0.3:0.65 outQuad, 0.8:0.3, 1.5:0</opacity>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+       Phoenix Ward: what shows on a mage who is under Phoenix Rebirth. The
+       spell's own bird, small, settled over their head with its wings open
+       (the same Fire_Wings the rebirth plays full size: held on its open
+       frame here). It breathes, a few embers fall from it, and when the ward
+       ends it burns away as the big one does. 0.8 to 2.0 loops.
+       ══════════════════════════════════════════════════════════════════════ -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Fire_PhoenixWard</defName>
+    <label>phoenix ward</label>
+    <duration>2.6</duration>
+    <loop>0.8~2.0</loop>
+    <layers>
+      <li>
+        <name>warmth</name>
+        <element>Glow_Soft</element>
+        <mode>Add</mode>
+        <color>#ff8a2a</color>
+        <position>(0,0.7)</position>
+        <scale>0:0.2 outExpo, 0.5:1.0, 2.0:1.0 outQuad, 2.6:0.5</scale>
+        <opacity>0:0, 0.3:0.4, 0.8:0.2 inOutSine, 1.4:0.34 inOutSine, 2.0:0.2 outQuad, 2.6:0</opacity>
+      </li>
+      <li>
+        <name>phoenix</name>
+        <element>Fire_Wings</element>
+        <upright>true</upright>
+        <position>(0,0.82)</position>
+        <scale>0:0.08 overshoot, 0.45:0.24, 0.8:0.24 inOutSine, 1.4:0.26 inOutSine, 2.0:0.24 inQuad, 2.6:0.3</scale>
+        <frame>0:0.06, 0.7:0.5, 2.0:0.5, 2.6:0.86</frame>
+        <opacity>0:0, 0.1:1, 2.35:1 outQuad, 2.6:0</opacity>
+        <glow>0:1, 0.8:0.4 inOutSine, 1.4:0.65 inOutSine, 2.0:0.4 outQuad, 2.6:0</glow>
+      </li>
+      <li>
+        <name>falling embers</name>
+        <element>Fire_Ember</element>
+        <mode>Add</mode>
+        <upright>true</upright>
+        <position>(0,0.8)</position>
+        <emitter>
+          <burst>6</burst>
+          <rate>4</rate>
+          <emitTime>0.1~2.05</emitTime>
+          <shape>circle(0.3)</shape>
+          <angle>150~210</angle>
+          <speed>0.15~0.5</speed>
+          <accel>(0,-0.5)</accel>
+          <life>0.6~1.0</life>
+          <size>0.06~0.14</size>
+          <opacityOverLife>0:0, 0.15:1, 0.7:0.8, 1:0</opacityOverLife>
+          <colorOverLife>0:#ffffff, 0.4:#ffc533, 1:#dd2c12</colorOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>settle flash</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>0~0.35</time>
+        <color>#ffe2a8</color>
+        <position>(0,0.8)</position>
+        <scale>0:0.3 outExpo, 0.3:2.0</scale>
+        <opacity>0:0.9 outQuad, 0.35:0</opacity>
+      </li>
+      <li>
+        <name>ambient</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <color>#ff5a1c</color>
+        <scale>0:0.3 outExpo, 0.5:1.0, 2.0:1.0 outQuad, 2.6:1.2</scale>
+        <opacity>0:0, 0.1:0.4 outQuad, 0.8:0.14 inOutSine, 1.4:0.2 inOutSine, 2.0:0.14 outQuad, 2.6:0</opacity>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+       Phoenix Rebirth, in three beats:
+         0 to 0.8    the mage dies in a blast
+         0.8 to 1.7  the embers turn round and gather where the body was
+         1.7 to 4.2  the phoenix opens its wings, and the mage is back
+       ══════════════════════════════════════════════════════════════════════ -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Fire_PhoenixRebirth</defName>
+    <label>phoenix rebirth</label>
+    <duration>4.2</duration>
+    <shake>0:0.08, 1.7:0.14:0.2</shake>
+    <layers>
+      <li>
+        <name>dusk</name>
+        <element>Shadow_Blob</element>
+        <mode>Lit</mode>
+        <scale>10</scale>
+        <opacity>0.2:0, 1.0:0.8, 1.7:0.8 outQuad, 2.4:0</opacity>
+      </li>
+      <li>
+        <name>ground light</name>
+        <element>Glow_Soft</element>
+        <mode>Add</mode>
+        <plane>Ground</plane>
+        <color>#ff6a16</color>
+        <scale>0:1 outExpo, 0.3:5, 0.9:3 inQuad, 1.7:1.2 outExpo, 2.0:6.5, 4.2:7.5</scale>
+        <opacity>0:0.9, 0.9:0.35 inQuad, 1.7:0.7, 2.0:0.9 outQuad, 4.2:0</opacity>
+      </li>
+      <li>
+        <name>nest</name>
+        <element>Fire_CircleMinor</element>
+        <plane>Ground</plane>
+        <time>1.0~3.7</time>
+        <scale>1.0:0 overshoot, 1.5:1.5, 3.0:1.5 outExpo, 3.7:2</scale>
+        <spin>45</spin>
+        <opacity>1.0:0, 1.2:1, 3.0:1 outQuad, 3.7:0</opacity>
+        <glow>1.0:0, 1.4:0.9, 3.0:0.9 outQuad, 3.7:0</glow>
+      </li>
+      <li>
+        <name>ash</name>
+        <element>Smoke_Puff</element>
+        <mode>Lit</mode>
+        <upright>true</upright>
+        <emitter>
+          <burst>6</burst>
+          <emitTime>0.1~0.11</emitTime>
+          <shape>circle(0.6)</shape>
+          <radial>true</radial>
+          <angle>-40~40</angle>
+          <speed>0.5~1.4</speed>
+          <drag>1.6</drag>
+          <life>0.9~1.3</life>
+          <size>0.6~1.0</size>
+          <rotation>0~360</rotation>
+        </emitter>
+      </li>
+      <li>
+        <name>death blast</name>
+        <element>Fire_Burst</element>
+        <time>0~0.9</time>
+        <rotation>320</rotation>
+        <scale>0:0.6 outExpo, 0.3:1.7, 0.9:1.9</scale>
+        <glow>0:1, 0.5:0.6 outQuad, 0.9:0</glow>
+      </li>
+      <li>
+        <name>phoenix</name>
+        <element>Fire_Wings</element>
+        <upright>true</upright>
+        <time>1.7~3.5</time>
+        <scale>1.7:0.5 outExpo, 1.95:1.25, 3.5:1.4</scale>
+        <glow>1.7:1, 3.0:0.8 outQuad, 3.5:0</glow>
+      </li>
+      <li>
+        <name>death ring</name>
+        <element>Ring_Shock</element>
+        <mode>Add</mode>
+        <time>0.02~0.55</time>
+        <color>#ffd9a0</color>
+        <scale>0.02:1.6 outQuad, 0.55:2.3</scale>
+        <opacity>0.85</opacity>
+      </li>
+      <li>
+        <name>death sparks</name>
+        <element>Fire_Spark</element>
+        <mode>Add</mode>
+        <emitter>
+          <burst>36</burst>
+          <emitTime>0~0.01</emitTime>
+          <shape>ring(0.25)</shape>
+          <radial>true</radial>
+          <angle>-8~8</angle>
+          <speed>6~13</speed>
+          <drag>4</drag>
+          <life>0.3~0.65</life>
+          <size>0.6~1.2</size>
+          <align>true</align>
+          <stretch>0.1</stretch>
+          <opacityOverLife>0:1, 0.6:1, 1:0</opacityOverLife>
+          <colorOverLife>0:#ffffff, 0.5:#ffc533, 1:#ff7a1a</colorOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>gathering embers</name>
+        <element>Fire_Ember</element>
+        <mode>Add</mode>
+        <emitter>
+          <burst>40</burst>
+          <rate>70</rate>
+          <emitTime>0.8~1.55</emitTime>
+          <shape>ring(3.2)</shape>
+          <radial>true</radial>
+          <angle>-12~12</angle>
+          <speed>-7.5~-4.5</speed>
+          <drag>0.9</drag>
+          <life>0.45~0.65</life>
+          <size>0.14~0.34</size>
+          <sizeOverLife>0:0.4, 1:1</sizeOverLife>
+          <opacityOverLife>0:0, 0.2:1, 0.85:1, 1:0</opacityOverLife>
+          <colorOverLife>0:#dd2c12, 0.5:#ffc533, 1:#ffffff</colorOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>heart</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>0.8~1.9</time>
+        <color>#ffe2a8</color>
+        <scale>0.8:0.2 inQuad, 1.7:1.8 outExpo, 1.9:0.4</scale>
+        <opacity>0.8:0, 1.2:0.8, 1.7:1, 1.9:0</opacity>
+      </li>
+      <li>
+        <name>rise ring</name>
+        <element>Ring_Shock</element>
+        <mode>Add</mode>
+        <plane>Ground</plane>
+        <time>1.7~2.5</time>
+        <color>#ffe6b8</color>
+        <scale>1.7:2.4 outQuad, 2.5:3.4</scale>
+        <opacity>0.8</opacity>
+      </li>
+      <li>
+        <name>rising embers</name>
+        <element>Fire_Ember</element>
+        <mode>Add</mode>
+        <upright>true</upright>
+        <emitter>
+          <burst>46</burst>
+          <rate>26</rate>
+          <emitTime>1.72~3.0</emitTime>
+          <shape>circle(1.3)</shape>
+          <angle>-30~30</angle>
+          <speed>1~4.5</speed>
+          <drag>1.2</drag>
+          <accel>(0,1.8)</accel>
+          <life>0.8~1.6</life>
+          <size>0.16~0.42</size>
+          <sizeOverLife>0:1, 1:0.25</sizeOverLife>
+          <opacityOverLife>0:1, 0.7:0.85, 1:0</opacityOverLife>
+          <colorOverLife>0:#ffffff, 0.35:#ffc533, 1:#dd2c12</colorOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>column of light</name>
+        <element>Glow_Soft</element>
+        <mode>Add</mode>
+        <time>1.7~3.4</time>
+        <color>#ffcf7a</color>
+        <position>(0,1.6)</position>
+        <scale>1.7:(0.6,1) outExpo, 2.0:(1.7,4.6), 3.4:(1.2,5.2)</scale>
+        <opacity>1.7:0.8 outQuad, 3.4:0</opacity>
+      </li>
+      <li>
+        <name>rise flash</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>1.7~2.1</time>
+        <color>#fff6dc</color>
+        <scale>1.7:1.5 outExpo, 1.9:11</scale>
+        <opacity>1.7:1, 1.76:1 outQuad, 2.1:0</opacity>
+      </li>
+      <li>
+        <name>death flash</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>0~0.24</time>
+        <color>#fff3d0</color>
+        <scale>0:2 outExpo, 0.14:8</scale>
+        <opacity>0:1, 0.05:1 outQuad, 0.24:0</opacity>
+      </li>
+      <li>
+        <name>cracked ground</name>
+        <element>Ground_Crack</element>
+        <mode>Lit</mode>
+        <plane>Ground</plane>
+        <time>1.7~4.2</time>
+        <rotation>40</rotation>
+        <scale>1.15</scale>
+        <frame>1.7:0 outExpo, 1.9:1</frame>
+        <opacity>1.7:1, 3.8:1 inQuad, 4.2:0</opacity>
+      </li>
+      <li>
+        <name>cracked ground heat</name>
+        <element>Ground_Crack_Heat</element>
+        <plane>Ground</plane>
+        <time>1.7~4.2</time>
+        <rotation>40</rotation>
+        <scale>1.15</scale>
+        <frame>1.7:0 outExpo, 1.9:1</frame>
+        <color>1.7:#ffe9a0, 2.4:#ff7a1a, 3.4:#7a2410</color>
+        <opacity>3.4:1 inQuad, 4.0:0</opacity>
+        <glow>1.7:1.1, 3.2:0</glow>
+        <glowColor>#ff6a1a</glowColor>
+      </li>
+      <li>
+        <name>dust wave</name>
+        <element>Dust_Wave</element>
+        <mode>Lit</mode>
+        <plane>Ground</plane>
+        <time>1.72~2.7</time>
+        <rotation>130</rotation>
+        <scale>1.72:1.3 outQuad, 2.7:1.9</scale>
+        <opacity>0.8</opacity>
+      </li>
+      <li>
+        <name>thrown rock</name>
+        <element>Rock_Debris</element>
+        <mode>Lit</mode>
+        <upright>true</upright>
+        <emitter>
+          <burst>10</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>1.7~1.72</emitTime>
+          <shape>circle(0.8)</shape>
+          <angle>-30~30</angle>
+          <speed>4.5~8.5</speed>
+          <accel>(0,-13)</accel>
+          <life>1.8~2.4</life>
+          <size>0.25~0.6</size>
+          <sizeOverLife>0:0.6 outQuad, 0.05:1</sizeOverLife>
+          <rotation>0~360</rotation>
+          <spin>-380~380</spin>
+          <opacityOverLife>0:1, 0.85:1, 1:0</opacityOverLife>
+          <frame>random</frame>
+          <land>true</land>
+        </emitter>
+      </li>
+      <li>
+        <name>sky column</name>
+        <element>Light_Pillar</element>
+        <mode>Add</mode>
+        <upright>true</upright>
+        <time>1.7~3.5</time>
+        <color>#ffb050</color>
+        <scale>1.7:(0.6,2) outExpo, 1.95:(3.6,5.5), 3.0:(2.6,6) inQuad, 3.5:(0.3,6)</scale>
+        <opacity>1.7:0.85, 2.8:0.55 outQuad, 3.5:0</opacity>
+      </li>
+      <li>
+        <name>death frame</name>
+        <element>Impact_Rays</element>
+        <mode>Add</mode>
+        <time>0~0.2</time>
+        <color>#ffe9c4</color>
+        <scale>0:0.8 outExpo, 0.16:2.2</scale>
+        <frame>hold(0)</frame>
+        <opacity>0:1, 0.08:1 outQuad, 0.2:0</opacity>
+      </li>
+      <li>
+        <name>rise frame</name>
+        <element>Impact_Rays</element>
+        <mode>Add</mode>
+        <time>1.7~1.95</time>
+        <rotation>30</rotation>
+        <color>#ffe9c4</color>
+        <scale>1.7:1 outExpo, 1.92:3.6</scale>
+        <frame>hold(3)</frame>
+        <opacity>1.7:1, 1.8:1 outQuad, 1.95:0</opacity>
+      </li>
+      <li>
+        <name>ambient</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <color>#ff5a1c</color>
+        <scale>0:1.5 outExpo, 0.3:4 inQuad, 1.6:2.5 outExpo, 2.0:6, 4.2:6.5</scale>
+        <opacity>0:0.7 outQuad, 0.9:0.2, 1.6:0.3, 1.7:0.85 outQuad, 2.6:0.5, 4.2:0</opacity>
+      </li>
+      <li>
+        <name>death frame ink</name>
+        <mode>Ink</mode>
+        <time>0~0.05</time>
+        <color>#0a0808</color>
+      </li>
+      <li>
+        <name>death frame paper</name>
+        <mode>Paper</mode>
+        <time>0~0.05</time>
+        <color>#ffffff</color>
+      </li>
+      <li>
+        <name>death frame tone</name>
+        <element>Ink_Halftone</element>
+        <mode>Over</mode>
+        <time>0~0.05</time>
+        <rotation>20</rotation>
+        <color>#0a0808</color>
+        <scale>0:1.32 outExpo, 0.05:1.8</scale>
+      </li>
+      <li>
+        <name>death frame lines</name>
+        <element>Ink_Wedge</element>
+        <mode>Over</mode>
+        <color>#0a0808</color>
+        <emitter>
+          <burst>30</burst>
+          <emitTime>0~0.005</emitTime>
+          <shape>ring(10)</shape>
+          <radial>true</radial>
+          <angle>177~183</angle>
+          <speed>1~3</speed>
+          <life>0.05~0.05</life>
+          <size>0.131~0.315</size>
+          <align>true</align>
+          <stretch>1.252</stretch>
+        </emitter>
+      </li>
+      <li>
+        <name>death frame burst</name>
+        <element>Ink_Wedge</element>
+        <mode>Over</mode>
+        <color>#0a0808</color>
+        <emitter>
+          <burst>22</burst>
+          <emitTime>0~0.005</emitTime>
+          <shape>ring(0.12)</shape>
+          <radial>true</radial>
+          <angle>-4~4</angle>
+          <speed>1~5</speed>
+          <drag>3</drag>
+          <life>0.05~0.05</life>
+          <size>0.175~0.438</size>
+          <align>true</align>
+          <stretch>0.211</stretch>
+        </emitter>
+      </li>
+      <li>
+        <name>frame ink</name>
+        <mode>Ink</mode>
+        <time>1.7~1.81</time>
+        <color>1.7:#ffffff hold, 1.75:#ffb030</color>
+      </li>
+      <li>
+        <name>frame paper</name>
+        <mode>Paper</mode>
+        <time>1.7~1.81</time>
+        <color>1.7:#0a0808 hold, 1.75:#0a0808</color>
+      </li>
+      <li>
+        <name>frame negative</name>
+        <mode>Invert</mode>
+        <time>1.81~1.87</time>
+      </li>
+      <li>
+        <name>frame tone</name>
+        <element>Ink_Halftone</element>
+        <mode>Over</mode>
+        <time>1.7~1.81</time>
+        <rotation>20</rotation>
+        <color>1.7:#ffffff hold, 1.75:#ffb030</color>
+        <scale>1.7:1.76 outExpo, 1.81:2.4</scale>
+      </li>
+      <li>
+        <name>frame lines</name>
+        <element>Ink_Wedge</element>
+        <mode>Over</mode>
+        <color>1.7:#ffffff hold, 1.75:#ffb030</color>
+        <emitter>
+          <burst>44</burst>
+          <emitTime>1.7~1.705</emitTime>
+          <shape>ring(12)</shape>
+          <radial>true</radial>
+          <angle>177~183</angle>
+          <speed>1~3</speed>
+          <life>0.11~0.11</life>
+          <size>0.152~0.364</size>
+          <align>true</align>
+          <stretch>1.314</stretch>
+        </emitter>
+      </li>
+      <li>
+        <name>frame burst</name>
+        <element>Ink_Wedge</element>
+        <mode>Over</mode>
+        <color>1.7:#ffffff hold, 1.75:#ffb030</color>
+        <emitter>
+          <burst>30</burst>
+          <emitTime>1.7~1.705</emitTime>
+          <shape>ring(0.12)</shape>
+          <radial>true</radial>
+          <angle>-4~4</angle>
+          <speed>1~5</speed>
+          <drag>3</drag>
+          <life>0.11~0.11</life>
+          <size>0.202~0.506</size>
+          <align>true</align>
+          <stretch>0.274</stretch>
+        </emitter>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+</Defs>

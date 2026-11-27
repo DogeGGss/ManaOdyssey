@@ -1,0 +1,323 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  MANA CAST, Water: what the Water spells leave on people and in the world (the spell integration, 2026-10-24).
+  Those laid by a spell last the time the spell says (SpellEffect_Hediff sets it); the others say their own.
+  Every number is a placeholder, and the design is MINE, unreviewed, not seen in game.
+
+    MO_Water_Soaked       WATER'S MARK. Laid by every blow of water that hurts (onHit) and by the wet ground the
+                          splashes leave (SpellEffect_Zone): cannot be set alight (a fire already on them goes out
+                          at the game's next look at it: an attached fire dies when its bearer stops being
+                          flammable), and the cold gets to them sooner. Fades about fifteen seconds after the last
+                          soaking.
+    MO_Water_Misted       Mist Veil, on whoever stands in it: they hardly see.
+    MO_Water_Whirled      Maelstrom, on whoever stands in it: wading at a crawl, soaked.
+    MO_Water_Buffeted     Tide Blade, on whoever the blessed ally attacks: off balance, slowed for a moment.
+    MO_Water_Imprisoned   Water Prison: held in the ball (a ward that takes 40 points of harm, then bursts), cannot
+                          move or act.
+    MO_Water_TideBlade    Tide Blade, on an ally: their attacks buffet.
+    MO_Water_AquaVeil     Aqua Veil, on an ally: a bubble that takes what is shot at them, and mends them.
+    MO_Water_LiquidForm   Liquid Form, on the caster: a pool for a moment; nothing sees or touches them, they do nothing.
+  And one thing: MO_Undine, the spirit of water (Undine), a healer.
+
+  THE GROUND'S HEDIFFS FADE (Soaked, Misted, Whirled) instead of running out on a timer: a SeverityPerDay comp wears
+  them down (the game applies it every 200 ticks), the zone tops them up every interval while their bearer stands in
+  it, and they are gone a few seconds after they leave. (Written when a zone did not keep a Disappears timer up; it
+  does now, and either way works.) A blow's onHit lays Soaked at full severity, so a soaking lasts as long as the
+  longest stay.
+
+  The hediffs that name a Water effect are copied for each divergent affinity at load (Variants/
+  PatchOperationVariants.cs): Imprisoned, TideBlade and AquaVeil play one, and LiquidForm's own name is an effect's.
+  That is how the divergents' rules reach Tide Blade's blows. The others are shared by Water and its divergents.
+-->
+<Defs>
+
+  <!-- ═══ The mark ════════════════════════════════════════════════════════════════════════════════════════════════ -->
+
+  <HediffDef>
+    <defName>MO_Water_Soaked</defName>
+    <label>soaked</label>
+    <description>Drenched by a spell of water. Until it dries, this person cannot be set alight (a fire on them goes out), and the cold gets to them sooner.</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(0.4, 0.7, 1)</defaultLabelColor>
+    <isBad>false</isBad>
+    <initialSeverity>1</initialSeverity>
+    <maxSeverity>1</maxSeverity>
+    <comps>
+      <!-- -66 a day is -0.22 every 200 ticks: from full, gone in about fifteen seconds. -->
+      <li Class="HediffCompProperties_SeverityPerDay">
+        <severityPerDay>-66</severityPerDay>
+      </li>
+    </comps>
+    <stages>
+      <li>
+        <statFactors>
+          <Flammability>0</Flammability>
+        </statFactors>
+        <statOffsets>
+          <ComfyTemperatureMin>8</ComfyTemperatureMin>
+        </statOffsets>
+      </li>
+    </stages>
+  </HediffDef>
+
+  <!-- ═══ What the ground does ════════════════════════════════════════════════════════════════════════════════════ -->
+
+  <!-- Mist Veil. -150 a day is -0.5 every 200 ticks: it clears three to seven seconds after they leave the mist. -->
+  <HediffDef>
+    <defName>MO_Water_Misted</defName>
+    <label>in the mist</label>
+    <description>Inside a mist a mage has called: this person can hardly see past arm's length. It clears a few seconds after they leave it.</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(0.75, 0.87, 1)</defaultLabelColor>
+    <isBad>true</isBad>
+    <maxSeverity>1</maxSeverity>
+    <comps>
+      <li Class="HediffCompProperties_SeverityPerDay">
+        <severityPerDay>-150</severityPerDay>
+      </li>
+    </comps>
+    <stages>
+      <li>
+        <capMods>
+          <li>
+            <capacity>Sight</capacity>
+            <offset>-0.5</offset>
+          </li>
+        </capMods>
+      </li>
+    </stages>
+  </HediffDef>
+
+  <!-- Maelstrom. Fades as Misted does. -->
+  <HediffDef>
+    <defName>MO_Water_Whirled</defName>
+    <label>caught in a whirlpool</label>
+    <description>The ground under this person has become a whirlpool. They wade through it at a crawl while it drags them toward its middle, and, soaked through, they cannot be set alight.</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(0.4, 0.7, 1)</defaultLabelColor>
+    <isBad>true</isBad>
+    <maxSeverity>1</maxSeverity>
+    <comps>
+      <li Class="HediffCompProperties_SeverityPerDay">
+        <severityPerDay>-150</severityPerDay>
+      </li>
+    </comps>
+    <stages>
+      <li>
+        <statFactors>
+          <MoveSpeed>0.4</MoveSpeed>
+          <Flammability>0</Flammability>
+        </statFactors>
+      </li>
+    </stages>
+  </HediffDef>
+
+  <!-- ═══ What a blow leaves ══════════════════════════════════════════════════════════════════════════════════════ -->
+
+  <!-- Tide Blade's blows (the Brand's onHit). Struck again, it lasts from the new blow (SpellOnHit resets it). -->
+  <HediffDef>
+    <defName>MO_Water_Buffeted</defName>
+    <label>buffeted</label>
+    <description>Struck by a weapon that water runs along: thrown off balance, this person moves at half their pace for a moment.</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(0.4, 0.7, 1)</defaultLabelColor>
+    <isBad>true</isBad>
+    <maxSeverity>1</maxSeverity>
+    <comps>
+      <li Class="HediffCompProperties_Disappears">
+        <disappearsAfterTicks>90</disappearsAfterTicks>
+        <showRemainingTime>true</showRemainingTime>
+      </li>
+    </comps>
+    <stages>
+      <li>
+        <statFactors>
+          <MoveSpeed>0.5</MoveSpeed>
+        </statFactors>
+      </li>
+    </stages>
+  </HediffDef>
+
+  <!-- ═══ What a spell lays on someone ═══════════════════════════════════════════════════════════════════════════ -->
+
+  <!-- Water Prison. The ward takes every blow meant for them until it has taken its points (40 at spell level 1, more
+       with level and potency: the ward is scaled by the cast), then the hediff goes and they are free. While it holds
+       it keeps them stunned (the ward's immobile). The ball is its SpellFx; when the hediff goes, it falls as a splash. -->
+  <HediffDef>
+    <defName>MO_Water_Imprisoned</defName>
+    <label>water prison</label>
+    <description>Held inside a ball of water. Until it lets go, this person cannot move or act, nothing on them can burn, and the water takes the blows meant for them, until it has taken too many and bursts.</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(0.4, 0.7, 1)</defaultLabelColor>
+    <isBad>true</isBad>
+    <comps>
+      <li Class="HediffCompProperties_Disappears">
+        <disappearsAfterTicks>360</disappearsAfterTicks>
+        <showRemainingTime>true</showRemainingTime>
+      </li>
+      <li Class="ManaOdyssey.HediffCompProperties_SpellFx">
+        <fx>MO_Water_WaterPrison</fx>
+      </li>
+      <li Class="ManaOdyssey.HediffCompProperties_Ward">
+        <points>40</points>
+        <immobile>true</immobile>
+      </li>
+    </comps>
+    <stages>
+      <li>
+        <statFactors>
+          <Flammability>0</Flammability>
+        </statFactors>
+      </li>
+    </stages>
+  </HediffDef>
+
+  <!-- Tide Blade. The game tells a hediff when its pawn makes an attack (not when it lands): the Brand deals its blow
+       then, three times in four, and its onHit leaves the one attacked Buffeted. Its SpellFx is the blade hanging
+       over the ally, for as long as the blessing lasts. -->
+  <HediffDef>
+    <defName>MO_Water_TideBlade</defName>
+    <label>tide blade</label>
+    <description>Water runs along this person's weapon. Their attacks land with the weight of a wave: whoever they strike is thrown off balance and slowed for a moment.</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(0.4, 0.7, 1)</defaultLabelColor>
+    <isBad>false</isBad>
+    <comps>
+      <li Class="HediffCompProperties_Disappears">
+        <disappearsAfterTicks>3600</disappearsAfterTicks>
+        <showRemainingTime>true</showRemainingTime>
+      </li>
+      <li Class="ManaOdyssey.HediffCompProperties_SpellFx">
+        <fx>MO_Water_TideBlade</fx>
+      </li>
+      <li Class="ManaOdyssey.HediffCompProperties_Brand">
+        <damage>3</damage>
+        <chance>0.75</chance>
+        <damageDef>Blunt</damageDef>
+        <onHit>
+          <hediff>MO_Water_Buffeted</hediff>
+          <severity>1</severity>
+        </onHit>
+      </li>
+    </comps>
+  </HediffDef>
+
+  <!-- Aqua Veil. The ward takes only what is shot or thrown (rangedOnly: shots, shells, blasts), 40 points at spell
+       level 1, more with level and potency; spent, the hediff goes and the bubble parts (its SpellFx plays its end).
+       The Regen closes half a point of their wounds a second while it holds. -->
+  <HediffDef>
+    <defName>MO_Water_AquaVeil</defName>
+    <label>aqua veil</label>
+    <description>A bubble of water stands round this person. It takes what is shot or thrown at them until it has taken too much and parts; while it holds, their wounds slowly close and they cannot be set alight.</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(0.4, 0.7, 1)</defaultLabelColor>
+    <isBad>false</isBad>
+    <comps>
+      <li Class="HediffCompProperties_Disappears">
+        <disappearsAfterTicks>2700</disappearsAfterTicks>
+        <showRemainingTime>true</showRemainingTime>
+      </li>
+      <li Class="ManaOdyssey.HediffCompProperties_SpellFx">
+        <fx>MO_Water_AquaVeil</fx>
+      </li>
+      <li Class="ManaOdyssey.HediffCompProperties_Ward">
+        <points>40</points>
+        <rangedOnly>true</rangedOnly>
+      </li>
+      <li Class="ManaOdyssey.HediffCompProperties_Regen">
+        <amount>0.5</amount>
+        <interval>1</interval>
+      </li>
+    </comps>
+    <stages>
+      <li>
+        <statFactors>
+          <Flammability>0</Flammability>
+        </statFactors>
+      </li>
+    </stages>
+  </HediffDef>
+
+  <!-- Liquid Form. A ward with neither points nor hits takes every blow for as long as the hediff lasts, and it keeps
+       them from moving or acting (immobile). The game's own invisibility, not visible to the player either, leaves only
+       the spell's pool to be seen, and their enemies lose sight of them (a player's pawn is never deselected by it; the
+       game needs Royalty or Anomaly to tell the attackers, as for raw mana's Invisibility). The spell sets it to 1.6 s:
+       they stand up out of the pool at 1.9 s. -->
+  <HediffDef>
+    <defName>MO_Water_LiquidForm</defName>
+    <label>liquid form</label>
+    <description>This mage has let go of their shape and lies as a pool of water. For the moment it lasts nothing can see or touch them and they can do nothing; then they stand up out of it, their wounds closed.</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(0.4, 0.7, 1)</defaultLabelColor>
+    <isBad>false</isBad>
+    <comps>
+      <li Class="HediffCompProperties_Disappears">
+        <disappearsAfterTicks>96</disappearsAfterTicks>
+        <showRemainingTime>true</showRemainingTime>
+      </li>
+      <li Class="ManaOdyssey.HediffCompProperties_Ward">
+        <immobile>true</immobile>
+      </li>
+      <li Class="HediffCompProperties_Invisibility">
+        <recoverFromDisruptedTicks>300</recoverFromDisruptedTicks>   <!-- hurt or hurting with a spell, seen for 5 s (Reactions.Struck) -->
+        <visibleToPlayer>false</visibleToPlayer>
+        <fadeDurationTicks>6</fadeDurationTicks>
+      </li>
+      <li Class="HediffCompProperties_DisappearsOnDeath" />   <!-- an unseen corpse breaks the colonist bar -->
+    </comps>
+    <stages>
+      <li>
+        <statFactors>
+          <Flammability>0</Flammability>
+        </statFactors>
+      </li>
+    </stages>
+  </HediffDef>
+
+  <!-- ═══ The spirit ═════════════════════════════════════════════════════════════════════════════════════════════ -->
+
+  <!-- Undine: the spirit of water, a HEALER (its spell's <allies>). What it throws (Mending Water), how far it senses and
+       how often are in the spell that calls it. Built as the Salamander is (ManaCast_Fire.xml): to the game it is a
+       building, as a turret is, so that its summoner's enemies attack it and can destroy it; MaxHitPoints is what it
+       takes. Destroyed, it leaves nothing. The <building> block switches off the rest of what a building brings. Heat
+       and fire hurt it twice as much (a spirit of water boils away). No graphic: what shows is its effect. -->
+  <ThingDef>
+    <defName>MO_Undine</defName>
+    <label>undine</label>
+    <description>A spirit of water, called by a mage. It closes the wounds of whoever is hurt around it, until its time is up or it is destroyed. Fire and heat hurt it the most.</description>
+    <thingClass>ManaOdyssey.Spirit</thingClass>
+    <category>Building</category>
+    <tickerType>Normal</tickerType>
+    <drawerType>None</drawerType>
+    <altitudeLayer>Building</altitudeLayer>
+    <selectable>true</selectable>
+    <useHitPoints>true</useHitPoints>
+    <passability>Standable</passability>
+    <rotatable>false</rotatable>
+    <statBases>
+      <MaxHitPoints>120</MaxHitPoints>
+      <Flammability>0</Flammability>
+    </statBases>
+    <damageMultipliers>
+      <li>
+        <damageDef>Flame</damageDef>
+        <multiplier>2</multiplier>
+      </li>
+      <li>
+        <damageDef>Burn</damageDef>
+        <multiplier>2</multiplier>
+      </li>
+    </damageMultipliers>
+    <building>
+      <isEdifice>false</isEdifice>
+      <neverBuildable>true</neverBuildable>
+      <deconstructible>false</deconstructible>
+      <claimable>false</claimable>
+      <repairable>false</repairable>
+      <expandHomeArea>false</expandHomeArea>
+      <artificialForMeditationPurposes>false</artificialForMeditationPurposes>
+      <ai_chillDestination>false</ai_chillDestination>
+    </building>
+  </ThingDef>
+
+</Defs>

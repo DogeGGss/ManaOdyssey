@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  What the close combat spells of the affinities leave on people. Each lasts
+  for the time its spell says (SpellEffect_Hediff sets it), and the ones in
+  stages are set to the spell's level (severityByLevel): stage 1 is level 1.
+  Every number is a placeholder.
+
+    MO_Metal_Sundered   Hammer Blow, on the one struck: what protected them is broken
+    MO_Dark_Sapped      Shadow Claw, on the one struck: their strength is taken
+    MO_Dark_Stolen      Shadow Claw, on the caster: and is the caster's for a while
+    MO_Cloud_Lulled     Lullaby Palm, on the one touched: asleep, unhurt
+-->
+<Defs>
+
+  <HediffDef>
+    <defName>MO_Metal_Sundered</defName>
+    <label>sundered</label>
+    <description>What protected this one has been broken by a hammer blow. Until it passes, every hit on them does more, and their own hide or plating turns less aside.</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(0.75, 0.82, 0.9)</defaultLabelColor>
+    <isBad>true</isBad>
+    <initialSeverity>1</initialSeverity>
+    <maxSeverity>5</maxSeverity>
+    <comps>
+      <li Class="HediffCompProperties_Disappears">
+        <disappearsAfterTicks>900</disappearsAfterTicks>
+        <showRemainingTime>true</showRemainingTime>
+      </li>
+    </comps>
+    <stages>
+      <li><minSeverity>1</minSeverity><statOffsets><ArmorRating_Sharp>-0.20</ArmorRating_Sharp><ArmorRating_Blunt>-0.20</ArmorRating_Blunt></statOffsets><statFactors><IncomingDamageFactor>1.15</IncomingDamageFactor></statFactors></li>
+      <li><minSeverity>2</minSeverity><statOffsets><ArmorRating_Sharp>-0.25</ArmorRating_Sharp><ArmorRating_Blunt>-0.25</ArmorRating_Blunt></statOffsets><statFactors><IncomingDamageFactor>1.20</IncomingDamageFactor></statFactors></li>
+      <li><minSeverity>3</minSeverity><statOffsets><ArmorRating_Sharp>-0.30</ArmorRating_Sharp><ArmorRating_Blunt>-0.30</ArmorRating_Blunt></statOffsets><statFactors><IncomingDamageFactor>1.25</IncomingDamageFactor></statFactors></li>
+      <li><minSeverity>4</minSeverity><statOffsets><ArmorRating_Sharp>-0.35</ArmorRating_Sharp><ArmorRating_Blunt>-0.35</ArmorRating_Blunt></statOffsets><statFactors><IncomingDamageFactor>1.30</IncomingDamageFactor></statFactors></li>
+      <li><minSeverity>5</minSeverity><statOffsets><ArmorRating_Sharp>-0.40</ArmorRating_Sharp><ArmorRating_Blunt>-0.40</ArmorRating_Blunt></statOffsets><statFactors><IncomingDamageFactor>1.35</IncomingDamageFactor></statFactors></li>
+    </stages>
+  </HediffDef>
+
+  <HediffDef>
+    <defName>MO_Dark_Sapped</defName>
+    <label>sapped</label>
+    <description>A claw of black fire closed on this one and took their strength with it. Until it passes they strike weaker and move slower.</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(0.6, 0.4, 0.95)</defaultLabelColor>
+    <isBad>true</isBad>
+    <initialSeverity>1</initialSeverity>
+    <maxSeverity>5</maxSeverity>
+    <comps>
+      <li Class="HediffCompProperties_Disappears">
+        <disappearsAfterTicks>900</disappearsAfterTicks>
+        <showRemainingTime>true</showRemainingTime>
+      </li>
+    </comps>
+    <stages>
+      <li><minSeverity>1</minSeverity><statFactors><MeleeDamageFactor>0.80</MeleeDamageFactor><MoveSpeed>0.90</MoveSpeed></statFactors></li>
+      <li><minSeverity>2</minSeverity><statFactors><MeleeDamageFactor>0.75</MeleeDamageFactor><MoveSpeed>0.88</MoveSpeed></statFactors></li>
+      <li><minSeverity>3</minSeverity><statFactors><MeleeDamageFactor>0.70</MeleeDamageFactor><MoveSpeed>0.86</MoveSpeed></statFactors></li>
+      <li><minSeverity>4</minSeverity><statFactors><MeleeDamageFactor>0.65</MeleeDamageFactor><MoveSpeed>0.84</MoveSpeed></statFactors></li>
+      <li><minSeverity>5</minSeverity><statFactors><MeleeDamageFactor>0.60</MeleeDamageFactor><MoveSpeed>0.82</MoveSpeed></statFactors></li>
+    </stages>
+  </HediffDef>
+
+  <HediffDef>
+    <defName>MO_Dark_Stolen</defName>
+    <label>stolen strength</label>
+    <description>Strength that was someone else's a moment ago. Until it passes, this one strikes harder.</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(0.6, 0.4, 0.95)</defaultLabelColor>
+    <isBad>false</isBad>
+    <initialSeverity>1</initialSeverity>
+    <maxSeverity>5</maxSeverity>
+    <comps>
+      <li Class="HediffCompProperties_Disappears">
+        <disappearsAfterTicks>900</disappearsAfterTicks>
+        <showRemainingTime>true</showRemainingTime>
+      </li>
+    </comps>
+    <stages>
+      <li><minSeverity>1</minSeverity><statFactors><MeleeDamageFactor>1.20</MeleeDamageFactor></statFactors></li>
+      <li><minSeverity>2</minSeverity><statFactors><MeleeDamageFactor>1.25</MeleeDamageFactor></statFactors></li>
+      <li><minSeverity>3</minSeverity><statFactors><MeleeDamageFactor>1.30</MeleeDamageFactor></statFactors></li>
+      <li><minSeverity>4</minSeverity><statFactors><MeleeDamageFactor>1.35</MeleeDamageFactor></statFactors></li>
+      <li><minSeverity>5</minSeverity><statFactors><MeleeDamageFactor>1.40</MeleeDamageFactor></statFactors></li>
+    </stages>
+  </HediffDef>
+
+  <HediffDef>
+    <defName>MO_Cloud_Lulled</defName>
+    <label>lulled</label>
+    <description>Put to sleep by a hand laid on them. They are not hurt, and they wake when it passes.</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(0.85, 0.9, 1)</defaultLabelColor>
+    <isBad>true</isBad>
+    <comps>
+      <li Class="HediffCompProperties_Disappears">
+        <disappearsAfterTicks>1200</disappearsAfterTicks>
+        <showRemainingTime>true</showRemainingTime>
+      </li>
+    </comps>
+    <stages>
+      <li>
+        <capMods>
+          <li>
+            <capacity>Consciousness</capacity>
+            <setMax>0.1</setMax>
+          </li>
+        </capMods>
+      </li>
+    </stages>
+  </HediffDef>
+
+</Defs>

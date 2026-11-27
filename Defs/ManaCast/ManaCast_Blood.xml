@@ -1,0 +1,418 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  MANA CAST, Blood: what the Blood spells leave on people and in the world (the spell integration, 2026-10-24).
+  Those laid by a spell last the time the spell says (SpellEffect_Hediff sets it); the others say their own.
+  Every number is a placeholder, and the design is MINE, unreviewed, not seen in game.
+
+  Blood's role is MELEE and SUSTAIN: it hurts close, drinks what it hurts, opens wounds and closes them, pays in its
+  own blood for power. Its mark is OPENED: whoever its blades and spikes cut bleeds worse and heals slower for a while.
+
+    MO_Blood_Opened       BLOOD'S MARK. Laid by almost every blow that cuts (onHit) and by Open Veins: the wounds bleed
+                          two and a half times as fast and close half as fast, for twelve seconds.
+    MO_Blood_Sealed       Stanch, on an ally: new wounds hardly bleed (a crystal over each), for as long as it lasts.
+    MO_Blood_Bound        Blood Bind, on an enemy: rooted in crystal. Cannot take a step or dodge; can still strike and
+                          shoot (MoveSpeed x0, not Moving at 0: that would down them).
+    MO_Blood_Swelling     Rupture, on an enemy: veins lit, heart racing. They cannot step (so the burst is where the
+                          picture is) and bleed three times as fast.
+    MO_Blood_Mired        The pool of blood Thorn Garden and Crimson Heart leave: wading at half pace. Fades after.
+    MO_Blood_Pledge       Blood Pact, on the caster: stronger, quicker, dulled to pain, quicker magic, and their blows
+                          open wounds. One stage per level of the spell.
+    MO_Blood_Plated       Crimson Armor, on the caster: armour of ruby. One stage per level.
+    MO_Blood_Vigour       Vitalize, on an ally: a strong steady heart. One stage per level.
+    MO_Blood_UndyingWard  Undying, on the caster: if they die while it lasts, they rise again from their blood. Once.
+    MO_Blood_ShutIn       Blood of Ages, on its target: shut in the hourglass, a ward that takes 300 points of blows and
+                          holds them still, until the glass breaks.
+  And two things: MO_Blood_Sanguis, the spirit of blood (Sanguis), and MO_Blood_UndyingEmbers, what holds the body
+  while Undying raises it.
+
+  The hediffs that name a Blood effect (Bound, Plated, Vigour, UndyingWard) are copied for each divergent at load
+  (Variants/PatchOperationVariants.cs); the others are shared by Blood and its divergents.
+-->
+<Defs>
+
+  <!-- ═══ The mark ════════════════════════════════════════════════════════════════════════════════════════════════ -->
+
+  <!-- Struck again it stays at full and lasts from the new blow (SpellOnHit resets it). -->
+  <HediffDef>
+    <defName>MO_Blood_Opened</defName>
+    <label>opened</label>
+    <description>A blade or spike of blood has opened this person's wounds. They bleed two and a half times as fast and close half as fast, until it passes.</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(0.85, 0.15, 0.25)</defaultLabelColor>
+    <isBad>true</isBad>
+    <initialSeverity>1</initialSeverity>
+    <maxSeverity>1</maxSeverity>
+    <comps>
+      <li Class="HediffCompProperties_Disappears">
+        <disappearsAfterTicks>720</disappearsAfterTicks>
+        <showRemainingTime>true</showRemainingTime>
+      </li>
+    </comps>
+    <stages>
+      <li>
+        <totalBleedFactor>2.5</totalBleedFactor>
+        <statFactors>
+          <InjuryHealingFactor>0.5</InjuryHealingFactor>
+        </statFactors>
+      </li>
+    </stages>
+  </HediffDef>
+
+  <!-- ═══ What the ground does ════════════════════════════════════════════════════════════════════════════════════ -->
+
+  <!-- The pool (Thorn Garden, Crimson Heart): the zone tops it up every second while they stand in it. -150 a day is
+       -0.5 every 200 ticks: it clears a few seconds after they leave. -->
+  <HediffDef>
+    <defName>MO_Blood_Mired</defName>
+    <label>wading in blood</label>
+    <description>The ground under this person is a pool of blood a mage has called. They wade through it at half pace. It clears a few seconds after they leave it.</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(0.85, 0.15, 0.25)</defaultLabelColor>
+    <isBad>true</isBad>
+    <maxSeverity>1</maxSeverity>
+    <comps>
+      <li Class="HediffCompProperties_SeverityPerDay">
+        <severityPerDay>-150</severityPerDay>
+      </li>
+    </comps>
+    <stages>
+      <li>
+        <statFactors>
+          <MoveSpeed>0.5</MoveSpeed>
+        </statFactors>
+      </li>
+    </stages>
+  </HediffDef>
+
+  <!-- ═══ What a spell lays on someone ═══════════════════════════════════════════════════════════════════════════ -->
+
+  <!-- Stanch. -->
+  <HediffDef>
+    <defName>MO_Blood_Sealed</defName>
+    <label>sealed</label>
+    <description>A crystal of its own blood sits over this person's wounds. What was open has shut and new wounds hardly bleed, until the crystal passes.</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(0.85, 0.15, 0.25)</defaultLabelColor>
+    <isBad>false</isBad>
+    <comps>
+      <li Class="HediffCompProperties_Disappears">
+        <disappearsAfterTicks>1500</disappearsAfterTicks>
+        <showRemainingTime>true</showRemainingTime>
+      </li>
+    </comps>
+    <stages>
+      <li>
+        <totalBleedFactor>0.1</totalBleedFactor>
+      </li>
+    </stages>
+  </HediffDef>
+
+  <!-- Blood Bind. Held by MoveSpeed x0, not by Moving set to 0: the game DOWNS a pawn whose Moving is under 0.15, and
+       the bound can still strike and shoot. Its picture is its SpellFx, for as long as the crystal holds. -->
+  <HediffDef>
+    <defName>MO_Blood_Bound</defName>
+    <label>bound in blood</label>
+    <description>Blood has welled up round this person and set into crystal. Until it breaks they cannot take a step or dodge, though they can still strike and shoot.</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(0.85, 0.15, 0.25)</defaultLabelColor>
+    <isBad>true</isBad>
+    <comps>
+      <li Class="HediffCompProperties_Disappears">
+        <disappearsAfterTicks>360</disappearsAfterTicks>
+        <showRemainingTime>true</showRemainingTime>
+      </li>
+      <li Class="ManaOdyssey.HediffCompProperties_SpellFx">
+        <fx>MO_Blood_BloodBind</fx>
+      </li>
+    </comps>
+    <stages>
+      <li>
+        <statFactors>
+          <MoveSpeed>0</MoveSpeed>
+          <MeleeDodgeChance>0</MeleeDodgeChance>
+        </statFactors>
+      </li>
+    </stages>
+  </HediffDef>
+
+  <!-- Rupture: two seconds and a tenth, the burst is at two. They cannot step meanwhile, so the burst (which the
+       picture plays where they stood when it was cast) is where they are. -->
+  <HediffDef>
+    <defName>MO_Blood_Swelling</defName>
+    <label>swelling</label>
+    <description>This person's veins are alight and their heart races beyond what a body can bear. They cannot take a step, they bleed three times as fast, and in a moment they will burst.</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(0.85, 0.15, 0.25)</defaultLabelColor>
+    <isBad>true</isBad>
+    <comps>
+      <li Class="HediffCompProperties_Disappears">
+        <disappearsAfterTicks>126</disappearsAfterTicks>
+        <showRemainingTime>true</showRemainingTime>
+      </li>
+    </comps>
+    <stages>
+      <li>
+        <totalBleedFactor>3</totalBleedFactor>
+        <statFactors>
+          <MoveSpeed>0</MoveSpeed>
+        </statFactors>
+      </li>
+    </stages>
+  </HediffDef>
+
+  <!-- Blood Pact. One stage per level of the spell. The blood the mage gave is paid at the cast (a cut); this is what
+       they take back: faster, stronger and surer in melee, dulled to pain, a quicker hand with spells (0.92 of the cast
+       time and 0.9 of the cooldown at level 1, raised to the level: 0.66 and 0.59 at level 5), and every blow they strike
+       lays a cut on top (the Brand). -->
+  <HediffDef>
+    <defName>MO_Blood_Pledge</defName>
+    <label>blood pact</label>
+    <description>This person gave their blood to a spell and took it back stronger. They move faster, strike harder and truer, feel less pain and cast quicker, and their blows cut a little deeper than the weapon does.</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(0.85, 0.15, 0.25)</defaultLabelColor>
+    <isBad>false</isBad>
+    <initialSeverity>1</initialSeverity>
+    <maxSeverity>5</maxSeverity>
+    <comps>
+      <li Class="HediffCompProperties_Disappears">
+        <disappearsAfterTicks>2700</disappearsAfterTicks>
+        <showRemainingTime>true</showRemainingTime>
+      </li>
+      <li Class="ManaOdyssey.HediffCompProperties_CastSpeed">
+        <castTime>0.92</castTime>
+        <cooldown>0.9</cooldown>
+        <perSeverity>true</perSeverity>
+      </li>
+      <li Class="ManaOdyssey.HediffCompProperties_Brand">
+        <damage>3</damage>
+        <chance>0.7</chance>
+        <damageDef>Cut</damageDef>
+        <onHit>
+          <hediff>MO_Blood_Opened</hediff>
+          <severity>1</severity>
+        </onHit>
+      </li>
+    </comps>
+    <stages>
+      <li>
+        <minSeverity>1</minSeverity>
+        <painFactor>0.9</painFactor>
+        <statOffsets><MoveSpeed>0.2</MoveSpeed><MeleeHitChance>1</MeleeHitChance></statOffsets>
+        <statFactors><MeleeDamageFactor>1.20</MeleeDamageFactor></statFactors>
+      </li>
+      <li>
+        <minSeverity>2</minSeverity>
+        <painFactor>0.85</painFactor>
+        <statOffsets><MoveSpeed>0.3</MoveSpeed><MeleeHitChance>2</MeleeHitChance></statOffsets>
+        <statFactors><MeleeDamageFactor>1.28</MeleeDamageFactor></statFactors>
+      </li>
+      <li>
+        <minSeverity>3</minSeverity>
+        <painFactor>0.8</painFactor>
+        <statOffsets><MoveSpeed>0.4</MoveSpeed><MeleeHitChance>3</MeleeHitChance></statOffsets>
+        <statFactors><MeleeDamageFactor>1.36</MeleeDamageFactor></statFactors>
+      </li>
+      <li>
+        <minSeverity>4</minSeverity>
+        <painFactor>0.75</painFactor>
+        <statOffsets><MoveSpeed>0.5</MoveSpeed><MeleeHitChance>4</MeleeHitChance></statOffsets>
+        <statFactors><MeleeDamageFactor>1.44</MeleeDamageFactor></statFactors>
+      </li>
+      <li>
+        <minSeverity>5</minSeverity>
+        <painFactor>0.7</painFactor>
+        <statOffsets><MoveSpeed>0.6</MoveSpeed><MeleeHitChance>5</MeleeHitChance></statOffsets>
+        <statFactors><MeleeDamageFactor>1.52</MeleeDamageFactor></statFactors>
+      </li>
+    </stages>
+  </HediffDef>
+
+  <!-- Crimson Armor. One stage per level: ruby over the shoulders and chest turns aside blades and blows (not heat). -->
+  <HediffDef>
+    <defName>MO_Blood_Plated</defName>
+    <label>crimson armor</label>
+    <description>The blood of this person has set into plates of ruby over their shoulders and chest. Until they go, blades and blows turn aside.</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(0.85, 0.15, 0.25)</defaultLabelColor>
+    <isBad>false</isBad>
+    <initialSeverity>1</initialSeverity>
+    <maxSeverity>5</maxSeverity>
+    <comps>
+      <li Class="HediffCompProperties_Disappears">
+        <disappearsAfterTicks>3600</disappearsAfterTicks>
+        <showRemainingTime>true</showRemainingTime>
+      </li>
+      <li Class="ManaOdyssey.HediffCompProperties_SpellFx">
+        <fx>MO_Blood_CrimsonArmor</fx>
+      </li>
+    </comps>
+    <stages>
+      <li>
+        <minSeverity>1</minSeverity>
+        <statOffsets><ArmorRating_Sharp>0.20</ArmorRating_Sharp><ArmorRating_Blunt>0.16</ArmorRating_Blunt></statOffsets>
+      </li>
+      <li>
+        <minSeverity>2</minSeverity>
+        <statOffsets><ArmorRating_Sharp>0.26</ArmorRating_Sharp><ArmorRating_Blunt>0.21</ArmorRating_Blunt></statOffsets>
+      </li>
+      <li>
+        <minSeverity>3</minSeverity>
+        <statOffsets><ArmorRating_Sharp>0.32</ArmorRating_Sharp><ArmorRating_Blunt>0.26</ArmorRating_Blunt></statOffsets>
+      </li>
+      <li>
+        <minSeverity>4</minSeverity>
+        <statOffsets><ArmorRating_Sharp>0.38</ArmorRating_Sharp><ArmorRating_Blunt>0.31</ArmorRating_Blunt></statOffsets>
+      </li>
+      <li>
+        <minSeverity>5</minSeverity>
+        <statOffsets><ArmorRating_Sharp>0.44</ArmorRating_Sharp><ArmorRating_Blunt>0.36</ArmorRating_Blunt></statOffsets>
+      </li>
+    </stages>
+  </HediffDef>
+
+  <!-- Vitalize. One stage per level: no pain to speak of, quicker hands in melee and with a gun, and a steady heart
+       that closes a little of what bleeds (half a point a second, bleeding tended as it comes). -->
+  <HediffDef>
+    <defName>MO_Blood_Vigour</defName>
+    <label>vitalized</label>
+    <description>Another's blood has made this person's heart beat strong and steady. They feel hardly any pain, their hands are quicker in a fight, and their wounds close a little as they go.</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(0.85, 0.15, 0.25)</defaultLabelColor>
+    <isBad>false</isBad>
+    <initialSeverity>1</initialSeverity>
+    <maxSeverity>5</maxSeverity>
+    <comps>
+      <li Class="HediffCompProperties_Disappears">
+        <disappearsAfterTicks>2400</disappearsAfterTicks>
+        <showRemainingTime>true</showRemainingTime>
+      </li>
+      <li Class="ManaOdyssey.HediffCompProperties_SpellFx">
+        <fx>MO_Blood_Vitalize</fx>
+      </li>
+      <li Class="ManaOdyssey.HediffCompProperties_Regen">
+        <amount>0.5</amount>
+        <interval>1</interval>
+        <tend>true</tend>
+      </li>
+    </comps>
+    <stages>
+      <li>
+        <minSeverity>1</minSeverity>
+        <painFactor>0.4</painFactor>
+        <statFactors><MeleeCooldownFactor>0.90</MeleeCooldownFactor><AimingDelayFactor>0.90</AimingDelayFactor></statFactors>
+      </li>
+      <li>
+        <minSeverity>2</minSeverity>
+        <painFactor>0.3</painFactor>
+        <statFactors><MeleeCooldownFactor>0.85</MeleeCooldownFactor><AimingDelayFactor>0.85</AimingDelayFactor></statFactors>
+      </li>
+      <li>
+        <minSeverity>3</minSeverity>
+        <painFactor>0.25</painFactor>
+        <statFactors><MeleeCooldownFactor>0.80</MeleeCooldownFactor><AimingDelayFactor>0.80</AimingDelayFactor></statFactors>
+      </li>
+      <li>
+        <minSeverity>4</minSeverity>
+        <painFactor>0.2</painFactor>
+        <statFactors><MeleeCooldownFactor>0.75</MeleeCooldownFactor><AimingDelayFactor>0.75</AimingDelayFactor></statFactors>
+      </li>
+      <li>
+        <minSeverity>5</minSeverity>
+        <painFactor>0.15</painFactor>
+        <statFactors><MeleeCooldownFactor>0.70</MeleeCooldownFactor><AimingDelayFactor>0.70</AimingDelayFactor></statFactors>
+      </li>
+    </stages>
+  </HediffDef>
+
+  <!-- Undying: the ward. While it lasts, a death is answered once (the Rebirth comp): the cocoon plays where they died
+       and they are back <riseAt> seconds into it, which is the moment the cocoon bursts in that effect. It has no
+       picture while it waits (the spell has none for a mage who stands there whole): the spell's own cocoon only plays
+       at the death. -->
+  <HediffDef>
+    <defName>MO_Blood_UndyingWard</defName>
+    <label>undying</label>
+    <description>This person's blood waits to take them back. If they die while it does, it winds round them into a cocoon, beats, and they stand up out of it, whole. Once.</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(0.85, 0.15, 0.25)</defaultLabelColor>
+    <isBad>false</isBad>
+    <comps>
+      <li Class="HediffCompProperties_Disappears">
+        <disappearsAfterTicks>10800</disappearsAfterTicks>
+        <showRemainingTime>true</showRemainingTime>
+      </li>
+      <li Class="ManaOdyssey.HediffCompProperties_Rebirth">
+        <fx>MO_Blood_Undying</fx>
+        <riseAt>3.2</riseAt>
+        <embers>MO_Blood_UndyingEmbers</embers>
+      </li>
+    </comps>
+  </HediffDef>
+
+  <!-- Blood of Ages: shut in the hourglass. The ward takes 300 points of blows meant for them (more with level and
+       potency) and holds them still (immobile: the game's stun, kept up); the hediff goes with the glass, which breaks
+       at 5.66 s in the picture, and the years are taken a moment before it does. -->
+  <HediffDef>
+    <defName>MO_Blood_ShutIn</defName>
+    <label>in the hourglass</label>
+    <description>Shut in an hourglass of ruby crystal, their own years going up out of them. They cannot move or act, and the crystal takes the blows meant for them until it has taken too many.</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(0.85, 0.15, 0.25)</defaultLabelColor>
+    <isBad>true</isBad>
+    <comps>
+      <li Class="HediffCompProperties_Disappears">
+        <disappearsAfterTicks>288</disappearsAfterTicks>
+        <showRemainingTime>true</showRemainingTime>
+      </li>
+      <li Class="ManaOdyssey.HediffCompProperties_Ward">
+        <points>300</points>
+        <immobile>true</immobile>
+      </li>
+    </comps>
+  </HediffDef>
+
+  <!-- ═══ Things ═════════════════════════════════════════════════════════════════════════════════════════════════ -->
+
+  <!-- Sanguis: the spirit of blood. What it throws (Blood Needle), how far it senses and how often are in the spell that
+       calls it. Built as the Salamander is (ManaCast_Fire.xml): to the game it is a building, as a turret is, so that
+       its summoner's enemies attack it and can destroy it; MaxHitPoints is what it takes. Destroyed, it leaves nothing.
+       The <building> block switches off the rest of what a building brings. Nothing hurts it more than it should.
+       No graphic: what shows is its effect. -->
+  <ThingDef>
+    <defName>MO_Blood_Sanguis</defName>
+    <label>sanguis</label>
+    <description>A spirit of blood, called by a mage. It throws needles of blood at every enemy it can see around it, until its time is up or it is destroyed.</description>
+    <thingClass>ManaOdyssey.Spirit</thingClass>
+    <category>Building</category>
+    <tickerType>Normal</tickerType>
+    <drawerType>None</drawerType>
+    <altitudeLayer>Building</altitudeLayer>
+    <selectable>true</selectable>
+    <useHitPoints>true</useHitPoints>
+    <passability>Standable</passability>
+    <rotatable>false</rotatable>
+    <statBases>
+      <MaxHitPoints>140</MaxHitPoints>
+      <Flammability>0</Flammability>
+    </statBases>
+    <building>
+      <isEdifice>false</isEdifice>
+      <neverBuildable>true</neverBuildable>
+      <deconstructible>false</deconstructible>
+      <claimable>false</claimable>
+      <repairable>false</repairable>
+      <expandHomeArea>false</expandHomeArea>
+      <artificialForMeditationPurposes>false</artificialForMeditationPurposes>
+      <ai_chillDestination>false</ai_chillDestination>
+    </building>
+  </ThingDef>
+
+  <!-- Undying: what stands where the warded mage died, holds their body and raises them (as Phoenix Rebirth's
+       embers do). -->
+  <ThingDef ParentName="EtherealThingBase">
+    <defName>MO_Blood_UndyingEmbers</defName>
+    <label>undying cocoon</label>
+    <thingClass>ManaOdyssey.RebirthEmbers</thingClass>
+    <tickerType>Normal</tickerType>
+  </ThingDef>
+
+</Defs>

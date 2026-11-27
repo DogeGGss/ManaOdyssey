@@ -1,0 +1,276 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  ANTI-MAGIC (2026-11-14): what its spells lay. The affinity, its colours and its rule of no passive gimmick are the
+  user's; every hediff, number and word here is MINE. The code is Source/AManaOdyssey/ManaCast/AntiMagic.cs.
+-->
+<Defs>
+
+  <!-- ═══ Null damage ════════════════════════════════════════════════════════════════════════════════════════════ -->
+
+  <!-- Magic turned on itself: what Return sends back and what Give Back throws. NO armour category: it is magic's own
+       harm, and armour does not stop it. -->
+  <DamageDef>
+    <defName>MO_Null</defName>
+    <label>null</label>
+    <workerClass>DamageWorker_AddInjury</workerClass>
+    <externalViolence>true</externalViolence>
+    <deathMessage>{0} has been unmade.</deathMessage>
+    <hediff>MO_NullWound</hediff>
+    <harmAllLayersUntilOutside>true</harmAllLayersUntilOutside>
+    <canUseDeflectMetalEffect>false</canUseDeflectMetalEffect>
+    <defaultDamage>10</defaultDamage>
+    <soundExplosion>Explosion_Stun</soundExplosion>
+  </DamageDef>
+
+  <HediffDef ParentName="InjuryBase">
+    <defName>MO_NullWound</defName>
+    <label>null wound</label>
+    <labelNoun>a wound torn by magic turned on itself</labelNoun>
+    <description>A tear in the flesh with grey, dead edges, where magic came apart against it.</description>
+    <comps>
+      <li Class="HediffCompProperties_TendDuration">
+        <labelTendedWell>bandaged</labelTendedWell>
+        <labelTendedWellInner>sutured</labelTendedWellInner>
+        <labelSolidTendedWell>set</labelSolidTendedWell>
+      </li>
+      <li Class="HediffCompProperties_Infecter">
+        <infectionChance>0.1</infectionChance>
+      </li>
+      <li Class="HediffCompProperties_GetsPermanent">
+        <permanentLabel>null scar</permanentLabel>
+      </li>
+    </comps>
+    <injuryProps>
+      <painPerSeverity>0.0125</painPerSeverity>
+      <averagePainPerSeverityPermanent>0.00625</averagePainPerSeverityPermanent>
+      <bleedRate>0.03</bleedRate>
+      <canMerge>false</canMerge>
+      <destroyedLabel>Torn away</destroyedLabel>
+      <destroyedOutLabel>Torn away</destroyedOutLabel>
+    </injuryProps>
+  </HediffDef>
+
+  <!-- ═══ On enemies ═════════════════════════════════════════════════════════════════════════════════════════════ -->
+
+  <!-- Silence, Null Ground, Domain, Zero and World Without Magic: their sensitivity is nothing, so they cast no spell and
+       no psycast (the game itself refuses a psycast at zero psychic sensitivity, which is mana sensitivity). -->
+  <HediffDef>
+    <defName>MO_AntiMagic_Silenced</defName>
+    <label>silenced</label>
+    <description>Magic will not answer them: their sensitivity is nothing, and they can cast no spell and use no psychic power until it passes.</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(0.86, 0.85, 0.82)</defaultLabelColor>
+    <isBad>true</isBad>
+    <comps>
+      <li Class="HediffCompProperties_Disappears">
+        <disappearsAfterTicks>600</disappearsAfterTicks>
+        <showRemainingTime>true</showRemainingTime>
+      </li>
+      <li Class="ManaOdyssey.HediffCompProperties_SpellFx">
+        <fx>MO_AntiMagic_Silenced</fx>
+      </li>
+    </comps>
+    <stages>
+      <li>
+        <statFactors><PsychicSensitivity>0</PsychicSensitivity></statFactors>
+      </li>
+    </stages>
+  </HediffDef>
+
+  <!-- Core Seal: a day with their core sealed. -->
+  <HediffDef>
+    <defName>MO_AntiMagic_CoreSealed</defName>
+    <label>core sealed</label>
+    <description>Their mana core has been sealed shut. For a day their spells are half what they were, their mana half as deep and slow to come back.</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(0.86, 0.85, 0.82)</defaultLabelColor>
+    <isBad>true</isBad>
+    <comps>
+      <li Class="HediffCompProperties_Disappears">
+        <disappearsAfterTicks>60000</disappearsAfterTicks>
+        <showRemainingTime>true</showRemainingTime>
+      </li>
+      <li Class="ManaOdyssey.HediffCompProperties_SpellFx">
+        <fx>MO_AntiMagic_Sealed</fx>
+      </li>
+    </comps>
+    <stages>
+      <li>
+        <statFactors>
+          <MO_SpellPotency>0.5</MO_SpellPotency>
+          <MO_MagicDamage>0.5</MO_MagicDamage>
+          <MO_ManaReserve>0.5</MO_ManaReserve>
+          <MO_ManaRegen>0.06</MO_ManaRegen>
+          <MO_CastSpeed>0.75</MO_CastSpeed>
+        </statFactors>
+      </li>
+    </stages>
+  </HediffDef>
+
+  <!-- ═══ On the mage ════════════════════════════════════════════════════════════════════════════════════════════ -->
+
+  <!-- What Absorb ate, kept as damage for Give Back (its severity), five minutes. -->
+  <HediffDef>
+    <defName>MO_AntiMagic_Stored</defName>
+    <label>eaten magic</label>
+    <description>Spells this mage has eaten, held to be given back. Give Back throws all of it.</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(0.86, 0.85, 0.82)</defaultLabelColor>
+    <isBad>false</isBad>
+    <initialSeverity>0.001</initialSeverity>
+    <maxSeverity>600</maxSeverity>
+    <comps>
+      <li Class="HediffCompProperties_Disappears">
+        <disappearsAfterTicks>18000</disappearsAfterTicks>
+        <showRemainingTime>true</showRemainingTime>
+      </li>
+    </comps>
+  </HediffDef>
+
+  <!-- Unseen Step: enemy mages do not aim at them, and what is aimed breaks before it reaches them. -->
+  <HediffDef>
+    <defName>MO_AntiMagic_Unseen</defName>
+    <label>unseen by magic</label>
+    <description>Magic has lost them: no mage can aim a spell at them, and what was already thrown comes apart.</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(0.86, 0.85, 0.82)</defaultLabelColor>
+    <isBad>false</isBad>
+    <comps>
+      <li Class="HediffCompProperties_Disappears">
+        <disappearsAfterTicks>600</disappearsAfterTicks>
+        <showRemainingTime>true</showRemainingTime>
+      </li>
+    </comps>
+  </HediffDef>
+
+  <!-- Null Arm: their blows by hand tear the magic off whoever they strike, and strike harder. -->
+  <HediffDef>
+    <defName>MO_AntiMagic_NullArm</defName>
+    <label>null arm</label>
+    <description>Anti-magic in their arms: their blows by hand strike harder and tear away the spells on whoever they hit, and the spell they were casting.</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(0.86, 0.85, 0.82)</defaultLabelColor>
+    <isBad>false</isBad>
+    <comps>
+      <li Class="HediffCompProperties_Disappears">
+        <disappearsAfterTicks>3600</disappearsAfterTicks>
+        <showRemainingTime>true</showRemainingTime>
+      </li>
+      <li Class="ManaOdyssey.HediffCompProperties_SpellFx">
+        <fx>MO_AntiMagic_NullArm</fx>
+      </li>
+      <li Class="ManaOdyssey.HediffCompProperties_NullSkin">
+        <hands>true</hands>
+      </li>
+    </comps>
+    <stages>
+      <li>
+        <statFactors><MeleeDamageFactor>1.25</MeleeDamageFactor></statFactors>
+      </li>
+    </stages>
+  </HediffDef>
+
+  <!-- Null Skin (and Pact of Nothing, on the mage's allies): half of a spell's harm, and no enemy's curse. -->
+  <HediffDef>
+    <defName>MO_AntiMagic_NullSkin</defName>
+    <label>null skin</label>
+    <description>Anti-magic on their skin: spells do them half the harm, and no enemy's curse takes hold.</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(0.86, 0.85, 0.82)</defaultLabelColor>
+    <isBad>false</isBad>
+    <comps>
+      <li Class="HediffCompProperties_Disappears">
+        <disappearsAfterTicks>3600</disappearsAfterTicks>
+        <showRemainingTime>true</showRemainingTime>
+      </li>
+      <li Class="ManaOdyssey.HediffCompProperties_SpellFx">
+        <fx>MO_AntiMagic_NullSkin</fx>
+      </li>
+      <li Class="ManaOdyssey.HediffCompProperties_NullSkin">
+        <taken>0.5</taken>
+        <refuseCurses>true</refuseCurses>
+      </li>
+    </comps>
+  </HediffDef>
+
+  <!-- Hollow Form: spells do nothing to them, no curse takes, their hands tear magic, and they are fast and strong. -->
+  <HediffDef>
+    <defName>MO_AntiMagic_HollowForm</defName>
+    <label>hollow form</label>
+    <description>Their whole body is anti-magic: spells do them no harm, no curse takes hold, their blows by hand tear magic apart, and they move and strike like a storm.</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(0.86, 0.85, 0.82)</defaultLabelColor>
+    <isBad>false</isBad>
+    <comps>
+      <li Class="HediffCompProperties_Disappears">
+        <disappearsAfterTicks>2700</disappearsAfterTicks>
+        <showRemainingTime>true</showRemainingTime>
+      </li>
+      <li Class="ManaOdyssey.HediffCompProperties_SpellFx">
+        <fx>MO_AntiMagic_HollowForm</fx>
+      </li>
+      <li Class="ManaOdyssey.HediffCompProperties_NullSkin">
+        <taken>0</taken>
+        <refuseCurses>true</refuseCurses>
+        <hands>true</hands>
+      </li>
+    </comps>
+    <stages>
+      <li>
+        <statOffsets><MoveSpeed>0.6</MoveSpeed><MeleeHitChance>4</MeleeHitChance></statOffsets>
+        <statFactors><MeleeDamageFactor>1.35</MeleeDamageFactor><MeleeCooldownFactor>0.85</MeleeCooldownFactor></statFactors>
+      </li>
+    </stages>
+  </HediffDef>
+
+  <!-- Bulwark of Nothing: only its picture; the null field round the mage does the work. -->
+  <HediffDef>
+    <defName>MO_AntiMagic_Bulwark</defName>
+    <label>bulwark of nothing</label>
+    <description>Spells aimed at anyone near this mage come to them instead, and come apart.</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(0.86, 0.85, 0.82)</defaultLabelColor>
+    <isBad>false</isBad>
+    <comps>
+      <li Class="HediffCompProperties_Disappears">
+        <disappearsAfterTicks>1800</disappearsAfterTicks>
+        <showRemainingTime>true</showRemainingTime>
+      </li>
+      <li Class="ManaOdyssey.HediffCompProperties_SpellFx">
+        <fx>MO_AntiMagic_Bulwark</fx>
+      </li>
+    </comps>
+  </HediffDef>
+
+  <!-- Zero (God): everything Hollow Form is, and more. The null field round them silences enemies. -->
+  <HediffDef>
+    <defName>MO_AntiMagic_Zero</defName>
+    <label>zero</label>
+    <description>Nothing magic can touch this mage. Spells come apart before they reach them, mages near them cannot cast, and their bare hands tear apart whatever magic they meet.</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(0.86, 0.85, 0.82)</defaultLabelColor>
+    <isBad>false</isBad>
+    <comps>
+      <li Class="HediffCompProperties_Disappears">
+        <disappearsAfterTicks>2700</disappearsAfterTicks>
+        <showRemainingTime>true</showRemainingTime>
+      </li>
+      <li Class="ManaOdyssey.HediffCompProperties_SpellFx">
+        <fx>MO_AntiMagic_Zero</fx>
+      </li>
+      <li Class="ManaOdyssey.HediffCompProperties_NullSkin">
+        <taken>0</taken>
+        <refuseCurses>true</refuseCurses>
+        <hands>true</hands>
+      </li>
+    </comps>
+    <stages>
+      <li>
+        <painFactor>0.5</painFactor>
+        <statOffsets><MoveSpeed>1</MoveSpeed><MeleeHitChance>8</MeleeHitChance></statOffsets>
+        <statFactors><MeleeDamageFactor>2</MeleeDamageFactor><MeleeCooldownFactor>0.7</MeleeCooldownFactor></statFactors>
+      </li>
+    </stages>
+  </HediffDef>
+
+</Defs>

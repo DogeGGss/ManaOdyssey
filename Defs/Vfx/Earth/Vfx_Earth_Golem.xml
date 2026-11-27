@@ -1,0 +1,567 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Earth, Golem path: stone worn and stone called.
+
+    Adept    Stoneskin      MO_Earth_Stoneskin (on an ally, held)
+    Expert   Bulwark        MO_Earth_Bulwark (on the caster, held)
+    Saint    Golem          MO_Earth_Golem_Summon (the stone spirit is there at 1.25 s)
+    King     Stone Form     MO_Earth_StoneForm (closed at 0.6 s, breaks at 3.4 s)
+
+  Sizes are for potency 1 at spell level 1. The game plays an effect larger
+  through its scale (potency, and 20% per spell level); <perLevel> on an
+  emitter throws that much more per level, and a layer with <fromLevel> only
+  exists from that level up.
+
+  Every Earth spell has a body made for it (VfxForge/elements/earth.mjs and
+  earth_works.mjs). Stone is solid and has straight sides; only dust is soft.
+  Things come up OUT of the ground: a fang is not scaled up from nothing, it
+  is driven up through the ground line by its own flipbook, which is why
+  those layers carry a <frame> track and not a scale. Stone that is thrown
+  lands and lies there. Nothing here draws the edge of a zone or marks a
+  target, and nothing is dithered.
+
+  Reading a layer:
+    <mode>   Lit  = alpha, darkened by night        (dust, craters, thrown stone)
+             Post = alpha, always full bright       (the bodies; the default)
+             Add  = additive light                  (glows, flashes)
+             The game draws every Lit layer, then every Post, then every Add.
+    <plane>  Ground is under pawns and buildings, Overhead (default) above.
+    tracks   "time:value ease, time:value". The ease shapes the segment that
+             LEAVES its key. Times are seconds on the effect's own timeline.
+
+  First written by AManaOdyssey-Dev/VfxForge/tools/scaffold_earth.py, then
+  edited by hand. This file is the source of truth, not the script.
+-->
+<Defs>
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+       Stoneskin: stone closes over an ally as armour. Plates of it leave the ground
+       around them and fly in (they do not hang in the air: a third of a second,
+       straight to the body). A shell climbs over them from the feet up
+       (Earth_Shell), its seams alight. While the spell is laid (0.5 to 1.1 loops)
+       the stone is already going clear: you see the ally through it, in a net of
+       lit seams. Then only the seams are left, and they fade: the armour is on. Follows the pawn.
+       ══════════════════════════════════════════════════════════════════════ -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Earth_Stoneskin</defName>
+    <label>stoneskin</label>
+    <duration>2</duration>
+    <loop>0.5~1.1</loop>
+    <layers>
+      <li>
+        <name>ground giving</name>
+        <element>Ground_Crack</element>
+        <mode>Lit</mode>
+        <plane>Ground</plane>
+        <scale>0.4</scale>
+        <rotation>50</rotation>
+        <opacity>0:0, 0.05:1, 1.2:1, 1.9:0</opacity>
+        <frame>0:0 outQuad, 0.2:0.5</frame>
+      </li>
+      <li>
+        <name>plates</name>
+        <element>Earth_Plate</element>
+        <upright>true</upright>
+        <emitter>
+          <burst>9</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>0~0.22</emitTime>
+          <shape>ring(1.25)</shape>
+          <radial>true</radial>
+          <angle>174~186</angle>
+          <speed>3.4~4.2</speed>
+          <life>0.28~0.34</life>
+          <size>0.35~0.6</size>
+          <sizeOverLife>0:0.5 outQuad, 0.3:1, 1:0.8</sizeOverLife>
+          <rotation>-25~25</rotation>
+        </emitter>
+      </li>
+      <li>
+        <name>seam light</name>
+        <element>Glow_Soft</element>
+        <mode>Add</mode>
+        <upright>true</upright>
+        <position>(0,0.1)</position>
+        <scale>0.2:0.3 outBack, 0.5:1.3, 1.1:1.3 outQuad, 1.6:1.6</scale>
+        <opacity>0.2:0, 0.45:0.22, 1.1:0.22 outQuad, 1.6:0</opacity>
+        <color>#ffcf7a</color>
+      </li>
+      <li>
+        <name>shell</name>
+        <element>Earth_Shell</element>
+        <time>0.2~1.9</time>
+        <upright>true</upright>
+        <position>(0,0.1)</position>
+        <scale>0.2:0.85 outBack, 0.5:1</scale>
+        <glow>0.2:0, 0.5:0.5, 1.1:0.5, 1.8:0</glow>
+        <frame>0.2:0, 0.42:0.5, 0.5:0.7, 1.1:0.7, 1.85:0.999</frame>
+      </li>
+      <li>
+        <name>dust</name>
+        <element>Earth_Dust</element>
+        <mode>Lit</mode>
+        <emitter>
+          <burst>4</burst>
+          <emitTime>0.3~0.4</emitTime>
+          <shape>circle(0.4)</shape>
+          <speed>0.4~1.2</speed>
+          <life>0.5~0.8</life>
+          <size>0.4~0.7</size>
+          <rotation>0~360</rotation>
+        </emitter>
+      </li>
+      <li>
+        <name>closing</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>0.45~0.63</time>
+        <scale>0.45:0.45 outExpo, 0.558:1.8</scale>
+        <opacity>0.45:1 outQuad, 0.63:0</opacity>
+        <color>#fff0c8</color>
+      </li>
+      <li>
+        <name>ambient</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <scale>0:0.6 outExpo, 0.5:1.9, 1.1:1.9 outQuad, 1.8:1.5</scale>
+        <opacity>0:0, 0.4:0.26, 1.1:0.26 outQuad, 1.8:0</opacity>
+        <color>#d9962e</color>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+       Bulwark: a ring of standing stones comes up around the caster
+       (Earth_Rampart): one after another around the ring, each driven up out of
+       the ground. They stand while the spell is held (0.6 to 1.4 loops) and go
+       back down the way they came.
+       ══════════════════════════════════════════════════════════════════════ -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Earth_Bulwark</defName>
+    <label>bulwark</label>
+    <duration>2</duration>
+    <layers>
+      <li>
+        <name>broken ground</name>
+        <element>Ground_Crack</element>
+        <mode>Lit</mode>
+        <plane>Ground</plane>
+        <scale>0.75</scale>
+        <rotation>10</rotation>
+        <opacity>0:0, 0.03:1, 1.2:1, 2:0</opacity>
+        <frame>0:0 outQuad, 0.2:0.7</frame>
+      </li>
+      <li>
+        <name>ground dust</name>
+        <element>Earth_Dust</element>
+        <mode>Lit</mode>
+        <plane>Ground</plane>
+        <emitter>
+          <burst>10</burst>
+          <emitTime>0~0.06</emitTime>
+          <shape>ring(1.4)</shape>
+          <speed>0.8~2.2</speed>
+          <drag>2</drag>
+          <life>0.8~1.2</life>
+          <size>0.9~1.5</size>
+          <rotation>0~360</rotation>
+          <opacityOverLife>0:0, 0.2:0.42, 0.7:0.32, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>thrown grit</name>
+        <element>Earth_Pebble</element>
+        <mode>Lit</mode>
+        <upright>true</upright>
+        <emitter>
+          <burst>16</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>0~0.06</emitTime>
+          <shape>ring(1.4)</shape>
+          <angle>-35~35</angle>
+          <speed>2~5</speed>
+          <accel>(0,-13)</accel>
+          <land>true</land>
+          <life>0.9~1.5</life>
+          <size>0.4~0.9</size>
+          <rotation>0~360</rotation>
+          <opacityOverLife>0:1, 0.8:1, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>hanging dust</name>
+        <element>Earth_Dust</element>
+        <mode>Lit</mode>
+        <upright>true</upright>
+        <emitter>
+          <burst>4</burst>
+          <emitTime>0.03~0.15</emitTime>
+          <shape>ring(1.3)</shape>
+          <angle>-30~30</angle>
+          <speed>0.2~0.7</speed>
+          <drag>0.8</drag>
+          <accel>(0,0.25)</accel>
+          <life>1.2~1.8</life>
+          <size>2~3</size>
+          <rotation>0~360</rotation>
+          <spin>-20~20</spin>
+          <opacityOverLife>0:0, 0.15:0.36, 0.6:0.22, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>rising flash</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>0~0.16</time>
+        <scale>0:0.55 outExpo, 0.096:2.2</scale>
+        <opacity>0:1 outQuad, 0.16:0</opacity>
+        <color>#fff0c8</color>
+      </li>
+      <li>
+        <name>ambient</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <scale>0:1 outExpo, 0.2:2.8, 0.8:2.8 outQuad, 1.6:2.4</scale>
+        <opacity>0:0, 0.15:0.26, 0.8:0.26 outQuad, 1.6:0</opacity>
+        <color>#d9962e</color>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+       Golem: a spirit of stone is called to a spot. Stones roll in to it, a circle
+       turns under them (the circle is the summoning itself, not a marker), the
+       stones lift off the ground, a light takes among them, and at 1.25 s they
+       are held: the spell plays the spirit (MO_Earth_Spirit) from then on.
+       ══════════════════════════════════════════════════════════════════════ -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Earth_Golem_Summon</defName>
+    <label>golem summoning</label>
+    <duration>2.6</duration>
+    <shake>1.25:0.07</shake>
+    <layers>
+      <li>
+        <name>circle</name>
+        <element>Earth_CircleMinor</element>
+        <plane>Ground</plane>
+        <time>0~1.9</time>
+        <scale>0:0.4 overshoot, 0.4:1.5, 1.5:1.5 outExpo, 1.9:1.9</scale>
+        <spin>60</spin>
+        <opacity>0:0, 0.1:1, 1.5:1 outQuad, 1.9:0</opacity>
+        <glow>0:0, 0.2:0.9, 1.5:0.9 outQuad, 1.9:0</glow>
+      </li>
+      <li>
+        <name>rolling in</name>
+        <element>Earth_Shard</element>
+        <mode>Lit</mode>
+        <emitter>
+          <burst>12</burst>
+          <emitTime>0~0.35</emitTime>
+          <shape>ring(2.2)</shape>
+          <radial>true</radial>
+          <angle>174~186</angle>
+          <speed>4~5.5</speed>
+          <life>0.36~0.44</life>
+          <size>0.5~1.0</size>
+          <rotation>0~360</rotation>
+          <spin>-500~500</spin>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>foot dust</name>
+        <element>Earth_Dust</element>
+        <mode>Lit</mode>
+        <plane>Ground</plane>
+        <emitter>
+          <burst>6</burst>
+          <emitTime>0.3~0.5</emitTime>
+          <shape>circle(0.5)</shape>
+          <speed>0.4~1.4</speed>
+          <life>0.6~0.9</life>
+          <size>0.5~0.9</size>
+          <rotation>0~360</rotation>
+        </emitter>
+      </li>
+      <li>
+        <name>stones lifting</name>
+        <element>Earth_Shard</element>
+        <mode>Lit</mode>
+        <upright>true</upright>
+        <emitter>
+          <burst>12</burst>
+          <emitTime>0.4~1.15</emitTime>
+          <shape>circle(0.6)</shape>
+          <angle>-12~12</angle>
+          <speed>1.4~2.6</speed>
+          <drag>1.4</drag>
+          <life>0.4~0.6</life>
+          <size>0.4~0.8</size>
+          <rotation>0~360</rotation>
+          <spin>-300~300</spin>
+          <opacityOverLife>0:0, 0.2:1, 0.8:1, 1:0</opacityOverLife>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>the core takes light</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>0.5~1.5</time>
+        <position>(0,0.73)</position>
+        <scale>0.5:0.2 outQuad, 1.2:0.9 outExpo, 1.3:2.4, 1.5:1.6</scale>
+        <opacity>0.5:0, 0.9:0.7, 1.25:1 outQuad, 1.5:0</opacity>
+        <color>#ffcf7a</color>
+      </li>
+      <li>
+        <name>it stands</name>
+        <element>Earth_Burst</element>
+        <mode>Lit</mode>
+        <time>1.25~1.85</time>
+        <scale>1.25:0.77 outExpo, 1.85:1.265</scale>
+        <rotation>20</rotation>
+      </li>
+      <li>
+        <name>dust</name>
+        <element>Earth_Dust</element>
+        <mode>Lit</mode>
+        <upright>true</upright>
+        <emitter>
+          <burst>5</burst>
+          <emitTime>1.27~1.32</emitTime>
+          <shape>circle(0.6)</shape>
+          <angle>-40~40</angle>
+          <speed>0.3~1</speed>
+          <accel>(0,0.4)</accel>
+          <life>0.8~1.3</life>
+          <size>0.5~0.9</size>
+          <rotation>0~360</rotation>
+        </emitter>
+      </li>
+      <li>
+        <name>ambient</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <scale>0:1 outQuad, 0.5:2.2, 1.4:2.6 outExpo, 1.6:3.4, 2.4:3</scale>
+        <opacity>0:0, 0.5:0.26, 1.4:0.3, 1.45:0.5 outQuad, 2.4:0</opacity>
+        <color>#d9962e</color>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+       Stone Form: the mage becomes a boulder. Stone climbs over them from the
+       ground to a point (Earth_Cocoon), closed by 0.6 s. Nothing can reach them in
+       it. At 3.0 s seams of light open in it, and at 3.4 s it flies apart and
+       they step out. The game hides the pawn from 0.5 to 3.4 s.
+       ══════════════════════════════════════════════════════════════════════ -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Earth_StoneForm</defName>
+    <label>stone form</label>
+    <duration>6.8</duration>
+    <shake>0:0.05, 3.4:0.14:0.2</shake>
+    <layers>
+      <li>
+        <name>dusk</name>
+        <element>Shadow_Blob</element>
+        <mode>Lit</mode>
+        <scale>0:5 outExpo, 0.5:10</scale>
+        <opacity>0:0, 0.5:0.42, 3.4:0.42 outQuad, 4.3:0</opacity>
+      </li>
+      <li>
+        <name>broken ground</name>
+        <element>Ground_Crack</element>
+        <mode>Lit</mode>
+        <plane>Ground</plane>
+        <scale>0.6</scale>
+        <rotation>70</rotation>
+        <opacity>0:0, 0.05:1, 4.4:1, 5.3:0</opacity>
+        <frame>0:0 outQuad, 0.5:0.7</frame>
+      </li>
+      <li>
+        <name>foot dust</name>
+        <element>Earth_Dust</element>
+        <mode>Lit</mode>
+        <plane>Ground</plane>
+        <emitter>
+          <burst>8</burst>
+          <emitTime>0~0.4</emitTime>
+          <shape>ring(0.6)</shape>
+          <speed>0.4~1.4</speed>
+          <life>0.6~0.9</life>
+          <size>0.5~0.9</size>
+          <rotation>0~360</rotation>
+        </emitter>
+      </li>
+      <li>
+        <name>seam light</name>
+        <element>Glow_Soft</element>
+        <mode>Add</mode>
+        <time>2.8~3.7</time>
+        <upright>true</upright>
+        <position>(0,0.9)</position>
+        <scale>2.8:(0.8,1.2) outQuad, 3.4:(1.6,2.2) outExpo, 3.7:(3,3.4)</scale>
+        <opacity>2.8:0, 3.3:0.6, 3.42:0.9 outQuad, 3.7:0</opacity>
+        <color>#ffcf7a</color>
+      </li>
+      <li>
+        <name>stone</name>
+        <element>Earth_Cocoon</element>
+        <time>0~3.9</time>
+        <upright>true</upright>
+        <scale>1.15</scale>
+        <glow>0:0, 2.9:0, 3.4:1, 3.8:0</glow>
+        <frame>0:0, 0.6:0.4, 2.9:0.5, 3.4:0.84, 3.8:0.999</frame>
+      </li>
+      <li>
+        <name>burst</name>
+        <element>Earth_Burst</element>
+        <mode>Lit</mode>
+        <time>3.4~4.15</time>
+        <scale>3.4:1.19 outExpo, 4.15:1.955</scale>
+        <rotation>30</rotation>
+      </li>
+      <li>
+        <name>thrown rock</name>
+        <element>Earth_Shard</element>
+        <mode>Lit</mode>
+        <upright>true</upright>
+        <emitter>
+          <burst>20</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>3.4~3.42</emitTime>
+          <shape>circle(0.5)</shape>
+          <angle>-36~36</angle>
+          <speed>4.4~10.45</speed>
+          <accel>(0,-14)</accel>
+          <land>true</land>
+          <life>2.03~3.16</life>
+          <size>0.3~0.7</size>
+          <rotation>0~360</rotation>
+          <spin>-340~340</spin>
+          <opacityOverLife>0:1, 0.85:1, 1:0</opacityOverLife>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>flung rock</name>
+        <element>Earth_Shard</element>
+        <mode>Lit</mode>
+        <emitter>
+          <burst>12</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>3.41~3.43</emitTime>
+          <shape>ring(0.4)</shape>
+          <radial>true</radial>
+          <angle>-24~24</angle>
+          <speed>3~7.5</speed>
+          <drag>2.8</drag>
+          <life>0.9~2.1</life>
+          <size>0.3~0.7</size>
+          <rotation>0~360</rotation>
+          <spin>-420~420</spin>
+          <opacityOverLife>0:1, 0.85:1, 1:0</opacityOverLife>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>light of the breaking</name>
+        <element>Light_Pillar</element>
+        <mode>Add</mode>
+        <time>3.4~3.9</time>
+        <upright>true</upright>
+        <scale>3.4:(1,0.5) outExpo, 3.5:(1.8,1.6), 3.9:(0.4,1.8)</scale>
+        <opacity>3.4:0.9 outQuad, 3.9:0</opacity>
+        <color>#ffcf7a</color>
+      </li>
+      <li>
+        <name>flash</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>3.4~3.6</time>
+        <scale>3.4:0.95 outExpo, 3.52:3.8</scale>
+        <opacity>3.4:1 outQuad, 3.6:0</opacity>
+        <color>#fff0c8</color>
+      </li>
+      <li>
+        <name>glint rays</name>
+        <element>Impact_Rays</element>
+        <mode>Add</mode>
+        <time>3.4~3.56</time>
+        <scale>3.4:0.77 outExpo, 3.536:2.2</scale>
+        <rotation>30</rotation>
+        <opacity>3.4:1, 3.472:1 outQuad, 3.56:0</opacity>
+        <color>#fff3d6</color>
+        <frame>hold(1)</frame>
+      </li>
+      <li>
+        <name>frame ink</name>
+        <mode>Ink</mode>
+        <time>3.4~3.56</time>
+        <color>3.4:#1a120c hold, 3.46:#ffffff hold, 3.51:#1a120c</color>
+      </li>
+      <li>
+        <name>frame paper</name>
+        <mode>Paper</mode>
+        <time>3.4~3.56</time>
+        <color>3.4:#ffffff hold, 3.46:#1a120c hold, 3.51:#e8a23a</color>
+      </li>
+      <li>
+        <name>frame tone</name>
+        <element>Ink_Halftone</element>
+        <mode>Over</mode>
+        <time>3.4~3.56</time>
+        <rotation>20</rotation>
+        <color>3.4:#1a120c hold, 3.46:#ffffff hold, 3.51:#1a120c</color>
+        <scale>3.4:1.43 outExpo, 3.56:1.95</scale>
+      </li>
+      <li>
+        <name>frame lines</name>
+        <element>Ink_Wedge</element>
+        <mode>Over</mode>
+        <color>3.4:#1a120c hold, 3.46:#ffffff hold, 3.51:#1a120c</color>
+        <emitter>
+          <burst>44</burst>
+          <emitTime>3.4~3.405</emitTime>
+          <shape>ring(10.5)</shape>
+          <radial>true</radial>
+          <angle>177~183</angle>
+          <speed>1~3</speed>
+          <life>0.16~0.16</life>
+          <size>0.137~0.328</size>
+          <align>true</align>
+          <stretch>1.265</stretch>
+        </emitter>
+      </li>
+      <li>
+        <name>frame burst</name>
+        <element>Ink_Wedge</element>
+        <mode>Over</mode>
+        <color>3.4:#1a120c hold, 3.46:#ffffff hold, 3.51:#1a120c</color>
+        <emitter>
+          <burst>30</burst>
+          <emitTime>3.4~3.405</emitTime>
+          <shape>ring(0.12)</shape>
+          <radial>true</radial>
+          <angle>-4~4</angle>
+          <speed>1~5</speed>
+          <drag>3</drag>
+          <life>0.16~0.16</life>
+          <size>0.182~0.456</size>
+          <align>true</align>
+          <stretch>0.228</stretch>
+        </emitter>
+      </li>
+
+      <li>
+        <name>ambient</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <scale>0:1 outExpo, 0.5:2.6, 3.3:2.6 outExpo, 3.5:4.6, 4.8:3.4</scale>
+        <opacity>0:0.36 outQuad, 0.6:0.22, 3.3:0.26, 3.4:0.7 outQuad, 4:0.3 outQuad, 4.8:0</opacity>
+        <color>#d9962e</color>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+</Defs>

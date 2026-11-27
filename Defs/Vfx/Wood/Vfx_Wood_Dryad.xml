@@ -1,0 +1,830 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Wood, Dryad path: timber that shelters, heals, and is called.
+
+    Adept    Regrowth              MO_Wood_Regrowth (on an ally)
+    Expert   Fortress Dome         MO_Wood_FortressDome (held)
+    Saint    Dryad                 MO_Wood_Dryad_Summon (the spirit comes at 1.4 s), MO_Wood_Spirit
+    King     Heart of the Forest   MO_Wood_HeartOfForest (held)
+
+  Sizes are for potency 1 at spell level 1. The game plays an effect larger
+  through its scale (potency, and 20% per spell level); <perLevel> on an
+  emitter throws that much more per level, and a layer with <fromLevel> only
+  exists from that level up.
+
+  Wood is Mokuton: living timber called out of the ground. Every spell has a
+  body made for it (VfxForge/elements/wood.mjs and wood_works.mjs), a
+  flipbook of bark-covered beams coming OUT of the ground, shaded in five
+  dithered tones. An effect plays that flipbook with a frame track: it
+  bursts out, stands, and sinks back into the ground (the track runs back to
+  0) instead of fading. Where it comes through the ground tears, and chips
+  of wood are thrown up that land and lie. Nothing marks a target and
+  nothing draws the edge of a zone.
+
+  Reading a layer:
+    <mode>   Lit  = alpha, darkened by night        (torn ground, chips, dust, stone)
+             Post = alpha, always full bright       (the timber; the default)
+             Add  = additive light                  (glows, flashes, sap light)
+             The game draws every Lit layer, then every Post, then every Add.
+    <plane>  Ground is under pawns and buildings, Overhead (default) above.
+    tracks   "time:value ease, time:value". The ease shapes the segment that
+             LEAVES its key.
+
+  First written by AManaOdyssey-Dev/VfxForge/tools/scaffold_wood.py, then
+  edited by hand. This file is the source of truth, not the script.
+-->
+<Defs>
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+       Regrowth: two vines come up either side of an ally and cross over them,
+       leaves opening behind their tips, a blossom last (Wood_Regrow). Their
+       wounds close as fast as a plant grows. Follows the pawn.
+       ══════════════════════════════════════════════════════════════════════ -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Wood_Regrowth</defName>
+    <label>regrowth</label>
+    <duration>3</duration>
+    <layers>
+      <li>
+        <name>vines</name>
+        <element>Wood_Regrow</element>
+        <time>0~3</time>
+        <frame>0:0, 1.5:0.999, 2.4:0.999, 3:0</frame>
+      </li>
+      <li>
+        <name>mending light</name>
+        <element>Glow_Soft</element>
+        <mode>Add</mode>
+        <position>(0,0)</position>
+        <scale>0.4:0.4 outQuad, 1.5:1.6, 2.4:1.8</scale>
+        <opacity>0.4:0, 1.5:0.3, 2.4:0.3 outQuad, 3:0</opacity>
+        <color>#f0b5c4</color>
+      </li>
+      <li>
+        <name>sap light</name>
+        <element>Wood_Mote</element>
+        <mode>Add</mode>
+        <upright>true</upright>
+        <position>(0,0)</position>
+        <emitter>
+          <rate>12</rate>
+          <perLevel>0.25</perLevel>
+          <emitTime>0.6~2.4</emitTime>
+          <shape>circle(0.5)</shape>
+          <angle>-30~30</angle>
+          <speed>0.1~0.4</speed>
+          <accel>(0,1.2)</accel>
+          <life>1.0~1.8</life>
+          <size>0.1~0.24</size>
+          <opacityOverLife>0:0, 0.3:1, 0.5:0.4, 0.7:1, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>ambient</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <scale>0:0.6 outQuad, 1.5:2, 2.6:2</scale>
+        <opacity>0:0, 1.2:0.08, 2.4:0.08 outQuad, 3:0</opacity>
+        <color>#e8c27a</color>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+       Fortress Dome: beams burst up in a ring round the caster's allies and bend in
+       to meet overhead, two hoops woven through them (Wood_Dome). Closed at 1.2 s;
+       1.4 to 4.0 loops while it stands; then it sinks back.
+       ══════════════════════════════════════════════════════════════════════ -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Wood_FortressDome</defName>
+    <label>fortress dome</label>
+    <duration>6</duration>
+    <loop>1.4~4.0</loop>
+    <shake>0.1:0.06:1.0, 1.2:0.1:0.2</shake>
+    <layers>
+      <li>
+        <name>ring of torn ground</name>
+        <element>Wood_Rupture</element>
+        <mode>Lit</mode>
+        <plane>Ground</plane>
+        <emitter>
+          <burst>11</burst>
+          <emitTime>0.05~0.25</emitTime>
+          <shape>ring(2.45)</shape>
+          <life>4.6~5</life>
+          <size>0.4~0.6</size>
+          <rotation>0~360</rotation>
+          <opacityOverLife>0:1, 0.85:1, 1:0</opacityOverLife>
+          <frame>hold(5)</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>dome</name>
+        <element>Wood_Dome</element>
+        <time>0~5.4</time>
+        <upright>true</upright>
+        <frame>0:0, 1.2:0.999, 4:0.999, 5.4:0</frame>
+      </li>
+      <li>
+        <name>chips round it</name>
+        <element>Wood_Chip</element>
+        <mode>Lit</mode>
+        <upright>true</upright>
+        <emitter>
+          <burst>22</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>0.05~0.4</emitTime>
+          <shape>ring(2.5)</shape>
+          <angle>-45~45</angle>
+          <speed>2~5</speed>
+          <accel>(0,-13)</accel>
+          <land>true</land>
+          <life>2.4~3.4</life>
+          <size>0.3~0.6</size>
+          <rotation>0~360</rotation>
+          <spin>-720~720</spin>
+          <opacityOverLife>0:1, 0.85:1, 1:0</opacityOverLife>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>ground dust</name>
+        <element>Earth_Dust</element>
+        <mode>Lit</mode>
+        <plane>Ground</plane>
+        <emitter>
+          <burst>27</burst>
+          <emitTime>0.1~0.16</emitTime>
+          <shape>ring(2.4)</shape>
+          <radial>true</radial>
+          <angle>-25~25</angle>
+          <speed>1.5~3</speed>
+          <drag>2</drag>
+          <life>0.8~1.3</life>
+          <size>1.0~1.9</size>
+          <rotation>0~360</rotation>
+          <opacityOverLife>0:0, 0.2:0.6, 0.7:0.5, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>ground dust: hanging</name>
+        <element>Earth_Dust</element>
+        <mode>Lit</mode>
+        <upright>true</upright>
+        <emitter>
+          <burst>10</burst>
+          <emitTime>0.15~0.35</emitTime>
+          <shape>circle(2.65)</shape>
+          <angle>-30~30</angle>
+          <speed>0.2~0.7</speed>
+          <drag>0.8</drag>
+          <accel>(0,0.25)</accel>
+          <life>1.68~2.4</life>
+          <size>3.85~5.975</size>
+          <rotation>0~360</rotation>
+          <spin>-20~20</spin>
+          <opacityOverLife>0:0, 0.15:0.55, 0.6:0.35, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>the ground breaking round it</name>
+        <element>Wood_Chip</element>
+        <mode>Lit</mode>
+        <upright>true</upright>
+        <emitter>
+          <burst>14</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>0.15~0.18</emitTime>
+          <shape>circle(2.2)</shape>
+          <angle>-45~45</angle>
+          <speed>3~7.5</speed>
+          <accel>(0,-13)</accel>
+          <land>true</land>
+          <life>2~3.1</life>
+          <size>0.3~0.85</size>
+          <rotation>0~360</rotation>
+          <spin>-720~720</spin>
+          <opacityOverLife>0:1, 0.85:1, 1:0</opacityOverLife>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>the ground breaking round it: clods</name>
+        <element>Wood_Clod</element>
+        <mode>Lit</mode>
+        <upright>true</upright>
+        <emitter>
+          <burst>6</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>0.15~0.19</emitTime>
+          <shape>circle(2.2)</shape>
+          <angle>-55~55</angle>
+          <speed>1.87~4.675</speed>
+          <accel>(0,-15)</accel>
+          <land>true</land>
+          <life>2.625~3.71</life>
+          <size>0.6~1.35</size>
+          <rotation>0~360</rotation>
+          <spin>-300~300</spin>
+          <opacityOverLife>0:1, 0.88:1, 1:0</opacityOverLife>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>the ground breaking round it: grit</name>
+        <element>Earth_Pebble</element>
+        <mode>Lit</mode>
+        <upright>true</upright>
+        <color>#8a6a48</color>
+        <emitter>
+          <burst>17</burst>
+          <emitTime>0.15~0.2</emitTime>
+          <shape>circle(2.2)</shape>
+          <angle>-40~40</angle>
+          <speed>3~8</speed>
+          <accel>(0,-14)</accel>
+          <land>true</land>
+          <life>0.7~1.2</life>
+          <size>0.25~0.5</size>
+          <rotation>0~360</rotation>
+          <opacityOverLife>0:1, 0.75:1, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>closing</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>1.2~1.36</time>
+        <position>(0,2.5)</position>
+        <scale>1.2:0.75 outExpo, 1.296:3</scale>
+        <opacity>1.2:1 outQuad, 1.36:0</opacity>
+        <color>#fff1c6</color>
+      </li>
+      <li>
+        <name>sap light</name>
+        <element>Wood_Mote</element>
+        <mode>Add</mode>
+        <upright>true</upright>
+        <emitter>
+          <rate>8</rate>
+          <perLevel>0.25</perLevel>
+          <emitTime>1.2~4</emitTime>
+          <shape>circle(2)</shape>
+          <angle>-30~30</angle>
+          <speed>0.1~0.4</speed>
+          <accel>(0,0.5)</accel>
+          <life>1.0~1.8</life>
+          <size>0.1~0.24</size>
+          <opacityOverLife>0:0, 0.3:1, 0.5:0.4, 0.7:1, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>ambient</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <scale>0:1 outQuad, 1.2:4.5, 4:4.5 outQuad, 5.6:3.5</scale>
+        <opacity>0:0, 1.1:0.11, 1.2:0.17 outQuad, 2:0.11, 4:0.11 outQuad, 5.6:0</opacity>
+        <color>#e8c27a</color>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+       Dryad: a spirit of carved wood is called to a spot. A circle turns there (the
+       circle is the summoning itself, not a marker), the ground heaves inside it,
+       and at 1.4 s it breaks open and the spirit is there. The game puts the
+       spirit (MO_Wood_Spirit) there at 1.4 s.
+       ══════════════════════════════════════════════════════════════════════ -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Wood_Dryad_Summon</defName>
+    <label>dryad summoning</label>
+    <duration>2.8</duration>
+    <shake>1.3:0.08:0.25</shake>
+    <layers>
+      <li>
+        <name>circle</name>
+        <element>Wood_CircleMinor</element>
+        <plane>Ground</plane>
+        <time>0~1.9</time>
+        <scale>0:0.4 overshoot, 0.4:1.5, 1.5:1.5 outExpo, 1.9:1.9</scale>
+        <spin>-60</spin>
+        <opacity>0:0, 0.1:1, 1.5:1 outQuad, 1.9:0</opacity>
+        <glow>0:0, 0.2:0.9, 1.5:0.9 outQuad, 1.9:0</glow>
+      </li>
+      <li>
+        <name>the ground heaving</name>
+        <element>Earth_Dust</element>
+        <mode>Lit</mode>
+        <plane>Ground</plane>
+        <emitter>
+          <burst>10</burst>
+          <emitTime>0.3~0.36</emitTime>
+          <shape>ring(0.4)</shape>
+          <radial>true</radial>
+          <angle>-25~25</angle>
+          <speed>0.4~1.2</speed>
+          <drag>2</drag>
+          <life>0.8~1.3</life>
+          <size>1.0~1.9</size>
+          <rotation>0~360</rotation>
+          <opacityOverLife>0:0, 0.2:0.6, 0.7:0.5, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>the ground heaving: hanging</name>
+        <element>Earth_Dust</element>
+        <mode>Lit</mode>
+        <upright>true</upright>
+        <emitter>
+          <burst>4</burst>
+          <emitTime>0.35~0.55</emitTime>
+          <shape>circle(0.65)</shape>
+          <angle>-30~30</angle>
+          <speed>0.2~0.7</speed>
+          <drag>0.8</drag>
+          <accel>(0,0.25)</accel>
+          <life>1.47~2.1</life>
+          <size>1.85~2.975</size>
+          <rotation>0~360</rotation>
+          <spin>-20~20</spin>
+          <opacityOverLife>0:0, 0.15:0.55, 0.6:0.35, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>sap light</name>
+        <element>Wood_Mote</element>
+        <mode>Add</mode>
+        <upright>true</upright>
+        <emitter>
+          <rate>14</rate>
+          <perLevel>0.25</perLevel>
+          <emitTime>0.2~1.4</emitTime>
+          <shape>circle(1)</shape>
+          <angle>-30~30</angle>
+          <speed>0.1~0.4</speed>
+          <accel>(0,1.2)</accel>
+          <life>1.0~1.8</life>
+          <size>0.1~0.24</size>
+          <opacityOverLife>0:0, 0.3:1, 0.5:0.4, 0.7:1, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>torn ground</name>
+        <element>Wood_Rupture</element>
+        <mode>Lit</mode>
+        <plane>Ground</plane>
+        <time>1.35~4.55</time>
+        <scale>0.54</scale>
+        <rotation>0</rotation>
+        <opacity>1.35:1, 3.75:1 inQuad, 4.55:0</opacity>
+        <frame>1.35:0, 1.65:0.999</frame>
+      </li>
+      <li>
+        <name>ground dust</name>
+        <element>Earth_Dust</element>
+        <mode>Lit</mode>
+        <plane>Ground</plane>
+        <emitter>
+          <burst>10</burst>
+          <emitTime>1.35~1.41</emitTime>
+          <shape>ring(0.315)</shape>
+          <radial>true</radial>
+          <angle>-25~25</angle>
+          <speed>2.4~4.85</speed>
+          <drag>2</drag>
+          <life>0.8~1.3</life>
+          <size>1.0~1.9</size>
+          <rotation>0~360</rotation>
+          <opacityOverLife>0:0, 0.2:0.6, 0.7:0.5, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>ground dust: hanging</name>
+        <element>Earth_Dust</element>
+        <mode>Lit</mode>
+        <upright>true</upright>
+        <emitter>
+          <burst>4</burst>
+          <emitTime>1.4~1.6</emitTime>
+          <shape>circle(0.565)</shape>
+          <angle>-30~30</angle>
+          <speed>0.2~0.7</speed>
+          <drag>0.8</drag>
+          <accel>(0,0.25)</accel>
+          <life>1.47~2.1</life>
+          <size>1.765~2.848</size>
+          <rotation>0~360</rotation>
+          <spin>-20~20</spin>
+          <opacityOverLife>0:0, 0.15:0.55, 0.6:0.35, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>thrown chips</name>
+        <element>Wood_Chip</element>
+        <mode>Lit</mode>
+        <upright>true</upright>
+        <emitter>
+          <burst>10</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>1.35~1.38</emitTime>
+          <shape>circle(0.27)</shape>
+          <angle>-45~45</angle>
+          <speed>2.61~6.525</speed>
+          <accel>(0,-13)</accel>
+          <land>true</land>
+          <life>1.948~3.035</life>
+          <size>0.3~0.85</size>
+          <rotation>0~360</rotation>
+          <spin>-720~720</spin>
+          <opacityOverLife>0:1, 0.85:1, 1:0</opacityOverLife>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>thrown chips: clods</name>
+        <element>Wood_Clod</element>
+        <mode>Lit</mode>
+        <upright>true</upright>
+        <emitter>
+          <burst>4</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>1.35~1.39</emitTime>
+          <shape>circle(0.27)</shape>
+          <angle>-55~55</angle>
+          <speed>1.627~4.067</speed>
+          <accel>(0,-15)</accel>
+          <land>true</land>
+          <life>2.57~3.644</life>
+          <size>0.6~1.35</size>
+          <rotation>0~360</rotation>
+          <spin>-300~300</spin>
+          <opacityOverLife>0:1, 0.88:1, 1:0</opacityOverLife>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>thrown chips: grit</name>
+        <element>Earth_Pebble</element>
+        <mode>Lit</mode>
+        <upright>true</upright>
+        <color>#8a6a48</color>
+        <emitter>
+          <burst>12</burst>
+          <emitTime>1.35~1.4</emitTime>
+          <shape>circle(0.27)</shape>
+          <angle>-40~40</angle>
+          <speed>2.61~6.96</speed>
+          <accel>(0,-14)</accel>
+          <land>true</land>
+          <life>0.7~1.2</life>
+          <size>0.25~0.5</size>
+          <rotation>0~360</rotation>
+          <opacityOverLife>0:1, 0.75:1, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>splinters</name>
+        <element>Wood_Burst</element>
+        <time>1.35~1.9</time>
+        <scale>0.54</scale>
+        <rotation>40</rotation>
+      </li>
+      <li>
+        <name>flash</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>1.4~1.58</time>
+        <scale>1.4:0.6 outExpo, 1.508:2.4</scale>
+        <opacity>1.4:1 outQuad, 1.58:0</opacity>
+        <color>#fff1c6</color>
+      </li>
+      <li>
+        <name>leaves coming down</name>
+        <element>Wood_Leaf</element>
+        <upright>true</upright>
+        <position>(0,2)</position>
+        <emitter>
+          <rate>6</rate>
+          <emitTime>1.5~2.6</emitTime>
+          <shape>circle(1.2)</shape>
+          <angle>150~210</angle>
+          <speed>0.3~0.9</speed>
+          <accel>(0,-0.4)</accel>
+          <life>1.6~2.4</life>
+          <size>0.3~0.5</size>
+          <rotation>0~360</rotation>
+          <spin>-160~160</spin>
+          <opacityOverLife>0:0, 0.15:1, 0.8:1, 1:0</opacityOverLife>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>ambient</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <scale>0:1 outQuad, 0.5:2.2, 1.4:2.6 outExpo, 1.6:3.4, 2.4:3</scale>
+        <opacity>0:0, 0.5:0.1, 1.4:0.12, 1.45:0.25 outQuad, 2.4:0</opacity>
+        <color>#e8c27a</color>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+       Heart of the Forest: the mage becomes a great old tree (Wood_Elder): a gnarled
+       trunk bursts up, roots run over the ground, five limbs twist up and out, and
+       leaves come last (1.8 s). Under it allies are sheltered and mend: warm light,
+       sap motes rising, leaves coming down. 2.2 to 4.8 loops; then it sinks back.
+       ══════════════════════════════════════════════════════════════════════ -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Wood_HeartOfForest</defName>
+    <label>heart of the forest</label>
+    <duration>7.2</duration>
+    <loop>2.2~4.8</loop>
+    <shake>0.1:0.12:0.4</shake>
+    <layers>
+      <li>
+        <name>tree</name>
+        <element>Wood_Elder</element>
+        <time>0.05~6.3</time>
+        <frame>0.05:0, 1.85:0.999, 4.8:0.999, 6.3:0</frame>
+      </li>
+      <li>
+        <name>torn ground</name>
+        <element>Wood_Rupture</element>
+        <mode>Lit</mode>
+        <plane>Ground</plane>
+        <time>0.1~4</time>
+        <scale>0.96</scale>
+        <rotation>0</rotation>
+        <opacity>0.1:1, 3.2:1 inQuad, 4:0</opacity>
+        <frame>0.1:0, 0.4:0.999</frame>
+      </li>
+      <li>
+        <name>ground dust</name>
+        <element>Earth_Dust</element>
+        <mode>Lit</mode>
+        <plane>Ground</plane>
+        <emitter>
+          <burst>17</burst>
+          <emitTime>0.1~0.16</emitTime>
+          <shape>ring(0.56)</shape>
+          <radial>true</radial>
+          <angle>-25~25</angle>
+          <speed>3.1~5.9</speed>
+          <drag>2</drag>
+          <life>0.8~1.3</life>
+          <size>1.0~1.9</size>
+          <rotation>0~360</rotation>
+          <opacityOverLife>0:0, 0.2:0.42, 0.7:0.32, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>ground dust: hanging</name>
+        <element>Earth_Dust</element>
+        <mode>Lit</mode>
+        <upright>true</upright>
+        <emitter>
+          <burst>6</burst>
+          <emitTime>0.15~0.35</emitTime>
+          <shape>circle(0.81)</shape>
+          <angle>-30~30</angle>
+          <speed>0.2~0.7</speed>
+          <drag>0.8</drag>
+          <accel>(0,0.25)</accel>
+          <life>1.61~2.3</life>
+          <size>2.01~3.215</size>
+          <rotation>0~360</rotation>
+          <spin>-20~20</spin>
+          <opacityOverLife>0:0, 0.15:0.36, 0.6:0.22, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>thrown chips</name>
+        <element>Wood_Chip</element>
+        <mode>Lit</mode>
+        <upright>true</upright>
+        <emitter>
+          <burst>16</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>0.1~0.13</emitTime>
+          <shape>circle(0.48)</shape>
+          <angle>-45~45</angle>
+          <speed>3.24~8.1</speed>
+          <accel>(0,-13)</accel>
+          <land>true</land>
+          <life>2.032~3.14</life>
+          <size>0.3~0.85</size>
+          <rotation>0~360</rotation>
+          <spin>-720~720</spin>
+          <opacityOverLife>0:1, 0.85:1, 1:0</opacityOverLife>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>thrown chips: clods</name>
+        <element>Wood_Clod</element>
+        <mode>Lit</mode>
+        <upright>true</upright>
+        <emitter>
+          <burst>7</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>0.1~0.14</emitTime>
+          <shape>circle(0.48)</shape>
+          <angle>-55~55</angle>
+          <speed>2.02~5.049</speed>
+          <accel>(0,-15)</accel>
+          <land>true</land>
+          <life>2.659~3.751</life>
+          <size>0.6~1.35</size>
+          <rotation>0~360</rotation>
+          <spin>-300~300</spin>
+          <opacityOverLife>0:1, 0.88:1, 1:0</opacityOverLife>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>thrown chips: grit</name>
+        <element>Earth_Pebble</element>
+        <mode>Lit</mode>
+        <upright>true</upright>
+        <color>#8a6a48</color>
+        <emitter>
+          <burst>19</burst>
+          <emitTime>0.1~0.15</emitTime>
+          <shape>circle(0.48)</shape>
+          <angle>-40~40</angle>
+          <speed>3.24~8.64</speed>
+          <accel>(0,-14)</accel>
+          <land>true</land>
+          <life>0.7~1.2</life>
+          <size>0.25~0.5</size>
+          <rotation>0~360</rotation>
+          <opacityOverLife>0:1, 0.75:1, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>splinters</name>
+        <element>Wood_Burst</element>
+        <time>0.1~0.65</time>
+        <scale>0.96</scale>
+        <rotation>40</rotation>
+      </li>
+      <li>
+        <name>shelter</name>
+        <element>Glow_Soft</element>
+        <mode>Add</mode>
+        <plane>Ground</plane>
+        <scale>0.6:1 outQuad, 2:6, 3.5:6.4 inOutSine, 4.8:6, 6.3:4</scale>
+        <opacity>0.6:0, 2:0.1, 3.5:0.13 inOutSine, 4.8:0.1 outQuad, 6.3:0</opacity>
+        <color>#e8c27a</color>
+      </li>
+      <li>
+        <name>sap light</name>
+        <element>Wood_Mote</element>
+        <mode>Add</mode>
+        <upright>true</upright>
+        <emitter>
+          <rate>18</rate>
+          <perLevel>0.25</perLevel>
+          <emitTime>1.6~4.8</emitTime>
+          <shape>circle(3)</shape>
+          <angle>-30~30</angle>
+          <speed>0.1~0.4</speed>
+          <accel>(0,0.8)</accel>
+          <life>1.0~1.8</life>
+          <size>0.1~0.24</size>
+          <opacityOverLife>0:0, 0.3:1, 0.5:0.4, 0.7:1, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>leaves coming down</name>
+        <element>Wood_Leaf</element>
+        <upright>true</upright>
+        <position>(0,0)</position>
+        <emitter>
+          <rate>10</rate>
+          <emitTime>2~5</emitTime>
+          <shape>circle(4.4)</shape>
+          <angle>150~210</angle>
+          <speed>0.3~0.9</speed>
+          <accel>(0,-0.4)</accel>
+          <life>1.6~2.4</life>
+          <size>0.3~0.5</size>
+          <rotation>0~360</rotation>
+          <spin>-160~160</spin>
+          <opacityOverLife>0:0, 0.15:1, 0.8:1, 1:0</opacityOverLife>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>flash</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>0.1~0.28</time>
+        <scale>0.1:0.75 outExpo, 0.208:3</scale>
+        <opacity>0.1:1 outQuad, 0.28:0</opacity>
+        <color>#fff1c6</color>
+      </li>
+      <li>
+        <name>ambient</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <scale>0:1 outQuad, 1.8:6, 4.8:6 outQuad, 6.6:4</scale>
+        <opacity>0:0, 0.1:0.2 outQuad, 0.8:0.1, 2:0.07, 4.8:0.07 outQuad, 6.6:0</opacity>
+        <color>#e8c27a</color>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+       The Dryad, the spirit of wood that Dryad calls: a carved totem that
+       floats, a mask of pale heartwood with eyes of sap light, a crown of
+       branches whose leaves sway, two carved hands that bob. Same family as
+       the spirits in Defs/Vfx/Spirits/Vfx_Spirits.xml; it lives here so the
+       Wood files stay Wood's own. (Element: Wood_Spirit.)
+       ══════════════════════════════════════════════════════════════════════ -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Wood_Spirit</defName>
+    <label>wood spirit</label>
+    <duration>3.0</duration>
+    <loop>0.6~2.2</loop>
+    <layers>
+      <li>
+        <name>shadow</name>
+        <element>Shadow_Blob</element>
+        <mode>Lit</mode>
+        <plane>Ground</plane>
+        <position>(0,-0.42)</position>
+        <scale>0:0.3 outQuad, 0.5:0.85, 0.6:0.85 inOutSine, 1.4:0.74 inOutSine, 2.2:0.85, 2.8:0.3</scale>
+        <opacity>0:0, 0.5:0.45, 0.6:0.45 inOutSine, 1.4:0.35 inOutSine, 2.2:0.45 outQuad, 2.8:0</opacity>
+      </li>
+      <li>
+        <name>sunlight on the ground</name>
+        <element>Glow_Soft</element>
+        <mode>Add</mode>
+        <plane>Ground</plane>
+        <position>(0,-0.3)</position>
+        <color>#e8c27a</color>
+        <scale>0:0.4 outExpo, 0.5:1.6, 2.2:1.6 outQuad, 2.9:1</scale>
+        <opacity>0:0, 0.3:0.38, 0.6:0.26 inOutSine, 1.4:0.2 inOutSine, 2.2:0.26 outQuad, 2.9:0</opacity>
+      </li>
+      <li>
+        <name>spirit</name>
+        <element>Wood_Spirit</element>
+        <upright>true</upright>
+        <position>0:(0,0), 0.6:(0,0) inOutSine, 1.4:(0,0.09) inOutSine, 2.2:(0,0)</position>
+        <scale>0:(0.6,0.2) overshoot, 0.4:(1,1), 2.2:(1,1) inQuad, 2.8:(0.5,1.15)</scale>
+        <opacity>0:0, 0.06:1, 2.3:1 outQuad, 2.8:0</opacity>
+        <glow>0:1, 0.6:0.8, 2.2:0.8 outQuad, 2.8:0</glow>
+        <frame>loop(10)</frame>
+      </li>
+      <li>
+        <name>leaves drifting</name>
+        <element>Wood_Leaf</element>
+        <upright>true</upright>
+        <position>(0,1.9)</position>
+        <emitter>
+          <rate>2</rate>
+          <emitTime>0.5~2.2</emitTime>
+          <shape>circle(0.4)</shape>
+          <angle>150~210</angle>
+          <speed>0.2~0.5</speed>
+          <accel>(0,-0.3)</accel>
+          <life>1.4~2</life>
+          <size>0.25~0.4</size>
+          <rotation>0~360</rotation>
+          <spin>-160~160</spin>
+          <opacityOverLife>0:0, 0.15:1, 0.8:1, 1:0</opacityOverLife>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>sap light</name>
+        <element>Wood_Mote</element>
+        <mode>Add</mode>
+        <upright>true</upright>
+        <position>(0,0.8)</position>
+        <emitter>
+          <rate>4</rate>
+          <emitTime>0.5~2.2</emitTime>
+          <shape>circle(0.6)</shape>
+          <angle>-30~30</angle>
+          <speed>0.1~0.4</speed>
+          <life>0.8~1.4</life>
+          <size>0.1~0.2</size>
+          <opacityOverLife>0:0, 0.3:1, 0.5:0.4, 0.7:1, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>ambient</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <position>(0,0.6)</position>
+        <color>#e8c27a</color>
+        <scale>0:0.8 outExpo, 0.5:2.4, 2.2:2.4 outQuad, 2.9:2</scale>
+        <opacity>0:0, 0.15:0.4 outQuad, 0.6:0.18, 2.2:0.18 outQuad, 2.9:0</opacity>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+</Defs>

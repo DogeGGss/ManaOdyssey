@@ -1,0 +1,744 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Death spells. Same format as Defs/Spells/Fire/Spells_Fire.xml, where every field of a step is explained.
+  First written by AManaOdyssey-Dev/VfxForge/tools/scaffold_death.py: the XML is the source of truth afterwards.
+
+  DEATH (2026-11-13): a PRIMORDIAL affinity, the user's ("inspired from Fairy Tail (Zeref) and Solo Leveling, a mix
+  of death and animation corpse trope"). Three of its gimmicks are the user's picks: ARISE (someone the mage killed
+  stands up as their soldier), SOULS (every death near the mage leaves a soul; souls pay for the great spells) and
+  ANKHSERAM'S CURSE (the price: heavy use builds a curse that a mental break can let out). The SHADOW KEEP is the
+  user's design (a safe place for the risen: they heal in it, die outside it and they are gone). The thirty spells,
+  their names and every number are MINE.
+
+  Five paths: Arise (the dead raised and kept), Reaper (the scythe), Ankhseram (death spread), Souls (what the dead
+  leave), Undeath (the mage's own body past dying). The role: summoning and attrition.
+
+  WHERE A SPELL'S CIRCLE IS: UNDER the caster for what is on themselves, struck by hand, swung round them or rolled
+  along the ground from their feet; IN FRONT for Death Orb and Dread; AT THE TARGET for what is cast at a spot or a
+  person (Raise Dead, Arise, Death Sentence, Contagion and Soul Cage follow their person).
+
+  REACH: thrown and enemy spells 20 to 28, areas 22, the dead 16, by hand 1.5, Exchange 30 (unseen allowed).
+-->
+<Defs>
+
+  <!-- ══ Arise ══ -->
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Death_RaiseDead</defName>
+    <label>raise dead</label>
+    <description>A dead body, person or beast, stands up and fights for the mage for a minute, then falls again. It feels nothing, eats nothing and will not stop.</description>
+    <affinity>Death</affinity>
+    <path>Arise</path>
+    <tier>Novice</tier>
+    <target>Pawn</target>
+    <range>16</range>
+    <steps>
+      <li><fx>MO_Death_Cast_Novice</fx><id>cast</id><at>Target</at><follow>true</follow></li>
+      <li><fx>MO_Death_Rise</fx><id>rise</id><mark>0.9</mark><after>cast</after><at>Target</at></li>
+    </steps>
+    <!-- Cast ON the body of a person. It stands up at 0.9 s as one of the mage's, the RISEN: no pain, no needs, no breaks, -->
+    <!-- fights only; it falls dead again after a minute (more with level). A body dried to bones cannot stand. -->
+    <cast>
+      <aim>Thing</aim>
+      <targets><li>Corpse</li></targets>
+      <cooldown>20</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Raise"><on>rise</on><duration>60</duration></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Death_GraveGrasp</defName>
+    <label>grave grasp</label>
+    <description>The ground round the spot goes black and holds whoever stands on it.</description>
+    <affinity>Death</affinity>
+    <path>Arise</path>
+    <tier>Adept</tier>
+    <target>Cell</target>
+    <range>22</range>
+    <steps>
+      <li><fx>MO_Death_Cast_Adept</fx><id>cast</id><at>Target</at></li>
+      <li><fx>MO_Death_GraveGrasp</fx><id>grasp</id><mark>0.35</mark><after>cast</after><at>Target</at></li>
+    </steps>
+    <!-- A place spell: everyone within two and a half cells of the spot, friends too, is held where they stand for three -->
+    <!-- seconds (stunned), and the cold of it does a little harm. -->
+    <cast>
+      <aim>Point</aim>
+      <cooldown>15</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Burst"><on>grasp</on><radius>2.5</radius><damage>6</damage><damageDef>MO_Death</damageDef><falloff>false</falloff><stun>3</stun></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Death_Arise</defName>
+    <label>arise</label>
+    <description>Someone the mage killed stands up as their soldier, for good: with what they knew, and the weapon in their hand.</description>
+    <affinity>Death</affinity>
+    <path>Arise</path>
+    <tier>Expert</tier>
+    <target>Pawn</target>
+    <range>16</range>
+    <steps>
+      <li><fx>MO_Death_Cast_Expert</fx><id>cast</id><at>Target</at><follow>true</follow></li>
+      <li><fx>MO_Death_Arise</fx><id>arise</id><mark>1.2</mark><after>cast</after><at>Target</at></li>
+    </steps>
+    <!-- Cast ON the body of someone the MAGE killed. They stand up as the mage's soldier for good (bound): their skills -->
+    <!-- and gear are theirs still. How many the mage can keep grows with their core. One who dies again is gone. -->
+    <cast>
+      <aim>Thing</aim>
+      <targets><li>Corpse</li></targets>
+      <cooldown>30</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Raise"><on>arise</on><bound>true</bound><killedOnly>true</killedOnly></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Death_ShadowKeep</defName>
+    <label>shadow keep</label>
+    <description>The mage&apos;s soldiers can be taken into their shadow, where they heal, and called out of it beside them. One who dies outside it is gone from it for good.</description>
+    <affinity>Death</affinity>
+    <path>Arise</path>
+    <tier>Saint</tier>
+    <target>Self</target>
+    <steps>
+      <li><fx>MO_Death_Cast_Saint</fx><id>cast</id></li>
+      <li><fx>MO_Death_Sink</fx><id>sink</id><mark>0.6</mark><after>cast</after></li>
+      <li><fx>MO_Death_Emerge</fx><id>emerge</id><mark>0.7</mark><after>sink</after></li>
+    </steps>
+    <!-- Not cast: learning it gives the mage the Shadow Keep button. LEFT click, then one of their soldiers: they sink into -->
+    <!-- the keep. RIGHT click: the keep, each soldier with a Summon button. -->
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Death_Exchange</defName>
+    <label>exchange</label>
+    <description>The mage and one of their soldiers change places, in a breath of black smoke.</description>
+    <affinity>Death</affinity>
+    <path>Arise</path>
+    <tier>King</tier>
+    <target>Pawn</target>
+    <range>30</range>
+    <steps>
+      <li><fx>MO_Death_Cast_King</fx><id>cast</id></li>
+      <li><fx>MO_Death_Exchange</fx><id>swap</id><mark>0.35</mark><after>cast</after></li>
+      <li><fx>MO_Death_Exchange</fx><after>cast</after><at>Target</at></li>
+    </steps>
+    <!-- Cast on one of the mage's own (anyone on their side), seen or not: the two change places at 0.35 s. -->
+    <cast>
+      <aim>Thing</aim>
+      <who>Allies</who>
+        <lineOfSight>false</lineOfSight>
+      <cooldown>20</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Teleport"><on>swap</on><swap>true</swap><delay>0</delay></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Death_MonarchsDomain</defName>
+    <label>monarch's domain</label>
+    <description>Eight cells round the mage become theirs for half a minute: everyone of their side in it strikes harder, moves faster and feels no pain.</description>
+    <affinity>Death</affinity>
+    <path>Arise</path>
+    <tier>Emperor</tier>
+    <target>Self</target>
+    <steps>
+      <li><fx>MO_Death_Cast_Emperor</fx><id>cast</id></li>
+      <li><fx>MO_Death_Domain</fx><id>domain</id><after>cast</after><hold>3</hold></li>
+    </steps>
+    <!-- A zone round where the mage stands: everyone of their side in it (the mage too) has DOMINION while they stay in it. -->
+    <cast>
+      <aim>Self</aim>
+      <cooldown>120</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Zone"><at>Caster</at><step>domain</step><radius>8</radius><duration>30</duration><hediff>MO_Death_Dominion</hediff><severity>1</severity><alliesOnly>true</alliesOnly><includeCaster>true</includeCaster></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Death_Legion</defName>
+    <label>legion</label>
+    <description>Every body on the map stands up for the mage until the next dawn, and whoever falls while it lasts stands up too.</description>
+    <affinity>Death</affinity>
+    <path>Arise</path>
+    <tier>God</tier>
+    <target>Self</target>
+    <steps>
+      <li><fx>MO_Death_Cast_God</fx><id>cast</id></li>
+      <li><fx>MO_Death_Legion</fx><id>call</id><mark>1.6</mark><after>cast</after></li>
+    </steps>
+    <!-- Costs twenty souls. At 1.6 s every body on the map stands up as one of the mage's (each with MO_Death_Rise), and -->
+    <!-- until dawn anyone who dies on the map does too. At dawn they all fall. -->
+    <cast>
+      <aim>Self</aim>
+      <cooldown>1800</cooldown>
+      <souls>20</souls>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Legion"><on>call</on></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <!-- ══ Reaper ══ -->
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Death_DeathsTouch</defName>
+    <label>death's touch</label>
+    <description>The mage closes with someone and touches them with death: a cold that goes in and slows them.</description>
+    <affinity>Death</affinity>
+    <path>Reaper</path>
+    <tier>Novice</tier>
+    <target>Pawn</target>
+    <range>1.5</range>
+    <steps>
+      <li><fx>MO_Death_Cast_Novice</fx><id>cast</id></li>
+      <li><fx>MO_Death_Touch</fx><id>touch</id><mark>0.08</mark><after>cast</after><aim>true</aim></li>
+    </steps>
+    <!-- By hand. Death damage is not stopped by armour; whoever it touches is CHILLED (slower) for ten seconds. -->
+    <cast>
+      <aim>Thing</aim>
+      <melee>true</melee>
+      <quick>true</quick>
+      <castTime>0.3</castTime>
+      <cooldown>3</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Strike"><on>touch</on><damage>12</damage><damageDef>MO_Death</damageDef><onHit><hediff>MO_Death_Chill</hediff><severity>1</severity></onHit></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Death_Scythe</defName>
+    <label>scythe</label>
+    <description>One stroke of a scythe of black smoke in front of the mage.</description>
+    <affinity>Death</affinity>
+    <path>Reaper</path>
+    <tier>Adept</tier>
+    <target>Pawn</target>
+    <range>4</range>
+    <steps>
+      <li><fx>MO_Death_Cast_Adept</fx><id>cast</id></li>
+      <li><fx>MO_Death_Scythe</fx><id>stroke</id><mark>0.12</mark><after>cast</after><aim>true</aim></li>
+    </steps>
+    <!-- Aimed in a direction: one arc of 140 degrees, three and a half cells, enemies only. -->
+    <cast>
+      <aim>Direction</aim>
+      <length>3.5</length>
+      <cooldown>6</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Sweep"><on>stroke</on><angle>140</angle><damage>18</damage><damageDef>Cut</damageDef><armorPenetration>0.3</armorPenetration></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Death_Reap</defName>
+    <label>reap</label>
+    <description>A stroke by hand that finishes whoever is already near death.</description>
+    <affinity>Death</affinity>
+    <path>Reaper</path>
+    <tier>Expert</tier>
+    <target>Pawn</target>
+    <range>1.5</range>
+    <steps>
+      <li><fx>MO_Death_Cast_Expert</fx><id>cast</id></li>
+      <li><fx>MO_Death_Reap</fx><id>reap</id><mark>0.1</mark><after>cast</after><aim>true</aim></li>
+    </steps>
+    <!-- By hand. Whoever is left at a quarter of their health or less after the blow dies (MO_Death_Reaping, a moment). -->
+    <cast>
+      <aim>Thing</aim>
+      <melee>true</melee>
+      <quick>true</quick>
+      <castTime>0.35</castTime>
+      <cooldown>8</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Strike"><on>reap</on><damage>24</damage><damageDef>Cut</damageDef><armorPenetration>0.35</armorPenetration><onHit><hediff>MO_Death_Reaping</hediff><severity>0.25</severity></onHit></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Death_DeathSentence</defName>
+    <label>death sentence</label>
+    <description>Someone is sentenced: for a minute, the moment they are at half their health or less, they die.</description>
+    <affinity>Death</affinity>
+    <path>Reaper</path>
+    <tier>Saint</tier>
+    <target>Pawn</target>
+    <range>24</range>
+    <steps>
+      <li><fx>MO_Death_Cast_Saint</fx><id>cast</id><at>Target</at><follow>true</follow></li>
+      <li><fx>MO_Death_Sentence</fx><id>sentence</id><after>cast</after><at>Target</at><follow>true</follow><hold>2</hold></li>
+    </steps>
+    <!-- A curse on one enemy: while it lasts, falling to half health kills them. -->
+    <cast>
+      <aim>Thing</aim>
+      <who>Enemies</who>
+      <cooldown>45</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Hediff"><step>sentence</step><hediff>MO_Death_Sentenced</hediff><duration>60</duration><byLevel>true</byLevel></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Death_ReapersForm</defName>
+    <label>reaper's form</label>
+    <description>For a minute the mage is death come to collect: faster, deadlier by hand, past pain, and every life they take is a soul for them.</description>
+    <affinity>Death</affinity>
+    <path>Reaper</path>
+    <tier>King</tier>
+    <target>Self</target>
+    <steps>
+      <li><fx>MO_Death_Cast_King</fx><id>cast</id></li>
+      <li><fx>MO_Death_ReaperForm</fx><id>form</id><after>cast</after><hold>3</hold></li>
+    </steps>
+    <!-- A buff on the mage, its strength the spell's level. -->
+    <cast>
+      <aim>Self</aim>
+      <cooldown>120</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Hediff"><at>Caster</at><step>form</step><hediff>MO_Death_ReaperForm</hediff><duration>60</duration><byLevel>true</byLevel><severityByLevel>true</severityByLevel></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Death_GrimHarvest</defName>
+    <label>grim harvest</label>
+    <description>The scythe goes all the way round the mage: every enemy within four and a half cells is cut, and whoever it leaves near death dies.</description>
+    <affinity>Death</affinity>
+    <path>Reaper</path>
+    <tier>Emperor</tier>
+    <target>Self</target>
+    <steps>
+      <li><fx>MO_Death_Cast_Emperor</fx><id>cast</id></li>
+      <li><fx>MO_Death_GrimHarvest</fx><id>harvest</id><mark>0.25</mark><after>cast</after></li>
+    </steps>
+    <!-- Enemies only. Whoever it leaves at a third of their health or less dies. -->
+    <cast>
+      <aim>Self</aim>
+      <length>4.5</length>
+      <cooldown>60</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Sweep"><on>harvest</on><angle>360</angle><damage>30</damage><damageDef>Cut</damageDef><armorPenetration>0.4</armorPenetration><stagger>1</stagger><onHit><hediff>MO_Death_Reaping</hediff><severity>0.33</severity></onHit></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <!-- ══ Ankhseram ══ -->
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Death_DeathOrb</defName>
+    <label>death orb</label>
+    <description>A black sphere thrown at one enemy.</description>
+    <affinity>Death</affinity>
+    <path>Ankhseram</path>
+    <tier>Novice</tier>
+    <target>Pawn</target>
+    <range>20</range>
+    <steps>
+      <li><fx>MO_Death_Cast_Novice</fx><id>cast</id><stand>true</stand><ahead>0.8</ahead><scale>0.75</scale></li>
+      <li><fx>MO_Death_Orb</fx><id>orb</id><ahead>0.8</ahead><after>cast</after><to>Target</to><flight>0.4</flight></li>
+      <li><fx>MO_Death_Orb_Hit</fx><after>orb</after><at>Target</at></li>
+    </steps>
+    <!-- Thrown at an enemy; it strikes the first in its way. Death damage is not stopped by armour. -->
+    <cast>
+      <aim>Thing</aim>
+      <who>Enemies</who>
+      <cooldown>1.5</cooldown>
+      <flights><li><step>orb</step><speed>26</speed></li></flights>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Strike"><on>orb</on><damage>10</damage><damageDef>MO_Death</damageDef></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Death_DeadGround</defName>
+    <label>dead ground</label>
+    <description>Three cells of ground die: the plants on it wither and whoever stands in it is eaten away.</description>
+    <affinity>Death</affinity>
+    <path>Ankhseram</path>
+    <tier>Adept</tier>
+    <target>Cell</target>
+    <range>22</range>
+    <steps>
+      <li><fx>MO_Death_Cast_Adept</fx><id>cast</id><at>Target</at></li>
+      <li><fx>MO_Death_DeadGround</fx><id>ground</id><after>cast</after><at>Target</at><hold>3</hold></li>
+    </steps>
+    <!-- A zone for fifteen seconds: Death damage every second on whoever stands in it, friends too. Every plant in it dies. -->
+    <cast>
+      <aim>Point</aim>
+      <cooldown>25</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Zone"><step>ground</step><radius>3</radius><duration>15</duration><interval>1</interval><damage>4</damage><damageDef>MO_Death</damageDef></li>
+        <li Class="ManaOdyssey.SpellEffect_ClearPlants"><radius>3</radius><wildOnly>false</wildOnly></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Death_DeathPulse</defName>
+    <label>death pulse</label>
+    <description>One beat of death goes out from the mage: everyone within five cells is struck and the plants wither.</description>
+    <affinity>Death</affinity>
+    <path>Ankhseram</path>
+    <tier>Expert</tier>
+    <target>Self</target>
+    <steps>
+      <li><fx>MO_Death_Cast_Expert</fx><id>cast</id></li>
+      <li><fx>MO_Death_Pulse</fx><id>pulse</id><mark>0.15</mark><after>cast</after></li>
+    </steps>
+    <!-- A burst round the mage, friends too (the mage is spared). It kills every plant it reaches. -->
+    <cast>
+      <aim>Self</aim>
+      <cooldown>20</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Burst"><on>pulse</on><at>Caster</at><radius>5</radius><damage>16</damage><damageDef>MO_Death</damageDef><spareCaster>true</spareCaster></li>
+        <li Class="ManaOdyssey.SpellEffect_ClearPlants"><on>pulse</on><at>Caster</at><radius>5</radius><wildOnly>false</wildOnly></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Death_Contagion</defName>
+    <label>contagion</label>
+    <description>A death that spreads: it eats at the one it is laid on, and jumps to whoever stands near them.</description>
+    <affinity>Death</affinity>
+    <path>Ankhseram</path>
+    <tier>Saint</tier>
+    <target>Pawn</target>
+    <range>24</range>
+    <steps>
+      <li><fx>MO_Death_Cast_Saint</fx><id>cast</id><at>Target</at><follow>true</follow></li>
+      <li><fx>MO_Death_Contagion</fx><id>haze</id><after>cast</after><at>Target</at><follow>true</follow><hold>2</hold></li>
+    </steps>
+    <!-- Death damage every two seconds while it lasts; every few seconds it jumps to an enemy within three cells who has -->
+    <!-- not got it. -->
+    <cast>
+      <aim>Thing</aim>
+      <who>Enemies</who>
+      <cooldown>40</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Hediff"><step>haze</step><hediff>MO_Death_Contagion</hediff><duration>30</duration><byLevel>true</byLevel></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Death_BlackWave</defName>
+    <label>black wave</label>
+    <description>A wall of black smoke rolls from the mage to the end of their sight and takes the life out of everything on its road.</description>
+    <affinity>Death</affinity>
+    <path>Ankhseram</path>
+    <tier>King</tier>
+    <target>Pawn</target>
+    <range>26</range>
+    <steps>
+      <li><fx>MO_Death_Cast_King</fx><id>cast</id></li>
+      <li><fx>MO_Death_BlackWave</fx><id>wave</id><after>cast</after><to>Target</to><flight>1.2</flight></li>
+      <li><fx>MO_Death_BlackWave_Crash</fx><after>wave</after><at>Target</at><aim>true</aim></li>
+    </steps>
+    <!-- Aimed in a direction. When it has rolled its length (1.2 s) everyone on its road, a lane four cells wide, friends -->
+    <!-- too, is struck. -->
+    <cast>
+      <aim>Direction</aim>
+      <length>26</length>
+      <cooldown>60</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Sweep"><on>wave</on><width>4</width><enemiesOnly>false</enemiesOnly><damage>34</damage><damageDef>MO_Death</damageDef><stagger>1.5</stagger></li>
+        <li Class="ManaOdyssey.SpellEffect_ClearPlants"><on>wave</on><radius>3</radius><wildOnly>false</wildOnly></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Death_Ankhseram</defName>
+    <label>ankhseram</label>
+    <description>The god&apos;s curse let out: everything that lives within twenty cells of the mage dies, friend or foe. Then the curse is the mage&apos;s whole.</description>
+    <affinity>Death</affinity>
+    <path>Ankhseram</path>
+    <tier>God</tier>
+    <target>Self</target>
+    <steps>
+      <li><fx>MO_Death_Cast_God</fx><id>cast</id></li>
+      <li><fx>MO_Death_Ankhseram</fx><id>wave</id><mark>1</mark><after>cast</after></li>
+    </steps>
+    <!-- Costs thirty souls. From 1 s a sphere goes out over 2.6 s: whoever it reaches dies (the mage does not), every -->
+    <!-- plant too. The mage's curse is then full. -->
+    <cast>
+      <aim>Self</aim>
+      <cooldown>3600</cooldown>
+      <souls>30</souls>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_DeathWave"><on>wave</on><at>Caster</at><radius>20</radius><spread>2.6</spread></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <!-- ══ Souls ══ -->
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Death_SoulHarvest</defName>
+    <label>soul harvest</label>
+    <description>The mage burns the souls they hold into mana, as many as it takes to fill them; the souls of the dead lying round them, not taken yet, are taken first.</description>
+    <affinity>Death</affinity>
+    <path>Souls</path>
+    <tier>Novice</tier>
+    <target>Self</target>
+    <steps>
+      <li><fx>MO_Death_Cast_Novice</fx><id>cast</id></li>
+      <li><fx>MO_Death_Harvest</fx><id>harvest</id><mark>1</mark><after>cast</after></li>
+    </steps>
+    <!-- Every body within ten cells not harvested yet sends its soul to the mage first; then souls are burnt into mana,
+         <mana> a soul (x the spell's power), as many as it takes to fill the mage (2026-11-15, the user). -->
+    <cast>
+      <aim>Self</aim>
+      <cooldown>10</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Harvest"><on>harvest</on><at>Caster</at><radius>10</radius><mana>10</mana></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Death_Dread</defName>
+    <label>dread</label>
+    <description>Black smoke poured out in front of the mage: whoever breathes it is gripped by dread and may break and run.</description>
+    <affinity>Death</affinity>
+    <path>Souls</path>
+    <tier>Adept</tier>
+    <target>Pawn</target>
+    <range>7</range>
+    <steps>
+      <li><fx>MO_Death_Cast_Adept</fx><id>cast</id><stand>true</stand><ahead>0.85</ahead><scale>0.62</scale></li>
+      <li><fx>MO_Death_Dread</fx><id>dread</id><ahead>0.85</ahead><mark>0.2</mark><after>cast</after><aim>true</aim></li>
+    </steps>
+    <!-- A cone of 70 degrees, seven cells, enemies only: a breath of harm, and the dread. -->
+    <cast>
+      <aim>Direction</aim>
+      <length>7</length>
+      <cooldown>20</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Sweep"><on>dread</on><angle>70</angle><damage>3</damage><damageDef>MO_Death</damageDef><onHit><hediff>MO_Death_Dread</hediff><severity>0.4</severity></onHit></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Death_SoulCage</defName>
+    <label>soul cage</label>
+    <description>A cage of souls round one enemy: if they die while it holds, their soul is the mage&apos;s, twice over, and their body is gone.</description>
+    <affinity>Death</affinity>
+    <path>Souls</path>
+    <tier>Expert</tier>
+    <target>Pawn</target>
+    <range>22</range>
+    <steps>
+      <li><fx>MO_Death_Cast_Expert</fx><id>cast</id><at>Target</at><follow>true</follow></li>
+      <li><fx>MO_Death_SoulCage</fx><id>cage</id><after>cast</after><at>Target</at><follow>true</follow><hold>2</hold></li>
+    </steps>
+    <!-- A curse for thirty seconds: dying in it gives the mage two souls and leaves no body. -->
+    <cast>
+      <aim>Thing</aim>
+      <who>Enemies</who>
+      <cooldown>30</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Hediff"><step>cage</step><hediff>MO_Death_SoulCaged</hediff><duration>30</duration><byLevel>true</byLevel></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <!-- SUMMON: written by AManaOdyssey-Dev/Summons/make_summons.py -->
+    <!-- defName kept from the spell this summon replaced: saves, the tree and every kit still name it. -->
+    <defName>MO_Spell_Death_Thanatos</defName>
+    <label>thanatos</label>
+    <description>Calls a thanatos to the target spot. A presence of death: it throws death orbs at its summoner's enemies. It follows its summoner and fights at their side for 60 seconds, then goes back into death; beaten, it goes at once.</description>
+    <affinity>Death</affinity>
+    <path>Souls</path>
+    <tier>Saint</tier>
+    <target>Cell</target>
+    <range>14</range>
+    <steps>
+      <li><fx>MO_Death_Cast_Saint</fx><id>cast</id><at>Target</at></li>
+      <li><fx>MO_Death_Thanatos_Summon</fx><id>summon</id><mark>0.55</mark><after>cast</after><at>Target</at></li>
+      <li><fx>MO_Death_Thanatos</fx><id>spirit</id><after>summon</after><at>Target</at><hold>6</hold></li>
+      <li><fx>MO_Death_Thanatos_Gone</fx><id>death</id><after>spirit</after><at>Target</at></li>
+    </steps>
+    <cast>
+      <aim>Point</aim>
+      <cooldown>90</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Summon"><on>summon</on><step>spirit</step><kind>MO_Summon_Thanatos</kind><count>1</count><duration>60</duration><casts>MO_Spell_Death_DeathOrb</casts><detect>14</detect><interval>2.5</interval></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Death_SoulBurst</defName>
+    <label>soul burst</label>
+    <description>Every soul the mage holds is thrown at one spot and goes off there.</description>
+    <affinity>Death</affinity>
+    <path>Souls</path>
+    <tier>King</tier>
+    <target>Cell</target>
+    <range>28</range>
+    <steps>
+      <li><fx>MO_Death_Cast_King</fx><id>cast</id><at>Target</at></li>
+      <li><fx>MO_Death_SoulBurst</fx><id>burst</id><mark>0.7</mark><after>cast</after><at>Target</at></li>
+    </steps>
+    <!-- Spends EVERY soul held: Death damage 20 and 15 more a soul, four cells round, friends too. No souls, no cast. -->
+    <cast>
+      <aim>Point</aim>
+      <cooldown>45</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_SoulBurst"><on>burst</on><radius>4</radius><damage>20</damage><perSoul>15</perSoul></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Death_Requiem</defName>
+    <label>requiem</label>
+    <description>Three tolls, and every enemy the mage can see is struck where they stand.</description>
+    <affinity>Death</affinity>
+    <path>Souls</path>
+    <tier>Emperor</tier>
+    <target>Self</target>
+    <steps>
+      <li><fx>MO_Death_Cast_Emperor</fx><id>cast</id></li>
+      <li><fx>MO_Death_Requiem</fx><id>toll</id><mark>3</mark><after>cast</after></li>
+    </steps>
+    <!-- At 3 s every enemy within forty cells that the mage can see takes 45 Death damage. -->
+    <cast>
+      <aim>Self</aim>
+      <cooldown>120</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Requiem"><on>toll</on><radius>40</radius><damage>45</damage></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <!-- ══ Undeath ══ -->
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Death_Numb</defName>
+    <label>numb</label>
+    <description>The mage stops feeling pain for a minute.</description>
+    <affinity>Death</affinity>
+    <path>Undeath</path>
+    <tier>Novice</tier>
+    <target>Self</target>
+    <steps>
+      <li><fx>MO_Death_Cast_Novice</fx><id>cast</id></li>
+      <li><fx>MO_Death_Numb</fx><id>aura</id><after>cast</after><hold>2</hold></li>
+    </steps>
+    <!-- A buff: no pain. -->
+    <cast>
+      <aim>Self</aim>
+      <cooldown>30</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Hediff"><at>Caster</at><step>aura</step><hediff>MO_Death_Numb</hediff><duration>60</duration><byLevel>true</byLevel></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Death_BoneArmor</defName>
+    <label>bone armor</label>
+    <description>The mage&apos;s body hardens like dead bone: it takes the next sixty points of harm meant for them.</description>
+    <affinity>Death</affinity>
+    <path>Undeath</path>
+    <tier>Adept</tier>
+    <target>Self</target>
+    <steps>
+      <li><fx>MO_Death_Cast_Adept</fx><id>cast</id></li>
+      <li><fx>MO_Death_BoneArmor</fx><id>aura</id><after>cast</after><hold>2</hold></li>
+    </steps>
+    <!-- A ward of 60 points (more with level and potency). -->
+    <cast>
+      <aim>Self</aim>
+      <cooldown>45</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Hediff"><at>Caster</at><step>aura</step><hediff>MO_Death_BoneArmor</hediff><duration>60</duration><byLevel>true</byLevel></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Death_DeathsDoor</defName>
+    <label>death's door</label>
+    <description>For two minutes, the blow that would put the mage down does not.</description>
+    <affinity>Death</affinity>
+    <path>Undeath</path>
+    <tier>Expert</tier>
+    <target>Self</target>
+    <steps>
+      <li><fx>MO_Death_Cast_Expert</fx><id>cast</id></li>
+      <li><fx>MO_Death_DeathsDoor</fx><id>aura</id><after>cast</after><hold>2</hold></li>
+    </steps>
+    <!-- A ward that takes one blow: the one that would down or kill them. -->
+    <cast>
+      <aim>Self</aim>
+      <cooldown>180</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Hediff"><at>Caster</at><step>aura</step><hediff>MO_Death_DeathsDoor</hediff><duration>120</duration><byLevel>true</byLevel></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Death_LichForm</defName>
+    <label>lich form</label>
+    <description>For two minutes the mage is something dead that will not lie down: no pain, no bleeding, their mana comes back twice as fast, and the plants die where they walk.</description>
+    <affinity>Death</affinity>
+    <path>Undeath</path>
+    <tier>Saint</tier>
+    <target>Self</target>
+    <steps>
+      <li><fx>MO_Death_Cast_Saint</fx><id>cast</id></li>
+      <li><fx>MO_Death_LichForm</fx><id>aura</id><after>cast</after><hold>3</hold></li>
+    </steps>
+    <!-- A buff. Never the lich drawn: the aura, black ground and smoke. -->
+    <cast>
+      <aim>Self</aim>
+      <cooldown>240</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Hediff"><at>Caster</at><step>aura</step><hediff>MO_Death_LichForm</hediff><duration>120</duration><byLevel>true</byLevel></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Death_Phylactery</defName>
+    <label>phylactery</label>
+    <description>The mage keeps their soul apart: if they die while it waits, they come back out of black water, whole. Once.</description>
+    <affinity>Death</affinity>
+    <path>Undeath</path>
+    <tier>King</tier>
+    <target>Self</target>
+    <steps>
+      <li><fx>MO_Death_Cast_King</fx><id>cast</id></li>
+      <li><fx>MO_Death_Phylactery</fx><id>ward</id><after>cast</after><hold>3</hold></li>
+      <li><fx>MO_Death_PhylacteryRise</fx><after>ward</after></li>
+    </steps>
+    <!-- Like Phoenix Rebirth: a death answered once, 2.4 s after it, while the ward lasts. -->
+    <cast>
+      <aim>Self</aim>
+      <cooldown>600</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Hediff"><at>Caster</at><step>ward</step><hediff>MO_Death_Phylactery</hediff><duration>300</duration><byLevel>true</byLevel></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+</Defs>

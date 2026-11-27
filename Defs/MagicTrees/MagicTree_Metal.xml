@@ -1,0 +1,196 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+  <!-- The METAL affinity tree, AUTHORED (first written by AManaOdyssey-Dev/UI/gen_tree_metal.py). A node opens
+       when it is linked to a learned node BELOW it; the two lowest (Iron Skin, Steel Dart) are linked to the
+       core. x, y in pixels of the tree (y down, the core at 0, 336). Every number of every passive is a
+       PLACEHOLDER. Design notes: the head of gen_tree_metal.py. -->
+
+  <ManaOdyssey.MagicTreeDef>
+    <defName>MO_Tree_Metal</defName>
+    <affinity>Metal</affinity>
+    <tierHeight>560</tierHeight>
+    <core>0,336</core>
+    <nav>
+      <li>Forge</li>
+      <li>Bulwark</li>
+      <li>Blade</li>
+      <li>Magnet</li>
+      <li MayRequire="Ludeon.RimWorld.Biotech">Mechanist</li>
+    </nav>
+    <nodes>
+      <li><id>ironskin</id><spell>MO_Spell_Metal_IronSkin</spell><pos>-195,-98</pos></li>
+      <li><id>steeldart</id><spell>MO_Spell_Metal_SteelDart</spell><pos>195,-98</pos></li>
+      <li><id>smelt</id><spell>MO_Spell_Metal_Smelt</spell><pos>0,-336</pos></li>
+      <li><id>mendmetal</id><spell>MO_Spell_Metal_MendMetal</spell><pos>-225,-448</pos></li>
+      <li><id>aegis</id><spell>MO_Spell_Metal_Aegis</spell><pos>-780,-728</pos></li>
+      <li><id>reinforce</id><spell>MO_Spell_Metal_Reinforce</spell><pos>-480,-700</pos></li>
+      <li><id>hammer</id><spell>MO_Spell_Metal_HammerBlow</spell><pos>-165,-756</pos></li>
+      <li><id>chakram</id><spell>MO_Spell_Metal_Chakram</spell><pos>165,-756</pos></li>
+      <li><id>magnetpull</id><spell>MO_Spell_Metal_MagnetPull</spell><pos>480,-700</pos></li>
+      <li><id>conjure</id><spell>MO_Spell_Metal_ConjureBlade</spell><pos>-270,-1302</pos></li>
+      <li><id>spikes</id><spell>MO_Spell_Metal_ImpalingSpikes</spell><pos>0,-1274</pos></li>
+      <li><id>disarm</id><spell>MO_Spell_Metal_Disarm</spell><pos>270,-1302</pos></li>
+      <li><id>scrap</id><spell>MO_Spell_Metal_ScrapHarvest</spell><pos>-270,-1862</pos></li>
+      <li><id>sawblade</id><spell>MO_Spell_Metal_Sawblade</spell><pos>0,-1848</pos></li>
+      <li><id>mercury</id><spell>MO_Spell_Metal_Mercury</spell><pos>270,-1862</pos></li>
+      <li><id>juggernaut</id><spell>MO_Spell_Metal_Juggernaut</spell><pos>-270,-2422</pos></li>
+      <li><id>bladerain</id><spell>MO_Spell_Metal_BladeRain</spell><pos>0,-2394</pos></li>
+      <li><id>ironstorm</id><spell>MO_Spell_Metal_IronStorm</spell><pos>270,-2422</pos></li>
+      <li><id>ironlotus</id><spell>MO_Spell_Metal_IronLotus</spell><pos>0,-2968</pos></li>
+      <li><id>sword</id><spell>MO_Spell_Metal_SwordOfHeaven</spell><pos>0,-3486</pos></li>
+      <li><id>brasscolossus</id><spell>MO_Spell_Metal_BrassColossus</spell><pos>480,-3486</pos></li>
+      <li MayRequire="Ludeon.RimWorld.Biotech"><id>jumpstart</id><spell>MO_Spell_Metal_Jumpstart</spell><pos>495,-308</pos></li>
+      <li MayRequire="Ludeon.RimWorld.Biotech"><id>fieldweld</id><spell>MO_Spell_Metal_FieldWeld</spell><pos>750,-420</pos></li>
+      <li MayRequire="Ludeon.RimWorld.Biotech"><id>overclock</id><spell>MO_Spell_Metal_Overclock</spell><pos>1020,-784</pos></li>
+      <li MayRequire="Ludeon.RimWorld.Biotech"><id>magpulse</id><spell>MO_Spell_Metal_MagneticPulse</spell><pos>1260,-924</pos></li>
+      <li MayRequire="Ludeon.RimWorld.Biotech"><id>ironshell</id><spell>MO_Spell_Metal_IronShell</spell><pos>1050,-1344</pos></li>
+      <li MayRequire="Ludeon.RimWorld.Biotech"><id>override</id><spell>MO_Spell_Metal_Override</spell><pos>1080,-1876</pos></li>
+      <li MayRequire="Ludeon.RimWorld.Biotech"><id>scrapborn</id><spell>MO_Spell_Metal_Scrapborn</spell><pos>1140,-2422</pos></li>
+      <li MayRequire="Ludeon.RimWorld.Biotech"><id>reforge</id><spell>MO_Spell_Metal_Reforge</spell><pos>1110,-2996</pos></li>
+      <li MayRequire="Ludeon.RimWorld.Biotech"><id>machinegod</id><spell>MO_Spell_Metal_MachineGod</spell><pos>900,-3500</pos></li>
+      <li><id>temper</id><passive>Notable</passive><label>temper</label><path>Forge</path><pos>225,-448</pos><effects><li><stat>Duration</stat><value>10</value><path>Forge</path></li><li><stat>Cost</stat><value>-10</value><path>Forge</path></li></effects></li>
+      <li><id>lodestone</id><passive>Notable</passive><label>lodestone</label><path>Magnet</path><pos>780,-728</pos><effects><li><stat>Knockback</stat><value>20</value></li><li><stat>Range</stat><value>10</value><path>Magnet</path></li></effects></li>
+      <li><id>shieldwall</id><passive>Notable</passive><label>shieldwall</label><path>Bulwark</path><pos>-660,-1022</pos><effects><li><stat>Ward</stat><value>15</value></li><li><stat>Duration</stat><value>10</value><path>Bulwark</path></li></effects></li>
+      <li><id>anvil</id><passive>Notable</passive><label>anvil</label><path>Forge</path><pos>-330,-994</pos><effects><li><stat>CastTime</stat><value>-15</value><path>Forge</path></li><li><stat>Duration</stat><value>15</value><path>Forge</path></li></effects></li>
+      <li><id>honed</id><passive>Notable</passive><label>honed</label><path>Blade</path><pos>0,-1022</pos><effects><li><stat>Potency</stat><value>8</value><path>Blade</path></li><li><stat>Range</stat><value>6</value><path>Blade</path></li></effects></li>
+      <li><id>polarity</id><passive>Notable</passive><label>polarity</label><path>Magnet</path><pos>330,-994</pos><effects><li><stat>Knockback</stat><value>15</value></li><li><stat>Stun</stat><value>10</value></li></effects></li>
+      <li><id>unyielding</id><passive>Notable</passive><label>unyielding</label><path>Bulwark</path><pos>-540,-1568</pos><effects><li><stat>Ward</stat><value>20</value></li><li><stat>Regen</stat><value>10</value></li></effects></li>
+      <li><id>whetstone</id><passive>Notable</passive><label>whetstone</label><path>Blade</path><pos>-135,-1568</pos><effects><li><stat>Potency</stat><value>12</value><path>Blade</path></li></effects></li>
+      <li><id>fieldlines</id><passive>Notable</passive><label>field lines</label><path>Magnet</path><pos>135,-1568</pos><effects><li><stat>Area</stat><value>10</value><path>Magnet</path></li><li><stat>Duration</stat><value>15</value><path>Magnet</path></li></effects></li>
+      <li><id>forged</id><passive>Notable</passive><label>forged in battle</label><path>Bulwark</path><pos>-135,-2674</pos><effects><li><stat>Ward</stat><value>15</value></li><li><stat>Potency</stat><value>8</value><path>Blade</path></li></effects></li>
+      <li><id>pull</id><passive>Notable</passive><label>pull of iron</label><path>Magnet</path><pos>135,-2674</pos><effects><li><stat>Area</stat><value>15</value><path>Magnet</path></li><li><stat>HeldCost</stat><value>-15</value></li></effects></li>
+      <li><id>heavensedge</id><passive>Notable</passive><label>heaven's edge</label><path>Blade</path><pos>-135,-3192</pos><effects><li><stat>Potency</stat><value>10</value></li><li><stat>Range</stat><value>10</value></li></effects></li>
+      <li><id>truesteel</id><passive>Notable</passive><label>true steel</label><path>Forge</path><pos>135,-3192</pos><effects><li><stat>Ward</stat><value>10</value></li><li><stat>MaxMana</stat><value>10</value></li></effects></li>
+      <li MayRequire="Ludeon.RimWorld.Biotech"><id>uplink</id><passive>Notable</passive><label>arcane uplink</label><path>Mechanist</path><pos>1140,-1036</pos><effects><li><stat>Bandwidth</stat><value>1</value></li><li><stat>Cooldown</stat><value>-8</value><path>Mechanist</path></li></effects></li>
+      <li MayRequire="Ludeon.RimWorld.Biotech"><id>lattice</id><passive>Notable</passive><label>command lattice</label><path>Mechanist</path><pos>1230,-1582</pos><effects><li><stat>ControlGroups</stat><value>1</value></li><li><stat>Duration</stat><value>10</value><path>Mechanist</path></li></effects></li>
+      <li MayRequire="Ludeon.RimWorld.Biotech"><id>mindofsteel</id><passive>Notable</passive><label>mind of steel</label><path>Mechanist</path><pos>1050,-2702</pos><effects><li><stat>Bandwidth</stat><value>2</value></li><li><stat>ControlGroups</stat><value>1</value></li></effects></li>
+      <li><id>ironwill</id><passive>Keystone</passive><label>iron will</label><path>Bulwark</path><pos>-450,-2100</pos><effects><li><stat>Ward</stat><value>40</value></li><li><stat>Potency</stat><value>-20</value></li></effects></li>
+      <li><id>thousandedges</id><passive>Keystone</passive><label>thousand edges</label><path>Blade</path><pos>-135,-2114</pos><effects><li><stat>Potency</stat><value>30</value><path>Blade</path></li><li><stat>Cost</stat><value>30</value></li></effects></li>
+      <li><id>magnetism</id><passive>Keystone</passive><label>lodestone heart</label><path>Magnet</path><pos>135,-2114</pos><effects><li><stat>Knockback</stat><value>50</value></li><li><stat>Area</stat><value>20</value><path>Magnet</path></li><li><stat>Cooldown</stat><value>30</value></li></effects></li>
+      <li><id>p_ironskin_aegis_1</id><passive>Small</passive><path>Bulwark</path><pos>-390,-308</pos><effects><li><stat>Ward</stat><value>8</value></li></effects></li>
+      <li><id>p_ironskin_aegis_2</id><passive>Small</passive><path>Bulwark</path><pos>-524,-452</pos><effects><li><stat>Duration</stat><value>10</value><path>Bulwark</path></li></effects></li>
+      <li><id>p_mendmetal_reinforce_1</id><passive>Small</passive><path>Forge</path><pos>-379,-600</pos><effects><li><stat>Duration</stat><value>10</value><path>Forge</path></li></effects></li>
+      <li><id>p_mendmetal_hammer_1</id><passive>Small</passive><path>Forge</path><pos>-195,-602</pos><effects><li><stat>Cost</stat><value>-8</value><path>Forge</path></li></effects></li>
+      <li><id>p_temper_chakram_1</id><passive>Small</passive><path>Blade</path><pos>195,-602</pos><effects><li><stat>Potency</stat><value>4</value><path>Blade</path></li></effects></li>
+      <li><id>p_temper_magnetpull_1</id><passive>Small</passive><path>Magnet</path><pos>379,-600</pos><effects><li><stat>Knockback</stat><value>10</value></li></effects></li>
+      <li><id>p_temper_lodestone_1</id><passive>Small</passive><path>Magnet</path><pos>522,-598</pos><effects><li><stat>Duration</stat><value>8</value><path>Magnet</path></li></effects></li>
+      <li><id>p_anvil_conjure_1</id><passive>Small</passive><path>Forge</path><pos>-298,-1159</pos><effects><li><stat>CastTime</stat><value>-6</value><path>Forge</path></li></effects></li>
+      <li><id>p_honed_spikes_1</id><passive>Small</passive><path>Blade</path><pos>0,-1157</pos><effects><li><stat>Range</stat><value>6</value><path>Blade</path></li></effects></li>
+      <li><id>p_polarity_disarm_1</id><passive>Small</passive><path>Magnet</path><pos>298,-1159</pos><effects><li><stat>Area</stat><value>5</value><path>Magnet</path></li></effects></li>
+      <li><id>p_lodestone_disarm_1</id><passive>Small</passive><path>Magnet</path><pos>525,-1015</pos><effects><li><stat>Knockback</stat><value>10</value></li></effects></li>
+      <li><id>p_shieldwall_unyielding_1</id><passive>Small</passive><path>Bulwark</path><pos>-620,-1204</pos><effects><li><stat>Regen</stat><value>5</value></li></effects></li>
+      <li><id>p_shieldwall_unyielding_2</id><passive>Small</passive><path>Bulwark</path><pos>-580,-1386</pos><effects><li><stat>Ward</stat><value>8</value></li></effects></li>
+      <li><id>p_conjure_scrap_1</id><passive>Small</passive><path>Forge</path><pos>-270,-1582</pos><effects><li><stat>Duration</stat><value>10</value><path>Forge</path></li></effects></li>
+      <li><id>p_unyielding_scrap_1</id><passive>Small</passive><path>Bulwark</path><pos>-396,-1725</pos><effects><li><stat>Duration</stat><value>10</value><path>Bulwark</path></li></effects></li>
+      <li><id>p_disarm_mercury_1</id><passive>Small</passive><path>Magnet</path><pos>270,-1582</pos><effects><li><stat>Duration</stat><value>8</value><path>Magnet</path></li></effects></li>
+      <li><id>p_scrap_juggernaut_1</id><passive>Small</passive><path>Bulwark</path><pos>-270,-2142</pos><effects><li><stat>Regen</stat><value>5</value></li></effects></li>
+      <li><id>p_sawblade_bladerain_1</id><passive>Small</passive><path>Blade</path><pos>0,-2121</pos><effects><li><stat>Cooldown</stat><value>-5</value><path>Blade</path></li></effects></li>
+      <li><id>p_mercury_ironstorm_1</id><passive>Small</passive><path>Magnet</path><pos>270,-2142</pos><effects><li><stat>Area</stat><value>5</value><path>Magnet</path></li></effects></li>
+      <li MayRequire="Ludeon.RimWorld.Biotech"><id>p_fieldweld_overclock_1</id><passive>Small</passive><path>Mechanist</path><pos>885,-602</pos><effects><li><stat>Cooldown</stat><value>-6</value><path>Mechanist</path></li></effects></li>
+      <li MayRequire="Ludeon.RimWorld.Biotech"><id>p_uplink_ironshell_1</id><passive>Small</passive><path>Mechanist</path><pos>1095,-1190</pos><effects><li><stat>Duration</stat><value>10</value><path>Mechanist</path></li></effects></li>
+      <li MayRequire="Ludeon.RimWorld.Biotech"><id>p_lattice_override_1</id><passive>Small</passive><path>Mechanist</path><pos>1155,-1729</pos><effects><li><stat>Cost</stat><value>-8</value><path>Mechanist</path></li></effects></li>
+      <li MayRequire="Ludeon.RimWorld.Biotech"><id>p_override_scrapborn_1</id><passive>Small</passive><path>Mechanist</path><pos>1100,-2058</pos><effects><li><stat>Cooldown</stat><value>-6</value><path>Mechanist</path></li></effects></li>
+      <li MayRequire="Ludeon.RimWorld.Biotech"><id>p_override_scrapborn_2</id><passive>Small</passive><path>Mechanist</path><pos>1124,-2278</pos><effects><li><stat>Duration</stat><value>10</value><path>Mechanist</path></li></effects></li>
+      <li MayRequire="Ludeon.RimWorld.Biotech"><id>p_reforge_machinegod_1</id><passive>Small</passive><path>Mechanist</path><pos>1005,-3248</pos><effects><li><stat>Cost</stat><value>-8</value><path>Mechanist</path></li></effects></li>
+    </nodes>
+    <links>
+      <li>core ironskin</li>
+      <li>core steeldart</li>
+      <li>ironskin smelt</li>
+      <li>steeldart smelt</li>
+      <li>smelt mendmetal</li>
+      <li>smelt temper</li>
+      <li>steeldart temper</li>
+      <li>ironskin p_ironskin_aegis_1</li>
+      <li>p_ironskin_aegis_1 p_ironskin_aegis_2</li>
+      <li>p_ironskin_aegis_2 aegis</li>
+      <li>mendmetal p_mendmetal_reinforce_1</li>
+      <li>p_mendmetal_reinforce_1 reinforce</li>
+      <li>mendmetal p_mendmetal_hammer_1</li>
+      <li>p_mendmetal_hammer_1 hammer</li>
+      <li>temper p_temper_chakram_1</li>
+      <li>p_temper_chakram_1 chakram</li>
+      <li>temper p_temper_magnetpull_1</li>
+      <li>p_temper_magnetpull_1 magnetpull</li>
+      <li>temper p_temper_lodestone_1</li>
+      <li>p_temper_lodestone_1 lodestone</li>
+      <li>aegis shieldwall</li>
+      <li>reinforce anvil</li>
+      <li>hammer anvil</li>
+      <li>hammer honed</li>
+      <li>chakram honed</li>
+      <li>chakram polarity</li>
+      <li>magnetpull polarity</li>
+      <li>anvil p_anvil_conjure_1</li>
+      <li>p_anvil_conjure_1 conjure</li>
+      <li>honed p_honed_spikes_1</li>
+      <li>p_honed_spikes_1 spikes</li>
+      <li>polarity p_polarity_disarm_1</li>
+      <li>p_polarity_disarm_1 disarm</li>
+      <li>lodestone p_lodestone_disarm_1</li>
+      <li>p_lodestone_disarm_1 disarm</li>
+      <li>shieldwall p_shieldwall_unyielding_1</li>
+      <li>p_shieldwall_unyielding_1 p_shieldwall_unyielding_2</li>
+      <li>p_shieldwall_unyielding_2 unyielding</li>
+      <li>conjure whetstone</li>
+      <li>spikes whetstone</li>
+      <li>spikes fieldlines</li>
+      <li>disarm fieldlines</li>
+      <li>whetstone scrap</li>
+      <li>conjure p_conjure_scrap_1</li>
+      <li>p_conjure_scrap_1 scrap</li>
+      <li>unyielding p_unyielding_scrap_1</li>
+      <li>p_unyielding_scrap_1 scrap</li>
+      <li>whetstone sawblade</li>
+      <li>fieldlines sawblade</li>
+      <li>fieldlines mercury</li>
+      <li>disarm p_disarm_mercury_1</li>
+      <li>p_disarm_mercury_1 mercury</li>
+      <li>unyielding ironwill</li>
+      <li>scrap ironwill</li>
+      <li>scrap thousandedges</li>
+      <li>sawblade thousandedges</li>
+      <li>sawblade magnetism</li>
+      <li>mercury magnetism</li>
+      <li>scrap p_scrap_juggernaut_1</li>
+      <li>p_scrap_juggernaut_1 juggernaut</li>
+      <li>sawblade p_sawblade_bladerain_1</li>
+      <li>p_sawblade_bladerain_1 bladerain</li>
+      <li>mercury p_mercury_ironstorm_1</li>
+      <li>p_mercury_ironstorm_1 ironstorm</li>
+      <li>juggernaut forged</li>
+      <li>bladerain forged</li>
+      <li>bladerain pull</li>
+      <li>ironstorm pull</li>
+      <li>forged ironlotus</li>
+      <li>pull ironlotus</li>
+      <li>ironlotus heavensedge</li>
+      <li>ironlotus truesteel</li>
+      <li>heavensedge sword</li>
+      <li>truesteel sword</li>
+      <li>ironlotus brasscolossus</li>
+      <li MayRequire="Ludeon.RimWorld.Biotech">steeldart jumpstart</li>
+      <li MayRequire="Ludeon.RimWorld.Biotech">jumpstart fieldweld</li>
+      <li MayRequire="Ludeon.RimWorld.Biotech">fieldweld p_fieldweld_overclock_1</li>
+      <li MayRequire="Ludeon.RimWorld.Biotech">p_fieldweld_overclock_1 overclock</li>
+      <li MayRequire="Ludeon.RimWorld.Biotech">overclock magpulse</li>
+      <li MayRequire="Ludeon.RimWorld.Biotech">lodestone magpulse</li>
+      <li MayRequire="Ludeon.RimWorld.Biotech">overclock uplink</li>
+      <li MayRequire="Ludeon.RimWorld.Biotech">magpulse uplink</li>
+      <li MayRequire="Ludeon.RimWorld.Biotech">uplink p_uplink_ironshell_1</li>
+      <li MayRequire="Ludeon.RimWorld.Biotech">p_uplink_ironshell_1 ironshell</li>
+      <li MayRequire="Ludeon.RimWorld.Biotech">ironshell lattice</li>
+      <li MayRequire="Ludeon.RimWorld.Biotech">lattice p_lattice_override_1</li>
+      <li MayRequire="Ludeon.RimWorld.Biotech">p_lattice_override_1 override</li>
+      <li MayRequire="Ludeon.RimWorld.Biotech">override p_override_scrapborn_1</li>
+      <li MayRequire="Ludeon.RimWorld.Biotech">p_override_scrapborn_1 p_override_scrapborn_2</li>
+      <li MayRequire="Ludeon.RimWorld.Biotech">p_override_scrapborn_2 scrapborn</li>
+      <li MayRequire="Ludeon.RimWorld.Biotech">scrapborn mindofsteel</li>
+      <li MayRequire="Ludeon.RimWorld.Biotech">mindofsteel reforge</li>
+      <li MayRequire="Ludeon.RimWorld.Biotech">reforge p_reforge_machinegod_1</li>
+      <li MayRequire="Ludeon.RimWorld.Biotech">p_reforge_machinegod_1 machinegod</li>
+    </links>
+  </ManaOdyssey.MagicTreeDef>
+
+</Defs>

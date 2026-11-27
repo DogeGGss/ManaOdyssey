@@ -1,0 +1,181 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  What Metal's Mechanist spells lay on mechs (Spells_Metal_Mech.xml; code ManaCast/MechMagic.cs). BIOTECH ONLY. Every
+  number is MINE.
+
+    MO_Mech_Overclocked   Overclock (and Machine God on the mage's own mechs): faster, harder, power burnt twice as fast
+    MO_Mech_Shelled       Iron Shell: a ward that takes the blows meant for the mech until it has taken enough
+    MO_Mech_Overridden    Override: a seized enemy mech, the mage's until its time is up, then it shuts down
+    MO_Mech_Scrapborn     Scrapborn: a mech built of steel and mana, until it comes apart into slag
+    MO_Mech_Reforged      Reforge: a wreck stood up again, until it shuts down again
+    MO_Mech_Taken         Machine God: the mage's until dawn, then it shuts down
+  A mech kept for good by a mechanitor mage with free bandwidth carries none of the last four: it is simply theirs.
+  The last four have forceRemoveOnResurrection: a wreck stood up again by Reforge must not keep its old binding (the game
+  merges a hediff of the same def, so a second Reforge never fell).
+
+    MO_Mech_Bound_<A>     every mech the magic made or took, kept or borrowed, wears its mage's colour: the game's own
+                          body tint (skinColorTint; forceRenderTreeRecache, or the picture is not redone); one for Metal
+                          and each of its divergents. Colours MINE, brighter than the affinities' own, which multiply a
+                          grey mech to nothing (Metal's #c9d2dc): Metal the blue of its Mechanist current.
+-->
+<Defs>
+
+  <HediffDef MayRequire="Ludeon.RimWorld.Biotech">
+    <defName>MO_Mech_Overclocked</defName>
+    <label>overclocked</label>
+    <description>This mech is driven past its limits by magic: it moves, shoots and strikes faster, and burns its power twice as fast.</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(0.75, 0.82, 0.9)</defaultLabelColor>
+    <isBad>false</isBad>
+    <stages>
+      <li>
+        <statFactors>
+          <MoveSpeed>1.3</MoveSpeed>
+          <RangedCooldownFactor>0.75</RangedCooldownFactor>
+          <MeleeCooldownFactor>0.8</MeleeCooldownFactor>
+          <MechEnergyUsageFactor>2</MechEnergyUsageFactor>
+        </statFactors>
+      </li>
+    </stages>
+    <comps>
+      <li Class="HediffCompProperties_Disappears">
+        <disappearsAfterTicks>3600</disappearsAfterTicks>
+        <showRemainingTime>true</showRemainingTime>
+      </li>
+      <li Class="ManaOdyssey.HediffCompProperties_SpellFx">
+        <fx>MO_Metal_Overclocked</fx>
+      </li>
+    </comps>
+  </HediffDef>
+
+  <HediffDef MayRequire="Ludeon.RimWorld.Biotech">
+    <defName>MO_Mech_Shelled</defName>
+    <label>iron shell</label>
+    <description>A shell of magnetised steel hangs round this mech and takes the blows meant for it until it has taken enough, then it breaks.</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(0.75, 0.82, 0.9)</defaultLabelColor>
+    <isBad>false</isBad>
+    <comps>
+      <li Class="HediffCompProperties_Disappears">
+        <disappearsAfterTicks>1800</disappearsAfterTicks>
+        <showRemainingTime>true</showRemainingTime>
+      </li>
+      <li Class="ManaOdyssey.HediffCompProperties_SpellFx">
+        <fx>MO_Metal_Shelled</fx>
+      </li>
+      <li Class="ManaOdyssey.HediffCompProperties_Ward">
+        <points>120</points>
+      </li>
+    </comps>
+  </HediffDef>
+
+  <HediffDef MayRequire="Ludeon.RimWorld.Biotech">
+    <defName>MO_Mech_Overridden</defName>
+    <label>overridden</label>
+    <description>A mage has seized this mech with magnetism. It fights for them until the hold runs out, then it shuts down for good.</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(0.75, 0.82, 0.9)</defaultLabelColor>
+    <isBad>false</isBad>
+    <forceRemoveOnResurrection>true</forceRemoveOnResurrection>
+    <comps>
+      <li Class="ManaOdyssey.HediffCompProperties_MageMech" />
+      <li Class="ManaOdyssey.HediffCompProperties_SpellFx">
+        <fx>MO_Metal_Overridden</fx>
+      </li>
+    </comps>
+  </HediffDef>
+
+  <HediffDef MayRequire="Ludeon.RimWorld.Biotech">
+    <defName>MO_Mech_Scrapborn</defName>
+    <label>scrapborn</label>
+    <description>This mech was built of steel and mana by a spell. It fights for its mage until the magic holding it together runs out, then it comes apart into slag.</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(0.75, 0.82, 0.9)</defaultLabelColor>
+    <isBad>false</isBad>
+    <forceRemoveOnResurrection>true</forceRemoveOnResurrection>
+    <comps>
+      <li Class="ManaOdyssey.HediffCompProperties_MageMech">
+        <fallFx>MO_Metal_ScrapFall</fallFx>
+      </li>
+    </comps>
+  </HediffDef>
+
+  <HediffDef MayRequire="Ludeon.RimWorld.Biotech">
+    <defName>MO_Mech_Reforged</defName>
+    <label>reforged</label>
+    <description>This mech's wreck was melted back together by a spell. It fights for its mage until the magic runs out, then it shuts down again.</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(0.75, 0.82, 0.9)</defaultLabelColor>
+    <isBad>false</isBad>
+    <forceRemoveOnResurrection>true</forceRemoveOnResurrection>
+    <comps>
+      <li Class="ManaOdyssey.HediffCompProperties_MageMech" />
+    </comps>
+  </HediffDef>
+
+  <HediffDef MayRequire="Ludeon.RimWorld.Biotech">
+    <defName>MO_Mech_Taken</defName>
+    <label>taken by the machine god</label>
+    <description>A mage called on the machine god: this mech serves them until dawn, then it shuts down.</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(0.75, 0.82, 0.9)</defaultLabelColor>
+    <isBad>false</isBad>
+    <forceRemoveOnResurrection>true</forceRemoveOnResurrection>
+    <comps>
+      <li Class="ManaOdyssey.HediffCompProperties_MageMech" />
+    </comps>
+  </HediffDef>
+
+  <HediffDef MayRequire="Ludeon.RimWorld.Biotech">
+    <defName>MO_Mech_Bound_Metal</defName>
+    <label>mage-bound</label>
+    <description>This mech was made or taken by a mage's magic and wears the colour of their affinity.</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(0.75, 0.82, 0.9)</defaultLabelColor>
+    <isBad>false</isBad>
+    <everCurableByItem>false</everCurableByItem>
+    <skinColorTint>(0.38, 0.6, 1)</skinColorTint>
+    <skinColorTintStrength>0.6</skinColorTintStrength>
+    <forceRenderTreeRecache>true</forceRenderTreeRecache>
+  </HediffDef>
+
+  <HediffDef MayRequire="Ludeon.RimWorld.Biotech">
+    <defName>MO_Mech_Bound_Rust</defName>
+    <label>mage-bound</label>
+    <description>This mech was made or taken by a mage's magic and wears the colour of their affinity.</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(0.75, 0.82, 0.9)</defaultLabelColor>
+    <isBad>false</isBad>
+    <everCurableByItem>false</everCurableByItem>
+    <skinColorTint>(0.80, 0.42, 0.18)</skinColorTint>
+    <skinColorTintStrength>0.6</skinColorTintStrength>
+    <forceRenderTreeRecache>true</forceRenderTreeRecache>
+  </HediffDef>
+
+  <HediffDef MayRequire="Ludeon.RimWorld.Biotech">
+    <defName>MO_Mech_Bound_Gold</defName>
+    <label>mage-bound</label>
+    <description>This mech was made or taken by a mage's magic and wears the colour of their affinity.</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(0.75, 0.82, 0.9)</defaultLabelColor>
+    <isBad>false</isBad>
+    <everCurableByItem>false</everCurableByItem>
+    <skinColorTint>(0.95, 0.76, 0.25)</skinColorTint>
+    <skinColorTintStrength>0.6</skinColorTintStrength>
+    <forceRenderTreeRecache>true</forceRenderTreeRecache>
+  </HediffDef>
+
+  <HediffDef MayRequire="Ludeon.RimWorld.Biotech">
+    <defName>MO_Mech_Bound_Damascus</defName>
+    <label>mage-bound</label>
+    <description>This mech was made or taken by a mage's magic and wears the colour of their affinity.</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(0.75, 0.82, 0.9)</defaultLabelColor>
+    <isBad>false</isBad>
+    <everCurableByItem>false</everCurableByItem>
+    <skinColorTint>(0.62, 0.52, 0.95)</skinColorTint>
+    <skinColorTintStrength>0.6</skinColorTintStrength>
+    <forceRenderTreeRecache>true</forceRenderTreeRecache>
+  </HediffDef>
+
+</Defs>

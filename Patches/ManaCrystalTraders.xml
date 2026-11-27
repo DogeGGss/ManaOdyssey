@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- WRITTEN by AManaOdyssey-Dev/Crafting/make_mana_crafting.py. Mana crystals and a few attuned ones at exotic traders, outlander and
+     tribal shaman merchants and the Empire, who also buy them. -->
+<Patch>
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/TraderKindDef[defName="Caravan_Outlander_Exotic"]/stockGenerators</xpath>
+    <value>
+      <li Class="StockGenerator_SingleDef">
+        <thingDef>MO_ManaCrystal</thingDef>
+        <countRange>10~40</countRange>
+      </li>
+      <li Class="StockGenerator_Tag">
+        <tradeTag>MO_AffinityCrystal</tradeTag>
+        <thingDefCountRange>1~3</thingDefCountRange>
+        <countRange>3~10</countRange>
+      </li>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/TraderKindDef[defName="Orbital_Exotic"]/stockGenerators</xpath>
+    <value>
+      <li Class="StockGenerator_SingleDef">
+        <thingDef>MO_ManaCrystal</thingDef>
+        <countRange>10~40</countRange>
+      </li>
+      <li Class="StockGenerator_Tag">
+        <tradeTag>MO_AffinityCrystal</tradeTag>
+        <thingDefCountRange>1~3</thingDefCountRange>
+        <countRange>3~10</countRange>
+      </li>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/TraderKindDef[defName="Base_Outlander_Standard"]/stockGenerators</xpath>
+    <value>
+      <li Class="StockGenerator_SingleDef">
+        <thingDef>MO_ManaCrystal</thingDef>
+        <countRange>10~40</countRange>
+      </li>
+      <li Class="StockGenerator_Tag">
+        <tradeTag>MO_AffinityCrystal</tradeTag>
+        <thingDefCountRange>1~3</thingDefCountRange>
+        <countRange>3~10</countRange>
+      </li>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/TraderKindDef[defName="Caravan_Neolithic_ShamanMerchant"]/stockGenerators</xpath>
+    <value>
+      <li Class="StockGenerator_SingleDef">
+        <thingDef>MO_ManaCrystal</thingDef>
+        <countRange>10~40</countRange>
+      </li>
+      <li Class="StockGenerator_Tag">
+        <tradeTag>MO_AffinityCrystal</tradeTag>
+        <thingDefCountRange>1~3</thingDefCountRange>
+        <countRange>3~10</countRange>
+      </li>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/TraderKindDef[defName="Base_Empire_Standard"]/stockGenerators</xpath>
+    <value>
+      <li Class="StockGenerator_SingleDef">
+        <thingDef>MO_ManaCrystal</thingDef>
+        <countRange>10~40</countRange>
+      </li>
+      <li Class="StockGenerator_Tag">
+        <tradeTag>MO_AffinityCrystal</tradeTag>
+        <thingDefCountRange>1~3</thingDefCountRange>
+        <countRange>3~10</countRange>
+      </li>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/TraderKindDef[defName="Orbital_Empire"]/stockGenerators</xpath>
+    <value>
+      <li Class="StockGenerator_SingleDef">
+        <thingDef>MO_ManaCrystal</thingDef>
+        <countRange>10~40</countRange>
+      </li>
+      <li Class="StockGenerator_Tag">
+        <tradeTag>MO_AffinityCrystal</tradeTag>
+        <thingDefCountRange>1~3</thingDefCountRange>
+        <countRange>3~10</countRange>
+      </li>
+    </value>
+  </Operation>
+</Patch>

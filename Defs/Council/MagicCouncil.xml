@@ -1,0 +1,283 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+  <!-- THE MAGIC COUNCIL (2026-11-03). The user: "more like a sub faction, linked to the Empire, they're the military force and
+       global order of the Empire", a grand police like One Piece's World Government, not a regular faction. So: hidden,
+       made in code (ManaOdyssey.Council.GameComponent_MagicCouncil), and it follows the Empire into any war.
+       Its three ranks are below; the user asked for "fighting stats" on all of them and for a hierarchy of magic mastery:
+       "general should have their affinity maxxed, the elders are maxxed as well but with primordial affinities".
+       Every number is mine, and nothing sends them yet: the wanted stars are to come. -->
+
+  <FactionDef ParentName="FactionBase">
+    <defName>MO_MagicCouncil</defName>
+    <label>Magic Council</label>
+    <fixedName>Magic Council</fixedName>
+    <description>The Empire's law enforcement and its military arm, every one of them a mage: white-coated wardens, five generals and, above them, the three elders of the Council.</description>
+    <pawnSingular>warden</pawnSingular>
+    <pawnsPlural>wardens</pawnsPlural>
+    <hidden>true</hidden>
+    <displayInFactionSelection>false</displayInFactionSelection>
+    <autoFlee>false</autoFlee>
+    <techLevel>Ultra</techLevel>
+    <leaderTitle>elder</leaderTitle>
+    <leaderForceGenerateNewPawn>true</leaderForceGenerateNewPawn>
+    <fixedLeaderKinds>
+      <li>MO_Council_Elder</li>
+    </fixedLeaderKinds>
+    <factionIconPath>World/WorldObjects/Expanding/Empire</factionIconPath>
+    <allowedCultures><li>Sophian</li></allowedCultures>
+    <!-- The Empire's two memes and nothing else. A hidden faction takes an ideoligion it can use (so the Empire's, when it has
+         only those) or makes its own. The Empire's other memes bring desired apparel: gender supremacy veiled half of the
+         Council's ranks on the bench and kept them from the field; the uniform is the uniform. -->
+    <requiredMemes>
+      <li MayRequire="Ludeon.RimWorld.Ideology">Collectivist</li>
+      <li MayRequire="Ludeon.RimWorld.Ideology">Loyalist</li>
+    </requiredMemes>
+    <allowedMemes>
+      <li MayRequire="Ludeon.RimWorld.Ideology">Collectivist</li>
+      <li MayRequire="Ludeon.RimWorld.Ideology">Loyalist</li>
+    </allowedMemes>
+    <structureMemeWeights>
+      <Structure_Archist MayRequire="Ludeon.RimWorld.Ideology">1</Structure_Archist>
+    </structureMemeWeights>
+    <!-- The Empire's friends and the Empire (Patches/MagicCouncil.xml adds the Council to the Empire's own list). -->
+    <permanentEnemyToEveryoneExcept>
+      <li>Empire</li>
+      <li>OutlanderCivil</li>
+      <li>TribeCivil</li>
+      <li>PlayerTribe</li>
+      <li>PlayerColony</li>
+      <li>Ancients</li>
+      <li MayRequire="Ludeon.RimWorld.Ideology">Beggars</li>
+      <li MayRequire="Ludeon.RimWorld.Anomaly">ResearchExpedition</li>
+      <li MayRequire="Ludeon.RimWorld.Odyssey">GravshipCrew</li>
+      <li MayRequire="Ludeon.RimWorld.Odyssey">TradersGuild</li>
+    </permanentEnemyToEveryoneExcept>
+    <backstoryFilters>
+      <li>
+        <categories>
+          <li>ImperialFighter</li>
+        </categories>
+      </li>
+    </backstoryFilters>
+    <apparelStuffFilter>
+      <stuffCategoriesToAllow>
+        <li>Fabric</li>
+      </stuffCategoriesToAllow>
+      <disallowedThingDefs>
+        <li>DevilstrandCloth</li>
+      </disallowedThingDefs>
+    </apparelStuffFilter>
+    <colorSpectrum>
+      <li>(0.95, 0.85, 0.55)</li>
+    </colorSpectrum>
+  </FactionDef>
+
+  <PawnKindDef Name="MO_CouncilBase" Abstract="True">
+    <race>Human</race>
+    <defaultFactionDef>MO_MagicCouncil</defaultFactionDef>
+    <!-- An Imperial childhood, the rank's own adulthood (Council_Backstories.xml): it gives the normal body and the title. -->
+    <backstoryFiltersOverride>
+      <li>
+        <categoriesChildhood>
+          <li>ImperialFighter</li>
+        </categoriesChildhood>
+        <categoriesAdulthood>
+          <li>MO_CouncilWarden</li>
+        </categoriesAdulthood>
+      </li>
+    </backstoryFiltersOverride>
+    <chemicalAddictionChance>0</chemicalAddictionChance>
+    <combatEnhancingDrugsChance>0</combatEnhancingDrugsChance>
+    <techHediffsChance>0</techHediffsChance>
+    <invNutrition>2.55</invNutrition>
+    <!-- A tag nothing has: with no tags at all the money left after the uniform goes on any apparel (helmets, masks, blindfolds). -->
+    <apparelTags>
+      <li>MO_CouncilUniformOnly</li>
+    </apparelTags>
+    <!-- And no free layer against the weather or pollution, which ignores the tags (a war veil, on the bench's hot map). -->
+    <apparelIgnoreSeasons>true</apparelIgnoreSeasons>
+    <apparelIgnorePollution>true</apparelIgnorePollution>
+    <!-- A mana-deaf mage cannot cast at all, and the game's psychic traits are what make one. -->
+    <disallowedTraits>
+      <li>PsychicSensitivity</li>
+      <li>Nudist</li>
+      <li>Wimp</li>
+    </disallowedTraits>
+  </PawnKindDef>
+
+  <!-- THE SOLDIERS. A trained mage of no great rank: a kit to put a mage down and a little of an affinity. -->
+  <PawnKindDef ParentName="MO_CouncilBase">
+    <defName>MO_Council_Warden</defName>
+    <label>council warden</label>
+    <labelPlural>council wardens</labelPlural>
+    <combatPower>150</combatPower>
+    <minGenerationAge>20</minGenerationAge>
+    <maxGenerationAge>45</maxGenerationAge>
+    <apparelMoney>800~1000</apparelMoney>
+    <apparelRequired>
+      <li>Apparel_Pants</li>
+      <li>Apparel_BasicShirt</li>
+      <li>MO_Apparel_CouncilTunic</li>
+      <li>MO_Apparel_CouncilCap</li>
+    </apparelRequired>
+    <weaponTags>
+      <li>MedievalMeleeAdvanced</li>
+    </weaponTags>
+    <weaponMoney>300~800</weaponMoney>
+    <weaponStuffOverride>Steel</weaponStuffOverride>
+    <itemQuality>Good</itemQuality>
+    <skills>
+      <li>
+        <skill>Melee</skill>
+        <range>10~14</range>
+      </li>
+      <li>
+        <skill>Shooting</skill>
+        <range>8~12</range>
+      </li>
+    </skills>
+    <initialWillRange>2~4</initialWillRange>
+    <initialResistanceRange>15~25</initialResistanceRange>
+    <modExtensions>
+      <li Class="ManaOdyssey.Council.CouncilBuild">
+        <stage>4~7</stage>
+        <sensitivity>1~1.3</sensitivity>
+        <kinds>
+          <li>Primary</li>
+        </kinds>
+        <affinityChance>0.5</affinityChance>
+        <kit>
+          <li>MO_Spell_Mana_ManaBolt</li>
+          <li>MO_Spell_Mana_ForcePush</li>
+          <li>MO_Spell_Mana_ManaShield</li>
+          <li>MO_Spell_Mana_Dispel</li>
+          <li>MO_Spell_Mana_Bind</li>
+        </kit>
+        <maxTier>Expert</maxTier>
+        <maxLevel>2</maxLevel>
+      </li>
+    </modExtensions>
+  </PawnKindDef>
+
+  <!-- THE FIVE GENERALS. Their affinity maxxed: its whole tree, every spell at level 5, God spells included. Raw mana whole too, at level 1. -->
+  <PawnKindDef ParentName="MO_CouncilBase">
+    <defName>MO_Council_General</defName>
+    <label>council general</label>
+    <labelPlural>council generals</labelPlural>
+    <combatPower>1500</combatPower>
+    <minGenerationAge>35</minGenerationAge>
+    <maxGenerationAge>60</maxGenerationAge>
+    <allowOldAgeInjuries>false</allowOldAgeInjuries>
+    <backstoryFiltersOverride Inherit="False">
+      <li>
+        <categoriesChildhood>
+          <li>ImperialFighter</li>
+        </categoriesChildhood>
+        <categoriesAdulthood>
+          <li>MO_CouncilGeneral</li>
+        </categoriesAdulthood>
+      </li>
+    </backstoryFiltersOverride>
+    <apparelMoney>6000~7000</apparelMoney>
+    <apparelRequired>
+      <li>Apparel_Pants</li>
+      <li>Apparel_BasicShirt</li>
+      <li>MO_Apparel_GeneralCoat</li>
+    </apparelRequired>
+    <!-- an archstaff (the user, 2026-11-06: "council generals should be having archstaff"); the money covers the dearest -->
+    <weaponTags>
+      <li>MO_StaffArch</li>
+    </weaponTags>
+    <weaponMoney>20000~20000</weaponMoney>
+    <itemQuality>Excellent</itemQuality>
+    <forcedTraits>
+      <li><def>Tough</def></li>
+    </forcedTraits>
+    <skills>
+      <li>
+        <skill>Melee</skill>
+        <range>15~18</range>
+      </li>
+      <li>
+        <skill>Shooting</skill>
+        <range>14~17</range>
+      </li>
+    </skills>
+    <initialWillRange>6~8</initialWillRange>
+    <initialResistanceRange>60~90</initialResistanceRange>
+    <modExtensions>
+      <li Class="ManaOdyssey.Council.CouncilBuild">
+        <stage>12~14</stage>
+        <sensitivity>1.5~1.8</sensitivity>
+        <kinds>
+          <li>Primary</li>
+          <li>Secondary</li>
+        </kinds>
+        <ownLevel>5</ownLevel>
+        <domain>false</domain>   <!-- generals never have a Mana Domain (the user, 2026-11-22) -->
+        <rawLevel>1</rawLevel>
+      </li>
+    </modExtensions>
+  </PawnKindDef>
+
+  <!-- THE THREE ELDERS. Maxxed as well, in a Primordial affinity, on the last stage of the core, raw mana at level 5 besides. -->
+  <PawnKindDef ParentName="MO_CouncilBase">
+    <defName>MO_Council_Elder</defName>
+    <label>council elder</label>
+    <labelPlural>council elders</labelPlural>
+    <combatPower>5000</combatPower>
+    <minGenerationAge>65</minGenerationAge>
+    <maxGenerationAge>90</maxGenerationAge>
+    <allowOldAgeInjuries>false</allowOldAgeInjuries>
+    <backstoryFiltersOverride Inherit="False">
+      <li>
+        <categoriesChildhood>
+          <li>ImperialRoyal</li>
+        </categoriesChildhood>
+        <categoriesAdulthood>
+          <li>MO_CouncilElder</li>
+        </categoriesAdulthood>
+      </li>
+    </backstoryFiltersOverride>
+    <apparelMoney>26000~28000</apparelMoney>
+    <apparelRequired>
+      <li>Apparel_Pants</li>
+      <li>Apparel_BasicShirt</li>
+      <li>MO_Apparel_CouncilAegis</li>
+    </apparelRequired>
+    <!-- one of the Five Great World Staffs (the user, 2026-11-06: "elder great world staff"); worth 150,000 each -->
+    <weaponTags>
+      <li>MO_StaffWorld</li>
+    </weaponTags>
+    <weaponMoney>150000~150000</weaponMoney>
+    <itemQuality>Legendary</itemQuality>
+    <forcedTraits>
+      <li><def>Tough</def></li>
+    </forcedTraits>
+    <skills>
+      <li>
+        <skill>Melee</skill>
+        <range>18~20</range>
+      </li>
+      <li>
+        <skill>Shooting</skill>
+        <range>18~20</range>
+      </li>
+    </skills>
+    <initialWillRange>9~10</initialWillRange>
+    <initialResistanceRange>120~180</initialResistanceRange>
+    <modExtensions>
+      <li Class="ManaOdyssey.Council.CouncilBuild">
+        <stage>17~17</stage>
+        <sensitivity>2~2.2</sensitivity>
+        <kinds>
+          <li>Primordial</li>
+        </kinds>
+        <ownLevel>5</ownLevel>
+        <rawLevel>5</rawLevel>
+      </li>
+    </modExtensions>
+  </PawnKindDef>
+
+</Defs>

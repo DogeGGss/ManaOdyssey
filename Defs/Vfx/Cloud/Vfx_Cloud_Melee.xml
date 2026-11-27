@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Cloud, close combat. The mage is in reach of whom they touch.
+
+    Adept  Lullaby Palm   MO_Cloud_LullabyPalm (on the target: the hand is laid on them 0.1 s into it)
+
+  It hurts no one. Its body is Cloud_Lull (elements/cloud_melee.mjs): a
+  pillow of cloud that closes round the target's head, billows once and
+  breaks up, three acts as every held cloud. A cloud is nearly white, so the
+  light laid over it is kept very low (it bleaches), and nothing fades.
+-->
+<Defs>
+
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Cloud_LullabyPalm</defName>
+    <label>lullaby palm</label>
+    <duration>2.5</duration>
+    <layers>
+      <li>
+        <name>pillow</name>
+        <element>Cloud_Lull</element>
+        <time>0.05~2.4</time>
+        <upright>true</upright>
+        <position>(0,0.05)</position>
+        <glow>0.4</glow>
+        <frame>0.05:0, 0.32:0.3334, 1.6:0.6666, 2.4:0.999</frame>
+      </li>
+      <li>
+        <name>puffs thrown off as it shuts</name>
+        <element>Cloud_Puff</element>
+        <upright>true</upright>
+        <position>(0,0.2)</position>
+        <emitter>
+          <burst>8</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>0.1~0.16</emitTime>
+          <shape>ring(0.5)</shape>
+          <radial>true</radial>
+          <angle>-25~25</angle>
+          <speed>0.8~2.2</speed>
+          <drag>2.5</drag>
+          <life>0.4~0.7</life>
+          <size>0.3~0.5</size>
+          <sizeOverLife>0:0.5, 0.3:1, 1:0</sizeOverLife>
+          <rotation>0~360</rotation>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>sleep going up</name>
+        <element>Cloud_Mote</element>
+        <mode>Add</mode>
+        <upright>true</upright>
+        <position>(0,0.4)</position>
+        <emitter>
+          <rate>5</rate>
+          <emitTime>0.3~1.8</emitTime>
+          <shape>circle(0.35)</shape>
+          <angle>-15~15</angle>
+          <speed>0.3~0.7</speed>
+          <life>0.8~1.3</life>
+          <size>0.25~0.5</size>
+          <opacityOverLife>0:0, 0.25:0.8, 0.7:0.8, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>ambient</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <color>#86b6ff</color>
+        <scale>0:0.6 outExpo, 0.3:1.6, 1.6:1.6 outQuad, 2.5:1.3</scale>
+        <opacity>0:0, 0.1:0.14 outQuad, 0.4:0.06, 1.6:0.06 outQuad, 2.5:0</opacity>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+</Defs>

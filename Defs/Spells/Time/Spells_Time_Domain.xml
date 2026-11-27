@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+  <!-- THE MANA DOMAIN of Time (2026-11-22), WRITTEN by AManaOdyssey-Dev/Domains/make_domains.py: change the script.
+       Its node stands above the tree's God spells (MagicTree.AddDomain); its effect is ManaCast/ManaDomain.cs. -->
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Time_ManaDomain</defName>
+    <label>Mana Domain: Hall of Ages</label>
+    <description>The peak of Time magic: the mage's mana spreads round them as Hall of Ages, and follows them. Inside it every Time spell of theirs can strike anywhere in the domain with no line of sight, cast and recovered three times as fast, a quarter stronger; hidden foes are seen, and foes slow, the mage's side hastens, and the mage's cooldowns run three times faster again. Opened from the last core stage. It lasts half a minute, longer and wider with its level; when it ends the mage's mana is gone. Once a day.</description>
+    <affinity>Time</affinity>
+    <path>Domain</path>
+    <tier>God</tier>
+    <target>Self</target>
+    <steps>
+      <li><fx>MO_Time_Cast_God</fx><id>cast</id></li>
+      <li><fx>MO_Time_ManaDomain</fx><id>domain</id><after>cast</after><scale>0.875</scale><hold>8</hold></li>
+      <li><fx>MO_Time_DomainForm</fx><id>form</id><after>cast</after><hold>8</hold></li>
+    </steps>
+    <cast>
+      <aim>Self</aim>
+      <castTime>3</castTime>
+      <cooldown>1000</cooldown>
+      <noWaiver>true</noWaiver>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_ManaDomain"><at>Caster</at><step>domain</step><formStep>form</formStep><radius>14</radius><duration>30</duration></li>
+      </effects>
+    </cast>
+    <!-- wider and longer with each level (the user: "make sure the range is big enough when leveling it up"): radius 14 at
+         level 1, about 23 at level 3, about 43 at level 5 (the levels' own +20% a level times these) -->
+    <levels>
+      <li><stat>Area</stat><value>20</value></li>
+      <li><stat>Duration</stat><value>50</value></li>
+      <li><stat>Area</stat><value>20</value></li>
+      <li><stat>Area</stat><value>30</value></li>
+    </levels>
+  </ManaOdyssey.SpellDef>
+
+</Defs>

@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+  <!-- GRIMOIRES (2026-11-15, the user: "grimoires will teach a pawn a specific skill ... even if he has no spell points, if its
+       from his affinity or the raw mana tree"). One def: each grimoire holds its spell (Grimoires/Grimoires.cs, CompGrimoire),
+       rolled when it is made without one (a trader's). Its cover takes its affinity's colour (CompColorable over the
+       CutoutComplex mask MO_Grimoire_m). Read with the game's use flow, used up when read. Its value is its spell's
+       (StatPart_GrimoireValue). Numbers MINE. -->
+
+  <ThingCategoryDef>
+    <defName>MO_Grimoires</defName>
+    <label>grimoires</label>
+    <parent>MO_ManaGoods</parent>
+  </ThingCategoryDef>
+
+  <ThingDef>
+    <defName>MO_Grimoire</defName>
+    <label>grimoire</label>
+    <description>A mage's book of a single spell, its words set down in mana. Reading it teaches the spell at once, without spell points.</description>
+    <thingClass>ThingWithComps</thingClass>
+    <category>Item</category>
+    <selectable>true</selectable>
+    <useHitPoints>true</useHitPoints>
+    <alwaysHaulable>true</alwaysHaulable>
+    <altitudeLayer>Item</altitudeLayer>
+    <pathCost>14</pathCost>
+    <rotatable>false</rotatable>
+    <stackLimit>1</stackLimit>
+    <tradeNeverStack>true</tradeNeverStack>
+    <drawGUIOverlay>false</drawGUIOverlay>
+    <techLevel>Medieval</techLevel>
+    <graphicData>
+      <texPath>Things/Item/Special/MO_Grimoire</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <shaderType>CutoutComplex</shaderType>
+      <drawSize>0.9</drawSize>
+    </graphicData>
+    <statBases>
+      <MaxHitPoints>60</MaxHitPoints>
+      <MarketValue>150</MarketValue>
+      <Mass>1</Mass>
+      <Flammability>1</Flammability>
+      <DeteriorationRate>1</DeteriorationRate>
+    </statBases>
+    <thingCategories>
+      <li>MO_Grimoires</li>
+    </thingCategories>
+    <tradeTags>
+      <li>MO_Grimoire</li>
+    </tradeTags>
+    <comps>
+      <li Class="CompProperties_Forbiddable" />
+      <li><compClass>CompColorable</compClass></li>
+      <li Class="CompProperties_Usable">
+        <useJob>UseItem</useJob>
+        <useLabel>Read {0_label}</useLabel>
+        <useDuration>1200</useDuration>
+      </li>
+      <li Class="CompProperties_UseEffect">
+        <compClass>ManaOdyssey.Grimoires.CompGrimoire</compClass>
+      </li>
+      <li Class="CompProperties_UseEffectDestroySelf" />
+    </comps>
+  </ThingDef>
+
+</Defs>

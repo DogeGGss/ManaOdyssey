@@ -1,0 +1,143 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  The casting stats (2026-10-25, the user: "the ability to cast should be defined by more casting stats, like the speed of
+  casting, the potency (which is essentially the size), the magic damage, the range of the cast, the mana consumption,
+  the mana reserve ... Those stats will increase with the mana core, but will also allow us to play with items and
+  apparels to boost those stats, and the same with passive skills in the skill trees"). The cooldown stat is mine.
+  Every number here is a PLACEHOLDER of mine. Read in code through Core/MagicStats.cs (MagicStatDefOf): apparel and
+  weapons raise them with equippedStatOffsets, hediffs with statOffsets / statFactors, the core with StatPart_ManaCore.
+  A tree's passives still also work on its own affinity's spells alone (Cost, CastTime, Potency...): those are not here.
+-->
+<Defs>
+
+  <StatCategoryDef>
+    <defName>MO_Magic</defName>
+    <label>magic</label>
+    <displayOrder>55</displayOrder>
+  </StatCategoryDef>
+
+  <StatDef Abstract="True" Name="MO_MagicStatBase">
+    <category>MO_Magic</category>
+    <workerClass>ManaOdyssey.Core.StatWorker_Magic</workerClass>
+    <showOnAnimals>false</showOnAnimals>
+    <showOnMechanoids>false</showOnMechanoids>
+    <defaultBaseValue>1</defaultBaseValue>
+    <toStringStyle>PercentZero</toStringStyle>
+    <minValue>0.1</minValue>
+  </StatDef>
+
+  <StatDef ParentName="MO_MagicStatBase">
+    <defName>MO_CastSpeed</defName>
+    <label>casting speed</label>
+    <description>How quickly this mage casts: a spell's cast time is divided by it.</description>
+    <displayPriorityInCategory>100</displayPriorityInCategory>
+    <parts>
+      <li Class="ManaOdyssey.Core.StatPart_ManaCore"><perStage>0.02</perStage></li>
+    </parts>
+  </StatDef>
+
+  <StatDef ParentName="MO_MagicStatBase">
+    <defName>MO_SpellPotency</defName>
+    <label>spell potency</label>
+    <description>How large this mage's spells are: their areas, reach and pictures grow with its fourth root (a potency of 2 makes them 1.19 times as large, 5 makes them 1.5 times), how long they last with its square root, and the strength of what they mend, ward or give grows with it too. Born of the mage's mana sensitivity and their core.</description>
+    <displayPriorityInCategory>90</displayPriorityInCategory>
+    <parts>
+      <li Class="ManaOdyssey.Core.StatPart_ManaCore"><perStage>0.03</perStage><sensitivity>true</sensitivity></li>
+    </parts>
+  </StatDef>
+
+  <StatDef ParentName="MO_MagicStatBase">
+    <defName>MO_MagicDamage</defName>
+    <label>magic damage</label>
+    <description>How hard this mage's spells hit: the damage of every spell is multiplied by it.</description>
+    <displayPriorityInCategory>80</displayPriorityInCategory>
+    <parts>
+      <li Class="ManaOdyssey.Core.StatPart_ManaCore"><perStage>0.06</perStage></li>
+    </parts>
+  </StatDef>
+
+  <StatDef ParentName="MO_MagicStatBase">
+    <defName>MO_CastRange</defName>
+    <label>cast range</label>
+    <description>How far this mage casts: the range of every spell is multiplied by it (a touch spell keeps its reach).</description>
+    <displayPriorityInCategory>70</displayPriorityInCategory>
+    <parts>
+      <li Class="ManaOdyssey.Core.StatPart_ManaCore"><perStage>0.02</perStage></li>
+    </parts>
+  </StatDef>
+
+  <StatDef ParentName="MO_MagicStatBase">
+    <defName>MO_ManaCostFactor</defName>
+    <label>mana cost</label>
+    <description>What this mage's spells cost in mana, held spells included: their cost is multiplied by it. Lower is better.</description>
+    <displayPriorityInCategory>60</displayPriorityInCategory>
+    <minValue>0.2</minValue>
+    <parts>
+      <li Class="ManaOdyssey.Core.StatPart_ManaCore"><perStage>-0.01</perStage></li>
+    </parts>
+  </StatDef>
+
+  <StatDef ParentName="MO_MagicStatBase">
+    <defName>MO_CooldownFactor</defName>
+    <label>spell cooldown</label>
+    <description>How long this mage waits before casting a spell again: every cooldown is multiplied by it. Lower is better.</description>
+    <displayPriorityInCategory>50</displayPriorityInCategory>
+    <minValue>0.2</minValue>
+    <parts>
+      <li Class="ManaOdyssey.Core.StatPart_ManaCore"><perStage>-0.01</perStage></li>
+    </parts>
+  </StatDef>
+
+  <StatDef ParentName="MO_MagicStatBase">
+    <defName>MO_ManaReserve</defName>
+    <label>mana reserve</label>
+    <description>How much mana this mage can hold.</description>
+    <displayPriorityInCategory>40</displayPriorityInCategory>
+    <defaultBaseValue>60</defaultBaseValue>
+    <toStringStyle>Integer</toStringStyle>
+    <minValue>1</minValue>
+    <parts>
+      <li Class="ManaOdyssey.Core.StatPart_ManaCore"><perStage>20</perStage><traits>MaxMana</traits><passive>MaxMana</passive><round>true</round></li>
+    </parts>
+  </StatDef>
+
+  <StatDef ParentName="MO_MagicStatBase">
+    <defName>MO_ManaRegen</defName>
+    <label>mana regeneration</label>
+    <description>How much mana this mage's core gives back a second. Meditating gives it back six times as fast.</description>
+    <displayPriorityInCategory>30</displayPriorityInCategory>
+    <!-- Balance pass 2026-11-15 (the user: "mana regenerates way too fast without meditating"; was 1 + 0.25 a stage):
+         the reserve refills in about eight hours at every stage, in about one and a half meditating (CompManaCore). -->
+    <defaultBaseValue>0.2</defaultBaseValue>
+    <toStringStyle>FloatTwo</toStringStyle>
+    <formatString>{0}/s</formatString>
+    <minValue>0</minValue>
+    <parts>
+      <li Class="ManaOdyssey.Core.StatPart_ManaCore"><perStage>0.06</perStage><traits>Regen</traits><passive>Regen</passive></li>
+    </parts>
+  </StatDef>
+
+  <!-- Three with no core part (2026-11-14, for the Isekai RPG Leveling stats STR, VIT and CHA): gear, hediffs and other mods raise them. -->
+  <StatDef ParentName="MO_MagicStatBase">
+    <defName>MO_SpellStrikeDamage</defName>
+    <label>spell strike damage</label>
+    <description>How hard this mage's spells struck by hand hit, on top of their magic damage.</description>
+    <displayPriorityInCategory>75</displayPriorityInCategory>
+    <hideAtValue>1</hideAtValue>
+  </StatDef>
+  <StatDef ParentName="MO_MagicStatBase">
+    <defName>MO_SpellPrice</defName>
+    <label>spell price</label>
+    <description>What spells that cost the body take from this mage: the years Time takes, the curse Death lays, the collapse after Mana Unbound. Lower is better.</description>
+    <displayPriorityInCategory>20</displayPriorityInCategory>
+    <hideAtValue>1</hideAtValue>
+    <minValue>0.2</minValue>
+  </StatDef>
+  <StatDef ParentName="MO_MagicStatBase">
+    <defName>MO_SummonPower</defName>
+    <label>summon power</label>
+    <description>How long this mage's summons, spirits and risen last, how far the buffs they share with allies reach, and how many soldiers they can bind.</description>
+    <displayPriorityInCategory>10</displayPriorityInCategory>
+    <hideAtValue>1</hideAtValue>
+  </StatDef>
+</Defs>

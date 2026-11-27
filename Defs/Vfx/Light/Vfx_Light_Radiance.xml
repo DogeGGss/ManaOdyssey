@@ -1,0 +1,2129 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Light, Radiance path: direct force.
+
+    Novice   Light Ray        MO_Light_LightRay (a beam; it strikes at 0.08 s)
+    Adept    Radiant Lance    MO_Light_RadiantLance (projectile), MO_Light_RadiantLance_Hit
+    Expert   Judgment         MO_Light_Judgment (the shaft opens at 0.45 s)
+    Saint    Arrows of Dawn   MO_Light_ArrowsOfDawn (they land from 0.7 to 1.35 s)
+    King     Sunburst         MO_Light_Sunburst (it bursts at 1.8 s)
+    Emperor  Sword of Heaven  MO_Light_SwordOfHeaven (it drives in at 1.5 s)
+    God      Advent           MO_Light_Advent (the light comes down at 3.2 s)
+
+  Sizes are for potency 1 at spell level 1. The game plays an effect larger
+  through its scale (potency, and 20% per spell level); <perLevel> on an
+  emitter throws that much more per level, and a layer with <fromLevel> only
+  exists from that level up.
+
+  Light is a SPECIAL affinity: a concept, not an element. Every Light spell
+  has a body made for it (VfxForge/elements/light.mjs and light_works.mjs):
+  feathers, petals, blades and pen strokes laid along bezier curves, in five
+  tones of gold with every step a stipple. A body that is HELD is one
+  flipbook in three acts: frames 0 to 0.333 it is drawn on or unfurls, 0.333
+  to 0.666 a band of light crosses it (the effect's own loop), 0.666 to
+  0.999 it burns or is drawn away. No body fades in or out, and nothing
+  here draws the edge of a zone or marks a target: a thread of light from
+  above and a pool of it on the ground do that.
+
+  Reading a layer:
+    <mode>   Lit  = alpha, darkened by night        (shadows, dust, thrown stone)
+             Post = alpha, always full bright       (the bodies; the default)
+             Add  = additive light                  (glows, flares, sparks, motes, threads)
+             The game draws every Lit layer, then every Post, then every Add.
+    <plane>  Ground is under pawns and buildings, Overhead (default) above.
+    tracks   "time:value ease, time:value". The ease shapes the segment that
+             LEAVES its key. Times are seconds on the effect's own timeline.
+
+  First written by AManaOdyssey-Dev/VfxForge/tools/scaffold_light.py, then
+  edited by hand. This file is the source of truth, not the script.
+-->
+<Defs>
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+       Light Ray: a ray of light from the caster's hand to the target, at once. A
+       beam: the game plays it with its travel set to the target, and the ray
+       (Light_Ray, a white core with two ribbons winding round it) is a span layer
+       that reaches out along that line in a twelfth of a second (<along>), stands a
+       moment a little too thick, and narrows to nothing. It strikes at 0.08 s.
+       ══════════════════════════════════════════════════════════════════════ -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Light_LightRay</defName>
+    <label>light ray</label>
+    <duration>1.2</duration>
+    <reach>22</reach>
+    <layers>
+      <li>
+        <name>ray</name>
+        <element>Light_Ray</element>
+        <time>0~0.5</time>
+        <span>true</span>
+        <along>0:0.02 outExpo, 0.08:1</along>
+        <scale>0:(0.4,1) overshoot, 0.1:(1.2,1), 0.28:(1,1) inQuad, 0.5:(0,1)</scale>
+        <glow>1</glow>
+        <frame>loop(24)</frame>
+      </li>
+      <li>
+        <name>sparks along it</name>
+        <element>Light_Spark</element>
+        <mode>Add</mode>
+        <span>true</span>
+        <emitter>
+          <burst>8</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>0.06~0.1</emitTime>
+          <shape>circle(0.25)</shape>
+          <life>0.3~0.6</life>
+          <size>0.4~0.9</size>
+          <frame>fit</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>at the hand</name>
+        <element>Light_Flare</element>
+        <mode>Add</mode>
+        <time>0~0.3</time>
+        <scale>0.5</scale>
+        <rotation>0</rotation>
+      </li>
+      <li>
+        <name>where it lands</name>
+        <element>Light_Flare</element>
+        <mode>Add</mode>
+        <time>0.07~0.47</time>
+        <along>0:1</along>
+        <scale>0.8</scale>
+        <rotation>20</rotation>
+      </li>
+      <li>
+        <name>ring of light</name>
+        <element>Light_Ring</element>
+        <plane>Ground</plane>
+        <time>0.07~0.67</time>
+        <along>0:1</along>
+        <scale>0.45</scale>
+        <rotation>0</rotation>
+      </li>
+      <li>
+        <name>motes where it lands</name>
+        <element>Light_Mote</element>
+        <mode>Add</mode>
+        <upright>true</upright>
+        <along>0:1</along>
+        <emitter>
+          <burst>6</burst>
+          <emitTime>0.08~0.1</emitTime>
+          <shape>circle(0.3)</shape>
+          <angle>-40~40</angle>
+          <speed>0.5~1.6</speed>
+          <accel>(0,0.7)</accel>
+          <life>0.6~1.0</life>
+          <size>0.3~0.6</size>
+          <opacityOverLife>0:0, 0.2:1, 0.5:0.4, 0.75:1, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>ambient</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <time>0~0.8</time>
+        <along>0:1</along>
+        <scale>0:0.5 outExpo, 0.15:1.6, 0.8:1.9</scale>
+        <opacity>0:0.34 outQuad, 0.7:0</opacity>
+        <color>#ffd98a</color>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+       Radiant Lance, in flight: a spear of light with a guard that curls like two
+       small wings and two ribbons streaming behind it. Projectile, forward is +y;
+       0.15 to 0.5 loops in flight. It leaves the hand a little too long and settles.
+       ══════════════════════════════════════════════════════════════════════ -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Light_RadiantLance</defName>
+    <label>radiant lance</label>
+    <duration>0.75</duration>
+    <loop>0.15~0.5</loop>
+    <layers>
+      <li>
+        <name>halo</name>
+        <element>Glow_Soft</element>
+        <mode>Add</mode>
+        <position>(0,-0.6)</position>
+        <scale>0:(0.3,0.4) outBack, 0.15:(1.1,2.6), 0.5:(1.1,2.6) outQuad, 0.66:(0.2,0.5)</scale>
+        <opacity>0:0, 0.08:0.3, 0.5:0.3, 0.66:0</opacity>
+        <color>#ffc45a</color>
+      </li>
+      <li>
+        <name>lance</name>
+        <element>Light_Lance</element>
+        <scale>0:(0.6,0.25) overshoot, 0.15:(1.1,1.1), 0.5:(1.1,1.1) inQuad, 0.62:(0.4,0.5)</scale>
+        <glow>1</glow>
+        <frame>loop(16)</frame>
+      </li>
+      <li>
+        <name>sparks left behind</name>
+        <element>Light_Spark</element>
+        <mode>Add</mode>
+        <position>(0,-1.4)</position>
+        <emitter>
+          <rate>20</rate>
+          <emitTime>0.05~0.5</emitTime>
+          <shape>circle(0.18)</shape>
+          <life>0.25~0.45</life>
+          <size>0.3~0.8</size>
+          <frame>fit</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>motes left behind</name>
+        <element>Light_Mote</element>
+        <mode>Add</mode>
+        <position>(0,-1.6)</position>
+        <emitter>
+          <rate>16</rate>
+          <emitTime>0.05~0.5</emitTime>
+          <shape>circle(0.2)</shape>
+          <angle>160~200</angle>
+          <speed>0.5~2</speed>
+          <drag>2</drag>
+          <life>0.3~0.6</life>
+          <size>0.25~0.5</size>
+          <opacityOverLife>0:1, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>ambient</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <scale>0:0.4 outBack, 0.15:1.8, 0.5:1.8 outQuad, 0.66:0.4</scale>
+        <opacity>0:0, 0.08:0.24, 0.5:0.24, 0.66:0</opacity>
+        <color>#ffd98a</color>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+       Where the lance strikes: a flare, a ring of light going out over the ground,
+       a bloom of petals, and feathers left coming down. An impact frame from level 3.
+       ══════════════════════════════════════════════════════════════════════ -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Light_RadiantLance_Hit</defName>
+    <label>radiant lance hit</label>
+    <duration>2.6</duration>
+    <shake>0:0.09</shake>
+    <layers>
+      <li>
+        <name>the ground still warm</name>
+        <element>Glow_Soft</element>
+        <mode>Add</mode>
+        <plane>Ground</plane>
+        <time>0~1.6</time>
+        <scale>0:1.32 outQuad, 1.6:2.2</scale>
+        <opacity>0:0.34 outQuad, 1.6:0</opacity>
+        <color>#ffc45a</color>
+      </li>
+      <li>
+        <name>ring of light</name>
+        <element>Light_Ring</element>
+        <plane>Ground</plane>
+        <time>0~0.75</time>
+        <scale>0.665</scale>
+        <rotation>40</rotation>
+      </li>
+      <li>
+        <name>bloom</name>
+        <element>Light_Bloom</element>
+        <time>0~0.7</time>
+        <scale>0:0.342 overshoot, 0.22:0.76</scale>
+        <rotation>15</rotation>
+        <glow>0:1, 0.42:0.3</glow>
+      </li>
+      <li>
+        <name>flare</name>
+        <element>Light_Flare</element>
+        <mode>Add</mode>
+        <time>0~0.4</time>
+        <scale>0.902</scale>
+        <rotation>10</rotation>
+      </li>
+      <li>
+        <name>flash</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>0~0.16</time>
+        <scale>0:0.522 outExpo, 0.096:2.09</scale>
+        <opacity>0:1 outQuad, 0.16:0</opacity>
+        <color>#fff6dc</color>
+      </li>
+      <li>
+        <name>sparks in the strike</name>
+        <element>Light_Spark</element>
+        <mode>Add</mode>
+        <upright>true</upright>
+        <emitter>
+          <burst>10</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>0.02~0.3</emitTime>
+          <shape>circle(0.76)</shape>
+          <life>0.3~0.6</life>
+          <size>0.5~1.1</size>
+          <frame>fit</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>glint rays</name>
+        <element>Impact_Rays</element>
+        <mode>Add</mode>
+        <time>0~0.16</time>
+        <scale>0:0.499 outExpo, 0.136:1.425</scale>
+        <rotation>30</rotation>
+        <opacity>0:1, 0.072:1 outQuad, 0.16:0</opacity>
+        <color>#fff6dc</color>
+        <frame>hold(2)</frame>
+      </li>
+      <li>
+        <name>strike light</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <time>0~1.2</time>
+        <scale>0:0.57 outExpo, 0.18:2.09, 1.2:2.47</scale>
+        <opacity>0:0.4 outQuad, 1.2:0</opacity>
+        <color>#ffd98a</color>
+      </li>
+      <li>
+        <name>frame ink</name>
+        <fromLevel>3</fromLevel>
+        <mode>Ink</mode>
+        <time>0~0.16</time>
+        <color>0:#5a2a08 hold, 0.06:#ffd35c hold, 0.11:#5a2a08</color>
+      </li>
+      <li>
+        <name>frame paper</name>
+        <fromLevel>3</fromLevel>
+        <mode>Paper</mode>
+        <time>0~0.16</time>
+        <color>0:#ffffff hold, 0.06:#1e0e04 hold, 0.11:#fff1c0</color>
+      </li>
+      <li>
+        <name>frame tone</name>
+        <fromLevel>3</fromLevel>
+        <element>Ink_Halftone</element>
+        <mode>Over</mode>
+        <time>0~0.16</time>
+        <rotation>20</rotation>
+        <color>0:#5a2a08 hold, 0.06:#ffd35c hold, 0.11:#5a2a08</color>
+        <scale>0:0.99 outExpo, 0.16:1.35</scale>
+      </li>
+      <li>
+        <name>frame lines</name>
+        <fromLevel>3</fromLevel>
+        <element>Ink_Wedge</element>
+        <mode>Over</mode>
+        <color>0:#5a2a08 hold, 0.06:#ffd35c hold, 0.11:#5a2a08</color>
+        <emitter>
+          <burst>44</burst>
+          <emitTime>0~0.005</emitTime>
+          <shape>ring(8.5)</shape>
+          <radial>true</radial>
+          <angle>177~183</angle>
+          <speed>1~3</speed>
+          <life>0.16~0.16</life>
+          <size>0.114~0.273</size>
+          <align>true</align>
+          <stretch>1.222</stretch>
+        </emitter>
+      </li>
+      <li>
+        <name>frame burst</name>
+        <fromLevel>3</fromLevel>
+        <element>Ink_Wedge</element>
+        <mode>Over</mode>
+        <color>0:#5a2a08 hold, 0.06:#ffd35c hold, 0.11:#5a2a08</color>
+        <emitter>
+          <burst>30</burst>
+          <emitTime>0~0.005</emitTime>
+          <shape>ring(0.12)</shape>
+          <radial>true</radial>
+          <angle>-4~4</angle>
+          <speed>1~5</speed>
+          <drag>3</drag>
+          <life>0.16~0.16</life>
+          <size>0.152~0.379</size>
+          <align>true</align>
+          <stretch>0.156</stretch>
+        </emitter>
+      </li>
+
+      <li>
+        <name>motes rising</name>
+        <element>Light_Mote</element>
+        <mode>Add</mode>
+        <upright>true</upright>
+        <position>(0,0.2)</position>
+        <emitter>
+          <rate>10</rate>
+          <perLevel>0.25</perLevel>
+          <emitTime>0.1~1</emitTime>
+          <shape>circle(0.7)</shape>
+          <angle>-25~25</angle>
+          <speed>0.3~1.1</speed>
+          <accel>(0,0.7)</accel>
+          <life>0.9~1.6</life>
+          <size>0.3~0.7</size>
+          <opacityOverLife>0:0, 0.2:1, 0.5:0.4, 0.75:1, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>feathers thrown up</name>
+        <element>Light_Feather</element>
+        <upright>true</upright>
+        <position>(0,0.4)</position>
+        <emitter>
+          <burst>4</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>0.02~0.06</emitTime>
+          <shape>circle(0.4)</shape>
+          <angle>-50~50</angle>
+          <speed>1.5~3</speed>
+          <accel>(0,-2.4)</accel>
+          <life>1.4~2.0</life>
+          <size>0.5~0.8</size>
+          <sizeOverLife>0:0 outBack, 0.12:1, 0.75:1, 1:0</sizeOverLife>
+          <rotation>-60~60</rotation>
+          <spin>-90~90</spin>
+          <frame>random</frame>
+        </emitter>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+       Judgment: a thread of light comes down on the target from far above and a
+       pool of light gathers under it. At 0.45 s the thread opens into a shaft
+       (impact frame), and a star of petals is drawn on the ground where it stands.
+       The shaft shuts after a second; the star stays a little longer and burns
+       away. Motes go up, feathers come down.
+       ══════════════════════════════════════════════════════════════════════ -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Light_Judgment</defName>
+    <label>judgment</label>
+    <duration>3.2</duration>
+    <shake>0.45:0.16:0.2</shake>
+    <layers>
+      <li>
+        <name>light gathering on the ground</name>
+        <element>Glow_Soft</element>
+        <mode>Add</mode>
+        <plane>Ground</plane>
+        <time>0~0.45</time>
+        <scale>0:0.48 outQuad, 0.45:2.4</scale>
+        <opacity>0:0, 0.225:0.35, 0.45:0.5</opacity>
+        <color>#ffc45a</color>
+      </li>
+      <li>
+        <name>a thread of light</name>
+        <element>Light_Pillar</element>
+        <mode>Add</mode>
+        <time>0.05~0.45</time>
+        <upright>true</upright>
+        <position>(0,0)</position>
+        <scale>0.05:(0.04,3.2) inQuad, 0.45:(0.34,3.2)</scale>
+        <opacity>0.05:0, 0.15:0.9, 0.45:0.9</opacity>
+        <color>#fff6dc</color>
+      </li>
+      <li>
+        <name>verdict</name>
+        <element>Light_Verdict</element>
+        <plane>Ground</plane>
+        <time>0.45~2.8</time>
+        <scale>0.45:0.6 overshoot, 0.7:1.2</scale>
+        <glow>0.8</glow>
+        <frame>0.45:0, 0.72:0.3334, 2:0.6666, 2.8:0.999</frame>
+      </li>
+      <li>
+        <name>shaft of light</name>
+        <element>Light_Shaft</element>
+        <time>0.45~1.55</time>
+        <upright>true</upright>
+        <position>(0,0)</position>
+        <scale>0.45:(0.104,1.3) overshoot, 0.61:(1.3,1.3), 1.31:(1.3,1.3) inQuad, 1.55:(0,1.365)</scale>
+        <glow>1</glow>
+        <frame>loop(12)</frame>
+      </li>
+      <li>
+        <name>ring of light</name>
+        <element>Light_Ring</element>
+        <plane>Ground</plane>
+        <time>0.45~1.3</time>
+        <scale>1.25</scale>
+        <rotation>20</rotation>
+      </li>
+      <li>
+        <name>outer ring</name>
+        <element>Light_Ring</element>
+        <plane>Ground</plane>
+        <time>0.53~1.53</time>
+        <fromLevel>3</fromLevel>
+        <scale>1.8</scale>
+        <rotation>140</rotation>
+      </li>
+      <li>
+        <name>flare</name>
+        <element>Light_Flare</element>
+        <mode>Add</mode>
+        <time>0.45~0.85</time>
+        <position>(0,0.2)</position>
+        <scale>1.5</scale>
+        <rotation>0</rotation>
+      </li>
+      <li>
+        <name>flash</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>0.45~0.61</time>
+        <scale>0.45:0.9 outExpo, 0.546:3.6</scale>
+        <opacity>0.45:1 outQuad, 0.61:0</opacity>
+        <color>#fff6dc</color>
+      </li>
+      <li>
+        <name>glint rays</name>
+        <element>Impact_Rays</element>
+        <mode>Add</mode>
+        <time>0.45~0.61</time>
+        <scale>0.45:0.77 outExpo, 0.586:2.2</scale>
+        <rotation>15</rotation>
+        <opacity>0.45:1, 0.522:1 outQuad, 0.61:0</opacity>
+        <color>#fff6dc</color>
+        <frame>hold(1)</frame>
+      </li>
+      <li>
+        <name>frame ink</name>
+        <mode>Ink</mode>
+        <time>0.45~0.61</time>
+        <color>0.45:#5a2a08 hold, 0.51:#ffd35c hold, 0.56:#5a2a08</color>
+      </li>
+      <li>
+        <name>frame paper</name>
+        <mode>Paper</mode>
+        <time>0.45~0.61</time>
+        <color>0.45:#ffffff hold, 0.51:#1e0e04 hold, 0.56:#fff1c0</color>
+      </li>
+      <li>
+        <name>frame tone</name>
+        <element>Ink_Halftone</element>
+        <mode>Over</mode>
+        <time>0.45~0.61</time>
+        <rotation>20</rotation>
+        <color>0.45:#5a2a08 hold, 0.51:#ffd35c hold, 0.56:#5a2a08</color>
+        <scale>0.45:1.54 outExpo, 0.61:2.1</scale>
+      </li>
+      <li>
+        <name>frame lines</name>
+        <element>Ink_Wedge</element>
+        <mode>Over</mode>
+        <color>0.45:#5a2a08 hold, 0.51:#ffd35c hold, 0.56:#5a2a08</color>
+        <emitter>
+          <burst>44</burst>
+          <emitTime>0.45~0.455</emitTime>
+          <shape>ring(11)</shape>
+          <radial>true</radial>
+          <angle>177~183</angle>
+          <speed>1~3</speed>
+          <life>0.16~0.16</life>
+          <size>0.142~0.341</size>
+          <align>true</align>
+          <stretch>1.281</stretch>
+        </emitter>
+      </li>
+      <li>
+        <name>frame burst</name>
+        <element>Ink_Wedge</element>
+        <mode>Over</mode>
+        <color>0.45:#5a2a08 hold, 0.51:#ffd35c hold, 0.56:#5a2a08</color>
+        <emitter>
+          <burst>30</burst>
+          <emitTime>0.45~0.455</emitTime>
+          <shape>ring(0.12)</shape>
+          <radial>true</radial>
+          <angle>-4~4</angle>
+          <speed>1~5</speed>
+          <drag>3</drag>
+          <life>0.16~0.16</life>
+          <size>0.189~0.473</size>
+          <align>true</align>
+          <stretch>0.244</stretch>
+        </emitter>
+      </li>
+
+      <li>
+        <name>the ground still warm</name>
+        <element>Glow_Soft</element>
+        <mode>Add</mode>
+        <plane>Ground</plane>
+        <time>0.5~2.6</time>
+        <scale>0.5:1.92 outQuad, 2.6:3.2</scale>
+        <opacity>0.5:0.34 outQuad, 2.6:0</opacity>
+        <color>#ffc45a</color>
+      </li>
+      <li>
+        <name>sparks</name>
+        <element>Light_Spark</element>
+        <mode>Add</mode>
+        <upright>true</upright>
+        <position>(0,0.8)</position>
+        <emitter>
+          <rate>10</rate>
+          <perLevel>0.25</perLevel>
+          <emitTime>0.5~1.9</emitTime>
+          <shape>circle(0.9)</shape>
+          <life>0.3~0.6</life>
+          <size>0.5~1.1</size>
+          <frame>fit</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>motes rising</name>
+        <element>Light_Mote</element>
+        <mode>Add</mode>
+        <upright>true</upright>
+        <position>(0,0.2)</position>
+        <emitter>
+          <rate>12</rate>
+          <perLevel>0.25</perLevel>
+          <emitTime>0.5~2</emitTime>
+          <shape>circle(1.1)</shape>
+          <angle>-25~25</angle>
+          <speed>0.3~1.1</speed>
+          <accel>(0,0.7)</accel>
+          <life>0.9~1.6</life>
+          <size>0.3~0.7</size>
+          <opacityOverLife>0:0, 0.2:1, 0.5:0.4, 0.75:1, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>feathers coming down</name>
+        <element>Light_Feather</element>
+        <upright>true</upright>
+        <position>(0,2.2)</position>
+        <emitter>
+          <rate>4</rate>
+          <perLevel>0.25</perLevel>
+          <emitTime>0.7~1.7</emitTime>
+          <shape>circle(1)</shape>
+          <angle>165~195</angle>
+          <speed>0.5~1.1</speed>
+          <life>1.6~2.4</life>
+          <size>0.4~0.7</size>
+          <sizeOverLife>0:0 outBack, 0.15:1, 0.75:1, 1:0</sizeOverLife>
+          <rotation>-50~50</rotation>
+          <spin>-60~60</spin>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>ambient</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <scale>0:1 outQuad, 0.45:2 outExpo, 0.65:4, 1.6:3.4 outQuad, 2.8:2.6</scale>
+        <opacity>0:0, 0.4:0.16, 0.45:0.5 outQuad, 1.0:0.24, 1.6:0.2 outQuad, 2.8:0</opacity>
+        <color>#ffd98a</color>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+       Arrows of Dawn: a gate of light opens up the screen from the target (a halo
+       seen edge on, turning: Light_Gate), and nine arcs of light come down out of it, each on its own
+       curve, each drawn on from its head and taken off from its tail (Light_Volley).
+       They land from 0.7 to 1.35 s, each in a small star, and each landing throws a
+       ring and a flare. From level 3 a second flight follows the first.
+       ══════════════════════════════════════════════════════════════════════ -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Light_ArrowsOfDawn</defName>
+    <label>arrows of dawn</label>
+    <duration>3.4</duration>
+    <shake>0.72:0.1:0.5</shake>
+    <layers>
+      <li>
+        <name>light gathering on the ground</name>
+        <element>Glow_Soft</element>
+        <mode>Add</mode>
+        <plane>Ground</plane>
+        <time>0~0.7</time>
+        <scale>0:0.68 outQuad, 0.7:3.4</scale>
+        <opacity>0:0, 0.35:0.252, 0.7:0.36</opacity>
+        <color>#ffc45a</color>
+      </li>
+      <li>
+        <name>gate</name>
+        <element>Light_Gate</element>
+        <time>0~1.9</time>
+        <position>(0,5.9)</position>
+        <scale>0:(0,0) overshoot, 0.3:(1.3,1.3), 1.6:(1.3,1.3) inQuad, 1.9:(0,0)</scale>
+        <glow>1</glow>
+        <frame>loop(14)</frame>
+      </li>
+      <li>
+        <name>gate light</name>
+        <element>Glow_Soft</element>
+        <mode>Add</mode>
+        <time>0~1.9</time>
+        <position>(0,5.9)</position>
+        <scale>0:(0.5,0.2) outQuad, 0.3:(5,1.6), 1.9:(4,1.2)</scale>
+        <opacity>0:0, 0.3:0.5, 1.6:0.5 outQuad, 1.9:0</opacity>
+        <color>#fff6dc</color>
+      </li>
+      <li>
+        <name>arrows</name>
+        <element>Light_Volley</element>
+        <time>0.3~1.7</time>
+        <upright>true</upright>
+        <scale>1.25</scale>
+        <glow>1</glow>
+        <frame>0.3:0, 1.7:0.999</frame>
+      </li>
+      <li>
+        <name>arrows, a second flight</name>
+        <element>Light_Volley</element>
+        <time>0.55~1.95</time>
+        <fromLevel>3</fromLevel>
+        <upright>true</upright>
+        <position>(0.5,0.25)</position>
+        <scale>1.05</scale>
+        <glow>1</glow>
+        <frame>0.55:0, 1.95:0.999</frame>
+      </li>
+      <li>
+        <name>where they land: rings</name>
+        <element>Light_Ring</element>
+        <plane>Ground</plane>
+        <emitter>
+          <rate>11</rate>
+          <perLevel>0.25</perLevel>
+          <emitTime>0.7~1.4</emitTime>
+          <shape>circle(2)</shape>
+          <life>0.5~0.6</life>
+          <size>0.3~0.46</size>
+          <rotation>0~360</rotation>
+          <frame>fit</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>where they land: flares</name>
+        <element>Light_Flare</element>
+        <mode>Add</mode>
+        <emitter>
+          <rate>11</rate>
+          <perLevel>0.25</perLevel>
+          <emitTime>0.7~1.4</emitTime>
+          <shape>circle(2)</shape>
+          <life>0.3~0.4</life>
+          <size>0.26~0.42</size>
+          <rotation>0~360</rotation>
+          <frame>fit</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>flash</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>0.72~0.9</time>
+        <scale>0.72:1 outExpo, 0.828:4</scale>
+        <opacity>0.72:1 outQuad, 0.9:0</opacity>
+        <color>#fff6dc</color>
+      </li>
+      <li>
+        <name>frame ink</name>
+        <mode>Ink</mode>
+        <time>0.72~0.88</time>
+        <color>0.72:#5a2a08 hold, 0.78:#ffd35c hold, 0.83:#5a2a08</color>
+      </li>
+      <li>
+        <name>frame paper</name>
+        <mode>Paper</mode>
+        <time>0.72~0.88</time>
+        <color>0.72:#ffffff hold, 0.78:#1e0e04 hold, 0.83:#fff1c0</color>
+      </li>
+      <li>
+        <name>frame tone</name>
+        <element>Ink_Halftone</element>
+        <mode>Over</mode>
+        <time>0.72~0.88</time>
+        <rotation>20</rotation>
+        <color>0.72:#5a2a08 hold, 0.78:#ffd35c hold, 0.83:#5a2a08</color>
+        <scale>0.72:1.65 outExpo, 0.88:2.25</scale>
+      </li>
+      <li>
+        <name>frame lines</name>
+        <element>Ink_Wedge</element>
+        <mode>Over</mode>
+        <color>0.72:#5a2a08 hold, 0.78:#ffd35c hold, 0.83:#5a2a08</color>
+        <emitter>
+          <burst>44</burst>
+          <emitTime>0.72~0.725</emitTime>
+          <shape>ring(11.5)</shape>
+          <radial>true</radial>
+          <angle>177~183</angle>
+          <speed>1~3</speed>
+          <life>0.16~0.16</life>
+          <size>0.147~0.353</size>
+          <align>true</align>
+          <stretch>1.297</stretch>
+        </emitter>
+      </li>
+      <li>
+        <name>frame burst</name>
+        <element>Ink_Wedge</element>
+        <mode>Over</mode>
+        <color>0.72:#5a2a08 hold, 0.78:#ffd35c hold, 0.83:#5a2a08</color>
+        <emitter>
+          <burst>30</burst>
+          <emitTime>0.72~0.725</emitTime>
+          <shape>ring(0.12)</shape>
+          <radial>true</radial>
+          <angle>-4~4</angle>
+          <speed>1~5</speed>
+          <drag>3</drag>
+          <life>0.16~0.16</life>
+          <size>0.196~0.49</size>
+          <align>true</align>
+          <stretch>0.259</stretch>
+        </emitter>
+      </li>
+
+      <li>
+        <name>the ground still warm</name>
+        <element>Glow_Soft</element>
+        <mode>Add</mode>
+        <plane>Ground</plane>
+        <time>0.8~2.8</time>
+        <scale>0.8:2.64 outQuad, 2.8:4.4</scale>
+        <opacity>0.8:0.34 outQuad, 2.8:0</opacity>
+        <color>#ffc45a</color>
+      </li>
+      <li>
+        <name>sparks</name>
+        <element>Light_Spark</element>
+        <mode>Add</mode>
+        <upright>true</upright>
+        <position>(0,0)</position>
+        <emitter>
+          <rate>14</rate>
+          <perLevel>0.25</perLevel>
+          <emitTime>0.7~1.9</emitTime>
+          <shape>circle(2.1)</shape>
+          <life>0.3~0.6</life>
+          <size>0.5~1.1</size>
+          <frame>fit</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>motes rising</name>
+        <element>Light_Mote</element>
+        <mode>Add</mode>
+        <upright>true</upright>
+        <position>(0,0.2)</position>
+        <emitter>
+          <rate>16</rate>
+          <perLevel>0.25</perLevel>
+          <emitTime>0.8~2.2</emitTime>
+          <shape>circle(2.2)</shape>
+          <angle>-25~25</angle>
+          <speed>0.3~1.1</speed>
+          <accel>(0,0.7)</accel>
+          <life>0.9~1.6</life>
+          <size>0.3~0.7</size>
+          <opacityOverLife>0:0, 0.2:1, 0.5:0.4, 0.75:1, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>feathers coming down</name>
+        <element>Light_Feather</element>
+        <upright>true</upright>
+        <position>(0,2.6)</position>
+        <emitter>
+          <rate>5</rate>
+          <perLevel>0.25</perLevel>
+          <emitTime>1~2</emitTime>
+          <shape>circle(2)</shape>
+          <angle>165~195</angle>
+          <speed>0.5~1.1</speed>
+          <life>1.6~2.4</life>
+          <size>0.4~0.7</size>
+          <sizeOverLife>0:0 outBack, 0.15:1, 0.75:1, 1:0</sizeOverLife>
+          <rotation>-50~50</rotation>
+          <spin>-60~60</spin>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>ambient</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <scale>0:1.5 outQuad, 0.7:5, 1.5:5 outQuad, 2.8:4</scale>
+        <opacity>0:0, 0.6:0.16, 0.72:0.44 outQuad, 1.4:0.24 outQuad, 2.8:0</opacity>
+        <color>#ffd98a</color>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+       Sunburst: a small sun is made over the target. The light of the place is
+       drawn in to a point, a disc with a corona of sixteen tongues swells out of it
+       (Light_Sun), turns for a second, draws in a breath (it shrinks a little: the
+       anticipation), and at 1.8 s it bursts: impact frames, two rings, a flare the
+       width of the screen, tongues of light thrown out. What it leaves is warm
+       ground, motes going up and feathers coming down.
+       ══════════════════════════════════════════════════════════════════════ -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Light_Sunburst</defName>
+    <label>sunburst</label>
+    <duration>4.4</duration>
+    <shake>1.8:0.2:0.35</shake>
+    <layers>
+      <li>
+        <name>dusk</name>
+        <element>Shadow_Blob</element>
+        <mode>Lit</mode>
+        <scale>0:6 outExpo, 0.8:14</scale>
+        <opacity>0:0, 0.8:0.6, 1.8:0.6 outQuad, 3:0</opacity>
+      </li>
+      <li>
+        <name>light gathering on the ground</name>
+        <element>Glow_Soft</element>
+        <mode>Add</mode>
+        <plane>Ground</plane>
+        <time>0~1.8</time>
+        <scale>0:0.92 outQuad, 1.8:4.6</scale>
+        <opacity>0:0, 0.9:0.35, 1.8:0.5</opacity>
+        <color>#ffc45a</color>
+      </li>
+      <li>
+        <name>light drawn in</name>
+        <element>Light_Mote</element>
+        <mode>Add</mode>
+        <position>(0,1.5)</position>
+        <emitter>
+          <rate>34</rate>
+          <emitTime>0.05~1.4</emitTime>
+          <shape>ring(3.2)</shape>
+          <radial>true</radial>
+          <angle>170~190</angle>
+          <speed>4~6</speed>
+          <life>0.5~0.65</life>
+          <size>0.3~0.6</size>
+          <opacityOverLife>0:0, 0.3:1, 1:0.6</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>sun</name>
+        <element>Light_Sun</element>
+        <time>0.2~1.86</time>
+        <position>(0,1.5)</position>
+        <scale>0.2:0 overshoot, 0.8:0.92 inOutSine, 1.25:1.02 inOutSine, 1.62:0.84 inQuad, 1.8:1.3, 1.86:1.7</scale>
+        <glow>0.2:0.4, 1.2:0.8, 1.6:0.8, 1.8:1</glow>
+        <frame>loop(16)</frame>
+      </li>
+      <li>
+        <name>sparks</name>
+        <element>Light_Spark</element>
+        <mode>Add</mode>
+        <upright>true</upright>
+        <position>(0,1.5)</position>
+        <emitter>
+          <rate>10</rate>
+          <perLevel>0.25</perLevel>
+          <emitTime>0.6~1.7</emitTime>
+          <shape>circle(1.2)</shape>
+          <life>0.3~0.6</life>
+          <size>0.5~1.1</size>
+          <frame>fit</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>ring of light</name>
+        <element>Light_Ring</element>
+        <plane>Ground</plane>
+        <time>1.8~2.7</time>
+        <scale>2.1</scale>
+        <rotation>20</rotation>
+      </li>
+      <li>
+        <name>outer ring</name>
+        <element>Light_Ring</element>
+        <plane>Ground</plane>
+        <time>1.88~3.08</time>
+        <scale>3.2</scale>
+        <rotation>150</rotation>
+      </li>
+      <li>
+        <name>flare</name>
+        <element>Light_Flare</element>
+        <mode>Add</mode>
+        <time>1.8~2.3</time>
+        <position>(0,1.5)</position>
+        <scale>2.8</scale>
+        <rotation>0</rotation>
+      </li>
+      <li>
+        <name>second flare</name>
+        <element>Light_Flare</element>
+        <mode>Add</mode>
+        <time>1.83~2.28</time>
+        <position>(0,1.5)</position>
+        <scale>1.8</scale>
+        <rotation>22</rotation>
+      </li>
+      <li>
+        <name>bloom</name>
+        <element>Light_Bloom</element>
+        <time>1.8~2.6</time>
+        <position>(0,1.5)</position>
+        <scale>1.8:1.08 overshoot, 2.02:2.4</scale>
+        <rotation>10</rotation>
+        <glow>1.8:1, 2.28:0.3</glow>
+      </li>
+      <li>
+        <name>tongues thrown out</name>
+        <element>Light_Feather</element>
+        <position>(0,1.5)</position>
+        <emitter>
+          <burst>28</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>1.8~1.84</emitTime>
+          <shape>ring(0.7)</shape>
+          <radial>true</radial>
+          <angle>-16~16</angle>
+          <speed>6~13</speed>
+          <drag>2.6</drag>
+          <life>0.6~1.0</life>
+          <size>0.7~1.2</size>
+          <sizeOverLife>0:1, 0.5:1, 1:0</sizeOverLife>
+          <align>true</align>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>flash</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>1.8~2.06</time>
+        <scale>1.8:2.25 outExpo, 1.956:9</scale>
+        <opacity>1.8:1 outQuad, 2.06:0</opacity>
+        <color>#fff6dc</color>
+      </li>
+      <li>
+        <name>glint rays</name>
+        <element>Impact_Rays</element>
+        <mode>Add</mode>
+        <time>1.8~2</time>
+        <scale>1.8:1.61 outExpo, 1.97:4.6</scale>
+        <rotation>12</rotation>
+        <opacity>1.8:1, 1.89:1 outQuad, 2:0</opacity>
+        <color>#fff6dc</color>
+        <frame>hold(0)</frame>
+      </li>
+      <li>
+        <name>second rays</name>
+        <element>Impact_Rays</element>
+        <mode>Add</mode>
+        <time>1.87~2.07</time>
+        <scale>1.87:1.19 outExpo, 2.04:3.4</scale>
+        <rotation>60</rotation>
+        <opacity>1.87:1, 1.96:1 outQuad, 2.07:0</opacity>
+        <color>#fff6dc</color>
+        <frame>hold(3)</frame>
+      </li>
+      <li>
+        <name>frame ink</name>
+        <mode>Ink</mode>
+        <time>1.8~1.96</time>
+        <color>1.8:#5a2a08 hold, 1.86:#ffd35c hold, 1.91:#5a2a08</color>
+      </li>
+      <li>
+        <name>frame paper</name>
+        <mode>Paper</mode>
+        <time>1.8~1.96</time>
+        <color>1.8:#ffffff hold, 1.86:#1e0e04 hold, 1.91:#fff1c0</color>
+      </li>
+      <li>
+        <name>frame negative</name>
+        <mode>Invert</mode>
+        <time>1.96~2.02</time>
+      </li>
+      <li>
+        <name>frame tone</name>
+        <element>Ink_Halftone</element>
+        <mode>Over</mode>
+        <time>1.8~1.96</time>
+        <rotation>20</rotation>
+        <color>1.8:#5a2a08 hold, 1.86:#ffd35c hold, 1.91:#5a2a08</color>
+        <scale>1.8:2.64 outExpo, 1.96:3.6</scale>
+      </li>
+      <li>
+        <name>frame lines</name>
+        <element>Ink_Wedge</element>
+        <mode>Over</mode>
+        <color>1.8:#5a2a08 hold, 1.86:#ffd35c hold, 1.91:#5a2a08</color>
+        <emitter>
+          <burst>44</burst>
+          <emitTime>1.8~1.805</emitTime>
+          <shape>ring(16)</shape>
+          <radial>true</radial>
+          <angle>177~183</angle>
+          <speed>1~3</speed>
+          <life>0.16~0.16</life>
+          <size>0.186~0.446</size>
+          <align>true</align>
+          <stretch>1.46</stretch>
+        </emitter>
+      </li>
+      <li>
+        <name>frame burst</name>
+        <element>Ink_Wedge</element>
+        <mode>Over</mode>
+        <color>1.8:#5a2a08 hold, 1.86:#ffd35c hold, 1.91:#5a2a08</color>
+        <emitter>
+          <burst>30</burst>
+          <emitTime>1.8~1.805</emitTime>
+          <shape>ring(0.12)</shape>
+          <radial>true</radial>
+          <angle>-4~4</angle>
+          <speed>1~5</speed>
+          <drag>3</drag>
+          <life>0.16~0.16</life>
+          <size>0.248~0.62</size>
+          <align>true</align>
+          <stretch>0.381</stretch>
+        </emitter>
+      </li>
+
+      <li>
+        <name>the ground still warm</name>
+        <element>Glow_Soft</element>
+        <mode>Add</mode>
+        <plane>Ground</plane>
+        <time>1.9~4</time>
+        <scale>1.9:3.9 outQuad, 4:6.5</scale>
+        <opacity>1.9:0.42 outQuad, 4:0</opacity>
+        <color>#ffc45a</color>
+      </li>
+      <li>
+        <name>sparks after</name>
+        <element>Light_Spark</element>
+        <mode>Add</mode>
+        <upright>true</upright>
+        <position>(0,0.8)</position>
+        <emitter>
+          <rate>16</rate>
+          <perLevel>0.25</perLevel>
+          <emitTime>1.9~3.2</emitTime>
+          <shape>circle(2.6)</shape>
+          <life>0.3~0.6</life>
+          <size>0.5~1.1</size>
+          <frame>fit</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>motes rising</name>
+        <element>Light_Mote</element>
+        <mode>Add</mode>
+        <upright>true</upright>
+        <position>(0,0.2)</position>
+        <emitter>
+          <rate>22</rate>
+          <perLevel>0.25</perLevel>
+          <emitTime>1.9~3.4</emitTime>
+          <shape>circle(2.8)</shape>
+          <angle>-25~25</angle>
+          <speed>0.3~1.1</speed>
+          <accel>(0,0.7)</accel>
+          <life>0.9~1.6</life>
+          <size>0.3~0.7</size>
+          <opacityOverLife>0:0, 0.2:1, 0.5:0.4, 0.75:1, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>feathers coming down</name>
+        <element>Light_Feather</element>
+        <upright>true</upright>
+        <position>(0,2.8)</position>
+        <emitter>
+          <rate>7</rate>
+          <perLevel>0.25</perLevel>
+          <emitTime>2~3.2</emitTime>
+          <shape>circle(2.6)</shape>
+          <angle>165~195</angle>
+          <speed>0.5~1.1</speed>
+          <life>1.6~2.4</life>
+          <size>0.4~0.7</size>
+          <sizeOverLife>0:0 outBack, 0.15:1, 0.75:1, 1:0</sizeOverLife>
+          <rotation>-50~50</rotation>
+          <spin>-60~60</spin>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>ambient</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <scale>0:2 outQuad, 1.7:5, 1.8:6 outExpo, 2:10, 3:8 outQuad, 4.2:6</scale>
+        <opacity>0:0, 1.6:0.26, 1.8:0.7 outQuad, 2.5:0.3 outQuad, 4.2:0</opacity>
+        <color>#ffd98a</color>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+       Sword of Heaven: a thread of light comes down on the target and a pool of
+       light gathers under it. At 1.0 s a sword of light as tall as a house is in
+       sight, point down, far up the screen and at its full size; at 1.5 s it
+       drives into the ground (impact frames, a star drawn on the ground round it,
+       stone thrown). It stands there for nearly two seconds, a band of light
+       running down its blade and a bead of it going round the halo behind its
+       guard. Then it narrows to a line of light and goes back up.
+       ══════════════════════════════════════════════════════════════════════ -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Light_SwordOfHeaven</defName>
+    <label>sword of heaven</label>
+    <duration>5</duration>
+    <shake>1.5:0.2:0.4</shake>
+    <layers>
+      <li>
+        <name>dusk</name>
+        <element>Shadow_Blob</element>
+        <mode>Lit</mode>
+        <scale>0:7 outExpo, 0.8:15</scale>
+        <opacity>0:0, 0.8:0.6, 3.3:0.6 outQuad, 4.3:0</opacity>
+      </li>
+      <li>
+        <name>light gathering on the ground</name>
+        <element>Glow_Soft</element>
+        <mode>Add</mode>
+        <plane>Ground</plane>
+        <time>0~1.5</time>
+        <scale>0:0.68 outQuad, 1.5:3.4</scale>
+        <opacity>0:0, 0.75:0.385, 1.5:0.55</opacity>
+        <color>#ffc45a</color>
+      </li>
+      <li>
+        <name>a thread of light</name>
+        <element>Light_Pillar</element>
+        <mode>Add</mode>
+        <time>0.15~1.45</time>
+        <upright>true</upright>
+        <position>(0,0)</position>
+        <scale>0.15:(0.04,4.5) inQuad, 1.45:(0.34,4.5)</scale>
+        <opacity>0.15:0, 0.25:0.9, 1.45:0.9</opacity>
+        <color>#fff6dc</color>
+      </li>
+      <li>
+        <name>star under it</name>
+        <element>Light_Verdict</element>
+        <plane>Ground</plane>
+        <time>1.5~4</time>
+        <scale>1.5:0.9 overshoot, 1.76:1.75</scale>
+        <glow>0.8</glow>
+        <frame>1.5:0, 1.78:0.3334, 3.3:0.6666, 4:0.999</frame>
+      </li>
+      <li>
+        <name>sword</name>
+        <element>Light_Sword</element>
+        <time>1.0~3.86</time>
+        <upright>true</upright>
+        <position>1.0:(0,42) inQuad, 1.5:(0,-0.3)</position>
+        <scale>1.0:(1.5,1.5), 1.5:(1.5,1.5), 1.52:(1.78,1.34) outBack, 1.82:(1.5,1.5), 3.3:(1.5,1.5) inQuad, 3.85:(0,2.3)</scale>
+        <glow>0.9</glow>
+        <frame>loop(10)</frame>
+      </li>
+      <li>
+        <name>ground dust</name>
+        <element>Earth_Dust</element>
+        <mode>Lit</mode>
+        <plane>Ground</plane>
+        <emitter>
+          <burst>12</burst>
+          <emitTime>1.5~1.56</emitTime>
+          <shape>ring(0.5)</shape>
+          <radial>true</radial>
+          <angle>-20~20</angle>
+          <speed>4~8</speed>
+          <drag>2</drag>
+          <life>0.7~1.1</life>
+          <size>1~1.8</size>
+          <rotation>0~360</rotation>
+          <opacityOverLife>0:0, 0.2:0.5, 0.7:0.4, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>thrown stone</name>
+        <element>Rock_Debris</element>
+        <mode>Lit</mode>
+        <emitter>
+          <burst>10</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>1.5~1.54</emitTime>
+          <shape>ring(0.4)</shape>
+          <radial>true</radial>
+          <angle>-24~24</angle>
+          <speed>4~9</speed>
+          <drag>2.4</drag>
+          <life>3~4.2</life>
+          <size>0.3~0.6</size>
+          <rotation>0~360</rotation>
+          <spin>-420~420</spin>
+          <opacityOverLife>0:1, 0.88:1, 1:0</opacityOverLife>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>ring of light</name>
+        <element>Light_Ring</element>
+        <plane>Ground</plane>
+        <time>1.5~2.4</time>
+        <scale>1.7</scale>
+        <rotation>30</rotation>
+      </li>
+      <li>
+        <name>outer ring</name>
+        <element>Light_Ring</element>
+        <plane>Ground</plane>
+        <time>1.58~2.68</time>
+        <scale>2.6</scale>
+        <rotation>160</rotation>
+      </li>
+      <li>
+        <name>flare</name>
+        <element>Light_Flare</element>
+        <mode>Add</mode>
+        <time>1.5~2</time>
+        <position>(0,0.4)</position>
+        <scale>2.6</scale>
+        <rotation>0</rotation>
+      </li>
+      <li>
+        <name>bloom</name>
+        <element>Light_Bloom</element>
+        <time>1.5~2.3</time>
+        <scale>1.5:0.765 overshoot, 1.72:1.7</scale>
+        <rotation>20</rotation>
+        <glow>1.5:1, 1.98:0.3</glow>
+      </li>
+      <li>
+        <name>flash</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>1.5~1.72</time>
+        <scale>1.5:1.75 outExpo, 1.632:7</scale>
+        <opacity>1.5:1 outQuad, 1.72:0</opacity>
+        <color>#fff6dc</color>
+      </li>
+      <li>
+        <name>glint rays</name>
+        <element>Impact_Rays</element>
+        <mode>Add</mode>
+        <time>1.5~1.66</time>
+        <scale>1.5:1.19 outExpo, 1.636:3.4</scale>
+        <rotation>15</rotation>
+        <opacity>1.5:1, 1.572:1 outQuad, 1.66:0</opacity>
+        <color>#fff6dc</color>
+        <frame>hold(1)</frame>
+      </li>
+      <li>
+        <name>frame ink</name>
+        <mode>Ink</mode>
+        <time>1.5~1.66</time>
+        <color>1.5:#5a2a08 hold, 1.56:#ffd35c hold, 1.61:#5a2a08</color>
+      </li>
+      <li>
+        <name>frame paper</name>
+        <mode>Paper</mode>
+        <time>1.5~1.66</time>
+        <color>1.5:#ffffff hold, 1.56:#1e0e04 hold, 1.61:#fff1c0</color>
+      </li>
+      <li>
+        <name>frame negative</name>
+        <mode>Invert</mode>
+        <time>1.66~1.72</time>
+      </li>
+      <li>
+        <name>frame tone</name>
+        <element>Ink_Halftone</element>
+        <mode>Over</mode>
+        <time>1.5~1.66</time>
+        <rotation>20</rotation>
+        <color>1.5:#5a2a08 hold, 1.56:#ffd35c hold, 1.61:#5a2a08</color>
+        <scale>1.5:2.2 outExpo, 1.66:3</scale>
+      </li>
+      <li>
+        <name>frame lines</name>
+        <element>Ink_Wedge</element>
+        <mode>Over</mode>
+        <color>1.5:#5a2a08 hold, 1.56:#ffd35c hold, 1.61:#5a2a08</color>
+        <emitter>
+          <burst>44</burst>
+          <emitTime>1.5~1.505</emitTime>
+          <shape>ring(14)</shape>
+          <radial>true</radial>
+          <angle>177~183</angle>
+          <speed>1~3</speed>
+          <life>0.16~0.16</life>
+          <size>0.17~0.407</size>
+          <align>true</align>
+          <stretch>1.385</stretch>
+        </emitter>
+      </li>
+      <li>
+        <name>frame burst</name>
+        <element>Ink_Wedge</element>
+        <mode>Over</mode>
+        <color>1.5:#5a2a08 hold, 1.56:#ffd35c hold, 1.61:#5a2a08</color>
+        <emitter>
+          <burst>30</burst>
+          <emitTime>1.5~1.505</emitTime>
+          <shape>ring(0.12)</shape>
+          <radial>true</radial>
+          <angle>-4~4</angle>
+          <speed>1~5</speed>
+          <drag>3</drag>
+          <life>0.16~0.16</life>
+          <size>0.226~0.566</size>
+          <align>true</align>
+          <stretch>0.33</stretch>
+        </emitter>
+      </li>
+
+      <li>
+        <name>the ground still warm</name>
+        <element>Glow_Soft</element>
+        <mode>Add</mode>
+        <plane>Ground</plane>
+        <time>1.6~4.4</time>
+        <scale>1.6:3 outQuad, 4.4:5</scale>
+        <opacity>1.6:0.34 outQuad, 4.4:0</opacity>
+        <color>#ffc45a</color>
+      </li>
+      <li>
+        <name>sparks on the blade</name>
+        <element>Light_Spark</element>
+        <mode>Add</mode>
+        <upright>true</upright>
+        <position>(0,5)</position>
+        <emitter>
+          <rate>12</rate>
+          <perLevel>0.25</perLevel>
+          <emitTime>1.7~3.3</emitTime>
+          <shape>box(1.4,9)</shape>
+          <life>0.3~0.6</life>
+          <size>0.5~1.2</size>
+          <frame>fit</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>motes rising</name>
+        <element>Light_Mote</element>
+        <mode>Add</mode>
+        <upright>true</upright>
+        <position>(0,0.2)</position>
+        <emitter>
+          <rate>16</rate>
+          <perLevel>0.25</perLevel>
+          <emitTime>1.6~3.5</emitTime>
+          <shape>circle(1.8)</shape>
+          <angle>-25~25</angle>
+          <speed>0.3~1.1</speed>
+          <accel>(0,0.7)</accel>
+          <life>0.9~1.6</life>
+          <size>0.3~0.7</size>
+          <opacityOverLife>0:0, 0.2:1, 0.5:0.4, 0.75:1, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>feathers coming down</name>
+        <element>Light_Feather</element>
+        <upright>true</upright>
+        <position>(0,3.2)</position>
+        <emitter>
+          <rate>5</rate>
+          <perLevel>0.25</perLevel>
+          <emitTime>1.8~3.4</emitTime>
+          <shape>circle(1.8)</shape>
+          <angle>165~195</angle>
+          <speed>0.5~1.1</speed>
+          <life>1.6~2.4</life>
+          <size>0.4~0.7</size>
+          <sizeOverLife>0:0 outBack, 0.15:1, 0.75:1, 1:0</sizeOverLife>
+          <rotation>-50~50</rotation>
+          <spin>-60~60</spin>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>gone</name>
+        <element>Light_Flare</element>
+        <mode>Add</mode>
+        <time>3.8~4.1</time>
+        <position>(0,6)</position>
+        <scale>1.1</scale>
+        <rotation>0</rotation>
+      </li>
+      <li>
+        <name>ambient</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <scale>0:1.5 outQuad, 1.5:2.5 outExpo, 1.7:6, 3.3:5 outQuad, 4.6:4</scale>
+        <opacity>0:0, 1.4:0.2, 1.5:0.6 outQuad, 2.2:0.28, 3.3:0.24 outQuad, 4.6:0</opacity>
+        <color>#ffd98a</color>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+       Advent: something arrives, and all that is seen of it is its wings. One
+       effect, played at the target. Its bodies are its own: the seal (Light_Seal),
+       the two wings (Light_WingR, Light_WingL) and the halo (Light_Halo).
+         0.0  the light goes, and what is left of it is drawn up off the field in motes
+         0.8  a seal is drawn on the ground from the target outward, 24 cells
+              across, light running out along it (Light_Seal, one twelfth of it,
+              laid twelve times round the point)
+         2.0  a halo opens up the screen, and turns
+         2.5  two wings, nine cells each, snap open under it from the shoulders
+         3.2  the light comes down (impact frame, held as a negative): one shaft on
+              the target six cells wide, and six more round it, each striking in a
+              ring and a flare. This is when it strikes
+         3.3  it holds. The wings beat slowly, a band of light crosses them twice,
+              the shafts stand, feathers come down over the whole field
+         6.0  the shafts shut one after another, the wings burn away from their
+              tips, the halo closes, the seal goes from its rim inward
+         7.4  feathers are still coming down, and the ground is still warm
+       It is one idea on purpose: an arrival.
+       ══════════════════════════════════════════════════════════════════════ -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Light_Advent</defName>
+    <label>advent</label>
+    <duration>10</duration>
+    <shake>3.2:0.2:0.5, 3.6:0.06:2.2</shake>
+    <reach>40</reach>
+    <layers>
+      <li>
+        <name>dusk</name>
+        <element>Shadow_Blob</element>
+        <mode>Lit</mode>
+        <scale>0:10 outQuad, 2:36</scale>
+        <opacity>0:0, 1.6:0.84, 6.2:0.84 outQuad, 8.4:0</opacity>
+      </li>
+      <li>
+        <name>the light of the place, drawn up</name>
+        <element>Light_Mote</element>
+        <mode>Add</mode>
+        <upright>true</upright>
+        <emitter>
+          <rate>60</rate>
+          <perLevel>0.2</perLevel>
+          <emitTime>0.2~3.0</emitTime>
+          <shape>circle(12)</shape>
+          <angle>-8~8</angle>
+          <speed>2~5</speed>
+          <accel>(0,3)</accel>
+          <life>0.9~1.4</life>
+          <size>0.3~0.7</size>
+          <opacityOverLife>0:0, 0.2:1, 0.6:0.5, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>light gathering on the ground</name>
+        <element>Glow_Soft</element>
+        <mode>Add</mode>
+        <plane>Ground</plane>
+        <time>0.4~3.2</time>
+        <scale>0.4:2.4 outQuad, 3.2:12</scale>
+        <opacity>0.4:0, 1.8:0.28, 3.2:0.4</opacity>
+        <color>#ffc45a</color>
+      </li>
+      <li>
+        <name>seal: part 1</name>
+        <element>Light_Seal</element>
+        <plane>Ground</plane>
+        <time>0.8~7.5</time>
+        <rotation>0</rotation>
+        <glow>0.5</glow>
+        <frame>0.8:0, 2.4:0.62, 6.2:0.62, 6.21:0.67, 7.4:0.999</frame>
+      </li>
+      <li>
+        <name>seal: part 2</name>
+        <element>Light_Seal</element>
+        <plane>Ground</plane>
+        <time>0.8~7.5</time>
+        <rotation>30</rotation>
+        <glow>0.5</glow>
+        <frame>0.8:0, 2.4:0.62, 6.2:0.62, 6.21:0.67, 7.4:0.999</frame>
+      </li>
+      <li>
+        <name>seal: part 3</name>
+        <element>Light_Seal</element>
+        <plane>Ground</plane>
+        <time>0.8~7.5</time>
+        <rotation>60</rotation>
+        <glow>0.5</glow>
+        <frame>0.8:0, 2.4:0.62, 6.2:0.62, 6.21:0.67, 7.4:0.999</frame>
+      </li>
+      <li>
+        <name>seal: part 4</name>
+        <element>Light_Seal</element>
+        <plane>Ground</plane>
+        <time>0.8~7.5</time>
+        <rotation>90</rotation>
+        <glow>0.5</glow>
+        <frame>0.8:0, 2.4:0.62, 6.2:0.62, 6.21:0.67, 7.4:0.999</frame>
+      </li>
+      <li>
+        <name>seal: part 5</name>
+        <element>Light_Seal</element>
+        <plane>Ground</plane>
+        <time>0.8~7.5</time>
+        <rotation>120</rotation>
+        <glow>0.5</glow>
+        <frame>0.8:0, 2.4:0.62, 6.2:0.62, 6.21:0.67, 7.4:0.999</frame>
+      </li>
+      <li>
+        <name>seal: part 6</name>
+        <element>Light_Seal</element>
+        <plane>Ground</plane>
+        <time>0.8~7.5</time>
+        <rotation>150</rotation>
+        <glow>0.5</glow>
+        <frame>0.8:0, 2.4:0.62, 6.2:0.62, 6.21:0.67, 7.4:0.999</frame>
+      </li>
+      <li>
+        <name>seal: part 7</name>
+        <element>Light_Seal</element>
+        <plane>Ground</plane>
+        <time>0.8~7.5</time>
+        <rotation>180</rotation>
+        <glow>0.5</glow>
+        <frame>0.8:0, 2.4:0.62, 6.2:0.62, 6.21:0.67, 7.4:0.999</frame>
+      </li>
+      <li>
+        <name>seal: part 8</name>
+        <element>Light_Seal</element>
+        <plane>Ground</plane>
+        <time>0.8~7.5</time>
+        <rotation>210</rotation>
+        <glow>0.5</glow>
+        <frame>0.8:0, 2.4:0.62, 6.2:0.62, 6.21:0.67, 7.4:0.999</frame>
+      </li>
+      <li>
+        <name>seal: part 9</name>
+        <element>Light_Seal</element>
+        <plane>Ground</plane>
+        <time>0.8~7.5</time>
+        <rotation>240</rotation>
+        <glow>0.5</glow>
+        <frame>0.8:0, 2.4:0.62, 6.2:0.62, 6.21:0.67, 7.4:0.999</frame>
+      </li>
+      <li>
+        <name>seal: part 10</name>
+        <element>Light_Seal</element>
+        <plane>Ground</plane>
+        <time>0.8~7.5</time>
+        <rotation>270</rotation>
+        <glow>0.5</glow>
+        <frame>0.8:0, 2.4:0.62, 6.2:0.62, 6.21:0.67, 7.4:0.999</frame>
+      </li>
+      <li>
+        <name>seal: part 11</name>
+        <element>Light_Seal</element>
+        <plane>Ground</plane>
+        <time>0.8~7.5</time>
+        <rotation>300</rotation>
+        <glow>0.5</glow>
+        <frame>0.8:0, 2.4:0.62, 6.2:0.62, 6.21:0.67, 7.4:0.999</frame>
+      </li>
+      <li>
+        <name>seal: part 12</name>
+        <element>Light_Seal</element>
+        <plane>Ground</plane>
+        <time>0.8~7.5</time>
+        <rotation>330</rotation>
+        <glow>0.5</glow>
+        <frame>0.8:0, 2.4:0.62, 6.2:0.62, 6.21:0.67, 7.4:0.999</frame>
+      </li>
+      <li>
+        <name>halo light</name>
+        <element>Glow_Soft</element>
+        <mode>Add</mode>
+        <time>2~7.3</time>
+        <position>(0,9.6)</position>
+        <scale>2:1 outQuad, 2.6:11, 6.8:11 inQuad, 7.3:2</scale>
+        <opacity>2:0, 2.6:0.2, 6.6:0.2 outQuad, 7.3:0</opacity>
+        <color>#fff6dc</color>
+      </li>
+      <li>
+        <name>the light coming down</name>
+        <element>Light_Shaft</element>
+        <time>3.2~6.5</time>
+        <upright>true</upright>
+        <position>(0,0)</position>
+        <scale>3.2:(0.192,1.45) overshoot, 3.36:(2.4,1.45), 6.26:(2.4,1.45) inQuad, 6.5:(0,1.522)</scale>
+        <glow>0.4</glow>
+        <frame>loop(12)</frame>
+      </li>
+      <li>
+        <name>shaft 2</name>
+        <element>Light_Shaft</element>
+        <time>3.26~6</time>
+        <upright>true</upright>
+        <position>(3.6,5.369)</position>
+        <scale>3.26:(0.08,1.15) overshoot, 3.42:(1,1.15), 5.76:(1,1.15) inQuad, 6:(0,1.208)</scale>
+        <glow>0.4</glow>
+        <frame>loop(12)</frame>
+      </li>
+      <li>
+        <name>ring 2</name>
+        <element>Light_Ring</element>
+        <plane>Ground</plane>
+        <time>3.26~4.16</time>
+        <position>(3.6,5.369)</position>
+        <scale>1.2</scale>
+        <rotation>0</rotation>
+      </li>
+      <li>
+        <name>flare 2</name>
+        <element>Light_Flare</element>
+        <mode>Add</mode>
+        <time>3.26~3.66</time>
+        <position>(3.6,5.669)</position>
+        <scale>1.3</scale>
+        <rotation>0</rotation>
+      </li>
+      <li>
+        <name>shaft 3</name>
+        <element>Light_Shaft</element>
+        <time>3.33~6.1</time>
+        <upright>true</upright>
+        <position>(7.2,0)</position>
+        <scale>3.33:(0.08,1.15) overshoot, 3.49:(1,1.15), 5.86:(1,1.15) inQuad, 6.1:(0,1.208)</scale>
+        <glow>0.4</glow>
+        <frame>loop(12)</frame>
+      </li>
+      <li>
+        <name>ring 3</name>
+        <element>Light_Ring</element>
+        <plane>Ground</plane>
+        <time>3.33~4.23</time>
+        <position>(7.2,0)</position>
+        <scale>1.2</scale>
+        <rotation>40</rotation>
+      </li>
+      <li>
+        <name>flare 3</name>
+        <element>Light_Flare</element>
+        <mode>Add</mode>
+        <time>3.33~3.73</time>
+        <position>(7.2,0.3)</position>
+        <scale>1.3</scale>
+        <rotation>25</rotation>
+      </li>
+      <li>
+        <name>shaft 4</name>
+        <element>Light_Shaft</element>
+        <time>3.4~6.2</time>
+        <upright>true</upright>
+        <position>(3.6,-5.369)</position>
+        <scale>3.4:(0.08,1.15) overshoot, 3.56:(1,1.15), 5.96:(1,1.15) inQuad, 6.2:(0,1.208)</scale>
+        <glow>0.4</glow>
+        <frame>loop(12)</frame>
+      </li>
+      <li>
+        <name>ring 4</name>
+        <element>Light_Ring</element>
+        <plane>Ground</plane>
+        <time>3.4~4.3</time>
+        <position>(3.6,-5.369)</position>
+        <scale>1.2</scale>
+        <rotation>80</rotation>
+      </li>
+      <li>
+        <name>flare 4</name>
+        <element>Light_Flare</element>
+        <mode>Add</mode>
+        <time>3.4~3.8</time>
+        <position>(3.6,-5.069)</position>
+        <scale>1.3</scale>
+        <rotation>50</rotation>
+      </li>
+      <li>
+        <name>shaft 5</name>
+        <element>Light_Shaft</element>
+        <time>3.47~6.3</time>
+        <upright>true</upright>
+        <position>(-3.6,-5.369)</position>
+        <scale>3.47:(0.08,1.15) overshoot, 3.63:(1,1.15), 6.06:(1,1.15) inQuad, 6.3:(0,1.208)</scale>
+        <glow>0.4</glow>
+        <frame>loop(12)</frame>
+      </li>
+      <li>
+        <name>ring 5</name>
+        <element>Light_Ring</element>
+        <plane>Ground</plane>
+        <time>3.47~4.37</time>
+        <position>(-3.6,-5.369)</position>
+        <scale>1.2</scale>
+        <rotation>120</rotation>
+      </li>
+      <li>
+        <name>flare 5</name>
+        <element>Light_Flare</element>
+        <mode>Add</mode>
+        <time>3.47~3.87</time>
+        <position>(-3.6,-5.069)</position>
+        <scale>1.3</scale>
+        <rotation>75</rotation>
+      </li>
+      <li>
+        <name>shaft 6</name>
+        <element>Light_Shaft</element>
+        <time>3.54~6.4</time>
+        <upright>true</upright>
+        <position>(-7.2,0)</position>
+        <scale>3.54:(0.08,1.15) overshoot, 3.7:(1,1.15), 6.16:(1,1.15) inQuad, 6.4:(0,1.208)</scale>
+        <glow>0.4</glow>
+        <frame>loop(12)</frame>
+      </li>
+      <li>
+        <name>ring 6</name>
+        <element>Light_Ring</element>
+        <plane>Ground</plane>
+        <time>3.54~4.44</time>
+        <position>(-7.2,0)</position>
+        <scale>1.2</scale>
+        <rotation>160</rotation>
+      </li>
+      <li>
+        <name>flare 6</name>
+        <element>Light_Flare</element>
+        <mode>Add</mode>
+        <time>3.54~3.94</time>
+        <position>(-7.2,0.3)</position>
+        <scale>1.3</scale>
+        <rotation>100</rotation>
+      </li>
+      <li>
+        <name>shaft 7</name>
+        <element>Light_Shaft</element>
+        <time>3.61~6.5</time>
+        <upright>true</upright>
+        <position>(-3.6,5.369)</position>
+        <scale>3.61:(0.08,1.15) overshoot, 3.77:(1,1.15), 6.26:(1,1.15) inQuad, 6.5:(0,1.208)</scale>
+        <glow>0.4</glow>
+        <frame>loop(12)</frame>
+      </li>
+      <li>
+        <name>ring 7</name>
+        <element>Light_Ring</element>
+        <plane>Ground</plane>
+        <time>3.61~4.51</time>
+        <position>(-3.6,5.369)</position>
+        <scale>1.2</scale>
+        <rotation>200</rotation>
+      </li>
+      <li>
+        <name>flare 7</name>
+        <element>Light_Flare</element>
+        <mode>Add</mode>
+        <time>3.61~4.01</time>
+        <position>(-3.6,5.669)</position>
+        <scale>1.3</scale>
+        <rotation>125</rotation>
+      </li>
+      <li>
+        <name>halo</name>
+        <element>Light_Halo</element>
+        <time>2~7.3</time>
+        <position>(0,9.6)</position>
+        <scale>2:(0,0) overshoot, 2.5:(2.5,2.5), 6.8:(2.5,2.5) inQuad, 7.3:(0,0)</scale>
+        <spin>14</spin>
+        <glow>0.6</glow>
+      </li>
+      <li>
+        <name>right wing</name>
+        <element>Light_WingR</element>
+        <time>2.5~7</time>
+        <upright>true</upright>
+        <position>(0.9,7.4)</position>
+        <scale>2.5:(0.6,0.7) overshoot, 3.1:(1,1)</scale>
+        <rotation>2.5:-10, 3.2:0, 3.9:-4 inOutSine, 4.6:2 inOutSine, 5.3:-4 inOutSine, 6:0</rotation>
+        <glow>0.16</glow>
+        <frame>2.5:0, 3.18:0.3334, 4.59:0.6666, 4.591:0.3334, 6:0.6666, 7:0.999</frame>
+      </li>
+      <li>
+        <name>left wing</name>
+        <element>Light_WingL</element>
+        <time>2.5~7</time>
+        <upright>true</upright>
+        <position>(-0.9,7.4)</position>
+        <scale>2.5:(0.6,0.7) overshoot, 3.1:(1,1)</scale>
+        <rotation>2.5:10, 3.2:0, 3.9:4 inOutSine, 4.6:-2 inOutSine, 5.3:4 inOutSine, 6:0</rotation>
+        <glow>0.16</glow>
+        <frame>2.5:0, 3.18:0.3334, 4.59:0.6666, 4.591:0.3334, 6:0.6666, 7:0.999</frame>
+      </li>
+      <li>
+        <name>ground dust</name>
+        <element>Earth_Dust</element>
+        <mode>Lit</mode>
+        <plane>Ground</plane>
+        <emitter>
+          <burst>16</burst>
+          <emitTime>3.2~3.26</emitTime>
+          <shape>ring(1.2)</shape>
+          <radial>true</radial>
+          <angle>-20~20</angle>
+          <speed>4~9</speed>
+          <drag>2</drag>
+          <life>0.7~1.1</life>
+          <size>1.2~2</size>
+          <rotation>0~360</rotation>
+          <opacityOverLife>0:0, 0.2:0.5, 0.7:0.4, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>thrown stone</name>
+        <element>Rock_Debris</element>
+        <mode>Lit</mode>
+        <emitter>
+          <burst>14</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>3.2~3.24</emitTime>
+          <shape>ring(1)</shape>
+          <radial>true</radial>
+          <angle>-24~24</angle>
+          <speed>5~11</speed>
+          <drag>2.4</drag>
+          <life>3~4.2</life>
+          <size>0.3~0.6</size>
+          <rotation>0~360</rotation>
+          <spin>-420~420</spin>
+          <opacityOverLife>0:1, 0.88:1, 1:0</opacityOverLife>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>the ground answering</name>
+        <element>Light_Ring</element>
+        <plane>Ground</plane>
+        <time>3.2~4.4</time>
+        <scale>3.4</scale>
+        <rotation>20</rotation>
+      </li>
+      <li>
+        <name>the ground answering, further</name>
+        <element>Light_Ring</element>
+        <plane>Ground</plane>
+        <time>3.3~4.8</time>
+        <scale>5.2</scale>
+        <rotation>140</rotation>
+      </li>
+      <li>
+        <name>the strike</name>
+        <element>Light_Flare</element>
+        <mode>Add</mode>
+        <time>3.2~3.8</time>
+        <position>(0,0.6)</position>
+        <scale>5</scale>
+        <rotation>0</rotation>
+      </li>
+      <li>
+        <name>flash</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>3.2~3.6</time>
+        <scale>3.2:6 outExpo, 3.44:24</scale>
+        <opacity>3.2:1 outQuad, 3.6:0</opacity>
+        <color>#fff6dc</color>
+      </li>
+      <li>
+        <name>glint rays</name>
+        <element>Impact_Rays</element>
+        <mode>Add</mode>
+        <time>3.2~3.42</time>
+        <scale>3.2:3.5 outExpo, 3.387:10</scale>
+        <rotation>12</rotation>
+        <opacity>3.2:1, 3.299:1 outQuad, 3.42:0</opacity>
+        <color>#fff6dc</color>
+        <frame>hold(0)</frame>
+      </li>
+      <li>
+        <name>second rays</name>
+        <element>Impact_Rays</element>
+        <mode>Add</mode>
+        <time>3.27~3.49</time>
+        <scale>3.27:4.55 outExpo, 3.457:13</scale>
+        <rotation>70</rotation>
+        <opacity>3.27:1, 3.369:1 outQuad, 3.49:0</opacity>
+        <color>#fff6dc</color>
+        <frame>hold(3)</frame>
+      </li>
+      <li>
+        <name>frame ink</name>
+        <mode>Ink</mode>
+        <time>3.2~3.36</time>
+        <color>3.2:#5a2a08 hold, 3.26:#ffd35c hold, 3.31:#5a2a08</color>
+      </li>
+      <li>
+        <name>frame paper</name>
+        <mode>Paper</mode>
+        <time>3.2~3.36</time>
+        <color>3.2:#ffffff hold, 3.26:#1e0e04 hold, 3.31:#fff1c0</color>
+      </li>
+      <li>
+        <name>frame negative</name>
+        <mode>Invert</mode>
+        <time>3.36~3.62</time>
+      </li>
+      <li>
+        <name>frame tone</name>
+        <element>Ink_Halftone</element>
+        <mode>Over</mode>
+        <time>3.2~3.36</time>
+        <rotation>20</rotation>
+        <color>3.2:#5a2a08 hold, 3.26:#ffd35c hold, 3.31:#5a2a08</color>
+        <scale>3.2:5.5 outExpo, 3.36:7.5</scale>
+      </li>
+      <li>
+        <name>frame lines</name>
+        <element>Ink_Wedge</element>
+        <mode>Over</mode>
+        <color>3.2:#5a2a08 hold, 3.26:#ffd35c hold, 3.31:#5a2a08</color>
+        <emitter>
+          <burst>44</burst>
+          <emitTime>3.2~3.205</emitTime>
+          <shape>ring(29)</shape>
+          <radial>true</radial>
+          <angle>177~183</angle>
+          <speed>1~3</speed>
+          <life>0.16~0.16</life>
+          <size>0.268~0.644</size>
+          <align>true</align>
+          <stretch>1.918</stretch>
+        </emitter>
+      </li>
+      <li>
+        <name>frame burst</name>
+        <element>Ink_Wedge</element>
+        <mode>Over</mode>
+        <color>3.2:#5a2a08 hold, 3.26:#ffd35c hold, 3.31:#5a2a08</color>
+        <emitter>
+          <burst>30</burst>
+          <emitTime>3.2~3.205</emitTime>
+          <shape>ring(0.12)</shape>
+          <radial>true</radial>
+          <angle>-4~4</angle>
+          <speed>1~5</speed>
+          <drag>3</drag>
+          <life>0.16~0.16</life>
+          <size>0.358~0.894</size>
+          <align>true</align>
+          <stretch>0.639</stretch>
+        </emitter>
+      </li>
+
+      <li>
+        <name>the ground still warm</name>
+        <element>Glow_Soft</element>
+        <mode>Add</mode>
+        <plane>Ground</plane>
+        <time>3.3~8.6</time>
+        <scale>3.3:12 outQuad, 8.6:20</scale>
+        <opacity>3.3:0.4 outQuad, 8.6:0</opacity>
+        <color>#ffc45a</color>
+      </li>
+      <li>
+        <name>sparks, everywhere</name>
+        <element>Light_Spark</element>
+        <mode>Add</mode>
+        <upright>true</upright>
+        <emitter>
+          <rate>70</rate>
+          <perLevel>0.2</perLevel>
+          <emitTime>3.4~7</emitTime>
+          <shape>circle(12)</shape>
+          <life>0.35~0.7</life>
+          <size>0.6~1.5</size>
+          <frame>fit</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>sparks on the wings</name>
+        <element>Light_Spark</element>
+        <mode>Add</mode>
+        <upright>true</upright>
+        <position>(0,7)</position>
+        <emitter>
+          <rate>26</rate>
+          <emitTime>3.2~6.4</emitTime>
+          <shape>box(19,4.5)</shape>
+          <life>0.35~0.7</life>
+          <size>0.7~1.6</size>
+          <frame>fit</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>motes going up</name>
+        <element>Light_Mote</element>
+        <mode>Add</mode>
+        <upright>true</upright>
+        <emitter>
+          <rate>60</rate>
+          <perLevel>0.2</perLevel>
+          <emitTime>3.3~7.2</emitTime>
+          <shape>circle(11)</shape>
+          <angle>-25~25</angle>
+          <speed>0.4~1.4</speed>
+          <accel>(0,0.8)</accel>
+          <life>1.0~1.8</life>
+          <size>0.3~0.8</size>
+          <opacityOverLife>0:0, 0.2:1, 0.5:0.4, 0.75:1, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>feathers, over the whole field</name>
+        <element>Light_Feather</element>
+        <upright>true</upright>
+        <position>(0,5)</position>
+        <emitter>
+          <rate>30</rate>
+          <perLevel>0.2</perLevel>
+          <emitTime>3.3~8.2</emitTime>
+          <shape>box(24,9)</shape>
+          <angle>165~195</angle>
+          <speed>0.6~1.3</speed>
+          <life>2.0~3.0</life>
+          <size>0.6~1.2</size>
+          <sizeOverLife>0:0 outBack, 0.12:1, 0.78:1, 1:0</sizeOverLife>
+          <rotation>-50~50</rotation>
+          <spin>-60~60</spin>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>the halo, closing</name>
+        <element>Light_Flare</element>
+        <mode>Add</mode>
+        <time>7.25~7.65</time>
+        <position>(0,9.6)</position>
+        <scale>2.4</scale>
+        <rotation>0</rotation>
+      </li>
+      <li>
+        <name>ambient</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <scale>0:4 outQuad, 2:10, 3.2:12 outExpo, 3.4:20, 6:17 outQuad, 8.6:13</scale>
+        <opacity>0:0, 2:0.12, 3.1:0.18, 3.2:0.7 outQuad, 4:0.16, 6:0.16 outQuad, 9.4:0</opacity>
+        <color>#ffd98a</color>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+</Defs>

@@ -1,0 +1,322 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  MANA CAST, Lightning: what the Lightning spells leave on people and in the world (the spell integration,
+  2026-10-24). Those laid by a spell last the time the spell says (SpellEffect_Hediff sets it); the others say their
+  own. Every number is a placeholder, and the design is MINE, unreviewed, not seen in game.
+
+    MO_Lightning_Shocked       LIGHTNING'S MARK (the roles page: "Shocked"). Laid by every blow of lightning that
+                               hurts (onHit) and by the arcs a great strike leaves running over the ground (a zone):
+                               muscles that jump and will not answer, so they move slower and take longer to aim
+                               (x0.9 / x0.8 / x0.7 speed, x1.15 / x1.3 / x1.5 aiming time: the slow is kept below
+                               Ice's, which is the control affinity). Three stages, one more for every new shock;
+                               gone four seconds after the last. Made of stats only, never of a capacity: a
+                               capacity pushed down can DOWN a wounded pawn (Moving under 0.15) or make them drop
+                               their weapon (Manipulation at 0).
+    MO_Lightning_Snared        Static Snare, on the one it holds: held where they stand (MoveSpeed x0: the game then
+                               gives them 7.5 s a cell), hands shaking. Not Moving set to 0, which would down them.
+    MO_Lightning_ThunderMantle Thunder Mantle, on the caster: faster on their feet, quicker to aim and to strike or shoot
+                               again, quicker spells and shorter cooldowns (CastSpeed). One stage a level of the spell.
+    MO_Lightning_Jolted        Jolt, on an ally: half the pain and a little more awake, for half a minute: whoever was
+                               down from pain or half out gets up.
+    MO_Lightning_Ascended      Storm Ascension, on the caster for the second they are up in the storm: not drawn, not
+                               seen by their enemies, every blow taken (a ward with no limit), unable to act.
+  And two things: MO_Lightning_Raiju, the spirit of lightning (Raiju), and MO_Lightning_Rod, the lightning rod: a storm
+  rod (ManaOdyssey.StormRodExtension), which the game's thunderstorms strike instead of what is round it.
+
+  The hediffs that play a Lightning effect (Snared, ThunderMantle) are copied for each divergent affinity at load
+  (Variants/PatchOperationVariants.cs); the others are shared by Lightning and its divergents.
+-->
+<Defs>
+
+  <!-- ═══ The mark ════════════════════════════════════════════════════════════════════════════════════════════════ -->
+
+  <!-- A blow's onHit lays it at severity 1 and every new one adds 1 (as far as 3); a zone adds its severity every
+       interval while they stand in it. Struck again, it lasts from the new blow. -->
+  <HediffDef>
+    <defName>MO_Lightning_Shocked</defName>
+    <label>shocked</label>
+    <description>A spell's lightning has gone through this person. For a few seconds their muscles jump and will not answer: they move slower and take longer to aim. Every new shock makes it worse, three times at most; it passes a few seconds after the last.</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(0.75, 0.65, 1)</defaultLabelColor>
+    <isBad>true</isBad>
+    <initialSeverity>1</initialSeverity>
+    <maxSeverity>3</maxSeverity>
+    <comps>
+      <li Class="HediffCompProperties_Disappears">
+        <disappearsAfterTicks>240</disappearsAfterTicks>
+        <showRemainingTime>true</showRemainingTime>
+      </li>
+    </comps>
+    <stages>
+      <li>
+        <label>twitching</label>
+        <statFactors>
+          <MoveSpeed>0.9</MoveSpeed>
+          <AimingDelayFactor>1.15</AimingDelayFactor>
+        </statFactors>
+      </li>
+      <li>
+        <minSeverity>1.5</minSeverity>
+        <label>jolted</label>
+        <statFactors>
+          <MoveSpeed>0.8</MoveSpeed>
+          <AimingDelayFactor>1.3</AimingDelayFactor>
+        </statFactors>
+      </li>
+      <li>
+        <minSeverity>2.5</minSeverity>
+        <label>convulsing</label>
+        <statFactors>
+          <MoveSpeed>0.7</MoveSpeed>
+          <AimingDelayFactor>1.5</AimingDelayFactor>
+        </statFactors>
+      </li>
+    </stages>
+  </HediffDef>
+
+  <!-- ═══ What a spell lays on someone ═══════════════════════════════════════════════════════════════════════════ -->
+
+  <!-- Static Snare. Its posts are its SpellFx, for as long as it holds; when it goes they let go all at once (the
+       effect's release). MoveSpeed x0 and not Moving set to 0: a pawn whose Moving falls under 0.15 is DOWNED by
+       the game, and the snare holds, it does not fell. -->
+  <HediffDef>
+    <defName>MO_Lightning_Snared</defName>
+    <label>static snare</label>
+    <description>Posts of charge stand round this person, with current strung between them and through them. Until they let go, this person cannot take a step, and their hands shake: they take longer to aim.</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(0.75, 0.65, 1)</defaultLabelColor>
+    <isBad>true</isBad>
+    <comps>
+      <li Class="HediffCompProperties_Disappears">
+        <disappearsAfterTicks>300</disappearsAfterTicks>
+        <showRemainingTime>true</showRemainingTime>
+      </li>
+      <li Class="ManaOdyssey.HediffCompProperties_SpellFx">
+        <fx>MO_Lightning_StaticSnare</fx>
+      </li>
+    </comps>
+    <stages>
+      <li>
+        <statFactors>
+          <MoveSpeed>0</MoveSpeed>
+          <AimingDelayFactor>1.3</AimingDelayFactor>
+        </statFactors>
+      </li>
+    </stages>
+  </HediffDef>
+
+  <!-- Thunder Mantle: the mage wears lightning. One stage per level of the spell (the spell sets the severity to its
+       level). The mantle is its SpellFx, for as long as it lasts. Its spells too: CastSpeed's factors are raised to the
+       severity (perSeverity), so casting takes x0.9 at level 1 to x0.59 at level 5 and cooldowns x0.92 to x0.66, in
+       step with the aiming and attack factors of its stages. -->
+  <HediffDef>
+    <defName>MO_Lightning_ThunderMantle</defName>
+    <label>thunder mantle</label>
+    <description>This mage wears lightning. Until it lets go of them they run faster, aim sooner, are ready to strike or shoot again sooner, and cast their spells faster and sooner again.</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(0.75, 0.65, 1)</defaultLabelColor>
+    <isBad>false</isBad>
+    <initialSeverity>1</initialSeverity>
+    <maxSeverity>5</maxSeverity>
+    <comps>
+      <li Class="HediffCompProperties_Disappears">
+        <disappearsAfterTicks>2700</disappearsAfterTicks>
+        <showRemainingTime>true</showRemainingTime>
+      </li>
+      <li Class="ManaOdyssey.HediffCompProperties_SpellFx">
+        <fx>MO_Lightning_ThunderMantle</fx>
+      </li>
+      <li Class="ManaOdyssey.HediffCompProperties_CastSpeed">
+        <castTime>0.9</castTime>
+        <cooldown>0.92</cooldown>
+        <perSeverity>true</perSeverity>
+      </li>
+    </comps>
+    <stages>
+      <li>
+        <minSeverity>1</minSeverity>
+        <statOffsets>
+          <MoveSpeed>1.2</MoveSpeed>
+        </statOffsets>
+        <statFactors>
+          <AimingDelayFactor>0.85</AimingDelayFactor>
+          <RangedCooldownFactor>0.85</RangedCooldownFactor>
+          <MeleeCooldownFactor>0.85</MeleeCooldownFactor>
+        </statFactors>
+      </li>
+      <li>
+        <minSeverity>2</minSeverity>
+        <statOffsets>
+          <MoveSpeed>1.4</MoveSpeed>
+        </statOffsets>
+        <statFactors>
+          <AimingDelayFactor>0.8</AimingDelayFactor>
+          <RangedCooldownFactor>0.8</RangedCooldownFactor>
+          <MeleeCooldownFactor>0.8</MeleeCooldownFactor>
+        </statFactors>
+      </li>
+      <li>
+        <minSeverity>3</minSeverity>
+        <statOffsets>
+          <MoveSpeed>1.6</MoveSpeed>
+        </statOffsets>
+        <statFactors>
+          <AimingDelayFactor>0.75</AimingDelayFactor>
+          <RangedCooldownFactor>0.75</RangedCooldownFactor>
+          <MeleeCooldownFactor>0.75</MeleeCooldownFactor>
+        </statFactors>
+      </li>
+      <li>
+        <minSeverity>4</minSeverity>
+        <statOffsets>
+          <MoveSpeed>1.8</MoveSpeed>
+        </statOffsets>
+        <statFactors>
+          <AimingDelayFactor>0.7</AimingDelayFactor>
+          <RangedCooldownFactor>0.7</RangedCooldownFactor>
+          <MeleeCooldownFactor>0.7</MeleeCooldownFactor>
+        </statFactors>
+      </li>
+      <li>
+        <minSeverity>5</minSeverity>
+        <statOffsets>
+          <MoveSpeed>2.0</MoveSpeed>
+        </statOffsets>
+        <statFactors>
+          <AimingDelayFactor>0.65</AimingDelayFactor>
+          <RangedCooldownFactor>0.65</RangedCooldownFactor>
+          <MeleeCooldownFactor>0.65</MeleeCooldownFactor>
+        </statFactors>
+      </li>
+    </stages>
+  </HediffDef>
+
+  <!-- Jolt. Pain halved lifts whoever is down from pain shock; a little more consciousness lifts whoever is half out.
+       Both only while it lasts: what downed them is still there when it passes. -->
+  <HediffDef>
+    <defName>MO_Lightning_Jolted</defName>
+    <label>jolted</label>
+    <description>A shock of lightning went through this person's heart and woke them. For a while they feel only half their pain and are more awake than they should be. When it passes, whatever put them down is still there.</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(0.75, 0.65, 1)</defaultLabelColor>
+    <isBad>false</isBad>
+    <comps>
+      <li Class="HediffCompProperties_Disappears">
+        <disappearsAfterTicks>1800</disappearsAfterTicks>
+        <showRemainingTime>true</showRemainingTime>
+      </li>
+    </comps>
+    <stages>
+      <li>
+        <painFactor>0.5</painFactor>
+        <capMods>
+          <li>
+            <capacity>Consciousness</capacity>
+            <offset>0.15</offset>
+          </li>
+        </capMods>
+      </li>
+    </stages>
+  </HediffDef>
+
+  <!-- Storm Ascension: the mage is up in the storm from the moment they go up (0.6 s after the circle lets go) until
+       just after they come down (1.44 s). A ward with neither points nor hits takes every blow and keeps them from
+       acting (immobile); the game's own invisibility, not visible to the player either, leaves only the bolt going up
+       to be seen, and their enemies lose sight of them (Water's Liquid Form is built the same way). The spell sets one
+       second, the shortest a timed hediff lasts here: they show again 0.16 s after the strike that brings them down. -->
+  <HediffDef>
+    <defName>MO_Lightning_Ascended</defName>
+    <label>in the storm</label>
+    <description>This mage has gone up into the storm as lightning. For the moment it lasts nothing can see or touch them, and they can do nothing but come down where they meant to.</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(0.75, 0.65, 1)</defaultLabelColor>
+    <isBad>false</isBad>
+    <comps>
+      <li Class="HediffCompProperties_Disappears">
+        <disappearsAfterTicks>60</disappearsAfterTicks>
+        <showRemainingTime>true</showRemainingTime>
+      </li>
+      <li Class="ManaOdyssey.HediffCompProperties_Ward">
+        <immobile>true</immobile>
+      </li>
+      <li Class="HediffCompProperties_Invisibility">
+        <recoverFromDisruptedTicks>300</recoverFromDisruptedTicks>   <!-- hurt or hurting with a spell, seen for 5 s (Reactions.Struck) -->
+        <visibleToPlayer>false</visibleToPlayer>
+        <fadeDurationTicks>6</fadeDurationTicks>
+      </li>
+      <li Class="HediffCompProperties_DisappearsOnDeath" />   <!-- an unseen corpse breaks the colonist bar -->
+    </comps>
+  </HediffDef>
+
+  <!-- ═══ The spirit ═════════════════════════════════════════════════════════════════════════════════════════════ -->
+
+  <!-- Raiju: the spirit of lightning. What it throws (Chain Lightning, the spell itself at the level Raiju was cast at),
+       how far it senses and how often are in the spell that calls it. Built as the Salamander is (ManaCast_Fire.xml):
+       to the game it is a building, as a turret is, so that its summoner's enemies attack it and can destroy it;
+       MaxHitPoints is what it takes. Destroyed, it leaves nothing. The <building> block switches off the rest of what a
+       building brings. Lightning does not hurt it, nor an EMP: it is lightning. No graphic: what shows is its effect. -->
+  <ThingDef>
+    <defName>MO_Lightning_Raiju</defName>
+    <label>raiju</label>
+    <description>A spirit of lightning, called by a mage and born of a strike. It throws chain lightning at the enemies it can see around it, until its time is up or it is destroyed. Lightning does not hurt it.</description>
+    <thingClass>ManaOdyssey.Spirit</thingClass>
+    <category>Building</category>
+    <tickerType>Normal</tickerType>
+    <drawerType>None</drawerType>
+    <altitudeLayer>Building</altitudeLayer>
+    <selectable>true</selectable>
+    <useHitPoints>true</useHitPoints>
+    <passability>Standable</passability>
+    <rotatable>false</rotatable>
+    <statBases>
+      <MaxHitPoints>110</MaxHitPoints>
+      <Flammability>0</Flammability>
+    </statBases>
+    <damageMultipliers>
+      <li>
+        <damageDef>MO_Static</damageDef>
+        <multiplier>0</multiplier>
+      </li>
+      <li>
+        <damageDef>EMP</damageDef>
+        <multiplier>0</multiplier>
+      </li>
+    </damageMultipliers>
+    <building>
+      <isEdifice>false</isEdifice>
+      <neverBuildable>true</neverBuildable>
+      <deconstructible>false</deconstructible>
+      <claimable>false</claimable>
+      <repairable>false</repairable>
+      <expandHomeArea>false</expandHomeArea>
+      <artificialForMeditationPurposes>false</artificialForMeditationPurposes>
+      <ai_chillDestination>false</ai_chillDestination>
+    </building>
+  </ThingDef>
+
+  <!-- ═══ What a spell leaves in the world ═══════════════════════════════════════════════════════════════════════ -->
+
+  <!-- Lightning Rod: what the spell plants, for a day. Thunderstorms strike it instead of anything within 30 cells of it
+       (the extension below); a strike is the game's own small fiery blast on its cell, and the spell's zone
+       (SpellEffect_Zone with <extinguish>, three cells round) puts out at once the fire it starts. It is ethereal: the
+       strikes do not hurt it. It shows as a violet glow; the rod's own effect plays once, as the spell is cast. -->
+  <ThingDef ParentName="EtherealThingBase">
+    <defName>MO_Lightning_Rod</defName>
+    <label>lightning rod</label>
+    <thingClass>ManaOdyssey.SpellThing</thingClass>
+    <tickerType>Normal</tickerType>
+    <comps>
+      <li Class="CompProperties_Glower">
+        <glowRadius>5</glowRadius>
+        <glowColor>(150,120,255,0)</glowColor>
+      </li>
+    </comps>
+    <!-- A storm's lightning that would strike within 30 cells of it strikes it (Patches/StormRod.xml). -->
+    <modExtensions>
+      <li Class="ManaOdyssey.StormRodExtension">
+        <reach>30</reach>
+      </li>
+    </modExtensions>
+  </ThingDef>
+
+</Defs>

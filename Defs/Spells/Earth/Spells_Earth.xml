@@ -1,0 +1,733 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Earth spells: how each one is put together out of effects. Same format as
+  Defs/Spells/Fire/Spells_Fire.xml, where every field of a step is explained.
+  The game casts a spell from this file and the Forge studio stages the same file.
+
+  The tree is a first proposal that mirrors Fire's and Water's shape (seven tiers,
+  four paths, 16 combat spells and 5 for the colony). Names and tiers are open.
+
+  REACH (2026-10-22: the pass made for Fire and raw mana on 2026-10-15, after
+  the user's "they need more reach", carried over; the bands are Fire's, see
+  the head of Spells_Fire.xml). <range> is the reach at spell level 1; it
+  grows with the level and the potency as the spell's sizes do. By what a
+  spell is for (MY numbers, not reviewed):
+    thrown or cast at enemies    Stone Bullet 20, Boulder 22, Stone Fangs 22,
+                                 Stone Spire 24, Fissure 26, Crushing Weight
+                                 28, Worldbreaker 34
+    walls and ground             Quagmire 16, Stone Wall 18, Sandstorm 22,
+                                 Earthquake 26
+    on an ally, summons, the     Stoneskin 14, Golem 14, Excavate 16, Till 14,
+    colony                       Mend Stone 14, Fertile Ground 14, Stone
+                                 Shelter 16
+    close on purpose             Sand Blast 7 (its picture drawn x1.4); Stone
+                                 Gauntlet by hand
+  Stone Fangs runs for 1 s (it was 0.5 over 11 cells): its fangs are shed as it
+  goes, so over 22 cells they stand as close together as they did.
+
+  WHERE A SPELL'S CIRCLE IS (2026-10-20, the user: "lets apply the new casting circle logics (the ones
+  we did for mana and fire spells) for all the other affinities"; the rule is raw mana's and Fire's, see
+  the heads of Spells_Mana.xml and Spells_Fire.xml; which spell goes where is MY sorting, not reviewed):
+
+    UNDER THE CASTER   Bulwark (on themselves); Stone Gauntlet (struck or swung
+                       by hand: the caster closes and strikes, the circle goes
+                       with them); Stone Fangs (it runs out along or under the
+                       ground from where the caster stands, nothing is thrown
+                       through the air). Nothing written.
+    IN FRONT           something is THROWN out of it: Stone Bullet, Boulder, Sand
+                       Blast. The cast step has <stand> and <ahead>, what is
+                       thrown (or poured out in front of the hands) the same
+                       <ahead>; <scale> and <ahead> are Fire's tier for tier:
+                       0.75 and 0.8 Novice, 0.62 and 0.85 Adept, 0.54 and 0.95
+                       Expert, 0.44 and 1.05 Saint.
+    AT THE TARGET      INSTANCED: made to appear at a place or on someone,
+                       nothing travels there: Stone Spire, Fissure, Crushing
+                       Weight, Worldbreaker, Quagmire, Stone Wall, Sandstorm,
+                       Earthquake, Golem, Excavate, Till, Mend Stone, Fertile
+                       Ground, Stone Shelter; and with <follow> (cast ON someone,
+                       it rides them) Stoneskin.
+    NO CIRCLE          Stone Form: they happen at once, with no circle to place.
+
+  IN THE GAME (2026-10-24, the spell integration pass; cast once each on the RimBridge bench, not seen by the
+  user): every spell has a <cast> block, and the comment above each says what it does. Earth's role is protection WITH THINGS,
+  so it is the affinity that leaves things on the map: walls (Stone Wall, Stone Shelter), standing stones
+  (Bulwark), a golem, mud and sand that hold ground. All of it is CONJURED STONE: it stands for its time and
+  crumbles to nothing, with nothing to quarry, carry or sell (Excavate alone breaks real rock and gives real
+  stone). Its mark is the stagger. Its damage is Stab and Blunt with the best armour penetration, and it hits
+  softer than Fire, as an affinity whose role is not damage should. Things and hediffs: Defs/ManaCast/
+  ManaCast_Earth.xml. What the casts still cannot do is in AManaOdyssey-Dev/SpellIntegration/Earth.md. Every
+  number is a first placeholder.
+-->
+<Defs>
+
+  <!-- ══ Quake ══ -->
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Earth_StoneBullet</defName>
+    <label>stone bullet</label>
+    <description>A sharp of rock thrown hard at one target. The first spell of the Quake path.</description>
+    <affinity>Earth</affinity>
+    <path>Quake</path>
+    <tier>Novice</tier>
+    <target>Pawn</target>
+    <range>20</range>
+    <steps>
+      <li><fx>MO_Earth_Cast_Novice</fx><id>cast</id><stand>true</stand><ahead>0.8</ahead><scale>0.75</scale></li>
+      <li><fx>MO_Earth_StoneBullet</fx><id>shot</id><ahead>0.8</ahead><after>cast</after><to>Target</to><flight>0.26</flight></li>
+      <li><fx>MO_Earth_StoneBullet_Hit</fx><after>shot</after><at>Target</at></li>
+    </steps>
+    <!-- Aimed at someone, thrown at where they are when the cast ends, and it flies straight: it strikes the -->
+    <!-- first enemy in its way, which need not be the one it was meant for. A shard of rock: it stabs, it goes -->
+    <!-- through armour better than the other sidearms, and it staggers whoever it hits for half a second. -->
+    <cast>
+      <aim>Thing</aim>
+      <who>Enemies</who>
+      <cooldown>2</cooldown>
+      <flights>
+        <li><step>shot</step><speed>30</speed></li>
+      </flights>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Strike"><on>shot</on><damage>11</damage><damageDef>Stab</damageDef><armorPenetration>0.45</armorPenetration><stagger>0.5</stagger></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Earth_Boulder</defName>
+    <label>boulder</label>
+    <description>A stone the size of a man, thrown. It breaks where it lands and leaves a crater.</description>
+    <affinity>Earth</affinity>
+    <path>Quake</path>
+    <tier>Adept</tier>
+    <target>Pawn</target>
+    <range>22</range>
+    <steps>
+      <li><fx>MO_Earth_Cast_Adept</fx><id>cast</id><stand>true</stand><ahead>0.85</ahead><scale>0.62</scale></li>
+      <li><fx>MO_Earth_Boulder</fx><id>rock</id><ahead>0.85</ahead><after>cast</after><to>Target</to><flight>0.7</flight></li>
+      <li><fx>MO_Earth_Boulder_Impact</fx><after>rock</after><at>Target</at></li>
+    </steps>
+    <!-- Aimed at a SPOT, and lobbed over everything: with the cast and the flight, a moving target has to be led. -->
+    <!-- It breaks where it lands: everyone within a cell and a half is struck and staggered for a second and a -->
+    <!-- half, friends too, and what is built there is hurt (it is a real blast of the game's, which walls stop). -->
+    <cast>
+      <aim>Point</aim>
+      <cooldown>6</cooldown>
+      <flights>
+        <li><step>rock</step><speed>16</speed><arc>true</arc></li>
+      </flights>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Burst"><on>rock</on><radius>1.6</radius><damage>20</damage><damageDef>Blunt</damageDef><armorPenetration>0.45</armorPenetration><stagger>1.5</stagger></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Earth_StoneFangs</defName>
+    <label>stone fangs</label>
+    <description>Something runs under the ground to the target, and fangs of stone are driven up all along its way.</description>
+    <affinity>Earth</affinity>
+    <path>Quake</path>
+    <tier>Expert</tier>
+    <target>Pawn</target>
+    <range>22</range>
+    <steps>
+      <li><fx>MO_Earth_Cast_Expert</fx><id>cast</id></li>
+      <li><fx>MO_Earth_StoneFangs</fx><id>run</id><after>cast</after><to>Target</to><flight>1</flight></li>
+      <li><fx>MO_Earth_StoneFangs_Burst</fx><after>run</after><at>Target</at></li>
+    </steps>
+    <!-- Aimed in a DIRECTION, from where the caster stands (the line it will run is drawn while aiming): it runs -->
+    <!-- <length> cells that way under the ground, and stops at the first wall. Every ENEMY it passes, within a cell -->
+    <!-- of its line, is run through by a fang and staggered for two seconds, and the great fangs come up under -->
+    <!-- each of them: up to eight, and the ninth stops it. It passes friends. The corridor spell. -->
+    <cast>
+      <aim>Direction</aim>
+      <cooldown>12</cooldown>
+      <length>22</length>
+      <flights>
+        <li><step>run</step><speed>22</speed><pierce>8</pierce><width>1</width></li>
+      </flights>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Strike"><on>run</on><damage>18</damage><damageDef>Stab</damageDef><armorPenetration>0.5</armorPenetration><stagger>2</stagger></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Earth_StoneSpire</defName>
+    <label>stone spire</label>
+    <description>The ground at the target cracks, then a peak of rock seven cells high is driven up through it.</description>
+    <affinity>Earth</affinity>
+    <path>Quake</path>
+    <tier>Saint</tier>
+    <target>Pawn</target>
+    <range>24</range>
+    <steps>
+      <li><fx>MO_Earth_Cast_Saint</fx><id>cast</id><at>Target</at></li>
+      <!-- The ground cracks for 1.5 s, then the spire is driven up: that is its moment. -->
+      <li><fx>MO_Earth_StoneSpire</fx><id>spire</id><mark>1.5</mark><after>cast</after><at>Target</at></li>
+    </steps>
+    <!-- Aimed at a spot. The ground there cracks for a second and a half before the spire comes up: it punishes -->
+    <!-- what stands still, and can be walked out of. Whoever is still within a cell and a half of the spot is run -->
+    <!-- through, heavy and through armour, and pinned there (stunned) for a second and a half; a turret it -->
+    <!-- reaches stops firing as long. Friends too. -->
+    <cast>
+      <aim>Point</aim>
+      <cooldown>15</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Burst"><on>spire</on><radius>1.6</radius><damage>55</damage><damageDef>Stab</damageDef><armorPenetration>0.7</armorPenetration><stun>1.5</stun></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <!-- SUMMON: written by AManaOdyssey-Dev/Summons/make_summons.py -->
+    <!-- defName kept from the spell this summon replaced: saves, the tree and every kit still name it. -->
+    <defName>MO_Spell_Earth_Fissure</defName>
+    <label>basilisk</label>
+    <description>Calls a basilisk to the target spot. A long lizard of stone scales whose bite stuns. It follows its summoner and fights at their side for 90 seconds, then goes back into stone; beaten, it goes at once.</description>
+    <affinity>Earth</affinity>
+    <path>Quake</path>
+    <tier>King</tier>
+    <target>Cell</target>
+    <range>18</range>
+    <steps>
+      <li><fx>MO_Earth_Cast_King</fx><id>cast</id><at>Target</at></li>
+      <li><fx>MO_Earth_Golem_Summon</fx><id>summon</id><mark>1.25</mark><after>cast</after><at>Target</at><scale>1.89</scale></li>
+    </steps>
+    <cast>
+      <aim>Point</aim>
+      <cooldown>120</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Summon"><on>summon</on><kind>MO_Summon_Basilisk</kind><count>1</count><duration>90</duration></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <!-- SUMMON: written by AManaOdyssey-Dev/Summons/make_summons.py -->
+    <!-- defName kept from the spell this summon replaced: saves, the tree and every kit still name it. -->
+    <defName>MO_Spell_Earth_CrushingWeight</defName>
+    <label>crag rhino</label>
+    <description>Calls a crag rhino to the target spot. A huge rhino of crag rock that charges through its summoner's enemies. It follows its summoner and fights at their side for 100 seconds, then goes back into stone; beaten, it goes at once.</description>
+    <affinity>Earth</affinity>
+    <path>Quake</path>
+    <tier>Emperor</tier>
+    <target>Cell</target>
+    <range>20</range>
+    <steps>
+      <li><fx>MO_Earth_Cast_Emperor</fx><id>cast</id><at>Target</at></li>
+      <li><fx>MO_Earth_Golem_Summon</fx><id>summon</id><mark>1.25</mark><after>cast</after><at>Target</at><scale>2.43</scale></li>
+    </steps>
+    <cast>
+      <aim>Point</aim>
+      <cooldown>150</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Summon"><on>summon</on><kind>MO_Summon_CragRhino</kind><count>1</count><duration>100</duration></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Earth_Worldbreaker</defName>
+    <label>worldbreaker</label>
+    <description>The ground is torn up into a moon of stone, and the moon is dropped on the target.</description>
+    <affinity>Earth</affinity>
+    <path>Quake</path>
+    <tier>God</tier>
+    <target>Pawn</target>
+    <range>34</range>
+    <steps>
+      <li><fx>MO_Earth_Cast_God</fx><id>cast</id><at>Target</at></li>
+      <!-- It is already tearing the ground up as the circle lets go; the moon lands 5.2 s after it begins. -->
+      <li><fx>MO_Earth_Worldbreaker</fx><id>moon</id><mark>5.2</mark><after>cast</after><delay>-1.2</delay><at>Target</at></li>
+    </steps>
+    <!-- Aimed at a spot; the caster does not have to see it. The moon lands four seconds after the circle lets go: -->
+    <!-- everything within a dozen cells is crushed, friend or foe, building or not, and whoever lives through it is -->
+    <!-- stunned for three seconds (turrets stop firing as long). The crater it leaves, five cells round, is gravel -->
+    <!-- for good: that soil is gone (water is left as it was). -->
+    <cast>
+      <aim>Point</aim>
+      <cooldown>600</cooldown>
+      <lineOfSight>false</lineOfSight>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Burst"><on>moon</on><radius>12</radius><damage>250</damage><damageDef>Blunt</damageDef><armorPenetration>1</armorPenetration><stun>3</stun></li>
+        <li Class="ManaOdyssey.SpellEffect_Terrain"><on>moon</on><terrain>Gravel</terrain><radius>5</radius><skipWater>true</skipWater></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <!-- ══ Bastion ══ -->
+
+  <ManaOdyssey.SpellDef>
+    <!-- SUMMON: written by AManaOdyssey-Dev/Summons/make_summons.py -->
+    <!-- defName kept from the spell this summon replaced: saves, the tree and every kit still name it. -->
+    <defName>MO_Spell_Earth_SandBlast</defName>
+    <label>pebble mole</label>
+    <description>Calls a pebble mole to the target spot. It flicks stone bullets at its summoner's enemies. It follows its summoner and fights at their side for 60 seconds, then goes back into stone; beaten, it goes at once.</description>
+    <affinity>Earth</affinity>
+    <path>Bastion</path>
+    <tier>Novice</tier>
+    <target>Cell</target>
+    <range>12</range>
+    <steps>
+      <li><fx>MO_Earth_Cast_Novice</fx><id>cast</id><at>Target</at></li>
+      <li><fx>MO_Earth_Golem_Summon</fx><id>summon</id><mark>1.25</mark><after>cast</after><at>Target</at><scale>0.96</scale></li>
+    </steps>
+    <cast>
+      <aim>Point</aim>
+      <cooldown>30</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Summon"><on>summon</on><kind>MO_Summon_PebbleMole</kind><count>1</count><duration>60</duration><casts>MO_Spell_Earth_StoneBullet</casts><detect>14</detect><interval>4</interval></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Earth_Quagmire</defName>
+    <label>quagmire</label>
+    <description>A patch of ground turns to mud: whatever walks into it sinks to the knee and wades.</description>
+    <affinity>Earth</affinity>
+    <path>Bastion</path>
+    <tier>Adept</tier>
+    <target>Pawn</target>
+    <range>16</range>
+    <steps>
+      <li><fx>MO_Earth_Cast_Adept</fx><id>cast</id><at>Target</at></li>
+      <li><fx>MO_Earth_Quagmire</fx><id>mire</id><after>cast</after><at>Target</at><hold>1.8</hold></li>
+    </steps>
+    <!-- Aimed at a spot: for twenty seconds the ground within two cells is mud (the mire stands as long as it does). -->
+    <!-- Whoever walks in it wades at a third of their pace, and a few seconds after they are out: friend or foe, -->
+    <!-- never the caster. They can still shoot. Machines are not slowed (a zone lays its hediff on flesh only). -->
+    <cast>
+      <aim>Point</aim>
+      <cooldown>10</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Zone"><step>mire</step><radius>2</radius><duration>20</duration><interval>0.5</interval><hediff>MO_Earth_Mired</hediff><severity>0.5</severity></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Earth_StoneWall</defName>
+    <label>stone wall</label>
+    <description>A wall of stone slabs across the caster's line of sight.</description>
+    <affinity>Earth</affinity>
+    <path>Bastion</path>
+    <tier>Expert</tier>
+    <target>Pawn</target>
+    <range>18</range>
+    <steps>
+      <li><fx>MO_Earth_Cast_Expert</fx><id>cast</id><at>Target</at></li>
+      <li><fx>MO_Earth_StoneWall</fx><id>wall</id><after>cast</after><at>Target</at><line><count>9</count><spacing>1</spacing><stagger>0.02</stagger></line></li>
+    </steps>
+    <!-- Drawn: one click where the wall starts, one where it ends, up to nine cells. For thirty seconds conjured -->
+    <!-- stone stands on every cell of that line that nobody stands on and nothing is built on: real walls, that stop -->
+    <!-- feet, sight and shots, and can be broken down. Then they crumble to nothing. -->
+    <!-- The zone does nothing to anyone: it only carries the picture, a burst of dust and grit on every cell of the -->
+    <!-- drawn line (Wall of Fire's way), as the real walls appear. It comes FIRST: once the walls are up their cells are -->
+    <!-- filled, and a zone leaves filled cells out. -->
+    <cast>
+      <aim>Line</aim>
+      <cooldown>20</cooldown>
+      <length>9</length>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Zone"><step>wall</step><shape>Line</shape><duration>3</duration><interval>2</interval><perCell>true</perCell><stagger>0.02</stagger></li>
+        <li Class="ManaOdyssey.SpellEffect_Wall"><shape>Line</shape><thing>MO_Earth_ConjuredWall</thing><duration>30</duration></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Earth_Sandstorm</defName>
+    <label>sandstorm</label>
+    <description>An area where the air is sand: it blinds, it scours, and it dims the light.</description>
+    <affinity>Earth</affinity>
+    <path>Bastion</path>
+    <tier>Saint</tier>
+    <target>Pawn</target>
+    <range>22</range>
+    <steps>
+      <li><fx>MO_Earth_Cast_Saint</fx><id>cast</id><at>Target</at></li>
+      <li><fx>MO_Earth_Sandstorm</fx><id>storm</id><after>cast</after><at>Target</at><hold>3</hold></li>
+    </steps>
+    <!-- Aimed at a spot: for thirty seconds the air within five cells is sand. Whoever is in it sees and aims far -->
+    <!-- worse, until a few seconds after they leave, and is scoured a little every second (armour keeps it off). -->
+    <!-- As it rises it lays the game's blinding smoke over the same ground: nothing is shot into or through it -->
+    <!-- while that lasts. Friend or foe: good on an enemy position, bad to stand in. It does not dim the light. -->
+    <cast>
+      <aim>Point</aim>
+      <cooldown>45</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Zone"><step>storm</step><radius>5</radius><duration>30</duration><interval>1</interval><damage>2</damage><damageDef>Scratch</damageDef><hediff>MO_Earth_Sandblind</hediff><severity>0.5</severity></li>
+        <li Class="ManaOdyssey.SpellEffect_Smoke"><radius>5</radius></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Earth_Earthquake</defName>
+    <label>earthquake</label>
+    <description>Ten cells of ground break into slabs that heave for as long as the caster channels it.</description>
+    <affinity>Earth</affinity>
+    <path>Bastion</path>
+    <tier>King</tier>
+    <target>Pawn</target>
+    <range>26</range>
+    <steps>
+      <li><fx>MO_Earth_Cast_King</fx><id>cast</id><at>Target</at></li>
+      <li><fx>MO_Earth_Earthquake</fx><id>quake</id><after>cast</after><at>Target</at><hold>4</hold></li>
+    </steps>
+    <!-- Aimed at a spot and HELD, up to twelve seconds: the ground within five cells heaves. Whoever is on it -->
+    <!-- staggers about (half their pace, clumsy hands, slow to aim) until a few seconds after they are off it, and -->
+    <!-- twice a second a slab breaks somewhere in it, on an enemy half the time: everyone and everything within a -->
+    <!-- cell of it is struck, walls, sandbags and turrets too; whoever it reaches is knocked down for half a second -->
+    <!-- and staggered for one, and a turret it reaches stops firing as long. Friend or foe. -->
+    <cast>
+      <aim>Point</aim>
+      <cooldown>90</cooldown>
+      <channel>12</channel>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Zone"><step>quake</step><radius>5</radius><bound>true</bound><interval>0.5</interval><hediff>MO_Earth_Quaking</hediff><severity>0.5</severity></li>
+        <li Class="ManaOdyssey.SpellEffect_Barrage">
+          <bound>true</bound>
+          <radius>5</radius>
+          <interval>0.5</interval>
+          <seek>0.5</seek>
+          <effects>
+            <li Class="ManaOdyssey.SpellEffect_Burst"><radius>1.2</radius><damage>16</damage><damageDef>Blunt</damageDef><armorPenetration>0.3</armorPenetration><stun>0.5</stun><stagger>1</stagger></li>
+          </effects>
+        </li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <!-- ══ Golem ══ -->
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Earth_Stoneskin</defName>
+    <label>stoneskin</label>
+    <description>Stone closes over an ally as armour.</description>
+    <affinity>Earth</affinity>
+    <path>Golem</path>
+    <tier>Adept</tier>
+    <target>Pawn</target>
+    <range>14</range>
+    <steps>
+      <li><fx>MO_Earth_Cast_Adept</fx><id>cast</id><at>Target</at><follow>true</follow></li>
+      <li><fx>MO_Earth_Stoneskin</fx><id>stoneskin</id><after>cast</after><at>Target</at><follow>true</follow><hold>2</hold></li>
+    </steps>
+    <!-- A BUFF, so it is cast ON someone (or on the caster): stone closes over them for a minute, and its lit seams -->
+    <!-- stay on them while it lasts. Much better armour against blades and blows (a little against heat), nothing -->
+    <!-- staggers them, and they move a tenth slower under the weight. How much armour is in the hediff, a stage a -->
+    <!-- level. -->
+    <cast>
+      <aim>Thing</aim>
+      <who>Allies</who>
+      <cooldown>20</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Hediff"><step>stoneskin</step><hediff>MO_Earth_Stoneskin</hediff><duration>60</duration><severityByLevel>true</severityByLevel></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <!-- SUMMON: written by AManaOdyssey-Dev/Summons/make_summons.py -->
+    <!-- defName kept from the spell this summon replaced: saves, the tree and every kit still name it. -->
+    <defName>MO_Spell_Earth_Bulwark</defName>
+    <label>rock beetle</label>
+    <description>Calls a rock beetle to the target spot. A beetle under a boulder of a shell: it takes the blows meant for its summoner. It follows its summoner and fights at their side for 90 seconds, then goes back into stone; beaten, it goes at once.</description>
+    <affinity>Earth</affinity>
+    <path>Golem</path>
+    <tier>Expert</tier>
+    <target>Cell</target>
+    <range>15</range>
+    <steps>
+      <li><fx>MO_Earth_Cast_Expert</fx><id>cast</id><at>Target</at></li>
+      <li><fx>MO_Earth_Golem_Summon</fx><id>summon</id><mark>1.25</mark><after>cast</after><at>Target</at><scale>1.36</scale></li>
+    </steps>
+    <cast>
+      <aim>Point</aim>
+      <cooldown>60</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Summon"><on>summon</on><kind>MO_Summon_RockBeetle</kind><count>1</count><duration>90</duration></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <!-- SUMMON: written by AManaOdyssey-Dev/Summons/make_summons.py -->
+    <!-- defName kept from the spell this summon replaced: saves, the tree and every kit still name it. -->
+    <defName>MO_Spell_Earth_Golem</defName>
+    <label>golem</label>
+    <description>Calls a golem to the target spot. A spirit of stone: it hurls boulders at its summoner's enemies and draws them onto itself. It follows its summoner and fights at their side for 60 seconds, then goes back into stone; beaten, it goes at once.</description>
+    <affinity>Earth</affinity>
+    <path>Golem</path>
+    <tier>Saint</tier>
+    <target>Cell</target>
+    <range>14</range>
+    <steps>
+      <li><fx>MO_Earth_Cast_Saint</fx><id>cast</id><at>Target</at></li>
+      <li><fx>MO_Earth_Golem_Summon</fx><id>summon</id><mark>1.25</mark><after>cast</after><at>Target</at></li>
+      <!-- The spirit itself. Held here only so it can be looked at: a real summon lasts as long as the spirit does. -->
+      <li><fx>MO_Earth_Spirit</fx><id>spirit</id><after>summon</after><at>Target</at><hold>6</hold></li>
+    </steps>
+    <cast>
+      <aim>Point</aim>
+      <cooldown>90</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Summon"><on>summon</on><step>spirit</step><kind>MO_Summon_Golem</kind><count>1</count><duration>60</duration><casts>MO_Spell_Earth_Boulder</casts><detect>14</detect><interval>4</interval></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Earth_StoneForm</defName>
+    <label>stone form</label>
+    <description>The mage becomes a boulder that nothing can break, and breaks out of it.</description>
+    <affinity>Earth</affinity>
+    <path>Golem</path>
+    <tier>King</tier>
+    <target>Self</target>
+    <steps>
+      <!-- Closed by 0.6 s; it flies apart at 3.4 s: that is its moment. -->
+      <li><fx>MO_Earth_StoneForm</fx><id>form</id><mark>3.4</mark></li>
+    </steps>
+    <!-- No aiming and no circle: it happens at once (cast time 0). The mage is a boulder until it breaks: nothing -->
+    <!-- hurts them and their enemies lose sight of them, but they cannot move or act (3.4 s, the picture's; a mage -->
+    <!-- of more potency stays stone a little longer than the picture shows). When it flies apart everyone within -->
+    <!-- two cells is struck and staggered by it, friend or foe, and the mage steps out unhurt. -->
+    <cast>
+      <aim>Self</aim>
+      <castTime>0</castTime>
+      <cooldown>120</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Hediff"><at>Caster</at><hediff>MO_Earth_StoneForm</hediff><duration>3.4</duration></li>
+        <li Class="ManaOdyssey.SpellEffect_Burst"><on>form</on><at>Caster</at><radius>2.2</radius><damage>30</damage><damageDef>Blunt</damageDef><armorPenetration>0.3</armorPenetration><spareCaster>true</spareCaster><stagger>1</stagger></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <!-- ══ Loam ══ -->
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Earth_Excavate</defName>
+    <label>excavate</label>
+    <description>A face of rock comes apart into rubble.</description>
+    <affinity>Earth</affinity>
+    <path>Loam</path>
+    <tier>Novice</tier>
+    <target>Cell</target>
+    <range>16</range>
+    <steps>
+      <li><fx>MO_Earth_Cast_Novice</fx><id>cast</id><at>Target</at></li>
+      <!-- The face cracks; its pieces drop away from 0.36 s: that is its moment. -->
+      <li><fx>MO_Earth_Excavate</fx><id>dig</id><mark>0.36</mark><after>cast</after><at>Target</at></li>
+    </steps>
+    <!-- Aimed at a face of natural rock or ore in sight: it comes apart as if it had been mined, there and then. -->
+    <!-- One cell at spell level 1, a 3 by 3 face at level 5; half the chunks and ore a miner would get from it. -->
+    <!-- The one Earth spell that gives real stone, because it breaks real rock. Built walls are not rock: it does -->
+    <!-- nothing to them. -->
+    <cast>
+      <aim>Point</aim>
+      <cooldown>3</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Mine"><on>dig</on><radius>0.9</radius><yield>0.5</yield></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Earth_Till</defName>
+    <label>till</label>
+    <description>Furrows open across a patch of ground, ready for planting.</description>
+    <affinity>Earth</affinity>
+    <path>Loam</path>
+    <tier>Novice</tier>
+    <target>Cell</target>
+    <range>14</range>
+    <steps>
+      <li><fx>MO_Earth_Cast_Novice</fx><id>cast</id><at>Target</at></li>
+      <!-- The furrows have run across the patch by 1.2 s: that is its moment. -->
+      <li><fx>MO_Earth_Till</fx><id>till</id><mark>1.2</mark><after>cast</after><at>Target</at></li>
+    </steps>
+    <!-- Aimed at a spot: whatever grows wild within two cells (grass, bushes, wild trees) is cleared, so the ground -->
+    <!-- is ready to be sown at once. Nothing sown, nothing in a growing zone or a pot is touched, and nothing is -->
+    <!-- gathered from what it clears: it saves the cutting, not the harvest. -->
+    <cast>
+      <aim>Point</aim>
+      <cooldown>3</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_ClearPlants"><on>till</on><radius>2</radius><wildOnly>true</wildOnly></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Earth_MendStone</defName>
+    <label>mend stone</label>
+    <description>The cracks in a wall close.</description>
+    <affinity>Earth</affinity>
+    <path>Loam</path>
+    <tier>Adept</tier>
+    <target>Cell</target>
+    <range>14</range>
+    <steps>
+      <li><fx>MO_Earth_Cast_Adept</fx><id>cast</id><at>Target</at></li>
+      <!-- The cracks draw shut and close at 0.85 s: that is its moment. -->
+      <li><fx>MO_Earth_MendStone</fx><id>mend</id><mark>0.85</mark><after>cast</after><at>Target</at></li>
+    </steps>
+    <!-- Aimed at a spot: everything of stone within two cells gets 120 hit points back, with no materials and nobody -->
+    <!-- to do it, during the fight if need be: what is built of stone blocks (walls, doors, columns, sculptures), -->
+    <!-- the natural rock itself, and the stone Earth raises (Stone Wall, Stone Shelter, Bulwark's stones). Not -->
+    <!-- wood, not steel, not machines. -->
+    <cast>
+      <aim>Point</aim>
+      <cooldown>10</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Repair">
+          <on>mend</on>
+          <radius>2</radius>
+          <amount>120</amount>
+          <buildings>true</buildings>
+          <stuff>Stony</stuff>
+          <naturalRock>true</naturalRock>
+          <things>
+            <li>MO_Earth_ConjuredWall</li>
+            <li>MO_Earth_ShelterWall</li>
+            <li>MO_Earth_StandingStone</li>
+          </things>
+        </li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Earth_FertileGround</defName>
+    <label>fertile ground</label>
+    <description>A patch of ground goes dark and rich, and what grows in it grows faster.</description>
+    <affinity>Earth</affinity>
+    <path>Loam</path>
+    <tier>Expert</tier>
+    <target>Cell</target>
+    <range>14</range>
+    <steps>
+      <li><fx>MO_Earth_Cast_Expert</fx><id>cast</id><at>Target</at></li>
+      <!-- The ground has gone dark and rich by 1.9 s: that is its moment. -->
+      <li><fx>MO_Earth_FertileGround</fx><id>loam</id><mark>1.9</mark><after>cast</after><at>Target</at></li>
+    </steps>
+    <!-- Aimed at a spot: the natural ground within two cells that can be grown on (soil, gravel, sand...) is rich -->
+    <!-- soil for a season, fifteen days, and then goes back to what it was. Rock, water and floors are left alone. -->
+    <cast>
+      <aim>Point</aim>
+      <cooldown>120</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Terrain"><on>loam</on><terrain>SoilRich</terrain><radius>2</radius><duration>15000</duration><onlySoil>true</onlySoil></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Earth_StoneShelter</defName>
+    <label>stone shelter</label>
+    <description>Four walls of stone come up out of the ground around a spot, with a doorway.</description>
+    <affinity>Earth</affinity>
+    <path>Loam</path>
+    <tier>Saint</tier>
+    <target>Cell</target>
+    <range>16</range>
+    <steps>
+      <li><fx>MO_Earth_Cast_Saint</fx><id>cast</id><at>Target</at></li>
+      <!-- The square closes at 1.6 s, which is when the game puts real walls there: its moment. -->
+      <li><fx>MO_Earth_StoneShelter</fx><id>shelter</id><mark>1.6</mark><after>cast</after><at>Target</at></li>
+    </steps>
+    <!-- Aimed at a spot: when the square closes, walls of conjured stone stand round it two cells out (a room about -->
+    <!-- three cells across inside), with a doorway on the side facing the caster and a roof over the inside, for a -->
+    <!-- day. A cell someone stands on or something is built on is left open: it is never raised on top of anyone. -->
+    <!-- Then it crumbles to nothing, roof and all. The walls can be broken. -->
+    <cast>
+      <aim>Point</aim>
+      <cooldown>120</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Wall"><on>shelter</on><shape>Room</shape><radius>2</radius><thing>MO_Earth_ShelterWall</thing><roof>true</roof><duration>1000</duration></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <!-- ══ Close combat (2026-10-12: one blow struck by hand for every affinity; Fire has its Sear path) ══ -->
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Earth_StoneGauntlet</defName>
+    <label>stone gauntlet</label>
+    <description>Stone locks on over the mage's arm into a fist the size of a man's chest. They close with someone, draw it back, and drive it through them: a slow blow, and a heavy one.</description>
+    <affinity>Earth</affinity>
+    <path>Golem</path>
+    <tier>Adept</tier>
+    <target>Pawn</target>
+    <range>1.5</range>
+    <steps>
+      <li><fx>MO_Earth_Cast_Adept</fx><id>cast</id></li>
+      <!-- The fist is built for a quarter of a second, then goes: the blow lands 0.30 s into it. -->
+      <li><fx>MO_Earth_StoneGauntlet</fx><id>fist</id><mark>0.30</mark><after>cast</after><aim>true</aim></li>
+    </steps>
+    <!-- Aimed at someone: the caster walks in and strikes. Blunt and heavy: the one hit is stunned for a second and -->
+    <!-- a half and thrown back three cells (less if it is big; stopped short by a wall, stunned again). The slowest -->
+    <!-- blow struck by hand: half a second of cast, then the fist is built before it goes. Missed if they have -->
+    <!-- stepped out of reach by then. -->
+    <cast>
+      <aim>Thing</aim>
+      <melee>true</melee>
+      <quick>true</quick>
+      <castTime>0.5</castTime>
+      <cooldown>8</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Strike"><on>fist</on><damage>30</damage><damageDef>Blunt</damageDef><armorPenetration>0.4</armorPenetration><stun>1.5</stun></li>
+        <li Class="ManaOdyssey.SpellEffect_Knockback"><on>fist</on><flyer>MO_SpellShove</flyer><distance>3</distance><wallStun>1.5</wallStun></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <!-- SUMMON: written by AManaOdyssey-Dev/Summons/make_summons.py -->
+    <defName>MO_Spell_Earth_ClayHound</defName>
+    <label>clay hound</label>
+    <description>Calls a clay hound to the target spot. A sturdy hound of fired clay that guards its summoner. It follows its summoner and fights at their side for 75 seconds, then goes back into stone; beaten, it goes at once.</description>
+    <affinity>Earth</affinity>
+    <path>Golem</path>
+    <tier>Adept</tier>
+    <target>Cell</target>
+    <range>14</range>
+    <steps>
+      <li><fx>MO_Earth_Cast_Adept</fx><id>cast</id><at>Target</at></li>
+      <li><fx>MO_Earth_Golem_Summon</fx><id>summon</id><mark>1.25</mark><after>cast</after><at>Target</at><scale>1.08</scale></li>
+    </steps>
+    <cast>
+      <aim>Point</aim>
+      <cooldown>40</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Summon"><on>summon</on><kind>MO_Summon_ClayHound</kind><count>1</count><duration>75</duration></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+  <ManaOdyssey.SpellDef>
+    <!-- SUMMON: written by AManaOdyssey-Dev/Summons/make_summons.py -->
+    <defName>MO_Spell_Earth_AtlasTortoise</defName>
+    <label>atlas tortoise</label>
+    <description>Calls an atlas tortoise to the target spot. An immense tortoise carrying a mountain: stone spires burst under its summoner's enemies. It follows its summoner and fights at their side for 120 seconds, then goes back into stone; beaten, it goes at once.</description>
+    <affinity>Earth</affinity>
+    <path>Golem</path>
+    <tier>God</tier>
+    <target>Cell</target>
+    <range>22</range>
+    <steps>
+      <li><fx>MO_Earth_Cast_God</fx><id>cast</id><at>Target</at></li>
+      <li><fx>MO_Earth_Golem_Summon</fx><id>summon</id><mark>1.25</mark><after>cast</after><at>Target</at><scale>2.6</scale></li>
+    </steps>
+    <cast>
+      <aim>Point</aim>
+      <cooldown>240</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Summon"><on>summon</on><kind>MO_Summon_AtlasTortoise</kind><count>1</count><duration>120</duration><casts>MO_Spell_Earth_StoneSpire</casts><detect>14</detect><interval>6</interval></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+</Defs>

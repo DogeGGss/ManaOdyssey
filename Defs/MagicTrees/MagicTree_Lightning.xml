@@ -1,0 +1,157 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+  <!-- The LIGHTNING affinity tree, AUTHORED (first written by AManaOdyssey-Dev/UI/gen_tree_lightning.py). A
+       node opens when it is linked to a learned node BELOW it; the two lowest (Spark Bolt, Flash Step) are
+       linked to the core. x, y in pixels of the tree (y down, the core at 0, 336). Every number of every
+       passive is a PLACEHOLDER. Design notes: the head of gen_tree_lightning.py. -->
+
+  <ManaOdyssey.MagicTreeDef>
+    <defName>MO_Tree_Lightning</defName>
+    <affinity>Lightning</affinity>
+    <tierHeight>560</tierHeight>
+    <core>0,336</core>
+    <nav>
+      <li>Raiju</li>
+      <li>Thunder</li>
+      <li>Static</li>
+      <li>Dynamo</li>
+    </nav>
+    <nodes>
+      <li><id>sparkbolt</id><spell>MO_Spell_Lightning_SparkBolt</spell><pos>-240,-98</pos></li>
+      <li><id>flashstep</id><spell>MO_Spell_Lightning_FlashStep</spell><pos>240,-98</pos></li>
+      <li><id>arcspray</id><spell>MO_Spell_Lightning_ArcSpray</spell><pos>0,-322</pos></li>
+      <li><id>charge</id><spell>MO_Spell_Lightning_Charge</spell><pos>-660,-336</pos></li>
+      <li><id>jolt</id><spell>MO_Spell_Lightning_Jolt</spell><pos>-855,-462</pos></li>
+      <li><id>snare</id><spell>MO_Spell_Lightning_StaticSnare</spell><pos>-330,-700</pos></li>
+      <li><id>chain</id><spell>MO_Spell_Lightning_ChainLightning</spell><pos>120,-742</pos></li>
+      <li><id>flashstrike</id><spell>MO_Spell_Lightning_FlashStrike</spell><pos>510,-700</pos></li>
+      <li><id>arcweld</id><spell>MO_Spell_Lightning_ArcWeld</spell><pos>-750,-1316</pos></li>
+      <li><id>thunderbolt</id><spell>MO_Spell_Lightning_Thunderbolt</spell><pos>-30,-1302</pos></li>
+      <li><id>thundermantle</id><spell>MO_Spell_Lightning_ThunderMantle</spell><pos>510,-1288</pos></li>
+      <li><id>rod</id><spell>MO_Spell_Lightning_LightningRod</spell><pos>-780,-1862</pos></li>
+      <li><id>ball</id><spell>MO_Spell_Lightning_BallLightning</spell><pos>-390,-1848</pos></li>
+      <li><id>spear</id><spell>MO_Spell_Lightning_LightningSpear</spell><pos>-60,-1848</pos></li>
+      <li><id>raiju</id><spell>MO_Spell_Lightning_Raiju</spell><pos>450,-1862</pos></li>
+      <li><id>thunderstorm</id><spell>MO_Spell_Lightning_Thunderstorm</spell><pos>-390,-2408</pos></li>
+      <li><id>thunderclap</id><spell>MO_Spell_Lightning_Thunderclap</spell><pos>90,-2380</pos></li>
+      <li><id>ascension</id><spell>MO_Spell_Lightning_StormAscension</spell><pos>480,-2422</pos></li>
+      <li><id>dragon</id><spell>MO_Spell_Lightning_ThunderDragon</spell><pos>-60,-2968</pos></li>
+      <li><id>judgement</id><spell>MO_Spell_Lightning_Judgement</spell><pos>45,-3486</pos></li>
+      <li><id>livewire</id><passive>Notable</passive><label>live wire</label><path>Dynamo</path><pos>-450,-210</pos><effects><li><stat>CastTime</stat><value>-10</value></li></effects></li>
+      <li><id>capacitor</id><passive>Notable</passive><label>capacitor</label><path>Dynamo</path><pos>-735,-1008</pos><effects><li><stat>MaxMana</stat><value>10</value></li><li><stat>Cost</stat><value>-15</value><path>Dynamo</path></li></effects></li>
+      <li><id>conductor</id><passive>Notable</passive><label>conductor</label><path>Thunder</path><pos>-120,-1008</pos><effects><li><stat>Potency</stat><value>8</value><path>Thunder</path></li><li><stat>Area</stat><value>10</value><path>Static</path></li></effects></li>
+      <li><id>blur</id><passive>Notable</passive><label>blur</label><path>Raiju</path><pos>540,-1022</pos><effects><li><stat>Cooldown</stat><value>-15</value><path>Raiju</path></li><li><stat>Range</stat><value>10</value><path>Raiju</path></li></effects></li>
+      <li><id>staticfield</id><passive>Notable</passive><label>static field</label><path>Static</path><pos>-390,-1498</pos><effects><li><stat>Stun</stat><value>20</value></li><li><stat>Duration</stat><value>10</value><path>Static</path></li></effects></li>
+      <li><id>overcharge</id><passive>Notable</passive><label>overcharge</label><path>Thunder</path><pos>90,-1568</pos><effects><li><stat>Potency</stat><value>12</value><path>Thunder</path></li></effects></li>
+      <li><id>reflexes</id><passive>Notable</passive><label>lightning reflexes</label><path>Raiju</path><pos>540,-1554</pos><effects><li><stat>CastTime</stat><value>-15</value><path>Raiju</path></li><li><stat>Duration</stat><value>15</value><path>Raiju</path></li></effects></li>
+      <li><id>stormfront</id><passive>Notable</passive><label>storm front</label><path>Static</path><pos>-195,-2660</pos><effects><li><stat>Area</stat><value>15</value><path>Static</path></li><li><stat>HeldCost</stat><value>-15</value></li></effects></li>
+      <li><id>skyward</id><passive>Notable</passive><label>skyward</label><path>Raiju</path><pos>390,-2688</pos><effects><li><stat>Range</stat><value>20</value><path>Raiju</path></li><li><stat>Regen</stat><value>10</value></li></effects></li>
+      <li><id>wrath</id><passive>Notable</passive><label>wrath of heaven</label><path>Thunder</path><pos>-210,-3178</pos><effects><li><stat>Potency</stat><value>10</value></li><li><stat>MaxMana</stat><value>10</value></li></effects></li>
+      <li><id>swift</id><passive>Notable</passive><label>swift as thunder</label><path>Raiju</path><pos>270,-3178</pos><effects><li><stat>CastTime</stat><value>-10</value></li><li><stat>Cooldown</stat><value>-10</value></li></effects></li>
+      <li><id>grounded</id><passive>Keystone</passive><label>grounded</label><path>Static</path><pos>-585,-2100</pos><effects><li><stat>Area</stat><value>25</value></li><li><stat>Stun</stat><value>25</value></li><li><stat>Range</stat><value>-30</value></li></effects></li>
+      <li><id>overload</id><passive>Keystone</passive><label>overload</label><path>Thunder</path><pos>-225,-2114</pos><effects><li><stat>Potency</stat><value>30</value></li><li><stat>MaxMana</stat><value>-20</value></li></effects></li>
+      <li><id>stormrider</id><passive>Keystone</passive><label>stormrider</label><path>Raiju</path><pos>195,-2100</pos><effects><li><stat>Cooldown</stat><value>-30</value><path>Raiju</path></li><li><stat>Range</stat><value>20</value><path>Raiju</path></li><li><stat>Cost</stat><value>30</value></li></effects></li>
+      <li><id>p_arcspray_snare_1</id><passive>Small</passive><path>Static</path><pos>-119,-458</pos><effects><li><stat>Stun</stat><value>8</value></li></effects></li>
+      <li><id>p_livewire_snare_1</id><passive>Small</passive><path>Static</path><pos>-390,-455</pos><effects><li><stat>Duration</stat><value>8</value><path>Static</path></li></effects></li>
+      <li><id>p_arcspray_chain_1</id><passive>Small</passive><path>Thunder</path><pos>81,-606</pos><effects><li><stat>Potency</stat><value>4</value><path>Thunder</path></li></effects></li>
+      <li><id>p_flashstep_flashstrike_1</id><passive>Small</passive><path>Raiju</path><pos>375,-399</pos><effects><li><stat>Cooldown</stat><value>-8</value><path>Raiju</path></li></effects></li>
+      <li><id>p_jolt_capacitor_1</id><passive>Small</passive><path>Dynamo</path><pos>-795,-735</pos><effects><li><stat>Cost</stat><value>-8</value><path>Dynamo</path></li></effects></li>
+      <li><id>p_charge_capacitor_1</id><passive>Small</passive><path>Dynamo</path><pos>-698,-672</pos><effects><li><stat>MaxMana</stat><value>5</value></li></effects></li>
+      <li><id>p_capacitor_arcweld_1</id><passive>Small</passive><path>Dynamo</path><pos>-742,-1162</pos><effects><li><stat>Regen</stat><value>6</value></li></effects></li>
+      <li><id>p_conductor_thunderbolt_1</id><passive>Small</passive><path>Thunder</path><pos>-75,-1155</pos><effects><li><stat>Range</stat><value>6</value><path>Thunder</path></li></effects></li>
+      <li><id>p_chain_thunderbolt_1</id><passive>Small</passive><path>Thunder</path><pos>45,-1022</pos><effects><li><stat>CastTime</stat><value>-5</value><path>Thunder</path></li></effects></li>
+      <li><id>p_blur_thundermantle_1</id><passive>Small</passive><path>Raiju</path><pos>525,-1155</pos><effects><li><stat>Range</stat><value>8</value><path>Raiju</path></li></effects></li>
+      <li><id>p_conductor_staticfield_1</id><passive>Small</passive><path>Static</path><pos>-255,-1253</pos><effects><li><stat>Area</stat><value>5</value><path>Static</path></li></effects></li>
+      <li><id>p_snare_staticfield_1</id><passive>Small</passive><path>Static</path><pos>-350,-966</pos><effects><li><stat>Stun</stat><value>8</value></li></effects></li>
+      <li><id>p_snare_staticfield_2</id><passive>Small</passive><path>Static</path><pos>-370,-1232</pos><effects><li><stat>Duration</stat><value>8</value><path>Static</path></li></effects></li>
+      <li><id>p_arcweld_rod_1</id><passive>Small</passive><path>Dynamo</path><pos>-760,-1498</pos><effects><li><stat>Cost</stat><value>-8</value><path>Dynamo</path></li></effects></li>
+      <li><id>p_arcweld_rod_2</id><passive>Small</passive><path>Dynamo</path><pos>-772,-1718</pos><effects><li><stat>MaxMana</stat><value>5</value></li></effects></li>
+      <li><id>p_staticfield_rod_1</id><passive>Small</passive><path>Static</path><pos>-626,-1718</pos><effects><li><stat>Area</stat><value>5</value><path>Static</path></li></effects></li>
+      <li><id>p_reflexes_raiju_1</id><passive>Small</passive><path>Raiju</path><pos>492,-1719</pos><effects><li><stat>CastTime</stat><value>-6</value><path>Raiju</path></li></effects></li>
+      <li><id>p_ball_thunderstorm_1</id><passive>Small</passive><path>Static</path><pos>-390,-2128</pos><effects><li><stat>Stun</stat><value>8</value></li></effects></li>
+      <li><id>p_spear_thunderclap_1</id><passive>Small</passive><path>Thunder</path><pos>15,-2114</pos><effects><li><stat>Potency</stat><value>4</value><path>Thunder</path></li></effects></li>
+      <li><id>p_raiju_ascension_1</id><passive>Small</passive><path>Raiju</path><pos>465,-2142</pos><effects><li><stat>Cooldown</stat><value>-8</value><path>Raiju</path></li></effects></li>
+      <li><id>p_thunderstorm_stormfront_1</id><passive>Small</passive><path>Static</path><pos>-292,-2534</pos><effects><li><stat>Duration</stat><value>8</value><path>Static</path></li></effects></li>
+      <li><id>p_stormfront_dragon_1</id><passive>Small</passive><path>Thunder</path><pos>-118,-2836</pos><effects><li><stat>Range</stat><value>6</value><path>Thunder</path></li></effects></li>
+      <li><id>p_skyward_swift_1</id><passive>Small</passive><path>Raiju</path><pos>330,-2933</pos><effects><li><stat>Range</stat><value>8</value><path>Raiju</path></li></effects></li>
+      <li><id>p_thunderclap_swift_1</id><passive>Small</passive><path>Thunder</path><pos>150,-2646</pos><effects><li><stat>CastTime</stat><value>-5</value><path>Thunder</path></li></effects></li>
+      <li><id>p_thunderclap_swift_2</id><passive>Small</passive><path>Thunder</path><pos>210,-2912</pos><effects><li><stat>Potency</stat><value>4</value><path>Thunder</path></li></effects></li>
+    </nodes>
+    <links>
+      <li>core sparkbolt</li>
+      <li>core flashstep</li>
+      <li>sparkbolt arcspray</li>
+      <li>flashstep arcspray</li>
+      <li>sparkbolt livewire</li>
+      <li>livewire charge</li>
+      <li>charge jolt</li>
+      <li>arcspray p_arcspray_snare_1</li>
+      <li>p_arcspray_snare_1 snare</li>
+      <li>livewire p_livewire_snare_1</li>
+      <li>p_livewire_snare_1 snare</li>
+      <li>arcspray p_arcspray_chain_1</li>
+      <li>p_arcspray_chain_1 chain</li>
+      <li>flashstep p_flashstep_flashstrike_1</li>
+      <li>p_flashstep_flashstrike_1 flashstrike</li>
+      <li>jolt p_jolt_capacitor_1</li>
+      <li>p_jolt_capacitor_1 capacitor</li>
+      <li>charge p_charge_capacitor_1</li>
+      <li>p_charge_capacitor_1 capacitor</li>
+      <li>snare conductor</li>
+      <li>chain conductor</li>
+      <li>flashstrike blur</li>
+      <li>capacitor p_capacitor_arcweld_1</li>
+      <li>p_capacitor_arcweld_1 arcweld</li>
+      <li>conductor p_conductor_thunderbolt_1</li>
+      <li>p_conductor_thunderbolt_1 thunderbolt</li>
+      <li>chain p_chain_thunderbolt_1</li>
+      <li>p_chain_thunderbolt_1 thunderbolt</li>
+      <li>blur p_blur_thundermantle_1</li>
+      <li>p_blur_thundermantle_1 thundermantle</li>
+      <li>conductor p_conductor_staticfield_1</li>
+      <li>p_conductor_staticfield_1 staticfield</li>
+      <li>snare p_snare_staticfield_1</li>
+      <li>p_snare_staticfield_1 p_snare_staticfield_2</li>
+      <li>p_snare_staticfield_2 staticfield</li>
+      <li>thunderbolt overcharge</li>
+      <li>thundermantle reflexes</li>
+      <li>arcweld p_arcweld_rod_1</li>
+      <li>p_arcweld_rod_1 p_arcweld_rod_2</li>
+      <li>p_arcweld_rod_2 rod</li>
+      <li>staticfield p_staticfield_rod_1</li>
+      <li>p_staticfield_rod_1 rod</li>
+      <li>staticfield ball</li>
+      <li>overcharge spear</li>
+      <li>reflexes p_reflexes_raiju_1</li>
+      <li>p_reflexes_raiju_1 raiju</li>
+      <li>rod grounded</li>
+      <li>ball grounded</li>
+      <li>ball overload</li>
+      <li>spear overload</li>
+      <li>spear stormrider</li>
+      <li>raiju stormrider</li>
+      <li>ball p_ball_thunderstorm_1</li>
+      <li>p_ball_thunderstorm_1 thunderstorm</li>
+      <li>spear p_spear_thunderclap_1</li>
+      <li>p_spear_thunderclap_1 thunderclap</li>
+      <li>raiju p_raiju_ascension_1</li>
+      <li>p_raiju_ascension_1 ascension</li>
+      <li>thunderstorm p_thunderstorm_stormfront_1</li>
+      <li>p_thunderstorm_stormfront_1 stormfront</li>
+      <li>thunderclap stormfront</li>
+      <li>ascension skyward</li>
+      <li>stormfront p_stormfront_dragon_1</li>
+      <li>p_stormfront_dragon_1 dragon</li>
+      <li>dragon wrath</li>
+      <li>skyward p_skyward_swift_1</li>
+      <li>p_skyward_swift_1 swift</li>
+      <li>thunderclap p_thunderclap_swift_1</li>
+      <li>p_thunderclap_swift_1 p_thunderclap_swift_2</li>
+      <li>p_thunderclap_swift_2 swift</li>
+      <li>wrath judgement</li>
+      <li>swift judgement</li>
+    </links>
+  </ManaOdyssey.MagicTreeDef>
+
+</Defs>

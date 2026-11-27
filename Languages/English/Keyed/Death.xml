@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- DEATH (2026-11-13): the affinity's words. Code: ManaCast/DeathMagic.cs, UI/Window_ShadowKeep.cs. -->
+<LanguageData>
+
+  <MO_Grimoire_Role_Death>summoning</MO_Grimoire_Role_Death>
+  <MO_Grimoire_Line_Death>the dead it kills stand up for it, and every death near it feeds it; the more it is used, the more death it carries</MO_Grimoire_Line_Death>
+
+  <MO_Path_Arise>Necromancy</MO_Path_Arise>
+  <MO_Path_Reaper>Reaper</MO_Path_Reaper>
+  <MO_Path_Undeath>Undeath</MO_Path_Undeath>
+  <MO_Path_Ankhseram>Ankhseram</MO_Path_Ankhseram>
+  <MO_Path_Souls>Souls</MO_Path_Souls>
+  <MO_PathNote_Arise>Necromancy: raise and keep the dead</MO_PathNote_Arise>
+  <MO_PathNote_Reaper>Reaper: the scythe</MO_PathNote_Reaper>
+  <MO_PathNote_Undeath>Undeath: the mage's own body</MO_PathNote_Undeath>
+  <MO_PathNote_Ankhseram>Ankhseram: death that spreads</MO_PathNote_Ankhseram>
+  <MO_PathNote_Souls>Souls: what the dead leave</MO_PathNote_Souls>
+
+  <MO_Cast_NoSouls>Needs {NEED} souls (has {HAVE}).</MO_Cast_NoSouls>
+  <MO_Cast_TooManySoldiers>Already keeps {CAP} soldiers: no room for another.</MO_Cast_TooManySoldiers>
+  <MO_Raise_NotYours>{PAWN} was not killed by this mage.</MO_Raise_NotYours>
+  <MO_Risen_Bound>bound</MO_Risen_Bound>
+  <MO_Legion_Rises>{PAWN} calls the dead: {N} stand up until dawn.</MO_Legion_Rises>
+  <MO_Curse_BreaksOut>Ankhseram's curse breaks out of {PAWN}!</MO_Curse_BreaksOut>
+  <MO_Death_Inspect>Souls: {SOULS} / {CAP}. Soldiers: {SOLDIERS} ({KEPT} in the keep).</MO_Death_Inspect>
+  <MO_Death_SoulGained>+{N} soul ({SOULS}/{CAP})</MO_Death_SoulGained>
+  <MO_Death_SoulsFull>Souls full</MO_Death_SoulsFull>
+  <MO_Cast_NoSoulsToBurn>No souls to burn, and no body nearby with a soul left to take.</MO_Cast_NoSoulsToBurn>
+  <MO_Cast_ManaFull>Mana is already full.</MO_Cast_ManaFull>
+  <MO_Death_SoulsBurnt>{N} soul(s) burnt: +{MANA} mana</MO_Death_SoulsBurnt>
+
+  <!-- The souls gizmo (UI/Gizmo_Souls.cs) -->
+  <MO_Souls_Label>Souls</MO_Souls_Label>
+  <MO_Souls_Tip>Souls: {SOULS} / {CAP}
+
+How souls come:
+  - Anyone who dies within {REACH} cells of this mage gives a soul (two for a kill made in {REAPER}).
+  - An enemy who dies in {CAGE} gives two.
+  - {HARVEST} takes the souls of bodies that died out of reach.
+
+What they are for:
+{USES}
+
+The cap grows by 5 with each stage of the mana core.</MO_Souls_Tip>
+  <MO_Souls_UseHarvest>{SPELL} burns souls into mana, {MANA} mana a soul, as many as fill the mage.</MO_Souls_UseHarvest>
+  <MO_Souls_UseBurst>{SPELL} spends every soul held, +{PER} damage a soul.</MO_Souls_UseBurst>
+  <MO_Souls_UseCost>{SPELL} costs {N} souls.</MO_Souls_UseCost>
+  <MO_Souls_NotLearned> (not learned)</MO_Souls_NotLearned>
+
+  <MO_Keep_GizmoDesc>{SPELL}
+
+{DESCRIPTION}
+
+Left click, then one of your soldiers: take them into the keep.
+Right click: open the keep.</MO_Keep_GizmoDesc>
+  <MO_Keep_NoSoldiers>No soldier of this mage is on the map.</MO_Keep_NoSoldiers>
+  <MO_Keep_Title>Shadow Keep</MO_Keep_Title>
+  <MO_Keep_Soldiers>Soldiers</MO_Keep_Soldiers>
+  <MO_Keep_Souls>Souls</MO_Keep_Souls>
+  <MO_Keep_Count>{KEPT} in the keep · {FIELD} on the field</MO_Keep_Count>
+  <MO_Keep_Empty>No one is in the keep. Left click the Shadow Keep button, then a soldier, to take them in.</MO_Keep_Empty>
+  <MO_Keep_Hint>The dead heal while they are in the keep. One who dies outside it is gone for good.</MO_Keep_Hint>
+  <MO_Keep_Summon>Summon</MO_Keep_Summon>
+  <MO_Keep_Dismiss>Dismiss</MO_Keep_Dismiss>
+  <MO_Keep_DismissConfirm>Dismiss {PAWN}? They crumble to dust and are gone for good. This cannot be undone.</MO_Keep_DismissConfirm>
+  <MO_Keep_Dismissed>{PAWN} crumbles to dust.</MO_Keep_Dismissed>
+  <MO_Keep_Healing>Healing</MO_Keep_Healing>
+  <MO_Keep_Ready>Ready</MO_Keep_Ready>
+  <MO_Keep_Rises>{PAWN} rises beside {MAGE}.</MO_Keep_Rises>
+
+  <MO_Death_SoldiersFall>{PAWN} is dead: their {N} bound soldiers fall with them.</MO_Death_SoldiersFall>
+
+</LanguageData>

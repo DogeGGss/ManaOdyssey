@@ -1,0 +1,685 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Ice spells: how each one is put together out of effects. Same format as
+  Defs/Spells/Fire/Spells_Fire.xml, where every field of a step is explained.
+  The game casts a spell from this file and the Forge studio stages the same file.
+
+  Ice is a SECONDARY affinity: found after the four elements, not weaker,
+  narrower. The tree is a first proposal that keeps the shape of the others (seven
+  tiers, four paths, 16 combat spells and 5 for the colony). Names and tiers are open.
+
+  REACH (2026-10-22: the pass made for Fire and raw mana on 2026-10-15, after
+  the user's "they need more reach", carried over; the bands are Fire's, see
+  the head of Spells_Fire.xml). <range> is the reach at spell level 1; it
+  grows with the level and the potency as the spell's sizes do. By what a
+  spell is for (MY numbers, not reviewed):
+  Ice is control: its holds reach as far as raw mana's Bind (20).
+    thrown or cast at enemies    Ice Shard 20, Frost Lance 22, Glacial Spike 22,
+                                 Icefall 24, Blizzard 26, Glacier Rush 24,
+                                 Absolute Zero 34
+    holds, walls and ground      Ice Sheet 18, Frost Bind 20, Ice Wall 18, Ice
+                                 Prison 22, Permafrost 26
+    on an ally, summons          Ice Mirror 14, Chione 14
+    movement                     Glissade 18
+    the colony                   Chill 16, Preserve 12, Ice Block 14, Frost
+                                 Bridge 18, Stasis 12
+    by hand                      Frozen Grasp
+  Glacier Rush runs from the caster to the target: its effect's <reach> is 26
+  (it was 20).
+
+  WHERE A SPELL'S CIRCLE IS (2026-10-20, the user: "lets apply the new casting circle logics (the ones
+  we did for mana and fire spells) for all the other affinities"; the rule is raw mana's and Fire's, see
+  the heads of Spells_Mana.xml and Spells_Fire.xml; which spell goes where is MY sorting, not reviewed):
+
+    UNDER THE CASTER   Ice Armor (on themselves); Frozen Grasp (struck or swung
+                       by hand: the caster closes and strikes, the circle goes
+                       with them); Glacier Rush (it runs out along or under the
+                       ground from where the caster stands, nothing is thrown
+                       through the air). Nothing written.
+    IN FRONT           something is THROWN out of it: Ice Shard, Frost Lance. The
+                       cast step has <stand> and <ahead>, what is thrown (or
+                       poured out in front of the hands) the same <ahead>;
+                       <scale> and <ahead> are Fire's tier for tier: 0.75 and 0.8
+                       Novice, 0.62 and 0.85 Adept, 0.54 and 0.95 Expert, 0.44
+                       and 1.05 Saint.
+    AT THE TARGET      INSTANCED: made to appear at a place or on someone,
+                       nothing travels there: Glacial Spike, Icefall, Blizzard,
+                       Absolute Zero, Ice Sheet, Ice Wall, Permafrost, Chione,
+                       Chill, Preserve, Ice Block, Frost Bridge, Stasis; and with
+                       <follow> (cast ON someone, it rides them) Frost Bind, Ice
+                       Mirror, Ice Prison (Frost Bind, Ice Prison, Ice Mirror
+                       were given <follow> on their own effect too, so that
+                       circle and effect stay together).
+    NO CIRCLE          Glissade: they happen at once, with no circle to place.
+-->
+<Defs>
+
+  <!-- ══ Glacier ══ -->
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Ice_IceShard</defName>
+    <label>ice shard</label>
+    <description>A shard of ice thrown at one target. The first spell of the Glacier path.</description>
+    <affinity>Ice</affinity>
+    <path>Glacier</path>
+    <tier>Novice</tier>
+    <target>Pawn</target>
+    <range>20</range>
+    <steps>
+      <li><fx>MO_Ice_Cast_Novice</fx><id>cast</id><stand>true</stand><ahead>0.8</ahead><scale>0.75</scale></li>
+      <li><fx>MO_Ice_IceShard</fx><id>shot</id><ahead>0.8</ahead><after>cast</after><to>Target</to><flight>0.24</flight></li>
+      <li><fx>MO_Ice_IceShard_Hit</fx><after>shot</after><at>Target</at></li>
+    </steps>
+    <!-- Thrown AT an enemy, toward where they are when the cast ends. It flies straight and strikes the first enemy in -->
+    <!-- its way. Small, sharp, and it CHILLS (Ice's mark: slower feet, slower aim; five shards that land freeze someone where -->
+    <!-- they stand for a moment). The spell cast all day, and the one Chione throws. -->
+    <cast>
+      <aim>Thing</aim>
+      <who>Enemies</who>
+      <cooldown>1.5</cooldown>
+      <flights>
+        <li><step>shot</step><speed>34</speed></li>
+      </flights>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Strike"><on>shot</on><damage>9</damage><damageDef>Stab</damageDef><armorPenetration>0.15</armorPenetration><onHit><hediff>MO_Ice_Chilled</hediff><severity>0.2</severity></onHit></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <!-- SUMMON: written by AManaOdyssey-Dev/Summons/make_summons.py -->
+    <!-- defName kept from the spell this summon replaced: saves, the tree and every kit still name it. -->
+    <defName>MO_Spell_Ice_FrostLance</defName>
+    <label>frost wolf</label>
+    <description>Calls 2 frost wolf to the target spot. Two wolves of frost that hunt together. It follows its summoner and fights at their side for 75 seconds, then goes back into ice; beaten, it goes at once.</description>
+    <affinity>Ice</affinity>
+    <path>Glacier</path>
+    <tier>Adept</tier>
+    <target>Cell</target>
+    <range>14</range>
+    <steps>
+      <li><fx>MO_Ice_Cast_Adept</fx><id>cast</id><at>Target</at></li>
+      <li><fx>MO_Ice_Chione_Summon</fx><id>summon</id><mark>1.3</mark><after>cast</after><at>Target</at><scale>1.08</scale></li>
+    </steps>
+    <cast>
+      <aim>Point</aim>
+      <cooldown>40</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Summon"><on>summon</on><kind>MO_Summon_FrostWolf</kind><count>2</count><duration>75</duration></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <!-- SUMMON: written by AManaOdyssey-Dev/Summons/make_summons.py -->
+    <!-- defName kept from the spell this summon replaced: saves, the tree and every kit still name it. -->
+    <defName>MO_Spell_Ice_GlacialSpike</defName>
+    <label>glacier bear</label>
+    <description>Calls a glacier bear to the target spot. A heavy bear plated in glacier ice. It follows its summoner and fights at their side for 90 seconds, then goes back into ice; beaten, it goes at once.</description>
+    <affinity>Ice</affinity>
+    <path>Glacier</path>
+    <tier>Expert</tier>
+    <target>Cell</target>
+    <range>15</range>
+    <steps>
+      <li><fx>MO_Ice_Cast_Expert</fx><id>cast</id><at>Target</at></li>
+      <li><fx>MO_Ice_Chione_Summon</fx><id>summon</id><mark>1.3</mark><after>cast</after><at>Target</at><scale>1.36</scale></li>
+    </steps>
+    <cast>
+      <aim>Point</aim>
+      <cooldown>60</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Summon"><on>summon</on><kind>MO_Summon_GlacierBear</kind><count>1</count><duration>90</duration></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Ice_Icefall</defName>
+    <label>icefall</label>
+    <description>An icicle the size of a tree comes down on the target, point first.</description>
+    <affinity>Ice</affinity>
+    <path>Glacier</path>
+    <tier>Saint</tier>
+    <target>Pawn</target>
+    <range>24</range>
+    <steps>
+      <li><fx>MO_Ice_Cast_Saint</fx><id>cast</id><at>Target</at></li>
+      <li><fx>MO_Ice_Icefall</fx><id>fall</id><mark>1.5</mark><after>cast</after><at>Target</at></li>
+    </steps>
+    <!-- Aimed at a spot under open sky. Frost and a deepening shadow are the only warning: the icicle drives in 1.5 s -->
+    <!-- after the cast. Everyone within two cells, friends too, is crushed, knocked down for a second and a half and FROZEN. -->
+    <!-- It punishes what stands still and can be walked out of. -->
+    <cast>
+      <aim>Point</aim>
+      <cooldown>30</cooldown>
+      <openSky>true</openSky>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Burst"><on>fall</on><radius>1.9</radius><damage>55</damage><bonus><hediff>MO_Ice_Chilled</hediff><minSeverity>0.95</minSeverity><factor>1.5</factor><consume>true</consume></bonus><damageDef>Blunt</damageDef><armorPenetration>0.3</armorPenetration><stun>1.5</stun><onHit><hediff>MO_Ice_Chilled</hediff><severity>1</severity></onHit></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Ice_Blizzard</defName>
+    <label>blizzard</label>
+    <description>Driven snow and shards of ice cross nine cells of ground for as long as the caster channels it.</description>
+    <affinity>Ice</affinity>
+    <path>Glacier</path>
+    <tier>King</tier>
+    <target>Pawn</target>
+    <range>26</range>
+    <steps>
+      <li><fx>MO_Ice_Cast_King</fx><id>cast</id><at>Target</at></li>
+      <li><fx>MO_Ice_Blizzard</fx><id>storm</id><after>cast</after><at>Target</at><hold>3.2</hold></li>
+    </steps>
+    <!-- Aimed at a spot and HELD, up to twelve seconds: nine cells of ground are a blizzard. Everyone in it, friends -->
+    <!-- too, can hardly see and aims far worse (until a few seconds after they leave), and every two seconds the cold bites -->
+    <!-- and chills them; fires in it go out. It kills little: it blinds a firing line and slows a charge. -->
+    <cast>
+      <aim>Point</aim>
+      <cooldown>90</cooldown>
+      <channel>12</channel>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Zone"><step>storm</step><radius>4.5</radius><bound>true</bound><interval>0.5</interval><hediff>MO_Ice_Snowblind</hediff><severity>0.5</severity><extinguish>true</extinguish></li>
+        <li Class="ManaOdyssey.SpellEffect_Zone"><radius>4.5</radius><bound>true</bound><interval>2</interval><damage>4</damage><damageDef>MO_Frost</damageDef><onHit><hediff>MO_Ice_Chilled</hediff><severity>0.3</severity></onHit></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Ice_GlacierRush</defName>
+    <label>glacier rush</label>
+    <description>One stamp, and a glacier goes from the caster to the target in half a second and throws up a mass of ice where it arrives.</description>
+    <affinity>Ice</affinity>
+    <path>Glacier</path>
+    <tier>Emperor</tier>
+    <target>Pawn</target>
+    <range>24</range>
+    <steps>
+      <li><fx>MO_Ice_Cast_Emperor</fx><id>cast</id></li>
+      <li><fx>MO_Ice_GlacierRush</fx><id>rush</id><mark>0.76</mark><after>cast</after><to>Target</to><span>true</span></li>
+    </steps>
+    <!-- Aimed in a DIRECTION: the glacier always runs its full length (24 cells, more with level and potency) and the -->
+    <!-- mass comes up at its end, 0.76 s after the cast. Everyone on its road, a lane three cells wide, friends too and never -->
+    <!-- behind a wall, is cut, staggered and FROZEN; where the mass comes up, everyone within three cells is crushed, knocked -->
+    <!-- down for two seconds and thrown three cells out. -->
+    <cast>
+      <aim>Direction</aim>
+      <cooldown>120</cooldown>
+      <length>24</length>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Sweep"><on>rush</on><width>3</width><enemiesOnly>false</enemiesOnly><damage>45</damage><bonus><hediff>MO_Ice_Chilled</hediff><minSeverity>0.95</minSeverity><factor>1.5</factor><consume>true</consume></bonus><damageDef>Stab</damageDef><armorPenetration>0.4</armorPenetration><stagger>1</stagger><onHit><hediff>MO_Ice_Chilled</hediff><severity>1</severity></onHit></li>
+        <li Class="ManaOdyssey.SpellEffect_Burst"><on>rush</on><radius>3</radius><damage>80</damage><bonus><hediff>MO_Ice_Chilled</hediff><minSeverity>0.95</minSeverity><factor>1.5</factor><consume>true</consume></bonus><damageDef>Blunt</damageDef><armorPenetration>0.3</armorPenetration><stun>2</stun><onHit><hediff>MO_Ice_Chilled</hediff><severity>1</severity></onHit></li>
+        <li Class="ManaOdyssey.SpellEffect_Knockback"><on>rush</on><flyer>MO_SpellShove</flyer><toward>Out</toward><radius>3</radius><distance>3</distance><enemiesOnly>false</enemiesOnly><wallStun>1</wallStun></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Ice_AbsoluteZero</defName>
+    <label>absolute zero</label>
+    <description>Everything stops. A flower of ice opens across the field, the ground freezes into a lake, and then all of it shatters at once.</description>
+    <affinity>Ice</affinity>
+    <path>Glacier</path>
+    <tier>God</tier>
+    <target>Pawn</target>
+    <range>34</range>
+    <steps>
+      <li><fx>MO_Ice_Cast_God</fx><id>cast</id><at>Target</at></li>
+      <li><fx>MO_Ice_AbsoluteZero</fx><id>zero</id><mark>6.0</mark><after>cast</after><delay>-1.2</delay><at>Target</at></li>
+    </steps>
+    <!-- Aimed at a spot; the caster does not have to see it. EVERYTHING STOPS as the spell is let go: every enemy within -->
+    <!-- fourteen cells is held where they stand (the game's stun) and every hostile shot in flight there is taken out of the -->
+    <!-- air, for five and a half seconds. 4.8 s after the cast it all shatters: everyone within thirteen cells but the caster, -->
+    <!-- friends too, takes the cold (armour against heat keeps some of it off) and is frozen; the water there freezes for a day -->
+    <!-- and the map has a cold snap for a day (the game's own: crops outdoors may die). Allies are not held, so they can walk -->
+    <!-- out before it shatters. -->
+    <cast>
+      <aim>Point</aim>
+      <cooldown>600</cooldown>
+      <lineOfSight>false</lineOfSight>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_StopAll"><radius>14</radius><duration>5.5</duration><projectiles>true</projectiles></li>
+        <li Class="ManaOdyssey.SpellEffect_Burst"><on>zero</on><radius>13</radius><damage>180</damage><bonus><hediff>MO_Ice_Chilled</hediff><minSeverity>0.95</minSeverity><factor>1.3</factor><consume>true</consume></bonus><damageDef>MO_Frost</damageDef><armorPenetration>0.5</armorPenetration><spareCaster>true</spareCaster><onHit><hediff>MO_Ice_Chilled</hediff><severity>1</severity></onHit></li>
+        <li Class="ManaOdyssey.SpellEffect_Terrain"><on>zero</on><terrain>Ice</terrain><radius>13</radius><onlyWater>true</onlyWater><duration>1000</duration></li>
+        <li Class="ManaOdyssey.SpellEffect_Condition"><on>zero</on><condition>ColdSnap</condition><hours>24</hours></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <!-- ══ Rime ══ -->
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Ice_IceSheet</defName>
+    <label>ice sheet</label>
+    <description>Freezes the ground over. Whoever crosses it slips.</description>
+    <affinity>Ice</affinity>
+    <path>Rime</path>
+    <tier>Novice</tier>
+    <target>Cell</target>
+    <range>18</range>
+    <steps>
+      <li><fx>MO_Ice_Cast_Novice</fx><id>cast</id><at>Target</at></li>
+      <li><fx>MO_Ice_IceSheet</fx><id>sheet</id><after>cast</after><at>Target</at><hold>1.6</hold></li>
+    </steps>
+    <!-- Aimed at a spot: for twenty seconds the ground within a cell and a half is ice (the game's own, slow to walk on; -->
+    <!-- never over water). Everyone who stands on it, friends too, slips every two seconds (down for half a second). -->
+    <cast>
+      <aim>Point</aim>
+      <cooldown>5</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Terrain"><terrain>Ice</terrain><radius>1.5</radius><duration>20</duration><skipWater>true</skipWater></li>
+        <li Class="ManaOdyssey.SpellEffect_Zone"><step>sheet</step><radius>1.5</radius><duration>20</duration><interval>2</interval><damage>1</damage><damageDef>Stun</damageDef></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Ice_FrostBind</defName>
+    <label>frost bind</label>
+    <description>Ice climbs the target's legs and holds them where they stand.</description>
+    <affinity>Ice</affinity>
+    <path>Rime</path>
+    <tier>Adept</tier>
+    <target>Pawn</target>
+    <range>20</range>
+    <steps>
+      <li><fx>MO_Ice_Cast_Adept</fx><id>cast</id><at>Target</at><follow>true</follow></li>
+      <li><fx>MO_Ice_FrostBind</fx><id>bind</id><after>cast</after><at>Target</at><follow>true</follow><hold>1.6</hold></li>
+    </steps>
+    <!-- Cast ON an enemy: for six seconds (longer a level) they cannot take a step. Their hands are free: they still -->
+    <!-- shoot and strike. The ring of crystals stays on them for as long as it holds (the hediff plays it). -->
+    <cast>
+      <aim>Thing</aim>
+      <who>Enemies</who>
+      <cooldown>10</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Hediff"><step>bind</step><hediff>MO_Ice_FrostBind</hediff><duration>6</duration><byLevel>true</byLevel></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Ice_IceWall</defName>
+    <label>ice wall</label>
+    <description>A wall of ice across the caster's line of sight, as tall as two men.</description>
+    <affinity>Ice</affinity>
+    <path>Rime</path>
+    <tier>Expert</tier>
+    <target>Pawn</target>
+    <range>18</range>
+    <steps>
+      <li><fx>MO_Ice_Cast_Expert</fx><id>cast</id><at>Target</at></li>
+      <li><fx>MO_Ice_IceWall</fx><id>wall</id><after>cast</after><at>Target</at><line><count>9</count><spacing>1</spacing><stagger>0.02</stagger></line></li>
+    </steps>
+    <!-- Drawn: one click where the wall starts, one where it ends, up to nine cells. For thirty seconds a wall of ice -->
+    <!-- stands on every cell of that line that nobody stands on and nothing is built on: nobody walks through it and it -->
+    <!-- catches most shots, but it is CLEAR (sight goes through), where Earth's Stone Wall blocks everything. It can be broken -->
+    <!-- down, fire melts it fast, and then it melts away. The zone does nothing: it carries the picture, a burst of frost and -->
+    <!-- shards on every cell as the real wall appears, and comes FIRST (a zone leaves filled cells out). -->
+    <cast>
+      <aim>Line</aim>
+      <cooldown>20</cooldown>
+      <length>9</length>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Zone"><step>wall</step><shape>Line</shape><duration>3</duration><interval>2</interval><perCell>true</perCell><stagger>0.02</stagger></li>
+        <li Class="ManaOdyssey.SpellEffect_Wall"><shape>Line</shape><thing>MO_Ice_Wall</thing><duration>30</duration></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Ice_IcePrison</defName>
+    <label>ice prison</label>
+    <description>Closes the target in a block of clear ice. Nothing reaches them, and they reach nothing.</description>
+    <affinity>Ice</affinity>
+    <path>Rime</path>
+    <tier>Saint</tier>
+    <target>Pawn</target>
+    <range>22</range>
+    <steps>
+      <li><fx>MO_Ice_Cast_Saint</fx><id>cast</id><at>Target</at><follow>true</follow></li>
+      <li><fx>MO_Ice_IcePrison</fx><id>prison</id><after>cast</after><at>Target</at><follow>true</follow><hold>2.4</hold></li>
+    </steps>
+    <!-- Cast ON someone, enemy or friend: for eight seconds (longer a level) they are shut in the ice. Nothing can hurt -->
+    <!-- them and they can do nothing. On an enemy it takes them out of the fight; on a downed ally it keeps them from being -->
+    <!-- finished off; on a colonist in a mental break it holds them. The block stays on them while it holds. -->
+    <cast>
+      <aim>Thing</aim>
+      <cooldown>45</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Hediff"><step>prison</step><hediff>MO_Ice_IcePrison</hediff><duration>8</duration><byLevel>true</byLevel></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <!-- SUMMON: written by AManaOdyssey-Dev/Summons/make_summons.py -->
+    <!-- defName kept from the spell this summon replaced: saves, the tree and every kit still name it. -->
+    <defName>MO_Spell_Ice_Permafrost</defName>
+    <label>mammoth</label>
+    <description>Calls a mammoth to the target spot. A woolly mammoth of snow with tusks of clear ice. It follows its summoner and fights at their side for 90 seconds, then goes back into ice; beaten, it goes at once.</description>
+    <affinity>Ice</affinity>
+    <path>Rime</path>
+    <tier>King</tier>
+    <target>Cell</target>
+    <range>18</range>
+    <steps>
+      <li><fx>MO_Ice_Cast_King</fx><id>cast</id><at>Target</at></li>
+      <li><fx>MO_Ice_Chione_Summon</fx><id>summon</id><mark>1.3</mark><after>cast</after><at>Target</at><scale>1.89</scale></li>
+    </steps>
+    <cast>
+      <aim>Point</aim>
+      <cooldown>120</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Summon"><on>summon</on><kind>MO_Summon_Mammoth</kind><count>1</count><duration>90</duration></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <!-- ══ Floe ══ -->
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Ice_IceMirror</defName>
+    <label>ice mirror</label>
+    <description>A pane of clear ice stands up in front of an ally and takes the next thing aimed at them.</description>
+    <affinity>Ice</affinity>
+    <path>Floe</path>
+    <tier>Adept</tier>
+    <target>Pawn</target>
+    <range>14</range>
+    <steps>
+      <li><fx>MO_Ice_Cast_Adept</fx><id>cast</id><at>Target</at><follow>true</follow></li>
+      <li><fx>MO_Ice_IceMirror</fx><id>mirror</id><after>cast</after><at>Target</at><follow>true</follow><hold>1.6</hold></li>
+    </steps>
+    <!-- Cast ON an ally, or on the caster: for a minute the pane takes the NEXT shot, shell or blast meant for them, and -->
+    <!-- breaks. Blows struck by hand go round it. It sends nothing back. -->
+    <cast>
+      <aim>Thing</aim>
+      <who>Allies</who>
+      <cooldown>20</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Hediff"><step>mirror</step><hediff>MO_Ice_IceMirror</hediff><duration>60</duration></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Ice_IceArmor</defName>
+    <label>ice armor</label>
+    <description>The caster wears ice: plates of it, and whoever strikes them is chilled.</description>
+    <affinity>Ice</affinity>
+    <path>Floe</path>
+    <tier>Expert</tier>
+    <target>Self</target>
+    <steps>
+      <li><fx>MO_Ice_Cast_Expert</fx><id>cast</id></li>
+      <li><fx>MO_Ice_IceArmor</fx><id>armor</id><after>cast</after><hold>2.4</hold></li>
+    </steps>
+    <!-- No aiming. For forty-five seconds the caster wears ice: better armour against blades and blows (a stage a level), -->
+    <!-- a tenth slower, and whoever strikes them by hand is bitten by the cold and chilled. The armour stays on them while it -->
+    <!-- lasts. -->
+    <cast>
+      <aim>Self</aim>
+      <cooldown>60</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Hediff"><at>Caster</at><step>armor</step><hediff>MO_Ice_IceArmor</hediff><duration>45</duration><severityByLevel>true</severityByLevel></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <!-- SUMMON: written by AManaOdyssey-Dev/Summons/make_summons.py -->
+    <!-- defName kept from the spell this summon replaced: saves, the tree and every kit still name it. -->
+    <defName>MO_Spell_Ice_Chione</defName>
+    <label>chione</label>
+    <description>Calls a chione to the target spot. A spirit of ice: it throws ice shards at its summoner's enemies. It follows its summoner and fights at their side for 60 seconds, then goes back into ice; beaten, it goes at once.</description>
+    <affinity>Ice</affinity>
+    <path>Floe</path>
+    <tier>Saint</tier>
+    <target>Cell</target>
+    <range>14</range>
+    <steps>
+      <li><fx>MO_Ice_Cast_Saint</fx><id>cast</id><at>Target</at></li>
+      <li><fx>MO_Ice_Chione_Summon</fx><id>summon</id><mark>1.3</mark><after>cast</after><at>Target</at></li>
+      <li><fx>MO_Ice_Spirit</fx><id>spirit</id><after>summon</after><at>Target</at><hold>6</hold></li>
+    </steps>
+    <cast>
+      <aim>Point</aim>
+      <cooldown>90</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Summon"><on>summon</on><step>spirit</step><kind>MO_Summon_Chione</kind><count>1</count><duration>60</duration><casts>MO_Spell_Ice_IceShard</casts><detect>14</detect><interval>2.5</interval></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Ice_Glissade</defName>
+    <label>glissade</label>
+    <description>The mage crosses to the target spot on a road of ice, faster than the eye follows.</description>
+    <affinity>Ice</affinity>
+    <path>Floe</path>
+    <tier>King</tier>
+    <target>Cell</target>
+    <range>18</range>
+    <steps>
+      <li><fx>MO_Ice_Glissade_Leave</fx></li>
+      <li><fx>MO_Ice_Glissade</fx><id>slide</id><to>Target</to><flight>0.4</flight></li>
+      <li><fx>MO_Ice_Glissade_Arrive</fx><after>slide</after><at>Target</at></li>
+    </steps>
+    <!-- Aimed at a spot they can stand on, in a straight line with nothing solid in the way: no circle, almost no cast, -->
+    <!-- and they slide there along the ground, PAST whoever stands between: every enemy on the line is struck as they pass, -->
+    <!-- staggered and chilled. Friends are spared. The road of ice is only the picture: see Ice.md. -->
+    <cast>
+      <aim>Point</aim>
+      <landing>true</landing>
+      <castTime>0.1</castTime>
+      <cooldown>20</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Dash"><flyer>MO_SpellDash</flyer><trailTerrain>Ice</trailTerrain><trailDuration>2</trailDuration><damage>10</damage><damageDef>Blunt</damageDef><stagger>1.5</stagger><onHit><hediff>MO_Ice_Chilled</hediff><severity>0.5</severity></onHit></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <!-- ══ Frost ══ -->
+
+  <ManaOdyssey.SpellDef>
+    <!-- SUMMON: written by AManaOdyssey-Dev/Summons/make_summons.py -->
+    <!-- defName kept from the spell this summon replaced: saves, the tree and every kit still name it. -->
+    <defName>MO_Spell_Ice_Chill</defName>
+    <label>snow fox</label>
+    <description>Calls a snow fox to the target spot. A fox of packed snow that throws ice shards. It follows its summoner and fights at their side for 60 seconds, then goes back into ice; beaten, it goes at once.</description>
+    <affinity>Ice</affinity>
+    <path>Frost</path>
+    <tier>Novice</tier>
+    <target>Cell</target>
+    <range>12</range>
+    <steps>
+      <li><fx>MO_Ice_Cast_Novice</fx><id>cast</id><at>Target</at></li>
+      <li><fx>MO_Ice_Chione_Summon</fx><id>summon</id><mark>1.3</mark><after>cast</after><at>Target</at><scale>0.96</scale></li>
+    </steps>
+    <cast>
+      <aim>Point</aim>
+      <cooldown>30</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Summon"><on>summon</on><kind>MO_Summon_SnowFox</kind><count>1</count><duration>60</duration><casts>MO_Spell_Ice_IceShard</casts><detect>14</detect><interval>5</interval></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Ice_Preserve</defName>
+    <label>preserve</label>
+    <description>Closes food, a body or anything that spoils in a shell of ice. It keeps.</description>
+    <affinity>Ice</affinity>
+    <path>Frost</path>
+    <tier>Novice</tier>
+    <target>Cell</target>
+    <range>12</range>
+    <steps>
+      <li><fx>MO_Ice_Cast_Novice</fx><id>cast</id><at>Target</at></li>
+      <li><fx>MO_Ice_Preserve</fx><id>glaze</id><mark>0.6</mark><after>cast</after><at>Target</at></li>
+    </steps>
+    <!-- Aimed at a spot: as the shell closes, the food and bodies within a cell and a half are fresh again (their rot is -->
+    <!-- turned back). It does not keep them fresh from then on: see Ice.md. -->
+    <cast>
+      <aim>Point</aim>
+      <cooldown>5</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Preserve"><on>glaze</on><radius>1.5</radius><duration>300</duration></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Ice_IceBlock</defName>
+    <label>ice block</label>
+    <description>Grows a block of clear ice out of the ground: to build with, or to keep a room cold.</description>
+    <affinity>Ice</affinity>
+    <path>Frost</path>
+    <tier>Adept</tier>
+    <target>Cell</target>
+    <range>14</range>
+    <steps>
+      <li><fx>MO_Ice_Cast_Adept</fx><id>cast</id><at>Target</at></li>
+      <li><fx>MO_Ice_IceBlock</fx><id>block</id><mark>0.6</mark><after>cast</after><at>Target</at></li>
+    </steps>
+    <!-- Aimed at a free spot: as the block rises, a block of ice stands there for a day (one cell, two at higher levels). -->
+    <!-- Cover, slow to step over, and it cools the room it stands in down to about freezing. It melts away when its day is -->
+    <!-- up, whatever the weather. -->
+    <cast>
+      <aim>Point</aim>
+      <cooldown>20</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Wall"><on>block</on><shape>Across</shape><length>1</length><thing>MO_Ice_Block</thing><duration>1000</duration></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Ice_FrostBridge</defName>
+    <label>frost bridge</label>
+    <description>Freezes water or marsh hard enough to walk and to haul over.</description>
+    <affinity>Ice</affinity>
+    <path>Frost</path>
+    <tier>Expert</tier>
+    <target>Cell</target>
+    <range>18</range>
+    <steps>
+      <li><fx>MO_Ice_Cast_Expert</fx><id>cast</id><at>Target</at></li>
+      <li><fx>MO_Ice_FrostBridge</fx><id>bridge</id><mark>1.0</mark><after>cast</after><at>Target</at></li>
+    </steps>
+    <!-- Aimed at water or marsh: as the plates close, every cell of water within two and a half cells is ice (the game's -->
+    <!-- own: walked and hauled over) for five minutes (about seven hours of the game), then water again. Nothing else changes. -->
+    <cast>
+      <aim>Point</aim>
+      <cooldown>30</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Terrain"><on>bridge</on><terrain>Ice</terrain><radius>2.5</radius><onlyWater>true</onlyWater><duration>300</duration></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Ice_Stasis</defName>
+    <label>stasis</label>
+    <description>Closes someone who is dying in ice. Nothing in them gets worse until they are let out.</description>
+    <affinity>Ice</affinity>
+    <path>Frost</path>
+    <tier>Saint</tier>
+    <target>Cell</target>
+    <range>12</range>
+    <steps>
+      <li><fx>MO_Ice_Cast_Saint</fx><id>cast</id><at>Target</at></li>
+      <li><fx>MO_Ice_Stasis</fx><id>stasis</id><mark>0.9</mark><after>cast</after><at>Target</at></li>
+    </steps>
+    <!-- Aimed at a SPOT (its circle stays where it is cast): whoever lies nearest it, within a cell, when the spell is let -->
+    <!-- go is closed in the ice for five minutes (about seven hours of the game; longer a level). They do not bleed, hunger or -->
+    <!-- tire, nothing can hurt them, and they cannot move. Emergency cryptosleep: it buys time for a doctor. An enemy can be -->
+    <!-- kept for capture the same way. Infection and disease still run: see Ice.md. -->
+    <cast>
+      <aim>Point</aim>
+      <cooldown>60</cooldown>
+      <detect>1.2</detect>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Hediff"><hediff>MO_Ice_Stasis</hediff><duration>300</duration><byLevel>true</byLevel></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <!-- ══ Close combat (2026-10-12: one blow struck by hand for every affinity; Fire has its Sear path) ══ -->
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Ice_FrozenGrasp</defName>
+    <label>frozen grasp</label>
+    <description>The mage closes a hand on someone and the ice goes out from it, all ways at once: they are run through with crystals and held, frozen, for three seconds.</description>
+    <affinity>Ice</affinity>
+    <path>Rime</path>
+    <tier>Adept</tier>
+    <target>Pawn</target>
+    <range>1.5</range>
+    <steps>
+      <li><fx>MO_Ice_Cast_Adept</fx><id>cast</id></li>
+      <!-- Played where they stand. The hand closes 0.06 s into it, and the ice stands for as long as the stun below. -->
+      <li><fx>MO_Ice_FrozenGrasp</fx><id>grasp</id><mark>0.06</mark><after>cast</after><at>Target</at></li>
+    </steps>
+    <!-- Aimed at someone: the caster walks in and takes hold of them. A little frostbite, and they can do nothing -->
+    <!-- for three seconds: the longest hold a blow struck by hand gives. Missed if they have stepped out of reach. -->
+    <cast>
+      <aim>Thing</aim>
+      <melee>true</melee>
+      <quick>true</quick>
+      <castTime>0.3</castTime>
+      <cooldown>10</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Strike"><on>grasp</on><damage>8</damage><damageDef>MO_Frost</damageDef><stun>3</stun><onHit><hediff>MO_Ice_Chilled</hediff><severity>0.5</severity></onHit></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <!-- SUMMON: written by AManaOdyssey-Dev/Summons/make_summons.py -->
+    <defName>MO_Spell_Ice_FrostWyrm</defName>
+    <label>frost wyrm</label>
+    <description>Calls a frost wyrm to the target spot. A winged ice dragon: ice falls from the sky on its summoner's enemies. It follows its summoner and fights at their side for 100 seconds, then goes back into ice; beaten, it goes at once.</description>
+    <affinity>Ice</affinity>
+    <path>Floe</path>
+    <tier>Emperor</tier>
+    <target>Cell</target>
+    <range>20</range>
+    <steps>
+      <li><fx>MO_Ice_Cast_Emperor</fx><id>cast</id><at>Target</at></li>
+      <li><fx>MO_Ice_Chione_Summon</fx><id>summon</id><mark>1.3</mark><after>cast</after><at>Target</at><scale>2.43</scale></li>
+    </steps>
+    <cast>
+      <aim>Point</aim>
+      <cooldown>150</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Summon"><on>summon</on><kind>MO_Summon_FrostWyrm</kind><count>1</count><duration>100</duration><casts>MO_Spell_Ice_Icefall</casts><detect>14</detect><interval>5</interval></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+  <ManaOdyssey.SpellDef>
+    <!-- SUMMON: written by AManaOdyssey-Dev/Summons/make_summons.py -->
+    <defName>MO_Spell_Ice_WinterWolf</defName>
+    <label>winter wolf</label>
+    <description>Calls a winter wolf to the target spot. An immense wolf of snow and frost with a blizzard at its heels. It follows its summoner and fights at their side for 120 seconds, then goes back into ice; beaten, it goes at once.</description>
+    <affinity>Ice</affinity>
+    <path>Floe</path>
+    <tier>God</tier>
+    <target>Cell</target>
+    <range>22</range>
+    <steps>
+      <li><fx>MO_Ice_Cast_God</fx><id>cast</id><at>Target</at></li>
+      <li><fx>MO_Ice_Chione_Summon</fx><id>summon</id><mark>1.3</mark><after>cast</after><at>Target</at><scale>2.6</scale></li>
+    </steps>
+    <cast>
+      <aim>Point</aim>
+      <cooldown>240</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Summon"><on>summon</on><kind>MO_Summon_WinterWolf</kind><count>1</count><duration>120</duration><casts>MO_Spell_Ice_Icefall</casts><detect>14</detect><interval>4</interval></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+</Defs>

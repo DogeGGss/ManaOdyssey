@@ -1,0 +1,704 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Explosion spells: how each one is put together out of effects. Same format as
+  Defs/Spells/Fire/Spells_Fire.xml, where every field of a step is explained.
+  The game casts a spell from this file and the Forge studio stages the same file.
+
+  Explosion is a secondary affinity grown out of Fire: not weaker, more specific.
+  The tree is a first proposal in the other affinities' shape (seven tiers, four
+  paths, 16 combat spells and 5 for the colony). Names and tiers are open.
+
+  ROLE OVERHAUL, 2026-10-12. Every affinity was given a role (Notion: "Affinity
+  roles: audit and reorganisation") and the spells repeated in every affinity
+  left the trees. From this file: blast mantle, blow out.
+  They are not deleted: their SpellDefs are in
+  AManaOdyssey-Dev/Shelf/Spells/Spells_Explosion_shelved.xml and their effects are still
+  in Defs/Vfx. Do not re-run the scaffold script of this affinity: it would write
+  them back.
+
+  REACH (2026-10-22: the pass made for Fire and raw mana on 2026-10-15, after
+  the user's "they need more reach", carried over; the bands are Fire's, see
+  the head of Spells_Fire.xml). <range> is the reach at spell level 1; it
+  grows with the level and the potency as the spell's sizes do. By what a
+  spell is for (MY numbers, not reviewed):
+  Explosion is pure damage: from the Expert tier up its reach runs two cells
+  past Fire's.
+    thrown or cast at enemies    Blast Bead 20, Implosion 24, Cluster Star 26,
+                                 Mana Bomb 28, Chain Reaction 30, Cataclysm 36
+    a fuse from the hands        Chain Blast 18: its five blasts stand at fixed
+                                 shares of the line, 3.6 cells apart at 18
+    charges, traps, barrages     Sticky Charge 18, Blast Mine 16, Detonation
+                                 Cord 18, Ignition Mist 22, Bombardment 28
+    movement, summons            Blast Step 14, Blast Wisp 14
+    the colony                   Firework 16, Quarry Charge 14, Breach 12,
+                                 Demolition 16
+    by hand                      Blast Knuckle
+  Beams longer than the 14 cells the game draws past the edge of the screen
+  have a <reach> on their effect: Chain Blast 20, Blast Step 16.
+
+  WHERE A SPELL'S CIRCLE IS (2026-10-20, the user: "lets apply the new casting circle logics (the ones
+  we did for mana and fire spells) for all the other affinities"; the rule is raw mana's and Fire's, see
+  the heads of Spells_Mana.xml and Spells_Fire.xml; which spell goes where is MY sorting, not reviewed):
+
+    UNDER THE CASTER   Ground Zero (on themselves); Blast Knuckle (struck or swung
+                       by hand: the caster closes and strikes, the circle goes
+                       with them); Blast Step (the mage is what moves). Nothing
+                       written.
+    IN FRONT           something is THROWN out of it: Blast Bead, Chain Blast,
+                       Cluster Star. The cast step has <stand> and <ahead>, what
+                       is thrown (or poured out in front of the hands) the same
+                       <ahead>; <scale> and <ahead> are Fire's tier for tier:
+                       0.75 and 0.8 Novice, 0.62 and 0.85 Adept, 0.54 and 0.95
+                       Expert, 0.44 and 1.05 Saint.
+    AT THE TARGET      INSTANCED: made to appear at a place or on someone,
+                       nothing travels there: Implosion, Mana Bomb, Chain
+                       Reaction, Cataclysm, Blast Mine, Detonation Cord, Ignition
+                       Mist, Bombardment, Blast Wisp, Firework, Quarry Charge,
+                       Breach, Demolition; and with <follow> (cast ON someone, it
+                       rides them) Sticky Charge.
+
+  CASTS (2026-10-25, spell integration; every number MINE, a placeholder; the report is
+  AManaOdyssey-Dev/SpellIntegration/Explosion.md). Explosion is the artillery: pure ranged
+  damage. What it does, it does with the game's own explosions (SpellEffect_Burst of Bomb
+  damage): they are four times as hard on what is built as on a person, they hurt friends
+  and every building near them (there is no filter), and they never hurt the caster
+  (spareCaster). A cast's picture and its steps are untouched: the only additions to a step
+  are an <id> and a <mark> (the moment its blast goes off, read off the picture).
+  Bomb damage is the damage type of all of it; the fire is the spells' own groundFire / ignite
+  (a few spells), so that a divergent which removes the fire has something to remove.
+    place spells    Point: Implosion, Cluster Star, Mana Bomb, Chain Reaction, Cataclysm,
+                    Blast Mine, Detonation Cord, Ignition Mist, Bombardment, Blast Step,
+                    Blast Wisp, Firework, Quarry Charge, Breach and Demolition (aimed at
+                    the cell a wall or building stands on: the blast breaks what is there)
+    a lane          Direction: Chain Blast
+    on one enemy    Thing, Enemies: Blast Bead, Sticky Charge
+    on the caster   Self: Ground Zero
+    held            Ignition Mist (up to 6 s), Bombardment (up to 8 s)
+-->
+<Defs>
+
+  <!-- ══ Detonation ══ -->
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Explosion_BlastBead</defName>
+    <label>blast bead</label>
+    <description>A pearl of compressed fire thrown at one target; it goes off where it lands. The first spell of the Detonation path.</description>
+    <affinity>Explosion</affinity>
+    <path>Detonation</path>
+    <tier>Novice</tier>
+    <target>Pawn</target>
+    <range>20</range>
+    <steps>
+      <li><fx>MO_Explosion_Cast_Novice</fx><id>cast</id><stand>true</stand><ahead>0.8</ahead><scale>0.75</scale></li>
+      <li><fx>MO_Explosion_BlastBead</fx><id>bead</id><ahead>0.8</ahead><after>cast</after><to>Target</to><flight>0.3</flight></li>
+      <li><fx>MO_Explosion_BlastBead_Hit</fx><after>bead</after><at>Target</at></li>
+    </steps>
+
+    <!-- Cast ON an enemy and thrown at where they are when the circle lets go; it flies straight, so it goes off at the -->
+    <!-- first enemy in its way (which need not be the one it was meant for) or at the wall that stops it. A real blast of -->
+    <!-- the game's, bomb damage a cell and a half wide: it hurts what is built and whoever stands by it, friends too, but -->
+    <!-- never the caster. Some of those it reaches catch fire. -->
+    <cast>
+      <aim>Thing</aim>
+      <who>Enemies</who>
+      <cooldown>2.5</cooldown>
+      <flights>
+        <li><step>bead</step><speed>26</speed></li>
+      </flights>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Burst"><on>bead</on><radius>1.5</radius><damage>18</damage><damageDef>Bomb</damageDef><armorPenetration>0.3</armorPenetration><ignite>0.12</ignite><spareCaster>true</spareCaster></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Explosion_ChainBlast</defName>
+    <label>chain blast</label>
+    <description>A lit fuse runs from the hands to the target, and the ground goes off along it, blast after blast.</description>
+    <affinity>Explosion</affinity>
+    <path>Detonation</path>
+    <tier>Adept</tier>
+    <target>Pawn</target>
+    <range>18</range>
+    <steps>
+      <li><fx>MO_Explosion_Cast_Adept</fx><id>cast</id><stand>true</stand><ahead>0.85</ahead><scale>0.62</scale></li>
+      <li><fx>MO_Explosion_ChainBlast</fx><id>fuse</id><mark>0.75</mark><ahead>0.85</ahead><after>cast</after><to>Target</to><span>true</span></li>
+    </steps>
+
+    <!-- Aimed in a DIRECTION from where the caster stands (the lane is drawn while aiming): eighteen cells of ground. -->
+    <!-- The fuse runs out in 0.3 s and the blasts walk down it; when the last one goes off (0.75 s) everyone in the lane, -->
+    <!-- two cells wide and as far as the first wall, is hit by the walk of them (bomb damage, staggered), friend or foe, -->
+    <!-- and the last blast, at the far end, is a real explosion: it hurts what is built there. Never the caster. -->
+    <cast>
+      <aim>Direction</aim>
+      <cooldown>8</cooldown>
+      <length>18</length>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Sweep"><on>fuse</on><width>2.2</width><damage>12</damage><damageDef>Bomb</damageDef><armorPenetration>0.3</armorPenetration><stagger>0.6</stagger><enemiesOnly>false</enemiesOnly></li>
+        <li Class="ManaOdyssey.SpellEffect_Burst"><on>fuse</on><radius>2.4</radius><damage>30</damage><damageDef>Bomb</damageDef><armorPenetration>0.4</armorPenetration><stagger>1</stagger><spareCaster>true</spareCaster></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Explosion_Implosion</defName>
+    <label>implosion</label>
+    <description>The air at the target is drawn into one point, and then released all at once.</description>
+    <affinity>Explosion</affinity>
+    <path>Detonation</path>
+    <tier>Expert</tier>
+    <target>Pawn</target>
+    <range>24</range>
+    <steps>
+      <li><fx>MO_Explosion_Cast_Expert</fx><id>cast</id><at>Target</at></li>
+      <li><fx>MO_Explosion_Implosion</fx><id>implode</id><mark>1.0</mark><after>cast</after><at>Target</at></li>
+    </steps>
+
+    <!-- Aimed at a spot. As the circle lets go the air is drawn in: every ENEMY within six cells is dragged three and a -->
+    <!-- half cells toward the spot (a big body less far) for the second the picture takes. Then, at 1.0 s, it goes the -->
+    <!-- other way, all at once: a real blast three cells in radius, staggering everyone in it and throwing them three cells -->
+    <!-- out, friends too, and it hurts what is built. Never the caster. -->
+    <cast>
+      <aim>Point</aim>
+      <cooldown>14</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Knockback"><toward>Point</toward><radius>6</radius><distance>3.5</distance></li>
+        <li Class="ManaOdyssey.SpellEffect_Burst"><on>implode</on><radius>3</radius><damage>55</damage><damageDef>Bomb</damageDef><armorPenetration>0.4</armorPenetration><stagger>1.5</stagger><spareCaster>true</spareCaster></li>
+        <li Class="ManaOdyssey.SpellEffect_Knockback"><on>implode</on><toward>Out</toward><radius>3</radius><distance>3</distance><wallStun>1</wallStun><enemiesOnly>false</enemiesOnly></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Explosion_ClusterStar</defName>
+    <label>cluster star</label>
+    <description>A shell that breaks over the target into six bomblets, which go off round it.</description>
+    <affinity>Explosion</affinity>
+    <path>Detonation</path>
+    <tier>Saint</tier>
+    <target>Pawn</target>
+    <range>26</range>
+    <steps>
+      <li><fx>MO_Explosion_Cast_Saint</fx><id>cast</id><stand>true</stand><ahead>1.05</ahead><scale>0.44</scale></li>
+      <li><fx>MO_Explosion_ClusterStar</fx><id>star</id><ahead>1.05</ahead><after>cast</after><to>Target</to><flight>0.5</flight></li>
+      <li><fx>MO_Explosion_ClusterStar_Burst</fx><id>burst</id><mark>0.5</mark><after>star</after><at>Target</at></li>
+    </steps>
+
+    <!-- Aimed at a SPOT, lobbed over everything: with the cast and the flight, a moving target has to be led. The shell -->
+    <!-- breaks over the spot and, from the first bomblet's blast (0.5 s) to the last (0.75 s), six small blasts go off -->
+    <!-- within two cells and a half of it, half of them on an enemy standing there when there is one. Each is a real -->
+    <!-- blast of the game's: friends are hit, what is built is hurt, the caster is not. Some it reaches catch fire. -->
+    <cast>
+      <aim>Point</aim>
+      <cooldown>20</cooldown>
+      <flights>
+        <li><step>star</step><speed>20</speed><arc>true</arc></li>
+      </flights>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Barrage">
+          <on>burst</on>
+          <radius>2.6</radius>
+          <count>6</count>
+          <duration>0.25</duration>
+          <seek>0.5</seek>
+          <effects>
+            <li Class="ManaOdyssey.SpellEffect_Burst"><radius>1.4</radius><damage>26</damage><damageDef>Bomb</damageDef><armorPenetration>0.4</armorPenetration><ignite>0.1</ignite><spareCaster>true</spareCaster></li>
+          </effects>
+        </li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Explosion_ManaBomb</defName>
+    <label>mana bomb</label>
+    <description>A sphere of mana pressed too hard hangs over the target, cracks, and lets go.</description>
+    <affinity>Explosion</affinity>
+    <path>Detonation</path>
+    <tier>King</tier>
+    <target>Pawn</target>
+    <range>28</range>
+    <steps>
+      <li><fx>MO_Explosion_Cast_King</fx><id>cast</id><at>Target</at></li>
+      <li><fx>MO_Explosion_ManaBomb</fx><id>bomb</id><mark>2.7</mark><after>cast</after><delay>-0.4</delay><at>Target</at></li>
+    </steps>
+
+    <!-- Aimed at a spot. The sphere hangs over it and cracks; it lets go 2.3 s after the circle does, time enough to -->
+    <!-- walk out of six cells. Then: a real blast (bomb damage, through most armour) that staggers and stuns everyone in -->
+    <!-- it, friends too, hurts what is built, leaves a little fire on the ground, and throws them four cells out. -->
+    <!-- Never the caster. -->
+    <cast>
+      <aim>Point</aim>
+      <cooldown>45</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Burst"><on>bomb</on><radius>6</radius><damage>150</damage><damageDef>Bomb</damageDef><armorPenetration>0.7</armorPenetration><stagger>2</stagger><stun>1</stun><groundFire>0.1</groundFire><spareCaster>true</spareCaster></li>
+        <li Class="ManaOdyssey.SpellEffect_Knockback"><on>bomb</on><toward>Out</toward><radius>6</radius><distance>4</distance><wallStun>1.5</wallStun><enemiesOnly>false</enemiesOnly></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Explosion_ChainReaction</defName>
+    <label>chain reaction</label>
+    <description>One detonation that does not stop: it runs out through the ground, and everything it reaches goes off.</description>
+    <affinity>Explosion</affinity>
+    <path>Detonation</path>
+    <tier>Emperor</tier>
+    <target>Pawn</target>
+    <range>30</range>
+    <steps>
+      <li><fx>MO_Explosion_Cast_Emperor</fx><id>cast</id><at>Target</at></li>
+      <li><fx>MO_Explosion_ChainReaction</fx><id>reaction</id><after>cast</after><at>Target</at></li>
+    </steps>
+
+    <!-- Aimed at a spot. One detonation there as the circle lets go, and then, for three seconds, it does not stop: -->
+    <!-- sixteen more blasts go off one after another within seven cells of it (the trails the picture runs out), six in -->
+    <!-- ten on an enemy standing in that ground when there is one. Every one is a real blast of the game's: friends are hit, what is built is hurt, -->
+    <!-- a little fire is left. Never the caster. -->
+    <cast>
+      <aim>Point</aim>
+      <cooldown>90</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Burst"><on>reaction</on><radius>3</radius><damage>60</damage><damageDef>Bomb</damageDef><armorPenetration>0.5</armorPenetration><stagger>1</stagger><spareCaster>true</spareCaster></li>
+        <li Class="ManaOdyssey.SpellEffect_Barrage">
+          <on>reaction</on>
+          <radius>7</radius>
+          <count>16</count>
+          <duration>3</duration>
+          <seek>0.6</seek>
+          <effects>
+            <li Class="ManaOdyssey.SpellEffect_Burst"><radius>1.6</radius><damage>28</damage><damageDef>Bomb</damageDef><armorPenetration>0.4</armorPenetration><groundFire>0.08</groundFire><spareCaster>true</spareCaster></li>
+          </effects>
+        </li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Explosion_Cataclysm</defName>
+    <label>cataclysm</label>
+    <description>The world breathes in, and then one explosion as big as a mage can make one.</description>
+    <affinity>Explosion</affinity>
+    <path>Detonation</path>
+    <tier>God</tier>
+    <target>Pawn</target>
+    <range>36</range>
+    <steps>
+      <li><fx>MO_Explosion_Cast_God</fx><id>cast</id><at>Target</at></li>
+      <li><fx>MO_Explosion_Cataclysm</fx><id>cataclysm</id><mark>3.6</mark><after>cast</after><delay>-1.2</delay><at>Target</at></li>
+    </steps>
+
+    <!-- Aimed at a spot; the caster does not have to see it. The world breathes in, and 2.4 s after the circle lets go -->
+    <!-- it goes off: a real blast fifteen cells wide (bomb damage through all armour, weaker toward the edge) that -->
+    <!-- staggers and stuns everyone in it, friends too, brings down what is built in it, leaves the ground burning in -->
+    <!-- places, and throws everyone six cells out. Never the caster. -->
+    <cast>
+      <aim>Point</aim>
+      <cooldown>600</cooldown>
+      <lineOfSight>false</lineOfSight>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Burst"><on>cataclysm</on><radius>15</radius><damage>340</damage><damageDef>Bomb</damageDef><armorPenetration>1</armorPenetration><stagger>4</stagger><stun>2.5</stun><groundFire>0.2</groundFire><spareCaster>true</spareCaster></li>
+        <li Class="ManaOdyssey.SpellEffect_Knockback"><on>cataclysm</on><toward>Out</toward><radius>15</radius><distance>6</distance><wallStun>2</wallStun><enemiesOnly>false</enemiesOnly></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <!-- ══ Charges ══ -->
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Explosion_StickyCharge</defName>
+    <label>sticky charge</label>
+    <description>A burr of charge thrown onto the target; it blinks faster and faster, and goes off on them.</description>
+    <affinity>Explosion</affinity>
+    <path>Charges</path>
+    <tier>Novice</tier>
+    <target>Pawn</target>
+    <range>18</range>
+    <steps>
+      <li><fx>MO_Explosion_Cast_Novice</fx><id>cast</id><at>Target</at><follow>true</follow></li>
+      <li><fx>MO_Explosion_StickyCharge</fx><id>charge</id><mark>3.45</mark><after>cast</after><at>Target</at><follow>true</follow><hold>1.4</hold></li>
+    </steps>
+
+    <!-- Cast ON an enemy. The burr blinks on them for 3.45 s, faster and faster (the picture's whole fuse), and goes off -->
+    <!-- ON THEM wherever they have got to: bomb damage through some armour, a stagger, and they are thrown two cells -->
+    <!-- away from the caster. One person only: there is no blast round it (the burst of the game's would go off where -->
+    <!-- they stood when it was thrown). -->
+    <cast>
+      <aim>Thing</aim>
+      <who>Enemies</who>
+      <cooldown>4</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Strike"><on>charge</on><damage>24</damage><damageDef>Bomb</damageDef><armorPenetration>0.3</armorPenetration><stagger>1.2</stagger></li>
+        <li Class="ManaOdyssey.SpellEffect_Knockback"><on>charge</on><distance>2</distance><wallStun>0.5</wallStun></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Explosion_BlastMine</defName>
+    <label>blast mine</label>
+    <description>A charge buried in the ground; it throws earth and fire straight up when someone steps on it.</description>
+    <affinity>Explosion</affinity>
+    <path>Charges</path>
+    <tier>Adept</tier>
+    <target>Cell</target>
+    <range>16</range>
+    <steps>
+      <li><fx>MO_Explosion_Cast_Adept</fx><id>cast</id><at>Target</at></li>
+      <li><fx>MO_Explosion_BlastMine</fx><id>mine</id><after>cast</after><at>Target</at><hold>1.6</hold></li>
+    </steps>
+
+    <!-- Aimed at a spot: a charge is buried there and waits ten minutes. It goes off when an enemy of the caster comes -->
+    <!-- within a cell and a half of it and can be seen from it (friends, visitors and calm animals walk over it; a wall -->
+    <!-- hides it). A real blast a cell and four fifths in radius, the same everywhere in it: bomb damage, friends too, and it -->
+    <!-- hurts what is built. Three can be kept; a fourth sends the oldest away. -->
+    <cast>
+      <aim>Point</aim>
+      <cooldown>5</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Spawn"><step>mine</step><thing>MO_Explosion_BlastMine</thing><radius>1.8</radius><trigger>1.5</trigger><duration>600</duration><damage>45</damage><damageDef>Bomb</damageDef><limit>3</limit></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Explosion_DetonationCord</defName>
+    <label>detonation cord</label>
+    <description>A cord of fire laid across the caster's aim; it burns from end to end and the ground goes up behind it, a wall of blasts.</description>
+    <affinity>Explosion</affinity>
+    <path>Charges</path>
+    <tier>Expert</tier>
+    <target>Pawn</target>
+    <range>18</range>
+    <steps>
+      <li><fx>MO_Explosion_Cast_Expert</fx><id>cast</id><at>Target</at></li>
+      <li><fx>MO_Explosion_DetonationCord</fx><id>cord</id><mark>0.5</mark><after>cast</after><at>Target</at><aim>true</aim><line><count>9</count><spacing>1</spacing><stagger>0.1</stagger></line></li>
+    </steps>
+
+    <!-- Aimed at a spot: the cord lies across the line from the caster to it, nine cells wide (the figure is drawn while -->
+    <!-- aiming and turns with the aim). The row goes up one cell after another (0.12 s to 0.9 s); halfway, at 0.5 s, -->
+    <!-- everyone on it is hit and stunned for a moment (bomb damage, friend or foe), and what stands on it that is built -->
+    <!-- (walls, doors, turrets) is hurt too. Never the caster. -->
+    <cast>
+      <aim>Point</aim>
+      <cooldown>18</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Pattern">
+          <on>cord</on>
+          <points>
+            <li>(-4.5, 0)</li>
+            <li>(4.5, 0)</li>
+          </points>
+          <lines>
+            <li>(0, 1)</li>
+          </lines>
+          <damage>0</damage>
+          <lineDamage>42</lineDamage>
+          <lineWidth>1.3</lineWidth>
+          <damageDef>Bomb</damageDef>
+          <stun>0.8</stun>
+          <enemiesOnly>false</enemiesOnly>
+          <buildings>true</buildings>
+        </li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Explosion_IgnitionMist</defName>
+    <label>ignition mist</label>
+    <description>A haze of crimson laid over an area; on the caster's word all of it goes up at once.</description>
+    <affinity>Explosion</affinity>
+    <path>Charges</path>
+    <tier>Saint</tier>
+    <target>Pawn</target>
+    <range>22</range>
+    <steps>
+      <li><fx>MO_Explosion_Cast_Saint</fx><id>cast</id><at>Target</at></li>
+      <li><fx>MO_Explosion_IgnitionMist</fx><id>mist</id><after>cast</after><at>Target</at><hold>2.4</hold></li>
+    </steps>
+
+    <!-- Aimed at a spot and HELD, up to six seconds: the haze hangs over three cells of ground each way. Every enemy who breathes it -->
+    <!-- is soaked in vapour (stinging eyes, a mark that grows to full in a second and fades a few seconds after they -->
+    <!-- leave). When the caster lets go (their word), ALL of it goes up at once: a real blast across the whole haze -->
+    <!-- (bomb damage, through some armour, friends too, what is built is hurt), a stagger, some of them set alight, -->
+    <!-- fire left in places; whoever is soaked in vapour takes six tenths more. Never the caster. -->
+    <cast>
+      <aim>Point</aim>
+      <cooldown>40</cooldown>
+      <channel>6</channel>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Zone"><radius>3.2</radius><bound>true</bound><interval>0.5</interval><hediff>MO_Explosion_Vapour</hediff><severity>0.4</severity><enemiesOnly>true</enemiesOnly></li>
+        <li Class="ManaOdyssey.SpellEffect_Burst"><on>mist</on><radius>3.2</radius><damage>85</damage><damageDef>Bomb</damageDef><armorPenetration>0.5</armorPenetration><stagger>1.5</stagger><ignite>0.3</ignite><groundFire>0.2</groundFire><spareCaster>true</spareCaster><bonus><hediff>MO_Explosion_Vapour</hediff><minSeverity>0.95</minSeverity><factor>1.6</factor><consume>true</consume></bonus></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Explosion_Bombardment</defName>
+    <label>bombardment</label>
+    <description>Rounds of fire fall out of the sky onto twelve cells of ground, for as long as the caster channels it.</description>
+    <affinity>Explosion</affinity>
+    <path>Charges</path>
+    <tier>King</tier>
+    <target>Pawn</target>
+    <range>28</range>
+    <steps>
+      <li><fx>MO_Explosion_Cast_King</fx><id>cast</id><at>Target</at></li>
+      <li><fx>MO_Explosion_Bombardment</fx><after>cast</after><at>Target</at><hold>4</hold></li>
+    </steps>
+
+    <!-- Aimed at a spot under open sky; the caster does not have to see it. HELD, up to eight seconds: for as long as it -->
+    <!-- is, a round falls somewhere within five cells and a half of the spot three times a second, half of them on an -->
+    <!-- enemy standing in that ground when there is one. Each is a real blast of the game's, a cell and a third wide: -->
+    <!-- friends are hit, what is built is hurt, a little fire is left. Never the caster. -->
+    <cast>
+      <aim>Point</aim>
+      <cooldown>50</cooldown>
+      <channel>8</channel>
+      <lineOfSight>false</lineOfSight>
+      <openSky>true</openSky>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Barrage">
+          <bound>true</bound>
+          <radius>5.5</radius>
+          <interval>0.3</interval>
+          <seek>0.5</seek>
+          <effects>
+            <li Class="ManaOdyssey.SpellEffect_Burst"><radius>1.3</radius><damage>20</damage><damageDef>Bomb</damageDef><armorPenetration>0.4</armorPenetration><groundFire>0.05</groundFire><spareCaster>true</spareCaster></li>
+          </effects>
+        </li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <!-- ══ Nova ══ -->
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Explosion_BlastStep</defName>
+    <label>blast step</label>
+    <description>The mage sets off a blast behind themselves and is thrown to the target spot.</description>
+    <affinity>Explosion</affinity>
+    <path>Nova</path>
+    <tier>Adept</tier>
+    <target>Cell</target>
+    <range>14</range>
+    <steps>
+      <li><fx>MO_Explosion_Cast_Adept</fx><id>cast</id></li>
+      <li><fx>MO_Explosion_BlastStep</fx><after>cast</after><to>Target</to><span>true</span></li>
+      <li><fx>MO_Explosion_BlastStep_Land</fx><after>cast</after><delay>0.22</delay><at>Target</at></li>
+    </steps>
+
+    <!-- Aimed at a spot they can stand on, in sight. As the circle lets go a blast goes off behind them (a real one, a -->
+    <!-- cell and three quarters wide, staggering whoever is beside them, friends too, and hurting what is built; never -->
+    <!-- the mage) and they are thrown THROUGH whoever stands between, to the spot: every enemy on the line is struck -->
+    <!-- and staggered as they pass, a few are set alight, and the line smoulders in places (not where they land). -->
+    <cast>
+      <aim>Point</aim>
+      <landing>true</landing>
+      <quick>true</quick>
+      <castTime>0.3</castTime>
+      <cooldown>10</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Burst"><at>Caster</at><radius>1.8</radius><damage>18</damage><damageDef>Bomb</damageDef><armorPenetration>0.3</armorPenetration><stagger>1</stagger><spareCaster>true</spareCaster></li>
+        <li Class="ManaOdyssey.SpellEffect_Dash"><flyer>MO_SpellDash</flyer><damage>14</damage><damageDef>Bomb</damageDef><armorPenetration>0.3</armorPenetration><ignite>0.15</ignite><stagger>0.6</stagger><trail>0.25</trail></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <!-- SUMMON: written by AManaOdyssey-Dev/Summons/make_summons.py -->
+    <!-- defName kept from the spell this summon replaced: saves, the tree and every kit still name it. -->
+    <defName>MO_Spell_Explosion_BlastWisp</defName>
+    <label>blast wisp</label>
+    <description>Calls a blast wisp to the target spot. A spirit of embers: it throws blast beads at its summoner's enemies. It follows its summoner and fights at their side for 60 seconds, then goes back into embers; beaten, it goes at once.</description>
+    <affinity>Explosion</affinity>
+    <path>Nova</path>
+    <tier>Saint</tier>
+    <target>Cell</target>
+    <range>14</range>
+    <steps>
+      <li><fx>MO_Explosion_Cast_Saint</fx><id>cast</id><at>Target</at></li>
+      <li><fx>MO_Explosion_BlastWisp_Summon</fx><id>summon</id><mark>1.3</mark><after>cast</after><at>Target</at></li>
+      <li><fx>MO_Explosion_Spirit</fx><id>spirit</id><after>summon</after><at>Target</at><hold>6</hold></li>
+    </steps>
+    <cast>
+      <aim>Point</aim>
+      <cooldown>90</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Summon"><on>summon</on><step>spirit</step><kind>MO_Summon_BlastWisp</kind><count>1</count><duration>60</duration><casts>MO_Spell_Explosion_BlastBead</casts><detect>14</detect><interval>3</interval></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Explosion_GroundZero</defName>
+    <label>ground zero</label>
+    <description>The mage lets go of everything at once: a wall of fire runs out from them, and leaves them standing in the middle.</description>
+    <affinity>Explosion</affinity>
+    <path>Nova</path>
+    <tier>King</tier>
+    <target>Self</target>
+    <steps>
+      <li><fx>MO_Explosion_Cast_King</fx><id>cast</id></li>
+      <li><fx>MO_Explosion_GroundZero</fx><id>nova</id><mark>0.9</mark><after>cast</after></li>
+    </steps>
+
+    <!-- No aiming. The air is drawn into the mage, and at 0.9 s a wall of fire runs out from them: a real blast five -->
+    <!-- cells and a half wide, the same everywhere in it (bomb damage, through some armour), staggering everyone in it, -->
+    <!-- friends too, hurting what is built, leaving fire in places, and throwing them five cells out. The mage stands -->
+    <!-- in the middle untouched. -->
+    <cast>
+      <aim>Self</aim>
+      <cooldown>60</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Burst"><on>nova</on><radius>5.5</radius><damage>85</damage><damageDef>Bomb</damageDef><armorPenetration>0.5</armorPenetration><falloff>false</falloff><stagger>1.5</stagger><groundFire>0.15</groundFire><spareCaster>true</spareCaster></li>
+        <li Class="ManaOdyssey.SpellEffect_Knockback"><on>nova</on><toward>Out</toward><radius>5.5</radius><distance>5</distance><wallStun>1</wallStun><enemiesOnly>false</enemiesOnly></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <!-- ══ Demolition ══ -->
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Explosion_Firework</defName>
+    <label>firework</label>
+    <description>A rocket of light that bursts into flowers over the colony. For joy.</description>
+    <affinity>Explosion</affinity>
+    <path>Demolition</path>
+    <tier>Novice</tier>
+    <target>Cell</target>
+    <range>16</range>
+    <steps>
+      <li><fx>MO_Explosion_Cast_Novice</fx><id>cast</id><at>Target</at></li>
+      <li><fx>MO_Explosion_Firework</fx><id>burst</id><mark>0.85</mark><after>cast</after><at>Target</at></li>
+    </steps>
+
+    <!-- Aimed at a spot. Nothing lands. When the rocket bursts (0.85 s) every colonist within thirty cells of it, who can -->
+    <!-- be anywhere in the colony, looks up: a good mood memory for half a day, and a quarter of their recreation. For joy. -->
+    <cast>
+      <aim>Point</aim>
+      <cooldown>45</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Thought"><on>burst</on><thought>MO_Explosion_Fireworks</thought><radius>30</radius><joy>0.25</joy></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Explosion_QuarryCharge</defName>
+    <label>quarry charge</label>
+    <description>Splits a patch of rock into blocks ready to haul.</description>
+    <affinity>Explosion</affinity>
+    <path>Demolition</path>
+    <tier>Adept</tier>
+    <target>Cell</target>
+    <range>14</range>
+    <steps>
+      <li><fx>MO_Explosion_Cast_Adept</fx><id>cast</id><at>Target</at></li>
+      <li><fx>MO_Explosion_QuarryCharge</fx><id>split</id><mark>0.3</mark><after>cast</after><at>Target</at></li>
+    </steps>
+
+    <!-- Aimed at rock in sight: as the blocks heave apart (0.3 s) every mineable rock within a cell and seven tenths of the -->
+    <!-- spot comes apart as if it had been mined, all its stone: chunks fall where it stood, ready to haul, and ore with -->
+    <!-- them. Nothing built is touched, and nobody is hurt (it is no blast of the game's, only a splitting). -->
+    <cast>
+      <aim>Point</aim>
+      <cooldown>8</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Mine"><on>split</on><radius>1.7</radius><yield>1</yield></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Explosion_Breach</defName>
+    <label>breach</label>
+    <description>A shaped charge that punches a hole through a wall or a door.</description>
+    <affinity>Explosion</affinity>
+    <path>Demolition</path>
+    <tier>Expert</tier>
+    <target>Cell</target>
+    <range>12</range>
+    <steps>
+      <li><fx>MO_Explosion_Cast_Expert</fx><id>cast</id><at>Target</at></li>
+      <li><fx>MO_Explosion_Breach</fx><after>cast</after><at>Target</at><aim>true</aim></li>
+    </steps>
+
+    <!-- Aimed at a wall, a door or a face of rock in sight (the cell it stands on). The jet goes off at once: a real blast a -->
+    <!-- cell and three tenths in radius, the same everywhere in it, centred on that cell: bomb damage is four times as hard on -->
+    <!-- what is built, so a wall, a door or a barricade goes down (a thick one needs a second charge). Whoever stands beside -->
+    <!-- it is hurt too, friends included; never the caster. Natural rock within a cell of it comes apart as if it had been -->
+    <!-- mined, half its stone, so the breach is a hole in a mountain too. -->
+    <cast>
+      <aim>Point</aim>
+      <cooldown>12</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Burst"><radius>1.3</radius><damage>140</damage><damageDef>Bomb</damageDef><armorPenetration>0.5</armorPenetration><falloff>false</falloff><spareCaster>true</spareCaster></li>
+        <li Class="ManaOdyssey.SpellEffect_Mine"><radius>1</radius><yield>0.5</yield></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Explosion_Demolition</defName>
+    <label>demolition</label>
+    <description>Brings a building down into rubble and dust.</description>
+    <affinity>Explosion</affinity>
+    <path>Demolition</path>
+    <tier>Saint</tier>
+    <target>Cell</target>
+    <range>16</range>
+    <steps>
+      <li><fx>MO_Explosion_Cast_Saint</fx><id>cast</id><at>Target</at></li>
+      <li><fx>MO_Explosion_Demolition</fx><id>collapse</id><mark>0.5</mark><after>cast</after><at>Target</at></li>
+    </steps>
+
+    <!-- Aimed at a building in sight (a cell of it: a wall, a door, a bench, a turret, a face of rock). The charges at its -->
+    <!-- corners go off one after another and at 0.5 s it comes down: a real blast two cells and a half in radius, the same -->
+    <!-- everywhere in it, centred on that cell (bomb damage is four times as hard on what is built, and this is hard: little -->
+    <!-- a mage could build survives it), a stagger and a stun for whoever stands in it, friends included. Never the caster. -->
+    <cast>
+      <aim>Point</aim>
+      <cooldown>30</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Burst"><on>collapse</on><radius>2.4</radius><damage>260</damage><damageDef>Bomb</damageDef><armorPenetration>0.8</armorPenetration><falloff>false</falloff><stagger>2</stagger><stun>1.5</stun><spareCaster>true</spareCaster></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <!-- ══ Close combat (2026-10-12: one blow struck by hand for every affinity; Fire has its Sear path) ══ -->
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Explosion_BlastKnuckle</defName>
+    <label>blast knuckle</label>
+    <description>The mage closes with someone with a charge on their knuckles, and it goes off on contact. The blast goes forward, through the one they hit and whoever stands behind; the mage is thrown a step back by it.</description>
+    <affinity>Explosion</affinity>
+    <path>Nova</path>
+    <tier>Novice</tier>
+    <target>Pawn</target>
+    <range>1.5</range>
+    <steps>
+      <li><fx>MO_Explosion_Cast_Novice</fx><id>cast</id></li>
+      <!-- The charge goes off 0.05 s into it: that is its moment. -->
+      <li><fx>MO_Explosion_BlastKnuckle</fx><id>blast</id><mark>0.05</mark><after>cast</after><aim>true</aim></li>
+    </steps>
+    <!-- Aimed at someone: the caster walks in and punches. The one hit takes the charge (Bomb damage) and is thrown -->
+    <!-- back four cells; the blast behind it is a narrow arc two cells deep that spares NOBODY in it, friend or -->
+    <!-- enemy (it is an explosion); and the caster skids a cell back. Missed if they have stepped out of reach. -->
+    <cast>
+      <aim>Thing</aim>
+      <melee>true</melee>
+      <quick>true</quick>
+      <castTime>0.3</castTime>
+      <cooldown>7</cooldown>
+      <length>2.2</length>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Strike"><on>blast</on><damage>20</damage><damageDef>Bomb</damageDef><armorPenetration>0.3</armorPenetration></li>
+        <li Class="ManaOdyssey.SpellEffect_Sweep"><on>blast</on><angle>70</angle><damage>10</damage><damageDef>Bomb</damageDef><enemiesOnly>false</enemiesOnly></li>
+        <li Class="ManaOdyssey.SpellEffect_Knockback"><on>blast</on><flyer>MO_SpellShove</flyer><distance>4</distance><wallStun>1.5</wallStun><recoil>1</recoil></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+</Defs>

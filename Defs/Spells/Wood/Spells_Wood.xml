@@ -1,0 +1,651 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Wood (Mokuton) spells: how each one is put together out of effects. Same format as
+  Defs/Spells/Fire/Spells_Fire.xml, where every field of a step is explained.
+  The game casts a spell from this file and the Forge studio stages the same file.
+
+  Pass 3 (2026-10-11): Mokuton timber (pass 2) merged with the more original ideas
+  of pass 1 (World Tree, Maneater, Thornbloom, Slumber Bloom, Regrowth) at the
+  user's request. Same shape as the other affinities (seven tiers, four paths, 16
+  combat spells and 5 for the colony). Names and tiers are a proposal.
+
+  ROLE OVERHAUL, 2026-10-12. Every affinity was given a role (Notion: "Affinity
+  roles: audit and reorganisation") and the spells repeated in every affinity
+  left the trees. From this file: wood prison, fortress dome.
+  They are not deleted: their SpellDefs are in
+  AManaOdyssey-Dev/Shelf/Spells/Spells_Wood_shelved.xml and their effects are still
+  in Defs/Vfx. Do not re-run the scaffold script of this affinity: it would write
+  them back.
+
+  REACH (2026-10-22: the pass made for Fire and raw mana on 2026-10-15, after
+  the user's "they need more reach", carried over; the bands are Fire's, see
+  the head of Spells_Fire.xml). <range> is the reach at spell level 1; it
+  grows with the level and the potency as the spell's sizes do. By what a
+  spell is for (MY numbers, not reviewed):
+    thrown or cast at enemies    Wood Stake 20, Seed Pod 22, Timber Lance 20,
+                                 Thornbloom 24, World Tree 34
+    lunging out of the ground    Wood Dragon 20, Maneater 18: their body is
+    beside the caster            drawn from the caster to the target, stretched
+                                 along it, and its bark streaks past about 20
+    holds, walls and areas       Root Snare 18, Timber Wall 18, Slumber Bloom
+                                 22, Deep Forest 26
+    on an ally, summons, the     Regrowth 14, Healing Sap 14, Dryad 14, Quicken
+    colony                       16, Timber Harvest 14, Living Lodge 16, Raise
+                                 Grove 18
+    by hand                      Root Fist
+  Beams longer than the 14 cells the game draws past the edge of the screen
+  have a <reach> on their effect: Timber Lance 22, Wood Dragon 22, Maneater 20.
+
+  WHERE A SPELL'S CIRCLE IS (2026-10-20, the user: "lets apply the new casting circle logics (the ones
+  we did for mana and fire spells) for all the other affinities"; the rule is raw mana's and Fire's, see
+  the heads of Spells_Mana.xml and Spells_Fire.xml; which spell goes where is MY sorting, not reviewed):
+
+    UNDER THE CASTER   Heart of the Forest (on themselves); Root Fist (struck or
+                       swung by hand: the caster closes and strikes, the circle
+                       goes with them); Wood Dragon, Maneater (it bursts out of
+                       the ground beside the caster). Nothing written.
+    IN FRONT           something is THROWN out of it: Wood Stake, Seed Pod,
+                       Timber Lance. The cast step has <stand> and <ahead>, what
+                       is thrown (or poured out in front of the hands) the same
+                       <ahead>; <scale> and <ahead> are Fire's tier for tier:
+                       0.75 and 0.8 Novice, 0.62 and 0.85 Adept, 0.54 and 0.95
+                       Expert, 0.44 and 1.05 Saint.
+    AT THE TARGET      INSTANCED: made to appear at a place or on someone,
+                       nothing travels there: Thornbloom, World Tree, Timber
+                       Wall, Slumber Bloom, Deep Forest, Dryad, Quicken, Timber
+                       Harvest, Living Lodge, Raise Grove; and with <follow>
+                       (cast ON someone, it rides them) Healing Sap, Regrowth,
+                       Root Snare (Root Snare were given <follow> on their own
+                       effect too, so that circle and effect stay together).
+
+  MANA CAST (2026-10-25, the spell integration: every spell's <cast>; the rules, numbers and things are MINE,
+  unreviewed, not seen in game; report AManaOdyssey-Dev/SpellIntegration/Wood.md). Wood's role is SUPPORT and
+  BUILD, with Metal: living timber that builds, shelters, mends, grows and HOLDS. It hits softer than Fire (Stab
+  for stakes and thorns, Crush for the dragon and the maw) and does its role harder:
+    HOLDS     Root Snare, Seed Pod and the World Tree root people (MoveSpeed x0: they cannot step, their hands are
+              free; never the Moving capacity, which downs), the Maneater holds one in its jaws, Slumber Bloom puts
+              a whole area to sleep (downed, unhurt).
+    BUILDS    Timber Wall (a real wall of living timber for 45 s), Living Lodge (a house that stays: walls, a door,
+              a wood floor, a roof), Raise Grove and Deep Forest (real trees, which grow and can be felled), the
+              World Tree (one great oak and its canopy), Timber Harvest (logs).
+    MENDS     Regrowth, Healing Sap (feeds and settles the stomach), Heart of the Forest (a tree that heals all
+              round it), the Dryad.
+    GROWS     Quicken. Wood is the one affinity afraid of fire: what it raises burns (Flammability 1).
+  Its things and hediffs are in Defs/ManaCast/ManaCast_Wood.xml. Steps were given an <id> or a <mark> where an
+  effect has to happen when the picture lands (marks read off the effects: Thornbloom 1.03, Wood Dragon 0.52,
+  Deep Forest 0.6, Healing Sap 1.45, Timber Harvest 1.0, Living Lodge 3.0): the pictures themselves are unchanged.
+-->
+<Defs>
+
+  <!-- ══ Thorn ══ -->
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Wood_WoodStake</defName>
+    <label>wood stake</label>
+    <description>A sharpened stake thrown at one target. The first spell of the Thorn path.</description>
+    <affinity>Wood</affinity>
+    <path>Thorn</path>
+    <tier>Novice</tier>
+    <target>Pawn</target>
+    <range>20</range>
+    <steps>
+      <li><fx>MO_Wood_Cast_Novice</fx><id>cast</id><stand>true</stand><ahead>0.8</ahead><scale>0.75</scale></li>
+      <li><fx>MO_Wood_WoodStake</fx><id>stake</id><ahead>0.8</ahead><after>cast</after><to>Target</to><flight>0.24</flight></li>
+      <li><fx>MO_Wood_WoodStake_Hit</fx><after>stake</after><at>Target</at><aim>true</aim></li>
+    </steps>
+    <!-- Thrown AT an enemy, straight: it strikes the first enemy in its way. A stab, about a bow's: it goes through -->
+    <!-- some armour and the wound bleeds, which does the work against tribals and animals. -->
+    <cast>
+      <aim>Thing</aim>
+      <who>Enemies</who>
+      <cooldown>1.5</cooldown>
+      <flights>
+        <li><step>stake</step><speed>30</speed></li>
+      </flights>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Strike"><on>stake</on><damage>10</damage><damageDef>Stab</damageDef><armorPenetration>0.3</armorPenetration></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <!-- SUMMON: written by AManaOdyssey-Dev/Summons/make_summons.py -->
+    <!-- defName kept from the spell this summon replaced: saves, the tree and every kit still name it. -->
+    <defName>MO_Spell_Wood_SeedPod</defName>
+    <label>bramble wolf</label>
+    <description>Calls a bramble wolf to the target spot. A wolf of bark and brambles that runs down its summoner's enemies. It follows its summoner and fights at their side for 75 seconds, then goes back into living wood; beaten, it goes at once.</description>
+    <affinity>Wood</affinity>
+    <path>Thorn</path>
+    <tier>Adept</tier>
+    <target>Cell</target>
+    <range>14</range>
+    <steps>
+      <li><fx>MO_Wood_Cast_Adept</fx><id>cast</id><at>Target</at></li>
+      <li><fx>MO_Wood_Dryad_Summon</fx><id>summon</id><mark>1.4</mark><after>cast</after><at>Target</at><scale>1.08</scale></li>
+    </steps>
+    <cast>
+      <aim>Point</aim>
+      <cooldown>40</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Summon"><on>summon</on><kind>MO_Summon_BrambleWolf</kind><count>1</count><duration>75</duration></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <!-- SUMMON: written by AManaOdyssey-Dev/Summons/make_summons.py -->
+    <!-- defName kept from the spell this summon replaced: saves, the tree and every kit still name it. -->
+    <defName>MO_Spell_Wood_TimberLance</defName>
+    <label>mossback bear</label>
+    <description>Calls a mossback bear to the target spot. A heavy bear of bark and moss that holds the line. It follows its summoner and fights at their side for 90 seconds, then goes back into living wood; beaten, it goes at once.</description>
+    <affinity>Wood</affinity>
+    <path>Thorn</path>
+    <tier>Expert</tier>
+    <target>Cell</target>
+    <range>15</range>
+    <steps>
+      <li><fx>MO_Wood_Cast_Expert</fx><id>cast</id><at>Target</at></li>
+      <li><fx>MO_Wood_Dryad_Summon</fx><id>summon</id><mark>1.4</mark><after>cast</after><at>Target</at><scale>1.36</scale></li>
+    </steps>
+    <cast>
+      <aim>Point</aim>
+      <cooldown>60</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Summon"><on>summon</on><kind>MO_Summon_MossbackBear</kind><count>1</count><duration>90</duration></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Wood_Thornbloom</defName>
+    <label>thornbloom</label>
+    <description>A bud of bark comes up under the target, swells, and bursts into a star of stakes.</description>
+    <affinity>Wood</affinity>
+    <path>Thorn</path>
+    <tier>Saint</tier>
+    <target>Pawn</target>
+    <range>24</range>
+    <steps>
+      <li><fx>MO_Wood_Cast_Saint</fx><id>cast</id><at>Target</at></li>
+      <li><fx>MO_Wood_Thornbloom</fx><id>bloom</id><mark>1.03</mark><after>cast</after><at>Target</at></li>
+    </steps>
+    <!-- Aimed at a SPOT. A full second of warning (the bud swells), then it bursts (1.03 s): everyone within two and -->
+    <!-- a half cells, friend or enemy, is stabbed hard (the wounds bleed) and thrown a cell and a half out. The open -->
+    <!-- bloom stays for five seconds as a thorny knot in the middle that nobody can walk through. Punishes what stands -->
+    <!-- still: a mortar crew, sappers. The warning makes it dodgeable on purpose. -->
+    <cast>
+      <aim>Point</aim>
+      <cooldown>20</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Burst"><on>bloom</on><radius>2.5</radius><damage>50</damage><damageDef>Stab</damageDef><armorPenetration>0.3</armorPenetration></li>
+        <li Class="ManaOdyssey.SpellEffect_Knockback"><on>bloom</on><flyer>MO_SpellShove</flyer><toward>Out</toward><radius>2.5</radius><distance>1.5</distance><enemiesOnly>false</enemiesOnly></li>
+        <li Class="ManaOdyssey.SpellEffect_Spawn"><on>bloom</on><thing>MO_Wood_Briar</thing><duration>5</duration></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <!-- SUMMON: written by AManaOdyssey-Dev/Summons/make_summons.py -->
+    <!-- defName kept from the spell this summon replaced: saves, the tree and every kit still name it. -->
+    <defName>MO_Spell_Wood_WoodDragon</defName>
+    <label>wood dragon</label>
+    <description>Calls a wood dragon to the target spot. A long dragon of braided living trunks. It follows its summoner and fights at their side for 90 seconds, then goes back into living wood; beaten, it goes at once.</description>
+    <affinity>Wood</affinity>
+    <path>Thorn</path>
+    <tier>King</tier>
+    <target>Cell</target>
+    <range>18</range>
+    <steps>
+      <li><fx>MO_Wood_Cast_King</fx><id>cast</id><at>Target</at></li>
+      <li><fx>MO_Wood_Dryad_Summon</fx><id>summon</id><mark>1.4</mark><after>cast</after><at>Target</at><scale>1.89</scale></li>
+    </steps>
+    <cast>
+      <aim>Point</aim>
+      <cooldown>120</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Summon"><on>summon</on><kind>MO_Summon_WoodDragon</kind><count>1</count><duration>90</duration></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <!-- SUMMON: written by AManaOdyssey-Dev/Summons/make_summons.py -->
+    <!-- defName kept from the spell this summon replaced: saves, the tree and every kit still name it. -->
+    <defName>MO_Spell_Wood_Maneater</defName>
+    <label>maneater</label>
+    <description>Calls a maneater to the target spot. A giant flytrap rooted where it is called: it never moves, snares enemies from afar and snaps at whoever comes near. It follows its summoner and fights at their side for 100 seconds, then goes back into living wood; beaten, it goes at once.</description>
+    <affinity>Wood</affinity>
+    <path>Thorn</path>
+    <tier>Emperor</tier>
+    <target>Cell</target>
+    <range>20</range>
+    <steps>
+      <li><fx>MO_Wood_Cast_Emperor</fx><id>cast</id><at>Target</at></li>
+      <li><fx>MO_Wood_Dryad_Summon</fx><id>summon</id><mark>1.4</mark><after>cast</after><at>Target</at><scale>2.43</scale></li>
+    </steps>
+    <cast>
+      <aim>Point</aim>
+      <cooldown>150</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Summon"><on>summon</on><kind>MO_Summon_Maneater</kind><count>1</count><duration>100</duration><casts>MO_Spell_Wood_RootSnare</casts><detect>14</detect><interval>5</interval></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Wood_WorldTree</defName>
+    <label>world tree</label>
+    <description>A tree the size of a hill grows on the target in seconds. Its roots come up through everything within a dozen cells.</description>
+    <affinity>Wood</affinity>
+    <path>Thorn</path>
+    <tier>God</tier>
+    <target>Pawn</target>
+    <range>34</range>
+    <steps>
+      <li><fx>MO_Wood_Cast_God</fx><id>cast</id><at>Target</at></li>
+      <li><fx>MO_Wood_WorldTree</fx><after>cast</after><delay>-1.2</delay><at>Target</at></li>
+    </steps>
+    <!-- Aimed at a spot; the caster does not have to see it. The tree starts to grow before the circle lets go and the -->
+    <!-- roots strike as it does: within twelve cells everyone but the caster is struck (crushed, weaker toward the -->
+    <!-- edge, walls sheltering what is behind them as from a blast), knocked down for four seconds and ROOTED for seven -->
+    <!-- more. The tree is only its picture and goes with it: nothing is planted. It leaves two days of growth for every -->
+    <!-- plant in reach and a good mood for every colonist near: the only God spell that leaves something good -->
+    <!-- behind. Do not cast it on your own colony: the roots break what they come up -->
+    <!-- through. -->
+    <cast>
+      <aim>Point</aim>
+      <lineOfSight>false</lineOfSight>
+      <cooldown>600</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Burst"><radius>12</radius><damage>70</damage><damageDef>Crush</damageDef><armorPenetration>0.3</armorPenetration><stun>4</stun><spareCaster>true</spareCaster><onHit><hediff>MO_Wood_Entangled</hediff><severity>1</severity></onHit></li>
+        <li Class="ManaOdyssey.SpellEffect_Grow"><radius>12</radius><days>2</days></li>
+        <li Class="ManaOdyssey.SpellEffect_Thought"><thought>MO_Wood_UnderTheWorldTree</thought><radius>16</radius></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <!-- ══ Thicket ══ -->
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Wood_RootSnare</defName>
+    <label>root snare</label>
+    <description>Roots break the ground round the target's feet and hold them.</description>
+    <affinity>Wood</affinity>
+    <path>Thicket</path>
+    <tier>Novice</tier>
+    <target>Pawn</target>
+    <range>18</range>
+    <steps>
+      <li><fx>MO_Wood_Cast_Novice</fx><id>cast</id><at>Target</at><follow>true</follow></li>
+      <li><fx>MO_Wood_RootSnare</fx><id>snare</id><after>cast</after><at>Target</at><follow>true</follow><hold>1.8</hold></li>
+    </steps>
+    <!-- Cast ON an enemy (a berserk colonist is one, to the game): for eight seconds (longer a level) the roots hold -->
+    <!-- their feet. They cannot take a step, but their hands are free: they still shoot and strike. The roots stay on -->
+    <!-- them, as the hediff's picture, until they let go. Stops a runner, keeps a melee fighter off your shooter. -->
+    <cast>
+      <aim>Thing</aim>
+      <who>Enemies</who>
+      <cooldown>10</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Hediff"><step>snare</step><hediff>MO_Wood_Rooted</hediff><duration>8</duration><byLevel>true</byLevel></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Wood_TimberWall</defName>
+    <label>timber wall</label>
+    <description>A palisade of timber bursts up across the caster's line of sight and stays standing: a real wall of logs, until it is cut down or burned.</description>
+    <affinity>Wood</affinity>
+    <path>Thicket</path>
+    <tier>Expert</tier>
+    <target>Pawn</target>
+    <range>18</range>
+    <steps>
+      <li><fx>MO_Wood_Cast_Expert</fx><id>cast</id><at>Target</at></li>
+      <li><fx>MO_Wood_TimberWall</fx><id>wall</id><mark>0.4</mark><after>cast</after><at>Target</at><line><count>7</count><spacing>1</spacing><stagger>0.05</stagger></line></li>
+    </steps>
+    <!-- Aimed at a spot: as the logs burst up (0.4 s) seven cells of REAL WALL of living timber stand across the line -->
+    <!-- from the caster to that spot, centred on it, for forty-five seconds (its picture sinks back after two; the walls -->
+    <!-- stay, drawn as planks). Feet, sight and shots stop at it; it can be broken, and it BURNS (it is wood: a fire arrow -->
+    <!-- brings it down, as the intent wanted). Cells with someone or something on them are left out, so the wall may -->
+    <!-- have a gap. The same job as Earth's Stone Wall, with wood's trade-off. -->
+    <cast>
+      <aim>Point</aim>
+      <cooldown>25</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Wall"><on>wall</on><shape>Across</shape><thing>MO_Wood_TimberWall</thing><length>7</length><duration>45</duration></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Wood_SlumberBloom</defName>
+    <label>slumber bloom</label>
+    <description>Great lilac flowers open over an area, and whoever breathes their pollen grows heavy and sleeps.</description>
+    <affinity>Wood</affinity>
+    <path>Thicket</path>
+    <tier>Saint</tier>
+    <target>Pawn</target>
+    <range>22</range>
+    <steps>
+      <li><fx>MO_Wood_Cast_Saint</fx><id>cast</id><at>Target</at></li>
+      <li><fx>MO_Wood_SlumberBloom</fx><id>bloom</id><mark>0.8</mark><after>cast</after><at>Target</at></li>
+    </steps>
+    <!-- Aimed at a spot. As the flowers open (0.8 s) the pollen hangs over four cells round it for sixteen seconds. -->
+    <!-- Whoever breathes it, FRIEND OR ENEMY (the caster aside), grows drowsy (slower, worse aim), then heavy, and -->
+    <!-- after about five seconds falls asleep: downed, unhurt, and asleep for a few seconds after the pollen thins. -->
+    <!-- Machines do not breathe, and are not touched. A raid taken alive, if you keep your own people out of it. -->
+    <!-- SLEEP: the hediff is MO_Wood_Slumber (its stage "asleep" caps Consciousness at 0.1). -->
+    <cast>
+      <aim>Point</aim>
+      <cooldown>60</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Zone"><on>bloom</on><radius>4</radius><duration>16</duration><interval>0.5</interval><hediff>MO_Wood_Slumber</hediff><severity>0.1</severity></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Wood_DeepForest</defName>
+    <label>deep forest</label>
+    <description>A forest bursts out of the ground over a dozen cells.</description>
+    <affinity>Wood</affinity>
+    <path>Thicket</path>
+    <tier>King</tier>
+    <target>Pawn</target>
+    <range>26</range>
+    <steps>
+      <li><fx>MO_Wood_Cast_King</fx><id>cast</id><at>Target</at></li>
+      <li><fx>MO_Wood_DeepForest</fx><id>forest</id><mark>0.6</mark><after>cast</after><at>Target</at></li>
+    </steps>
+    <!-- Aimed at a spot. The forest bursts out at 0.6 s: within six cells everyone, friend or enemy, is struck and -->
+    <!-- knocked down for a second and a half as the trunks tear up through the ground, and sixteen young trees are left -->
+    <!-- standing (REAL trees, on the bare ground there: they slow whoever walks through, give cover, grow, and can -->
+    <!-- be felled; young, so they give wood only after a few days). Turns an open killing field into a thicket. -->
+    <cast>
+      <aim>Point</aim>
+      <cooldown>120</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Burst"><on>forest</on><radius>6</radius><damage>25</damage><damageDef>Crush</damageDef><armorPenetration>0.2</armorPenetration><stun>1.5</stun></li>
+        <li Class="ManaOdyssey.SpellEffect_Plant"><on>forest</on><plants><li>Plant_TreeOak</li><li>Plant_TreePoplar</li><li>Plant_TreeBirch</li><li>Plant_TreePine</li><li>Plant_TreeMaple</li></plants><count>16</count><radius>6</radius><growth>0.3</growth><wipe>true</wipe></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <!-- ══ Dryad ══ -->
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Wood_Regrowth</defName>
+    <label>regrowth</label>
+    <description>Vines wind round an ally and their wounds close as fast as a plant grows.</description>
+    <affinity>Wood</affinity>
+    <path>Dryad</path>
+    <tier>Adept</tier>
+    <target>Pawn</target>
+    <range>14</range>
+    <steps>
+      <li><fx>MO_Wood_Cast_Adept</fx><id>cast</id><at>Target</at><follow>true</follow></li>
+      <li><fx>MO_Wood_Regrowth</fx><id>vines</id><mark>1.0</mark><after>cast</after><at>Target</at><follow>true</follow></li>
+    </steps>
+    <!-- Cast ON an ally (or the caster). As the vines close over them (1.0 s) their worst wounds close at once and -->
+    <!-- their bleeding is stopped, and for ten seconds (longer a level) they go on mending, a point and a fifth a second -->
+    <!-- with every new wound tended: no medicine used. The field medic: it keeps someone alive until the doctor -->
+    <!-- arrives, it does not replace the doctor. -->
+    <cast>
+      <aim>Thing</aim>
+      <who>Allies</who>
+      <cooldown>12</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Heal"><on>vines</on><amount>8</amount><tend>true</tend><tendQuality>0.5</tendQuality></li>
+        <li Class="ManaOdyssey.SpellEffect_Hediff"><on>vines</on><hediff>MO_Wood_Regrowing</hediff><duration>10</duration><byLevel>true</byLevel></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <!-- SUMMON: written by AManaOdyssey-Dev/Summons/make_summons.py -->
+    <!-- defName kept from the spell this summon replaced: saves, the tree and every kit still name it. -->
+    <defName>MO_Spell_Wood_Dryad</defName>
+    <label>dryad</label>
+    <description>Calls a dryad to the target spot. A spirit of the forest: it throws wood stakes at its summoner's enemies. It follows its summoner and fights at their side for 60 seconds, then goes back into living wood; beaten, it goes at once.</description>
+    <affinity>Wood</affinity>
+    <path>Dryad</path>
+    <tier>Saint</tier>
+    <target>Cell</target>
+    <range>14</range>
+    <steps>
+      <li><fx>MO_Wood_Cast_Saint</fx><id>cast</id><at>Target</at></li>
+      <li><fx>MO_Wood_Dryad_Summon</fx><id>summon</id><mark>1.4</mark><after>cast</after><at>Target</at></li>
+      <li><fx>MO_Wood_Spirit</fx><id>spirit</id><after>summon</after><at>Target</at><hold>6</hold></li>
+    </steps>
+    <cast>
+      <aim>Point</aim>
+      <cooldown>90</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Summon"><on>summon</on><step>spirit</step><kind>MO_Summon_Dryad</kind><count>1</count><duration>60</duration><casts>MO_Spell_Wood_WoodStake</casts><detect>14</detect><interval>4</interval></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Wood_HeartOfTheForest</defName>
+    <label>heart of the forest</label>
+    <description>The mage becomes a great old tree; whoever stands under it is sheltered and mends.</description>
+    <affinity>Wood</affinity>
+    <path>Dryad</path>
+    <tier>King</tier>
+    <target>Self</target>
+    <steps>
+      <li><fx>MO_Wood_Cast_King</fx><id>cast</id></li>
+      <li><fx>MO_Wood_HeartOfForest</fx><id>tree</id><after>cast</after><hold>3</hold></li>
+    </steps>
+    <!-- On the caster. For twelve seconds (longer a level) the mage is a great tree: it stands where it stands (they -->
+    <!-- cannot move), their magic is shut (they can cast nothing else), and the bark turns blows and bullets (a -->
+    <!-- lot of armour against them) but not fire: the tree is three times as flammable as a person. Everyone of -->
+    <!-- theirs within five cells, the mage too, mends a point and a half a second with their bleeding tended, mends a -->
+    <!-- little at once, and stands under a roof of canopy for as long as the tree does. The anchor of a defence. -->
+    <!-- Not held, as the intent had it: it runs its time and cannot be put down early. -->
+    <cast>
+      <aim>Self</aim>
+      <cooldown>120</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Hediff"><at>Caster</at><step>tree</step><hediff>MO_Wood_HeartForm</hediff><duration>12</duration><byLevel>true</byLevel></li>
+        <li Class="ManaOdyssey.SpellEffect_Hediff"><at>Caster</at><hediff>MO_Mana_Silenced</hediff><duration>12</duration><byLevel>true</byLevel></li>
+        <li Class="ManaOdyssey.SpellEffect_Heal"><at>Caster</at><radius>5</radius><amount>6</amount><tend>true</tend><tendQuality>0.5</tendQuality></li>
+        <li Class="ManaOdyssey.SpellEffect_Roof"><at>Caster</at><radius>5</radius><duration>12</duration><roof>RoofConstructed</roof></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <!-- ══ Grove ══ -->
+
+  <ManaOdyssey.SpellDef>
+    <!-- SUMMON: written by AManaOdyssey-Dev/Summons/make_summons.py -->
+    <!-- defName kept from the spell this summon replaced: saves, the tree and every kit still name it. -->
+    <defName>MO_Spell_Wood_Quicken</defName>
+    <label>sproutling</label>
+    <description>Calls a sproutling to the target spot. It feeds healing sap to the hurt of its summoner's side. It follows its summoner and fights at their side for 60 seconds, then goes back into living wood; beaten, it goes at once.</description>
+    <affinity>Wood</affinity>
+    <path>Grove</path>
+    <tier>Novice</tier>
+    <target>Cell</target>
+    <range>12</range>
+    <steps>
+      <li><fx>MO_Wood_Cast_Novice</fx><id>cast</id><at>Target</at></li>
+      <li><fx>MO_Wood_Dryad_Summon</fx><id>summon</id><mark>1.4</mark><after>cast</after><at>Target</at><scale>0.96</scale></li>
+    </steps>
+    <cast>
+      <aim>Point</aim>
+      <cooldown>30</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Summon"><on>summon</on><kind>MO_Summon_Sproutling</kind><count>1</count><duration>60</duration><casts>MO_Spell_Wood_HealingSap</casts><allies>true</allies><detect>12</detect><interval>8</interval></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Wood_TimberHarvest</defName>
+    <label>timber harvest</label>
+    <description>Three logs come up out of the ground: wood for the colony.</description>
+    <affinity>Wood</affinity>
+    <path>Grove</path>
+    <tier>Novice</tier>
+    <target>Cell</target>
+    <range>14</range>
+    <steps>
+      <li><fx>MO_Wood_Cast_Novice</fx><id>cast</id><at>Target</at></li>
+      <li><fx>MO_Wood_TimberHarvest</fx><id>logs</id><mark>1.0</mark><after>cast</after><at>Target</at></li>
+    </steps>
+    <!-- Aimed at a spot. The logs lie from 1.0 s: twenty-five wood (more with level and potency; three big logs, as -->
+    <!-- the picture shows) set down on and about that spot, for the colony to haul. The only Wood spell that gives -->
+    <!-- material, so it costs more mana than a Novice spell and waits a minute and a half: a mage's job, not a wood -->
+    <!-- farm. For ice sheets, deserts, and the early colony with no trees near. -->
+    <cast>
+      <aim>Point</aim>
+      <mana>24</mana>
+      <cooldown>90</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Make"><on>logs</on><thing>WoodLog</thing><count>25</count></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Wood_HealingSap</defName>
+    <label>healing sap</label>
+    <description>Three roots meet over an ally and let fall a drop of sap: it feeds them like a full meal.</description>
+    <affinity>Wood</affinity>
+    <path>Grove</path>
+    <tier>Adept</tier>
+    <target>Pawn</target>
+    <range>14</range>
+    <steps>
+      <li><fx>MO_Wood_Cast_Adept</fx><id>cast</id><at>Target</at><follow>true</follow></li>
+      <li><fx>MO_Wood_HealingSap</fx><id>drop</id><mark>1.45</mark><after>cast</after><at>Target</at><follow>true</follow></li>
+    </steps>
+    <!-- Cast ON an ally (or the caster). The drop lands (1.45 s) and feeds them nearly a full meal (nine tenths of -->
+    <!-- their hunger), and settles a stomach that food poisoning had turned: it is the bedside spell, not the fight -->
+    <!-- spell (Regrowth), and it closes no wound. -->
+    <cast>
+      <aim>Thing</aim>
+      <who>Allies</who>
+      <cooldown>20</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Feed"><on>drop</on><nutrition>0.9</nutrition></li>
+        <li Class="ManaOdyssey.SpellEffect_Heal"><on>drop</on><amount>0</amount><cure><li>FoodPoisoning</li></cure></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Wood_LivingLodge</defName>
+    <label>living lodge</label>
+    <description>A house of living timber comes up out of the ground.</description>
+    <affinity>Wood</affinity>
+    <path>Grove</path>
+    <tier>Expert</tier>
+    <target>Cell</target>
+    <range>16</range>
+    <steps>
+      <li><fx>MO_Wood_Cast_Expert</fx><id>cast</id><at>Target</at></li>
+      <li><fx>MO_Wood_LivingLodge</fx><id>lodge</id><mark>3.0</mark><after>cast</after><at>Target</at></li>
+    </steps>
+    <!-- Aimed at a spot. The house is whole at 3 s and then it is real and it stays: walls of living timber round a -->
+    <!-- square (five cells across at level 1, more at higher levels) with a door in the middle of the side that faces -->
+    <!-- the caster, a plank floor inside and a roof over all of it. It comes empty: the furniture is the player's. A -->
+    <!-- building like any other: it can be deconstructed (it gives nothing back) and it burns like any wooden one. -->
+    <!-- Anything on the cells it takes (plants, items) is swept aside; a cell with someone or something built on it is -->
+    <!-- left out, so a cast on cluttered ground makes a house with a gap. A free building, so the cost is high and -->
+    <!-- the cast slow. -->
+    <cast>
+      <aim>Point</aim>
+      <mana>82</mana>
+      <castTime>4</castTime>
+      <cooldown>300</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Wall"><on>lodge</on><shape>Room</shape><radius>2</radius><thing>MO_Wood_LodgeWall</thing><door>MO_Wood_LodgeDoor</door><roof>true</roof></li>
+        <li Class="ManaOdyssey.SpellEffect_Terrain"><on>lodge</on><terrain>WoodPlankFloor</terrain><radius>2</radius></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Wood_RaiseGrove</defName>
+    <label>raise grove</label>
+    <description>A stand of young trees comes up out of bare ground.</description>
+    <affinity>Wood</affinity>
+    <path>Grove</path>
+    <tier>Saint</tier>
+    <target>Cell</target>
+    <range>18</range>
+    <steps>
+      <li><fx>MO_Wood_Cast_Saint</fx><id>cast</id><at>Target</at></li>
+      <li><fx>MO_Wood_RaiseGrove</fx><id>grove</id><mark>2.0</mark><after>cast</after><at>Target</at></li>
+    </steps>
+    <!-- Aimed at a spot. As the stand rises (2.0 s) eight young trees of the temperate woods (oak, poplar, birch, -->
+    <!-- pine, maple) are left standing on the BARE ground within four cells: real trees, half grown, which give wood -->
+    <!-- when felled (the labour is the cost) and shade and beauty for a courtyard. A tree needs fertile ground and a -->
+    <!-- free cell: grass-covered ground leaves less room, and sand or rock none. -->
+    <cast>
+      <aim>Point</aim>
+      <cooldown>180</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Plant"><on>grove</on><plants><li>Plant_TreeOak</li><li>Plant_TreePoplar</li><li>Plant_TreeBirch</li><li>Plant_TreePine</li><li>Plant_TreeMaple</li></plants><count>8</count><radius>4</radius><growth>0.5</growth><wipe>true</wipe></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <!-- ══ Close combat (2026-10-12: one blow struck by hand for every affinity; Fire has its Sear path) ══ -->
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Wood_RootFist</defName>
+    <label>root fist</label>
+    <description>The mage's arm is timber for a moment, and its hand is four roots that close round whoever is in front of them and hold them where they stand.</description>
+    <affinity>Wood</affinity>
+    <path>Thicket</path>
+    <tier>Novice</tier>
+    <target>Pawn</target>
+    <range>1.5</range>
+    <steps>
+      <li><fx>MO_Wood_Cast_Novice</fx><id>cast</id></li>
+      <!-- The roots are shut 0.14 s into it, and the effect holds them shut for as long as the stun below. -->
+      <li><fx>MO_Wood_RootFist</fx><id>grip</id><mark>0.14</mark><after>cast</after><aim>true</aim></li>
+    </steps>
+    <!-- Aimed at someone: the caster walks in and takes hold of them with the roots. A blunt blow, and they can do -->
+    <!-- nothing for two and a half seconds. Missed if they have stepped out of reach. -->
+    <cast>
+      <aim>Thing</aim>
+      <melee>true</melee>
+      <quick>true</quick>
+      <castTime>0.3</castTime>
+      <cooldown>8</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Strike"><on>grip</on><damage>12</damage><damageDef>Blunt</damageDef><stun>2.5</stun></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <!-- SUMMON: written by AManaOdyssey-Dev/Summons/make_summons.py -->
+    <defName>MO_Spell_Wood_Greatstag</defName>
+    <label>greatstag</label>
+    <description>Calls a greatstag to the target spot. An immense stag with a forest in its antlers: thorns bloom under its summoner's enemies. It follows its summoner and fights at their side for 120 seconds, then goes back into living wood; beaten, it goes at once.</description>
+    <affinity>Wood</affinity>
+    <path>Dryad</path>
+    <tier>God</tier>
+    <target>Cell</target>
+    <range>22</range>
+    <steps>
+      <li><fx>MO_Wood_Cast_God</fx><id>cast</id><at>Target</at></li>
+      <li><fx>MO_Wood_Dryad_Summon</fx><id>summon</id><mark>1.4</mark><after>cast</after><at>Target</at><scale>2.6</scale></li>
+    </steps>
+    <cast>
+      <aim>Point</aim>
+      <cooldown>240</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Summon"><on>summon</on><kind>MO_Summon_Greatstag</kind><count>1</count><duration>120</duration><casts>MO_Spell_Wood_Thornbloom</casts><detect>14</detect><interval>6</interval></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+</Defs>

@@ -1,0 +1,12 @@
+C:\Users\User\OneDrive\Documents\Jelly Creative\Modding\Rimworld\AManaOdyssey\Assemblies\AManaOdyssey.dll
+C:\Users\User\OneDrive\Documents\Jelly Creative\Modding\Rimworld\AManaOdyssey\Source\AManaOdyssey\obj\Debug\AManaOdyssey.csproj.AssemblyReference.cache
+C:\Users\User\OneDrive\Documents\Jelly Creative\Modding\Rimworld\AManaOdyssey\Source\AManaOdyssey\obj\Debug\AManaOdyssey.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\User\OneDrive\Documents\Jelly Creative\Modding\Rimworld\AManaOdyssey\Source\AManaOdyssey\obj\Debug\AManaOdyssey.csproj.CoreCompileInputs.cache
+C:\Users\User\OneDrive\Documents\Jelly Creative\Modding\Rimworld\AManaOdyssey\Source\AManaOdyssey\obj\Debug\AManaOdyssey.dll
+C:\Users\User\AppData\Local\Temp\claude\C--Users-User-OneDrive-Documents-Jelly-Creative-Modding-Rimworld\7d554c68-62cf-432f-97c9-b0b64833e6a8\scratchpad\mana_build_check\AManaOdyssey.dll
+C:\Users\User\AppData\Local\Temp\claude\C--Users-User-OneDrive-Documents-Jelly-Creative-Modding-Rimworld\d036c0a5-b1a9-4677-9022-c23cf7af0ac2\scratchpad\stage\AManaOdyssey.dll
+C:\Users\User\AppData\Local\Temp\claude\C--Users-User-OneDrive-Documents-Jelly-Creative-Modding-Rimworld\789f911a-748d-49db-a149-491d5dc2bd0b\scratchpad\build\AManaOdyssey.dll
+C:\Users\User\AppData\Local\Temp\claude\0a6604a840485798\890cc29d-dc46-4120-9033-e05f53c84231\scratchpad\mo_build\AManaOdyssey.dll
+C:\Users\User\AppData\Local\Temp\claude\0a6604a840485798\d3454c70-8580-4c59-9447-d6756e39c463\scratchpad\buildcheck\AManaOdyssey.dll
+C:\Users\User\AppData\Local\Temp\claude\0a6604a840485798\d3454c70-8580-4c59-9447-d6756e39c463\scratchpad\build\AManaOdyssey.dll
+C:\Users\User\AppData\Local\Temp\claude\0a6604a840485798\d3454c70-8580-4c59-9447-d6756e39c463\scratchpad\build_mo\AManaOdyssey.dll

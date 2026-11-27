@@ -1,0 +1,755 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Blood, Transfusion path: blood for the colony.
+
+    Novice   Transfuse        MO_Blood_Transfuse (beam, held)
+    Novice   Stanch           MO_Blood_Stanch (on a pawn)
+    Adept    Crimson Lantern  MO_Blood_CrimsonLantern (held)
+    Expert   Vitalize         MO_Blood_Vitalize (on a pawn, held)
+    Saint    Purge            MO_Blood_Purge (on a pawn)
+    God      Blood of Ages    MO_Blood_BloodOfAges, with _Year, _Drink, _Youth
+                              (the second God spell: drinks their years)
+
+  Sizes are for potency 1 at spell level 1. The game plays an effect larger
+  through its scale (potency, and 20% per spell level); <perLevel> on an
+  emitter throws that much more per level, and a layer with <fromLevel> only
+  exists from that level up.
+
+  Blood is a SPECIAL affinity, drawn from Fire and Water: liquid that takes
+  light like water but is opaque and glossy, cut in Fire's bands with
+  dithered seams, a sheen running over it, and blood that hardens into ruby
+  crystal (VfxForge/elements/lib/blood_palette.mjs). Every spell has a body
+  made for it (elements/blood_works.mjs). Its motion is a heartbeat: a Blood
+  spell beats twice, lub-dub, before it pays off; then it lands with
+  everything and leaves blood on the ground that darkens and soaks in.
+  Nothing marks a target or the edge of a zone.
+
+  Reading a layer:
+    <mode>   Lit  = alpha, darkened by night        (pools, mist, veins)
+             Post = alpha, always full bright       (the blood of the spell; the default)
+             Add  = additive light                  (beats, motes, the light in the veins)
+             The game draws every Lit layer, then every Post, then every Add.
+    <plane>  Ground is under pawns and buildings, Overhead (default) above.
+    <along>  on a beam (PlaySpan), where on the line from caster to target a
+             layer sits (0 to 1), or how far a span layer reaches.
+
+  First written by AManaOdyssey-Dev/VfxForge/tools/scaffold_blood.py, then
+  edited by hand. This file is the source of truth, not the script.
+-->
+<Defs>
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+       Transfuse: the caster's blood carried along the line into an ally as light
+       (Blood_StreamBright); the ally's heart answers, beating stronger. A beam:
+       played with PlaySpan. 0.3 to 1.8 loops.
+       ══════════════════════════════════════════════════════════════════════ -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Blood_Transfuse</defName>
+    <label>transfuse</label>
+    <duration>2.6</duration>
+    <loop>0.3~1.8</loop>
+    <reach>16</reach>
+    <layers>
+      <li>
+        <name>stream</name>
+        <element>Blood_StreamBright</element>
+        <mode>Add</mode>
+        <time>0~2.1</time>
+        <span>true</span>
+        <scale>0:(0.3,1) outBack, 0.25:(1,1), 1.8:(1,1) inQuad, 2.1:(0.3,1)</scale>
+        <opacity>0:1, 1.9:1, 2.1:0</opacity>
+        <glow>0.6</glow>
+        <frame>loop(16)</frame>
+      </li>
+      <li>
+        <name>motes along it</name>
+        <element>Blood_Ember</element>
+        <mode>Add</mode>
+        <span>true</span>
+        <emitter>
+          <rate>30</rate>
+          <emitTime>0.1~1.8</emitTime>
+          <shape>circle(0.15)</shape>
+          <speed>0.2~0.5</speed>
+          <life>0.4~0.7</life>
+          <size>0.08~0.16</size>
+          <opacityOverLife>0:0, 0.3:1, 1:0</opacityOverLife>
+          <colorOverLife>0:#ffffff, 1:#ff6f8c</colorOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>their heart</name>
+        <element>Blood_HeartSmall</element>
+        <mode>Add</mode>
+        <time>0.3~2.2</time>
+        <along>1</along>
+        <position>(0,0.32)</position>
+        <scale>0.3:0.3 outBack, 0.6:0.75</scale>
+        <opacity>0.3:1, 2:1, 2.2:0</opacity>
+        <glow>1</glow>
+        <frame>loop(10)</frame>
+      </li>
+      <li>
+        <name>light on them</name>
+        <element>Glow_Soft</element>
+        <mode>Add</mode>
+        <time>0.3~2.2</time>
+        <along>1</along>
+        <position>(0,0.5)</position>
+        <scale>1.4</scale>
+        <opacity>0.3:0, 0.5:0.35, 1.9:0.35, 2.2:0</opacity>
+        <color>#ff6f8c</color>
+      </li>
+      <li>
+        <name>ambient</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <span>true</span>
+        <scale>(2,1.1)</scale>
+        <opacity>0:0, 0.3:0.12, 1.8:0.12, 2.3:0</opacity>
+        <color>#ff8aa0</color>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+       Stanch: the blood at a wound pools and sets into a cut crystal seal
+       (Blood_Seal) that holds it shut; a sheen runs across it when it is done.
+       Rides the pawn.
+       ══════════════════════════════════════════════════════════════════════ -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Blood_Stanch</defName>
+    <label>stanch</label>
+    <duration>2.4</duration>
+    <layers>
+      <li>
+        <name>motes</name>
+        <element>Blood_Ember</element>
+        <mode>Add</mode>
+        <position>(0,0.3)</position>
+        <emitter>
+          <rate>24</rate>
+          <perLevel>0.2</perLevel>
+          <emitTime>0~0.5</emitTime>
+          <shape>ring(0.8)</shape>
+          <radial>true</radial>
+          <angle>175~185</angle>
+          <speed>1.04~1.44</speed>
+          <life>0.45~0.6</life>
+          <size>0.1~0.24</size>
+          <opacityOverLife>0:0, 0.25:1, 0.85:1, 1:0</opacityOverLife>
+          <colorOverLife>0:#b0062a, 0.6:#ff6f8c, 1:#ffffff</colorOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>seal</name>
+        <element>Blood_Seal</element>
+        <time>0.1~2.2</time>
+        <position>(0,0.3)</position>
+        <scale>0.6</scale>
+        <opacity>0.1:1, 1.9:1, 2.2:0</opacity>
+        <glow>0.8</glow>
+        <frame>0.1:0, 1.3:0.999</frame>
+      </li>
+      <li>
+        <name>it sets</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>0.6~0.7</time>
+        <position>(0,0.3)</position>
+        <scale>0.6:0.3 outExpo, 0.66:1.2</scale>
+        <opacity>0.6:1 outQuad, 0.7:0</opacity>
+        <color>#ffe4ea</color>
+      </li>
+      <li>
+        <name>ambient</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <position>(0,0.3)</position>
+        <scale>0:0.4 outExpo, 0.5:1.4, 2:1.2</scale>
+        <opacity>0:0, 0.4:0.132, 2.2:0</opacity>
+        <color>#ff1f4a</color>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+       Crimson Lantern: a crystal flask of glowing blood hung in the air (Blood_Lantern),
+       turning slowly, that lights a room red and warm. 0.6 to 3.0 loops.
+       ══════════════════════════════════════════════════════════════════════ -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Blood_CrimsonLantern</defName>
+    <label>crimson lantern</label>
+    <duration>3.8</duration>
+    <loop>0.6~3.0</loop>
+    <layers>
+      <li>
+        <name>light on the floor</name>
+        <element>Glow_Soft</element>
+        <mode>Add</mode>
+        <plane>Ground</plane>
+        <scale>0:0.5 outExpo, 0.5:3.6, 3:3.6 outQuad, 3.6:2</scale>
+        <opacity>0:0, 0.4:0.35, 3:0.35 outQuad, 3.6:0</opacity>
+        <color>#ff5a72</color>
+      </li>
+      <li>
+        <name>motes</name>
+        <element>Blood_Ember</element>
+        <mode>Add</mode>
+        <position>(0,0.9)</position>
+        <emitter>
+          <rate>24</rate>
+          <perLevel>0.2</perLevel>
+          <emitTime>0~0.5</emitTime>
+          <shape>ring(0.6)</shape>
+          <radial>true</radial>
+          <angle>175~185</angle>
+          <speed>0.78~1.08</speed>
+          <life>0.45~0.6</life>
+          <size>0.1~0.24</size>
+          <opacityOverLife>0:0, 0.25:1, 0.85:1, 1:0</opacityOverLife>
+          <colorOverLife>0:#b0062a, 0.6:#ff6f8c, 1:#ffffff</colorOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>lantern</name>
+        <element>Blood_Lantern</element>
+        <time>0.1~3.5</time>
+        <upright>true</upright>
+        <position>0:(0,0.65), 1.8:(0,0.75) inOutSine, 3:(0,0.65)</position>
+        <scale>0.1:0.2 overshoot, 0.5:1, 3:1 inQuad, 3.45:0.2</scale>
+        <opacity>0.1:0, 0.15:1, 3.3:1, 3.5:0</opacity>
+        <glow>0.9</glow>
+        <frame>loop(14)</frame>
+      </li>
+      <li>
+        <name>motes</name>
+        <element>Blood_Ember</element>
+        <mode>Add</mode>
+        <upright>true</upright>
+        <position>(0,0.9)</position>
+        <emitter>
+          <rate>4</rate>
+          <emitTime>0.5~3</emitTime>
+          <shape>circle(0.5)</shape>
+          <speed>0.1~0.3</speed>
+          <life>0.6~1</life>
+          <size>0.08~0.14</size>
+          <opacityOverLife>0:0, 0.3:1, 1:0</opacityOverLife>
+          <colorOverLife>0:#ffffff, 0.4:#ff6f8c, 1:#b0062a</colorOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>ambient</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <position>(0,0.6)</position>
+        <scale>0:1 outExpo, 0.5:4.5, 3:4.5 outQuad, 3.8:3.5</scale>
+        <opacity>0:0, 0.4:0.18, 3:0.18 outQuad, 3.8:0</opacity>
+        <color>#ff5a72</color>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+       Vitalize: an ally's heart, made of light, beats over their chest, strong and
+       steady (Blood_HeartSmall), the ground pulsing with it: they shake off
+       fatigue and low spirits. 0.4 to 2.2 loops. Rides the pawn.
+       ══════════════════════════════════════════════════════════════════════ -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Blood_Vitalize</defName>
+    <label>vitalize</label>
+    <duration>3</duration>
+    <loop>0.4~2.2</loop>
+    <layers>
+      <li>
+        <name>heart</name>
+        <element>Blood_HeartSmall</element>
+        <mode>Add</mode>
+        <time>0~2.6</time>
+        <position>(0,0.32)</position>
+        <scale>0:0.3 outBack, 0.3:0.75, 2.2:0.75 inQuad, 2.6:0.3</scale>
+        <opacity>0:1, 2.4:1, 2.6:0</opacity>
+        <glow>1</glow>
+        <frame>loop(12)</frame>
+      </li>
+      <li>
+        <name>beat one lub</name>
+        <element>Glow_Soft</element>
+        <mode>Add</mode>
+        <plane>Ground</plane>
+        <time>0.1~0.42</time>
+        <scale>0.1:0.72 outExpo, 0.42:1.56</scale>
+        <opacity>0.1:0.7 outQuad, 0.42:0</opacity>
+        <color>#ff1f4a</color>
+      </li>
+      <li>
+        <name>beat one dub</name>
+        <element>Glow_Soft</element>
+        <mode>Add</mode>
+        <plane>Ground</plane>
+        <time>0.3~0.62</time>
+        <scale>0.3:0.72 outExpo, 0.62:1.56</scale>
+        <opacity>0.3:0.45 outQuad, 0.62:0</opacity>
+        <color>#ff1f4a</color>
+      </li>
+      <li>
+        <name>beat two lub</name>
+        <element>Glow_Soft</element>
+        <mode>Add</mode>
+        <plane>Ground</plane>
+        <time>1.1~1.42</time>
+        <scale>1.1:0.72 outExpo, 1.42:1.56</scale>
+        <opacity>1.1:0.7 outQuad, 1.42:0</opacity>
+        <color>#ff1f4a</color>
+      </li>
+      <li>
+        <name>beat two dub</name>
+        <element>Glow_Soft</element>
+        <mode>Add</mode>
+        <plane>Ground</plane>
+        <time>1.3~1.62</time>
+        <scale>1.3:0.72 outExpo, 1.62:1.56</scale>
+        <opacity>1.3:0.45 outQuad, 1.62:0</opacity>
+        <color>#ff1f4a</color>
+      </li>
+      <li>
+        <name>motes</name>
+        <element>Blood_Ember</element>
+        <mode>Add</mode>
+        <upright>true</upright>
+        <emitter>
+          <rate>12</rate>
+          <perLevel>0.2</perLevel>
+          <emitTime>0.3~2.2</emitTime>
+          <shape>circle(0.5)</shape>
+          <angle>-15~15</angle>
+          <speed>0.2~0.7</speed>
+          <accel>(0,1.4)</accel>
+          <life>0.7~1.2</life>
+          <size>0.1~0.22</size>
+          <opacityOverLife>0:0, 0.2:1, 0.7:0.8, 1:0</opacityOverLife>
+          <colorOverLife>0:#ffffff, 0.4:#ff6f8c, 1:#b0062a</colorOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>ambient</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <position>(0,0.6)</position>
+        <scale>0:0.5 outExpo, 0.4:1.6, 2.2:1.6 outQuad, 2.8:1.2</scale>
+        <opacity>0:0, 0.3:0.132, 2.2:0.132 outQuad, 2.8:0</opacity>
+        <color>#ff8aa0</color>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+       Purge: sickness drawn out of an ally as black ichor, up into a ball over
+       them (Blood_Ichor), which burns away from the outside in, pink, to nothing.
+       Rides the pawn.
+       ══════════════════════════════════════════════════════════════════════ -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Blood_Purge</defName>
+    <label>purge</label>
+    <duration>3</duration>
+    <layers>
+      <li>
+        <name>drawn out</name>
+        <element>Blood_Drop</element>
+        <upright>true</upright>
+        <position>(0,0.4)</position>
+        <color>#3a2a36</color>
+        <emitter>
+          <rate>24</rate>
+          <emitTime>0~0.8</emitTime>
+          <shape>box(0.5,0.6)</shape>
+          <angle>-10~10</angle>
+          <speed>1.5~2</speed>
+          <accel>(0,0.5)</accel>
+          <life>0.4~0.45</life>
+          <size>0.12~0.22</size>
+        </emitter>
+      </li>
+      <li>
+        <name>ichor</name>
+        <element>Blood_Ichor</element>
+        <time>0.1~2.6</time>
+        <upright>true</upright>
+        <position>(0,1.25)</position>
+        <glow>0.8</glow>
+        <frame>0.1:0, 2.5:0.999</frame>
+      </li>
+      <li>
+        <name>burning away</name>
+        <element>Blood_Ember</element>
+        <mode>Add</mode>
+        <upright>true</upright>
+        <position>(0,1.25)</position>
+        <emitter>
+          <rate>20</rate>
+          <perLevel>0.2</perLevel>
+          <emitTime>1.2~2.6</emitTime>
+          <shape>circle(0.4)</shape>
+          <angle>-15~15</angle>
+          <speed>0.2~0.7</speed>
+          <accel>(0,1.2)</accel>
+          <life>0.7~1.2</life>
+          <size>0.1~0.22</size>
+          <opacityOverLife>0:0, 0.2:1, 0.7:0.8, 1:0</opacityOverLife>
+          <colorOverLife>0:#ffffff, 0.4:#ff6f8c, 1:#b0062a</colorOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>flash</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>2.4~2.54</time>
+        <position>(0,1.25)</position>
+        <scale>2.4:0.45 outExpo, 2.484:1.8</scale>
+        <opacity>2.4:1 outQuad, 2.54:0</opacity>
+        <color>#ffe4ea</color>
+      </li>
+      <li>
+        <name>ambient</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <position>(0,0.9)</position>
+        <scale>0:0.5 outExpo, 0.5:1.6, 2.6:1.6</scale>
+        <opacity>0:0, 0.4:0.12, 2.8:0</opacity>
+        <color>#ff8aa0</color>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+       BLOOD OF AGES (God, the second): the caster drinks the years out of
+       someone: they age, the caster grows younger. The one it is cast on is
+       shut inside an hourglass of their own blood (Blood_Hourglass, ruby
+       crystal, about four cells tall: they stand in its lower bulb), and the
+       caster drinks it dry. Four effects the SpellDef times together; times are
+       from the moment the target's begins (the God circle is still turning: it
+       starts 1.2 s before it lets go):
+
+         0     the light dims; veins run out over the ground under them
+         0.2   the hourglass rises round them: posts and caps out of the
+               ground, the glass drawn on from the foot up; their years go up
+               out of them through the neck into the upper bulb
+         1.6   it beats twice, lub-dub, lub-dub
+         2.4   the upper bulb DRAINS out through its top, and the years cross
+               to the caster as a stream of drops, high, on curves left and
+               right in turn (MO_Blood_BloodOfAges_Year, one every 0.06 s for
+               2.5 s), each landing in the caster's own hourglass
+               (MO_Blood_BloodOfAges_Youth), which fills from above
+         5.0   empty: the last drop, and a held beat
+         5.3   their glass cracks, straight cracks running out from the neck,
+               and at 5.66 it BREAKS: an impact frame, ruby shards everywhere;
+               they are left grey, dust coming off them
+         6.0   the caster's hourglass, full, melts down over them; they glow,
+               a heart beats, light rises off them (a second impact frame at 6.3)
+
+       One idea on purpose: an hourglass, drunk dry.
+       ══════════════════════════════════════════════════════════════════════ -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Blood_BloodOfAges</defName>
+    <label>blood of ages</label>
+    <duration>7.6</duration>
+    <shake>1.7:0.03, 1.85:0.02, 2.1:0.04, 2.25:0.03, 5.66:0.2:0.45</shake>
+    <reach>16</reach>
+    <layers>
+      <li>
+        <name>dusk</name>
+        <element>Shadow_Blob</element>
+        <mode>Lit</mode>
+        <scale>0:6 outQuad, 1:22</scale>
+        <opacity>0:0, 1:0.55, 5.6:0.55 outQuad, 7.2:0</opacity>
+      </li>
+      <li>
+        <name>crimson round them</name>
+        <element>Glow_Soft</element>
+        <mode>Add</mode>
+        <plane>Ground</plane>
+        <time>0~6.6</time>
+        <scale>0:1 outQuad, 1:4.4, 6.6:4</scale>
+        <opacity>0:0, 1:0.18, 5:0.14, 5.66:0.3 outQuad, 6.6:0</opacity>
+        <color>#c4062e</color>
+      </li>
+      <li>
+        <name>veins over the ground</name>
+        <element>Blood_Veins</element>
+        <plane>Ground</plane>
+        <time>0.1~5.6</time>
+        <position>(0,-0.4)</position>
+        <scale>0.7</scale>
+        <frame>0.1:0 outCubic, 1.6:0.999</frame>
+        <opacity>0.1:1, 5:1, 5.6:0</opacity>
+      </li>
+      <li>
+        <name>light in the veins, beating</name>
+        <element>Blood_Veins</element>
+        <mode>Add</mode>
+        <plane>Ground</plane>
+        <time>0.1~2.6</time>
+        <position>(0,-0.4)</position>
+        <scale>0.7</scale>
+        <frame>0.1:0 outCubic, 1.6:0.999</frame>
+        <opacity>0.1:0.2, 1.65:0.2, 1.7:0.9 outQuad, 1.82:0.2, 1.85:0.6 outQuad, 2:0.2, 2.1:0.9 outQuad, 2.22:0.2, 2.25:0.6 outQuad, 2.6:0</opacity>
+        <color>#ff6f8c</color>
+      </li>
+      <li>
+        <name>the hourglass</name>
+        <element>Blood_Hourglass</element>
+        <time>0.2~6.2</time>
+        <glow>0.2:0.35, 1.7:0.9 outQuad, 1.8:0.35, 2.1:0.9 outQuad, 2.2:0.35, 5.3:0.4, 5.66:1.4 outQuad, 6:0.6</glow>
+        <frame>0.2:0, 1.6:0.2, 2.4:0.2001, 5:0.5999, 5.3:0.6, 6.1:0.7999, 6.2:0.7999</frame>
+      </li>
+      <li>
+        <name>a beat of light in the blood</name>
+        <element>Glow_Soft</element>
+        <mode>Add</mode>
+        <time>1.6~2.6</time>
+        <position>(0,1.9)</position>
+        <scale>1.6:1 outQuad, 1.72:2.2, 2.1:1 outQuad, 2.2:2.2, 2.6:2</scale>
+        <opacity>1.6:0, 1.7:0.45 outQuad, 1.95:0.1, 2.1:0.45 outQuad, 2.6:0</opacity>
+        <color>#ff6f8c</color>
+      </li>
+      <li>
+        <name>frame ink</name>
+        <mode>Ink</mode>
+        <time>5.66~5.82</time>
+        <color>5.66:#16020a hold, 5.71:#ffffff hold, 5.76:#16020a</color>
+      </li>
+      <li>
+        <name>frame paper</name>
+        <mode>Paper</mode>
+        <time>5.66~5.82</time>
+        <color>5.66:#ffffff hold, 5.71:#16020a hold, 5.76:#c4062e</color>
+      </li>
+      <li>
+        <name>it breaks</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>5.66~5.9</time>
+        <position>(0,1.1)</position>
+        <scale>5.66:1 outExpo, 5.78:5</scale>
+        <opacity>5.66:1 outQuad, 5.9:0</opacity>
+        <color>#ffd0dc</color>
+      </li>
+      <li>
+        <name>it breaks, rays</name>
+        <element>Impact_Rays</element>
+        <mode>Add</mode>
+        <time>5.66~5.84</time>
+        <position>(0,1.1)</position>
+        <scale>5.66:1 outExpo, 5.8:3.4</scale>
+        <rotation>25</rotation>
+        <opacity>5.66:1, 5.74:1 outQuad, 5.84:0</opacity>
+        <color>#ffd0dc</color>
+        <frame>hold(1)</frame>
+      </li>
+      <li>
+        <name>shards of the glass</name>
+        <element>Blood_Shard</element>
+        <upright>true</upright>
+        <position>(0,1.1)</position>
+        <emitter>
+          <burst>34</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>5.66~5.7</emitTime>
+          <shape>circle(1.2)</shape>
+          <angle>-80~80</angle>
+          <speed>2~6</speed>
+          <accel>(0,-12)</accel>
+          <land>true</land>
+          <life>1.4~2.4</life>
+          <size>0.4~0.9</size>
+          <rotation>0~360</rotation>
+          <spin>-400~400</spin>
+          <sizeOverLife>0:0.6 outQuad, 0.1:1, 0.85:1 inQuad, 1:0</sizeOverLife>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>they are grey: dust coming off them</name>
+        <element>Earth_Dust</element>
+        <mode>Lit</mode>
+        <upright>true</upright>
+        <position>(0,0.2)</position>
+        <emitter>
+          <rate>8</rate>
+          <emitTime>5.7~6.8</emitTime>
+          <shape>circle(0.35)</shape>
+          <angle>150~210</angle>
+          <speed>0.2~0.6</speed>
+          <life>0.8~1.3</life>
+          <size>0.5~0.9</size>
+          <rotation>0~360</rotation>
+          <opacityOverLife>0:0, 0.2:0.45, 1:0</opacityOverLife>
+        </emitter>
+        <color>#b8b0a8</color>
+      </li>
+      <li>
+        <name>their years gone: the light off them</name>
+        <element>Shadow_Blob</element>
+        <mode>Lit</mode>
+        <time>5.6~7.6</time>
+        <position>(0,0.2)</position>
+        <scale>1.5</scale>
+        <opacity>5.6:0, 5.9:0.42, 7:0.42 outQuad, 7.6:0</opacity>
+      </li>
+      <li>
+        <name>ambient</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <time>0~7</time>
+        <scale>0:1 outQuad, 1:3.6, 5.6:3.6 outExpo, 5.8:6, 7:4</scale>
+        <opacity>0:0, 1:0.12, 5.6:0.12, 5.68:0.42 outQuad, 6.3:0.12, 7:0</opacity>
+        <color>#ff2a6a</color>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+  <!-- Blood of Ages: one of the drops that carry the years across, for a 0.7 s flight that may curve. It flies high
+       (Blood_Year is drawn 3.35 cells above its foot) and upright, from the top of one hourglass to the top of the
+       other. -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Blood_BloodOfAges_Year</defName>
+    <label>blood of ages (a year)</label>
+    <duration>0.75</duration>
+    <layers>
+      <li>
+        <name>a year</name>
+        <element>Blood_Year</element>
+        <upright>true</upright>
+        <scale>0:0.7 outBack, 0.12:1.4</scale>
+        <glow>0.9</glow>
+        <frame>loop(12)</frame>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+  <!-- Blood of Ages: a drop arriving in the caster's hourglass, at its top (3.35 cells up). Small: about forty play. -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Blood_BloodOfAges_Drink</defName>
+    <label>blood of ages (a year arrives)</label>
+    <duration>0.4</duration>
+    <layers>
+      <li>
+        <name>flash</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>0~0.14</time>
+        <position>(0,3.3)</position>
+        <scale>0:0.15 outExpo, 0.08:0.7</scale>
+        <opacity>0:0.7 outQuad, 0.14:0</opacity>
+        <color>#ffd0dc</color>
+      </li>
+      <li>
+        <name>splashed</name>
+        <element>Blood_Drop</element>
+        <upright>true</upright>
+        <position>(0,3.3)</position>
+        <emitter>
+          <burst>3</burst>
+          <emitTime>0~0.02</emitTime>
+          <shape>circle(0.05)</shape>
+          <angle>-60~60</angle>
+          <speed>0.8~1.6</speed>
+          <accel>(0,-9)</accel>
+          <life>0.25~0.35</life>
+          <size>0.2~0.35</size>
+        </emitter>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+  <!-- Blood of Ages: on the caster, from 1.6 s into the spell's effects. An hourglass rises round them too, empty; it
+       fills from above as the years arrive (its draining, played backward: 1.6 to 4.2 s here), and when it is full it
+       melts down over them (4.4 to 5.4 s): they glow, a heart beats, light goes up off them. -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Blood_BloodOfAges_Youth</defName>
+    <label>blood of ages (the caster drinks)</label>
+    <duration>6.4</duration>
+    <shake>4.7:0.12:0.4</shake>
+    <reach>10</reach>
+    <layers>
+      <li>
+        <name>crimson round them</name>
+        <element>Glow_Soft</element>
+        <mode>Add</mode>
+        <plane>Ground</plane>
+        <time>0~6</time>
+        <scale>0:1 outQuad, 0.8:3.4, 6:3</scale>
+        <opacity>0:0, 0.8:0.14, 4.4:0.16, 4.7:0.36 outQuad, 6:0</opacity>
+        <color>#c4062e</color>
+      </li>
+      <li>
+        <name>their hourglass</name>
+        <element>Blood_Hourglass</element>
+        <time>0~5.4</time>
+        <glow>0:0.3, 4.2:0.6, 4.7:1.2 outQuad, 5.4:0.5</glow>
+        <frame>0:0, 0.8:0.133, 1.6:0.1331, 1.601:0.5999, 4.2:0.2001, 4.4:0.2001, 4.401:0.8, 5.4:0.999</frame>
+      </li>
+      <li>
+        <name>frame ink</name>
+        <mode>Ink</mode>
+        <time>4.7~4.86</time>
+        <color>4.7:#16020a hold, 4.75:#ffffff hold, 4.8:#16020a</color>
+      </li>
+      <li>
+        <name>frame paper</name>
+        <mode>Paper</mode>
+        <time>4.7~4.86</time>
+        <color>4.7:#ffffff hold, 4.75:#16020a hold, 4.8:#c4062e</color>
+      </li>
+      <li>
+        <name>it runs down over them</name>
+        <element>Blood_Splash</element>
+        <plane>Ground</plane>
+        <time>4.6~6.2</time>
+        <position>(0,-0.4)</position>
+        <scale>1.2</scale>
+      </li>
+      <li>
+        <name>young again: a heart beating</name>
+        <element>Glow_Soft</element>
+        <mode>Add</mode>
+        <time>4.7~6.1</time>
+        <position>(0,0.15)</position>
+        <scale>4.7:0.6 outQuad, 4.85:2.2, 5.2:2.4, 5.35:0.6 outQuad, 5.5:2.2, 6.1:2.4</scale>
+        <opacity>4.7:0, 4.8:0.5 outQuad, 5.2:0, 5.35:0, 5.45:0.5 outQuad, 6.1:0</opacity>
+        <color>#ff8aa4</color>
+      </li>
+      <li>
+        <name>light going up off them</name>
+        <element>Blood_Ember</element>
+        <mode>Add</mode>
+        <upright>true</upright>
+        <position>(0,0.1)</position>
+        <emitter>
+          <rate>16</rate>
+          <perLevel>0.25</perLevel>
+          <emitTime>4.7~6.2</emitTime>
+          <shape>circle(0.5)</shape>
+          <angle>-20~20</angle>
+          <speed>0.4~1.2</speed>
+          <accel>(0,0.6)</accel>
+          <life>0.8~1.4</life>
+          <size>0.25~0.5</size>
+          <opacityOverLife>0:0, 0.2:1, 1:0</opacityOverLife>
+          <colorOverLife>0:#ffffff, 0.5:#ff8aa4, 1:#c4062e</colorOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>ambient</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <time>0~6.2</time>
+        <scale>0:0.8 outQuad, 0.8:2.6, 4.6:2.6 outExpo, 4.8:4.4, 6.2:3</scale>
+        <opacity>0:0, 0.8:0.08, 4.6:0.1, 4.72:0.36 outQuad, 5.4:0.1, 6.2:0</opacity>
+        <color>#ff2a6a</color>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+</Defs>

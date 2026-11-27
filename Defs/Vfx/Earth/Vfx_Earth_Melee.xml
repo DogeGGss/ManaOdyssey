@@ -1,0 +1,172 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Earth, close combat. The mage is in reach of what they strike.
+
+    Adept  Stone Gauntlet   MO_Earth_StoneGauntlet (at the caster, aimed: the blow lands 0.30 s into it)
+
+  The slow blow of the mod: the fist is BUILT first (a quarter of a second of
+  stone locking on, drawn back), and only then goes. Its body is
+  Earth_Gauntlet (elements/earth_melee.mjs), which also holds what the blow
+  throws on: splinters of stone, out of the knuckles.
+-->
+<Defs>
+
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Earth_StoneGauntlet</defName>
+    <label>stone gauntlet</label>
+    <duration>1.15</duration>
+    <shake>0.30:0.24:0.2</shake>
+    <layers>
+      <li>
+        <name>dust it is built out of</name>
+        <element>Earth_Dust</element>
+        <mode>Lit</mode>
+        <emitter>
+          <rate>26</rate>
+          <emitTime>0~0.22</emitTime>
+          <shape>ring(0.55)</shape>
+          <radial>true</radial>
+          <angle>170~190</angle>
+          <speed>1.5~3</speed>
+          <drag>2</drag>
+          <life>0.16~0.26</life>
+          <size>0.2~0.4</size>
+          <rotation>0~360</rotation>
+        </emitter>
+      </li>
+      <li>
+        <name>stones it is built out of</name>
+        <element>Earth_Pebble</element>
+        <mode>Lit</mode>
+        <emitter>
+          <rate>30</rate>
+          <emitTime>0~0.2</emitTime>
+          <shape>ring(0.75)</shape>
+          <radial>true</radial>
+          <angle>172~188</angle>
+          <speed>2.6~4.2</speed>
+          <life>0.14~0.2</life>
+          <size>0.3~0.55</size>
+          <sizeOverLife>0:1, 1:0.5</sizeOverLife>
+          <rotation>0~360</rotation>
+        </emitter>
+      </li>
+      <li>
+        <name>gauntlet</name>
+        <element>Earth_Gauntlet</element>
+        <time>0~1.05</time>
+        <frame>0:0, 0.24:0.30, 0.30:0.42, 0.55:0.62, 1.05:0.999</frame>
+        <glow>0:0, 0.29:0, 0.30:0.7, 0.5:0.5 outQuad, 0.62:0</glow>
+      </li>
+      <li>
+        <name>blow ring</name>
+        <element>Ring_Shock</element>
+        <mode>Add</mode>
+        <time>0.30~0.66</time>
+        <color>#ffe6a8</color>
+        <position>(0,1.65)</position>
+        <scale>1.05</scale>
+        <opacity>0.85</opacity>
+      </li>
+      <li>
+        <name>thrown on</name>
+        <element>Earth_Pebble</element>
+        <mode>Lit</mode>
+        <position>(0,1.65)</position>
+        <emitter>
+          <burst>16</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>0.30~0.31</emitTime>
+          <shape>circle(0.2)</shape>
+          <angle>-65~65</angle>
+          <speed>5~12</speed>
+          <drag>4</drag>
+          <life>0.3~0.6</life>
+          <size>0.35~0.7</size>
+          <sizeOverLife>0:1, 0.6:1, 1:0.3</sizeOverLife>
+          <rotation>0~360</rotation>
+        </emitter>
+      </li>
+      <li>
+        <name>dust of the blow</name>
+        <element>Earth_Dust</element>
+        <mode>Lit</mode>
+        <position>(0,1.6)</position>
+        <emitter>
+          <burst>14</burst>
+          <emitTime>0.30~0.32</emitTime>
+          <shape>circle(0.3)</shape>
+          <angle>-80~80</angle>
+          <speed>1~4</speed>
+          <drag>3</drag>
+          <life>0.4~0.8</life>
+          <size>0.4~0.8</size>
+          <rotation>0~360</rotation>
+        </emitter>
+      </li>
+      <li>
+        <name>what is left of it</name>
+        <element>Earth_Pebble</element>
+        <mode>Lit</mode>
+        <position>(0,1.3)</position>
+        <emitter>
+          <burst>12</burst>
+          <emitTime>0.56~0.8</emitTime>
+          <shape>circle(0.4)</shape>
+          <angle>0~360</angle>
+          <speed>0.4~1.6</speed>
+          <drag>3</drag>
+          <life>0.3~0.5</life>
+          <size>0.3~0.6</size>
+          <sizeOverLife>0:1, 1:0.3</sizeOverLife>
+          <rotation>0~360</rotation>
+        </emitter>
+      </li>
+      <li>
+        <name>blow flash</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>0.30~0.42</time>
+        <color>#fff0c8</color>
+        <position>(0,1.65)</position>
+        <scale>0.30:0.6 outExpo, 0.37:2.0</scale>
+        <opacity>0.30:0.55 outQuad, 0.42:0</opacity>
+      </li>
+      <li>
+        <name>impact rays</name>
+        <element>Impact_Rays</element>
+        <mode>Add</mode>
+        <time>0.30~0.43</time>
+        <color>#ffe6a8</color>
+        <position>(0,1.65)</position>
+        <scale>0.30:0.3 outExpo, 0.41:0.85</scale>
+        <frame>hold(1)</frame>
+        <opacity>0.30:1, 0.36:1 outQuad, 0.43:0</opacity>
+      </li>
+      <li>
+        <name>frame ink</name>
+        <fromLevel>4</fromLevel>
+        <mode>Ink</mode>
+        <time>0.30~0.35</time>
+        <color>#0d0a08</color>
+      </li>
+      <li>
+        <name>frame paper</name>
+        <fromLevel>4</fromLevel>
+        <mode>Paper</mode>
+        <time>0.30~0.35</time>
+        <color>#ffffff</color>
+      </li>
+      <li>
+        <name>ambient</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <color>#d9962e</color>
+        <position>(0,1.2)</position>
+        <scale>0:0.5 outExpo, 0.29:0.9, 0.30:1.1 outExpo, 0.4:2, 1.15:2.2</scale>
+        <opacity>0:0, 0.2:0.16, 0.30:0.6 outQuad, 1.15:0</opacity>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+</Defs>

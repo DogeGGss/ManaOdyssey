@@ -1,0 +1,653 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Water, Spring path: water for the colony.
+
+    Novice   Douse          MO_Water_Douse (lands at 0.28 s)
+    Novice   Cleanse        MO_Water_Cleanse
+    Adept    Cooling Mist   MO_Water_CoolingMist (held)
+    Expert   Mending Water  MO_Water_MendingWater (on a pawn)
+    Saint    Rain Call      MO_Water_RainCall
+
+  Sizes are for potency 1 at spell level 1. The game plays an effect larger
+  through its scale (potency, and 20% per spell level); <perLevel> on an
+  emitter throws that much more per level, and a layer with <fromLevel> only
+  exists from that level up.
+
+  Water's devices (see VfxForge/elements/water.mjs for how they are drawn):
+  a splat with fingers and drops, a wet patch that spreads and then dries
+  into islands, rings on the wet ground, drops that arc and soak in, a net
+  of light on the ground under moving water, and mist. Nothing here draws
+  the edge of a zone or marks a target, and nothing in Water is dithered.
+
+  Reading a layer:
+    <mode>   Lit  = alpha, darkened by night        (wet ground, mist, rock)
+             Post = alpha, always full bright       (bodies of water; the default)
+             Add  = additive light                  (glows, flashes, caustics)
+             The game draws every Lit layer, then every Post, then every Add.
+    <plane>  Ground is under pawns and buildings, Overhead (default) above.
+    tracks   "time:value ease, time:value". The ease shapes the segment that
+             LEAVES its key. Times are seconds on the effect's own timeline.
+
+  First written by AManaOdyssey-Dev/VfxForge/tools/scaffold_water.py, then
+  edited by hand. This file is the source of truth, not the script.
+-->
+<Defs>
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+       Douse: a bucket of water out of nowhere. A ball of it drops onto the spot
+       (it lands at 0.28 s) and what was burning there goes out in steam.
+       ══════════════════════════════════════════════════════════════════════ -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Water_Douse</defName>
+    <label>douse</label>
+    <duration>3.4</duration>
+    <layers>
+      <li>
+        <name>shadow</name>
+        <element>Shadow_Blob</element>
+        <mode>Lit</mode>
+        <plane>Ground</plane>
+        <time>0~0.3</time>
+        <scale>0:0.3, 0.28:0.9</scale>
+        <opacity>0:0, 0.25:0.5, 0.3:0</opacity>
+      </li>
+      <li>
+        <name>falling water</name>
+        <element>Water_Orb</element>
+        <time>0~0.3</time>
+        <upright>true</upright>
+        <position>0:(0,3.2) inQuad, 0.28:(0,0.1)</position>
+        <scale>0:(0.3,0.3) outBack, 0.12:(0.85,1.0), 0.28:(0.8,1.1)</scale>
+        <glow>0.6</glow>
+        <frame>loop(16)</frame>
+      </li>
+      <li>
+        <name>wet ground</name>
+        <element>Water_Puddle</element>
+        <mode>Lit</mode>
+        <plane>Ground</plane>
+        <time>0.28~3.43</time>
+        <scale>0.558</scale>
+        <rotation>40</rotation>
+        <frame>0.28:0 outQuad, 0.63:0.42, 2.23:0.45, 3.43:0.999</frame>
+      </li>
+      <li>
+        <name>ripple</name>
+        <element>Water_Ripple</element>
+        <plane>Ground</plane>
+        <time>0.28~1.18</time>
+        <scale>0.765</scale>
+        <rotation>0</rotation>
+      </li>
+      <li>
+        <name>second ripple</name>
+        <element>Water_Ripple</element>
+        <plane>Ground</plane>
+        <time>0.5~1.5</time>
+        <scale>1.035</scale>
+        <rotation>140</rotation>
+      </li>
+      <li>
+        <name>splash</name>
+        <element>Water_Splash</element>
+        <time>0.28~1.03</time>
+        <scale>0.28:0.648 outExpo, 1.03:1.008</scale>
+        <rotation>25</rotation>
+      </li>
+      <li>
+        <name>outer splash</name>
+        <element>Water_Splash</element>
+        <time>0.35~1.15</time>
+        <fromLevel>3</fromLevel>
+        <scale>0.35:0.94 outExpo, 1.15:1.462</scale>
+        <rotation>200</rotation>
+      </li>
+      <li>
+        <name>thrown drops</name>
+        <element>Water_Drop</element>
+        <upright>true</upright>
+        <emitter>
+          <burst>13</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>0.28~0.3</emitTime>
+          <shape>circle(0.27)</shape>
+          <angle>-38~38</angle>
+          <speed>3.413~8.287</speed>
+          <accel>(0,-13)</accel>
+          <land>true</land>
+          <life>1.225~1.912</life>
+          <size>0.3~0.7</size>
+          <sizeOverLife>0:0.6 outQuad, 0.1:1, 0.82:1 inQuad, 1:0</sizeOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>flung drops</name>
+        <element>Water_Drop</element>
+        <emitter>
+          <burst>11</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>0.29~0.31</emitTime>
+          <shape>ring(0.225)</shape>
+          <radial>true</radial>
+          <angle>-20~20</angle>
+          <speed>2.5~6</speed>
+          <drag>4</drag>
+          <life>0.35~0.7</life>
+          <size>0.3~0.6</size>
+          <sizeOverLife>0:1, 0.7:1 inQuad, 1:0</sizeOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>spray</name>
+        <element>Water_Streak</element>
+        <emitter>
+          <burst>15</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>0.28~0.29</emitTime>
+          <shape>ring(0.135)</shape>
+          <radial>true</radial>
+          <angle>-14~14</angle>
+          <speed>5.8~11.6</speed>
+          <drag>4.5</drag>
+          <life>0.2~0.42</life>
+          <size>0.35~0.7</size>
+          <align>true</align>
+          <stretch>0.12</stretch>
+          <opacityOverLife>0:1, 0.6:1, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>mist</name>
+        <element>Water_Mist</element>
+        <mode>Lit</mode>
+        <upright>true</upright>
+        <color>#dcefff</color>
+        <emitter>
+          <burst>6</burst>
+          <emitTime>0.31~0.36</emitTime>
+          <shape>circle(0.45)</shape>
+          <angle>-40~40</angle>
+          <speed>0.3~1</speed>
+          <accel>(0,0.5)</accel>
+          <life>0.7~1.2</life>
+          <size>0.675~1.16</size>
+          <rotation>0~360</rotation>
+        </emitter>
+      </li>
+      <li>
+        <name>flash</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>0.28~0.46</time>
+        <scale>0.28:0.54 outExpo, 0.388:2.16</scale>
+        <opacity>0.28:1 outQuad, 0.46:0</opacity>
+        <color>#d6f4ff</color>
+      </li>
+      <li>
+        <name>splash light</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <time>0.28~1.48</time>
+        <scale>0.28:0.54 outExpo, 0.46:1.98, 1.48:2.34</scale>
+        <opacity>0.28:0.5 outQuad, 1.48:0</opacity>
+        <color>#2f8cff</color>
+      </li>
+      <li>
+        <name>steam</name>
+        <element>Steam_Puff</element>
+        <mode>Lit</mode>
+        <upright>true</upright>
+        <emitter>
+          <burst>10</burst>
+          <emitTime>0.3~0.5</emitTime>
+          <shape>circle(1.0)</shape>
+          <angle>-25~25</angle>
+          <speed>0.3~1</speed>
+          <accel>(0,0.6)</accel>
+          <life>0.8~1.3</life>
+          <size>0.6~1.1</size>
+          <rotation>0~360</rotation>
+        </emitter>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+       Cleanse: a hand-high wave of clean water crosses the floor and takes the
+       filth with it. What it leaves is wet, then shining, then dry.
+       ══════════════════════════════════════════════════════════════════════ -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Water_Cleanse</defName>
+    <label>cleanse</label>
+    <duration>2.2</duration>
+    <layers>
+      <li>
+        <name>wet ground</name>
+        <element>Water_Puddle</element>
+        <mode>Lit</mode>
+        <plane>Ground</plane>
+        <time>0.25~1.95</time>
+        <scale>0.8</scale>
+        <rotation>10</rotation>
+        <frame>0.25:0 outQuad, 0.75:0.42, 1.25:0.45, 1.95:0.999</frame>
+      </li>
+      <li>
+        <name>wave</name>
+        <element>Water_Wave</element>
+        <plane>Ground</plane>
+        <time>0~0.95</time>
+        <position>0:(0,-1.5) outQuad, 0.9:(0,1.4)</position>
+        <scale>0:(0.3,0.2) outBack, 0.25:(0.8,0.6), 0.7:(0.8,0.6) inQuad, 0.95:(0.9,0.15)</scale>
+        <opacity>0:1, 0.8:1, 0.95:0</opacity>
+        <frame>loop(14)</frame>
+      </li>
+      <li>
+        <name>suds</name>
+        <element>Water_Bubble</element>
+        <upright>true</upright>
+        <emitter>
+          <rate>16</rate>
+          <perLevel>0.25</perLevel>
+          <emitTime>0.2~0.95</emitTime>
+          <shape>circle(1.2)</shape>
+          <angle>-20~20</angle>
+          <speed>0.3~0.9</speed>
+          <life>0.5~0.9</life>
+          <size>0.08~0.2</size>
+          <sizeOverLife>0:0.4 outBack, 0.3:1, 0.95:1.1, 1:0</sizeOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>foam line</name>
+        <element>Water_Mist</element>
+        <mode>Lit</mode>
+        <plane>Ground</plane>
+        <position>0:(0,-1.2) outQuad, 0.9:(0,1.5)</position>
+        <color>#dcefff</color>
+        <emitter>
+          <rate>10</rate>
+          <emitTime>0.15~0.85</emitTime>
+          <shape>box(2.4,0.3)</shape>
+          <speed>0.1~0.4</speed>
+          <life>0.4~0.6</life>
+          <size>0.4~0.7</size>
+          <rotation>0~360</rotation>
+        </emitter>
+      </li>
+      <li>
+        <name>ripple</name>
+        <element>Water_Ripple</element>
+        <plane>Ground</plane>
+        <time>0.5~1.3</time>
+        <scale>0.9</scale>
+        <rotation>0</rotation>
+      </li>
+      <li>
+        <name>shine</name>
+        <element>Water_Mote</element>
+        <mode>Add</mode>
+        <emitter>
+          <burst>16</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>0.9~1.4</emitTime>
+          <shape>circle(1.4)</shape>
+          <life>0.4~0.7</life>
+          <size>0.14~0.34</size>
+          <opacityOverLife>0:0, 0.3:1, 0.5:0.2, 0.7:1, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>glints</name>
+        <element>Impact_Rays</element>
+        <mode>Add</mode>
+        <time>1.0~1.3</time>
+        <scale>1.0:0.3 outExpo, 1.25:0.8</scale>
+        <rotation>20</rotation>
+        <opacity>1.0:0.7, 1.15:0.6 outQuad, 1.3:0</opacity>
+        <color>#e6f8ff</color>
+        <frame>hold(2)</frame>
+      </li>
+      <li>
+        <name>ambient</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <time>0~1.6</time>
+        <scale>0:0.8 outQuad, 0.5:2.2, 1.6:2.4</scale>
+        <opacity>0:0, 0.3:0.26, 1.0:0.26 outQuad, 1.6:0</opacity>
+        <color>#2f8cff</color>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+       Cooling Mist: a ball of cold water hangs at head height and breathes mist
+       down into the room. It cools the room it is in, as Hearthlight warms one.
+       0.8 to 2.0 loops for as long as it hangs there.
+       ══════════════════════════════════════════════════════════════════════ -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Water_CoolingMist</defName>
+    <label>cooling mist</label>
+    <duration>3</duration>
+    <loop>0.8~2.0</loop>
+    <layers>
+      <li>
+        <name>damp ring</name>
+        <element>Water_Ripple</element>
+        <plane>Ground</plane>
+        <emitter>
+          <rate>1.6</rate>
+          <emitTime>0.6~2.0</emitTime>
+          <life>0.9~1.1</life>
+          <size>0.4~0.6</size>
+          <rotation>0~360</rotation>
+        </emitter>
+      </li>
+      <li>
+        <name>cool light on the floor</name>
+        <element>Glow_Soft</element>
+        <mode>Add</mode>
+        <plane>Ground</plane>
+        <scale>0:0.4 outExpo, 0.8:1.8 inOutSine, 1.4:1.95 inOutSine, 2.0:1.8 outQuad, 2.8:1.2</scale>
+        <opacity>0:0, 0.5:0.3, 2.0:0.3 outQuad, 2.8:0</opacity>
+        <color>#8fd0ff</color>
+      </li>
+      <li>
+        <name>sinking mist</name>
+        <element>Water_Mist</element>
+        <mode>Lit</mode>
+        <upright>true</upright>
+        <position>(0,0.95)</position>
+        <color>#dcefff</color>
+        <emitter>
+          <rate>9</rate>
+          <perLevel>0.25</perLevel>
+          <emitTime>0.5~2.1</emitTime>
+          <shape>circle(0.25)</shape>
+          <angle>140~220</angle>
+          <speed>0.2~0.6</speed>
+          <accel>(0,-0.5)</accel>
+          <life>0.7~1.0</life>
+          <size>0.5~0.95</size>
+          <rotation>0~360</rotation>
+          <opacityOverLife>0:0, 0.25:0.7, 0.7:0.5, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>hover</name>
+        <position>0:(0,0.3) outBack, 0.8:(0,0.95) inOutSine, 1.4:(0,1.05) inOutSine, 2.0:(0,0.95) inQuad, 2.6:(0,0.5)</position>
+      </li>
+      <li>
+        <name>halo</name>
+        <element>Glow_Soft</element>
+        <mode>Add</mode>
+        <parent>hover</parent>
+        <upright>true</upright>
+        <scale>0:0.2 outBack, 0.8:1.0, 2.0:1.0 outQuad, 2.7:0.3</scale>
+        <opacity>0:0, 0.4:0.5, 2.0:0.5 outQuad, 2.7:0</opacity>
+        <color>#7fd8ff</color>
+      </li>
+      <li>
+        <name>ball</name>
+        <element>Water_Orb</element>
+        <parent>hover</parent>
+        <upright>true</upright>
+        <scale>0:0.1 overshoot, 0.6:0.5 inOutSine, 1.4:0.54 inOutSine, 2.0:0.5 inQuad, 2.6:0.1</scale>
+        <opacity>0:1, 2.4:1, 2.65:0</opacity>
+        <glow>0.9</glow>
+        <frame>loop(12)</frame>
+      </li>
+      <li>
+        <name>drips</name>
+        <element>Water_Drop</element>
+        <upright>true</upright>
+        <position>(0,0.7)</position>
+        <emitter>
+          <rate>4</rate>
+          <emitTime>0.8~2.1</emitTime>
+          <shape>circle(0.1)</shape>
+          <angle>175~185</angle>
+          <speed>0.2~0.5</speed>
+          <accel>(0,-8)</accel>
+          <life>0.36~0.42</life>
+          <size>0.2~0.36</size>
+          <sizeOverLife>0:0.5 outQuad, 0.3:1, 1:1</sizeOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>cold motes</name>
+        <element>Water_Mote</element>
+        <mode>Add</mode>
+        <upright>true</upright>
+        <position>(0,0.9)</position>
+        <emitter>
+          <rate>12</rate>
+          <perLevel>0.25</perLevel>
+          <emitTime>0.6~2.2</emitTime>
+          <shape>circle(0.9)</shape>
+          <speed>0.05~0.25</speed>
+          <life>0.5~0.9</life>
+          <size>0.1~0.24</size>
+          <opacityOverLife>0:0, 0.3:1, 0.5:0.3, 0.7:1, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>ambient</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <scale>0:0.8 outExpo, 0.8:2.6 inOutSine, 1.4:2.8 inOutSine, 2.0:2.6 outQuad, 2.9:2</scale>
+        <opacity>0:0, 0.6:0.26, 2.0:0.26 outQuad, 2.9:0</opacity>
+        <color>#8fc8ff</color>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+       Mending Water: water gathers on a wound, lies on it for a moment, and sinks
+       in. Its light is green-blue, the one water colour in the kit that is not
+       cold. Follows the pawn.
+       ══════════════════════════════════════════════════════════════════════ -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Water_MendingWater</defName>
+    <label>mending water</label>
+    <duration>1.6</duration>
+    <layers>
+      <li>
+        <name>gathering</name>
+        <element>Water_Drop</element>
+        <emitter>
+          <burst>14</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>0~0.3</emitTime>
+          <shape>ring(1.0)</shape>
+          <radial>true</radial>
+          <angle>170~190</angle>
+          <speed>2.6~3.6</speed>
+          <life>0.26~0.32</life>
+          <size>0.2~0.42</size>
+          <sizeOverLife>0:0.4 outQuad, 0.3:1, 1:0.7</sizeOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>glow</name>
+        <element>Glow_Soft</element>
+        <mode>Add</mode>
+        <scale>0:0.3 outBack, 0.45:1.0, 0.9:1.0 outQuad, 1.4:1.5</scale>
+        <opacity>0:0, 0.35:0.6, 0.9:0.6 outQuad, 1.4:0</opacity>
+        <color>#8ff5dc</color>
+      </li>
+      <li>
+        <name>water on the wound</name>
+        <element>Water_Orb</element>
+        <time>0.2~1.15</time>
+        <upright>true</upright>
+        <scale>0.2:0.1 outBack, 0.5:0.5 inOutSine, 0.85:0.46 inQuad, 1.1:0.2</scale>
+        <opacity>0.2:0, 0.32:0.95, 0.85:0.95 outQuad, 1.12:0</opacity>
+        <glow>0.7</glow>
+        <glowColor>#b8ffe9</glowColor>
+        <frame>loop(14)</frame>
+      </li>
+      <li>
+        <name>sinking in</name>
+        <element>Water_Ripple</element>
+        <time>0.75~1.4</time>
+        <scale>0.42</scale>
+        <color>#c8ffef</color>
+      </li>
+      <li>
+        <name>second ring</name>
+        <element>Water_Ripple</element>
+        <time>0.95~1.55</time>
+        <scale>0.3</scale>
+        <rotation>90</rotation>
+        <color>#c8ffef</color>
+      </li>
+      <li>
+        <name>rising motes</name>
+        <element>Water_Mote</element>
+        <mode>Add</mode>
+        <upright>true</upright>
+        <color>#b8ffe9</color>
+        <emitter>
+          <burst>10</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>0.7~1.0</emitTime>
+          <shape>circle(0.35)</shape>
+          <angle>-20~20</angle>
+          <speed>0.4~1.1</speed>
+          <accel>(0,0.8)</accel>
+          <life>0.4~0.6</life>
+          <size>0.12~0.26</size>
+          <opacityOverLife>0:0, 0.2:1, 0.7:0.8, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>closing</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>0.85~1.03</time>
+        <scale>0.85:0.325 outExpo, 0.958:1.3</scale>
+        <opacity>0.85:1 outQuad, 1.03:0</opacity>
+        <color>#dcfff4</color>
+      </li>
+      <li>
+        <name>ambient</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <scale>0:0.6 outQuad, 0.5:1.7, 1.5:2.0</scale>
+        <opacity>0:0, 0.4:0.26, 0.9:0.3 outQuad, 1.5:0</opacity>
+        <color>#4fd8c0</color>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+       Rain Call: it rains on one field. A cloud's shadow comes over it, the rain
+       falls for three seconds, the ground runs with rings and stands in pools,
+       and then the light comes back on wet, bright ground. No edge is drawn: the
+       rain simply thins out toward the rim.
+       ══════════════════════════════════════════════════════════════════════ -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Water_RainCall</defName>
+    <label>rain call</label>
+    <duration>5.2</duration>
+    <layers>
+      <li>
+        <name>cloud shadow</name>
+        <element>Shadow_Blob</element>
+        <mode>Lit</mode>
+        <scale>0:3 outQuad, 0.8:7.5, 3.8:7.5</scale>
+        <opacity>0:0, 0.8:0.45, 3.6:0.45 outQuad, 4.6:0</opacity>
+      </li>
+      <li>
+        <name>pools</name>
+        <element>Water_Puddle</element>
+        <mode>Lit</mode>
+        <plane>Ground</plane>
+        <emitter>
+          <rate>3.2</rate>
+          <perLevel>0.25</perLevel>
+          <emitTime>0.8~3.4</emitTime>
+          <shape>circle(3.6)</shape>
+          <life>1.5~1.8</life>
+          <size>0.24~0.5</size>
+          <rotation>0~360</rotation>
+          <frame>fit</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>rain rings</name>
+        <element>Water_Ripple</element>
+        <plane>Ground</plane>
+        <emitter>
+          <rate>42</rate>
+          <perLevel>0.25</perLevel>
+          <emitTime>0.7~3.9</emitTime>
+          <shape>circle(4.2)</shape>
+          <life>0.4~0.55</life>
+          <size>0.1~0.22</size>
+          <rotation>0~360</rotation>
+        </emitter>
+      </li>
+      <li>
+        <name>rain</name>
+        <element>Water_Streak</element>
+        <upright>true</upright>
+        <position>(0,4.4)</position>
+        <emitter>
+          <rate>110</rate>
+          <perLevel>0.25</perLevel>
+          <emitTime>0.5~3.7</emitTime>
+          <shape>box(8.6,8)</shape>
+          <angle>174~182</angle>
+          <speed>13~17</speed>
+          <life>0.3~0.4</life>
+          <size>0.35~0.65</size>
+          <align>true</align>
+          <stretch>0.05</stretch>
+          <opacityOverLife>0:0, 0.15:0.85, 0.85:0.85, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>ground spray</name>
+        <element>Water_Mist</element>
+        <mode>Lit</mode>
+        <plane>Ground</plane>
+        <color>#dcefff</color>
+        <emitter>
+          <rate>7</rate>
+          <emitTime>0.9~3.8</emitTime>
+          <shape>circle(3.6)</shape>
+          <speed>0.1~0.3</speed>
+          <life>0.6~0.9</life>
+          <size>0.8~1.4</size>
+          <rotation>0~360</rotation>
+          <opacityOverLife>0:0, 0.3:0.4, 0.7:0.4, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>wet shine</name>
+        <element>Water_Mote</element>
+        <mode>Add</mode>
+        <color>#c9ffe9</color>
+        <emitter>
+          <burst>30</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>3.8~4.6</emitTime>
+          <shape>circle(4)</shape>
+          <life>0.4~0.7</life>
+          <size>0.12~0.3</size>
+          <opacityOverLife>0:0, 0.3:1, 0.5:0.2, 0.7:1, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>ambient</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <scale>0:2 outQuad, 0.8:5.5, 3.8:5.5 outQuad, 5.0:6.5</scale>
+        <opacity>0:0, 0.8:0.2, 3.8:0.2, 4.2:0.34 outQuad, 5.0:0</opacity>
+        <color>#6fb8ff</color>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+</Defs>

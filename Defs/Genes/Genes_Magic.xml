@@ -1,0 +1,1283 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- WRITTEN by AManaOdyssey-Dev/Genes/make_genes.py: never hand-edit, run it again. -->
+<Defs>
+  <GeneCategoryDef MayRequire="Ludeon.RimWorld.Biotech">
+    <defName>MO_Magic</defName>
+    <label>magic</label>
+    <displayPriorityInXenotype>45</displayPriorityInXenotype>
+  </GeneCategoryDef>
+
+  <GeneDef MayRequire="Ludeon.RimWorld.Biotech">
+    <defName>MO_Gene_MageBorn</defName>
+    <label>mage-born</label>
+    <description>Carriers of this gene are always born with a mana core: they are mages, of raw mana unless another gene gives them an affinity.</description>
+    <geneClass>ManaOdyssey.Core.Gene_Magic</geneClass>
+    <iconPath>UI/Icons/Genes/MO_Gene_MageBorn</iconPath>
+    <displayCategory>MO_Magic</displayCategory>
+    <displayOrderInCategory>0</displayOrderInCategory>
+    <customEffectDescriptions>
+      <li>Always a mage.</li>
+      <li>Someone without a mana core gains one.</li>
+      <li>Passes to children even when implanted: half a chance from one parent, sure from both.</li>
+    </customEffectDescriptions>
+    <biostatCpx>2</biostatCpx>
+    <biostatMet>-1</biostatMet>
+    <selectionWeight>1.0</selectionWeight>
+  </GeneDef>
+  <GeneDef MayRequire="Ludeon.RimWorld.Biotech">
+    <defName>MO_Gene_Fire</defName>
+    <label>fire affinity</label>
+    <description>Carriers of this gene are born mages of the fire affinity, the magic running in their blood from parent to child. Now and then one is born to a divergent of it instead.</description>
+    <geneClass>ManaOdyssey.Core.Gene_Magic</geneClass>
+    <iconPath>UI/Icons/Genes/MO_Gene_Fire</iconPath>
+    <displayCategory>MO_Magic</displayCategory>
+    <displayOrderInCategory>1</displayOrderInCategory>
+    <customEffectDescriptions>
+      <li>Always a mage, born to the fire affinity (or, rarely, one of its divergents).</li>
+      <li>A mage of another affinity holds fire as well, beyond their affinity slots.</li>
+      <li>Passes to children even when implanted: half a chance from one parent, sure from both.</li>
+      <li>Only one affinity gene per person.</li>
+    </customEffectDescriptions>
+    <exclusionTags><li>MO_AffinityGene</li></exclusionTags>
+    <biostatCpx>2</biostatCpx>
+    <biostatMet>-1</biostatMet>
+    <selectionWeight>1.0</selectionWeight>
+  </GeneDef>
+  <GeneDef MayRequire="Ludeon.RimWorld.Biotech">
+    <defName>MO_Gene_Water</defName>
+    <label>water affinity</label>
+    <description>Carriers of this gene are born mages of the water affinity, the magic running in their blood from parent to child. Now and then one is born to a divergent of it instead.</description>
+    <geneClass>ManaOdyssey.Core.Gene_Magic</geneClass>
+    <iconPath>UI/Icons/Genes/MO_Gene_Water</iconPath>
+    <displayCategory>MO_Magic</displayCategory>
+    <displayOrderInCategory>2</displayOrderInCategory>
+    <customEffectDescriptions>
+      <li>Always a mage, born to the water affinity (or, rarely, one of its divergents).</li>
+      <li>A mage of another affinity holds water as well, beyond their affinity slots.</li>
+      <li>Passes to children even when implanted: half a chance from one parent, sure from both.</li>
+      <li>Only one affinity gene per person.</li>
+    </customEffectDescriptions>
+    <exclusionTags><li>MO_AffinityGene</li></exclusionTags>
+    <biostatCpx>2</biostatCpx>
+    <biostatMet>-1</biostatMet>
+    <selectionWeight>1.0</selectionWeight>
+  </GeneDef>
+  <GeneDef MayRequire="Ludeon.RimWorld.Biotech">
+    <defName>MO_Gene_Earth</defName>
+    <label>earth affinity</label>
+    <description>Carriers of this gene are born mages of the earth affinity, the magic running in their blood from parent to child. Now and then one is born to a divergent of it instead.</description>
+    <geneClass>ManaOdyssey.Core.Gene_Magic</geneClass>
+    <iconPath>UI/Icons/Genes/MO_Gene_Earth</iconPath>
+    <displayCategory>MO_Magic</displayCategory>
+    <displayOrderInCategory>3</displayOrderInCategory>
+    <customEffectDescriptions>
+      <li>Always a mage, born to the earth affinity (or, rarely, one of its divergents).</li>
+      <li>A mage of another affinity holds earth as well, beyond their affinity slots.</li>
+      <li>Passes to children even when implanted: half a chance from one parent, sure from both.</li>
+      <li>Only one affinity gene per person.</li>
+    </customEffectDescriptions>
+    <exclusionTags><li>MO_AffinityGene</li></exclusionTags>
+    <biostatCpx>2</biostatCpx>
+    <biostatMet>-1</biostatMet>
+    <selectionWeight>1.0</selectionWeight>
+  </GeneDef>
+  <GeneDef MayRequire="Ludeon.RimWorld.Biotech">
+    <defName>MO_Gene_Wind</defName>
+    <label>wind affinity</label>
+    <description>Carriers of this gene are born mages of the wind affinity, the magic running in their blood from parent to child. Now and then one is born to a divergent of it instead.</description>
+    <geneClass>ManaOdyssey.Core.Gene_Magic</geneClass>
+    <iconPath>UI/Icons/Genes/MO_Gene_Wind</iconPath>
+    <displayCategory>MO_Magic</displayCategory>
+    <displayOrderInCategory>4</displayOrderInCategory>
+    <customEffectDescriptions>
+      <li>Always a mage, born to the wind affinity (or, rarely, one of its divergents).</li>
+      <li>A mage of another affinity holds wind as well, beyond their affinity slots.</li>
+      <li>Passes to children even when implanted: half a chance from one parent, sure from both.</li>
+      <li>Only one affinity gene per person.</li>
+    </customEffectDescriptions>
+    <exclusionTags><li>MO_AffinityGene</li></exclusionTags>
+    <biostatCpx>2</biostatCpx>
+    <biostatMet>-1</biostatMet>
+    <selectionWeight>1.0</selectionWeight>
+  </GeneDef>
+  <GeneDef MayRequire="Ludeon.RimWorld.Biotech">
+    <defName>MO_Gene_Wood</defName>
+    <label>wood affinity</label>
+    <description>Carriers of this gene are born mages of the wood affinity, the magic running in their blood from parent to child. Now and then one is born to a divergent of it instead.</description>
+    <geneClass>ManaOdyssey.Core.Gene_Magic</geneClass>
+    <iconPath>UI/Icons/Genes/MO_Gene_Wood</iconPath>
+    <displayCategory>MO_Magic</displayCategory>
+    <displayOrderInCategory>5</displayOrderInCategory>
+    <customEffectDescriptions>
+      <li>Always a mage, born to the wood affinity (or, rarely, one of its divergents).</li>
+      <li>A mage of another affinity holds wood as well, beyond their affinity slots.</li>
+      <li>Passes to children even when implanted: half a chance from one parent, sure from both.</li>
+      <li>Only one affinity gene per person.</li>
+    </customEffectDescriptions>
+    <exclusionTags><li>MO_AffinityGene</li></exclusionTags>
+    <biostatCpx>3</biostatCpx>
+    <biostatMet>-2</biostatMet>
+    <selectionWeight>0.6</selectionWeight>
+  </GeneDef>
+  <GeneDef MayRequire="Ludeon.RimWorld.Biotech">
+    <defName>MO_Gene_Lightning</defName>
+    <label>lightning affinity</label>
+    <description>Carriers of this gene are born mages of the lightning affinity, the magic running in their blood from parent to child. Now and then one is born to a divergent of it instead.</description>
+    <geneClass>ManaOdyssey.Core.Gene_Magic</geneClass>
+    <iconPath>UI/Icons/Genes/MO_Gene_Lightning</iconPath>
+    <displayCategory>MO_Magic</displayCategory>
+    <displayOrderInCategory>6</displayOrderInCategory>
+    <customEffectDescriptions>
+      <li>Always a mage, born to the lightning affinity (or, rarely, one of its divergents).</li>
+      <li>A mage of another affinity holds lightning as well, beyond their affinity slots.</li>
+      <li>Passes to children even when implanted: half a chance from one parent, sure from both.</li>
+      <li>Only one affinity gene per person.</li>
+    </customEffectDescriptions>
+    <exclusionTags><li>MO_AffinityGene</li></exclusionTags>
+    <biostatCpx>3</biostatCpx>
+    <biostatMet>-2</biostatMet>
+    <selectionWeight>0.6</selectionWeight>
+  </GeneDef>
+  <GeneDef MayRequire="Ludeon.RimWorld.Biotech">
+    <defName>MO_Gene_Cloud</defName>
+    <label>cloud affinity</label>
+    <description>Carriers of this gene are born mages of the cloud affinity, the magic running in their blood from parent to child. Now and then one is born to a divergent of it instead.</description>
+    <geneClass>ManaOdyssey.Core.Gene_Magic</geneClass>
+    <iconPath>UI/Icons/Genes/MO_Gene_Cloud</iconPath>
+    <displayCategory>MO_Magic</displayCategory>
+    <displayOrderInCategory>7</displayOrderInCategory>
+    <customEffectDescriptions>
+      <li>Always a mage, born to the cloud affinity (or, rarely, one of its divergents).</li>
+      <li>A mage of another affinity holds cloud as well, beyond their affinity slots.</li>
+      <li>Passes to children even when implanted: half a chance from one parent, sure from both.</li>
+      <li>Only one affinity gene per person.</li>
+    </customEffectDescriptions>
+    <exclusionTags><li>MO_AffinityGene</li></exclusionTags>
+    <biostatCpx>3</biostatCpx>
+    <biostatMet>-2</biostatMet>
+    <selectionWeight>0.6</selectionWeight>
+  </GeneDef>
+  <GeneDef MayRequire="Ludeon.RimWorld.Biotech">
+    <defName>MO_Gene_Explosion</defName>
+    <label>explosion affinity</label>
+    <description>Carriers of this gene are born mages of the explosion affinity, the magic running in their blood from parent to child. Now and then one is born to a divergent of it instead.</description>
+    <geneClass>ManaOdyssey.Core.Gene_Magic</geneClass>
+    <iconPath>UI/Icons/Genes/MO_Gene_Explosion</iconPath>
+    <displayCategory>MO_Magic</displayCategory>
+    <displayOrderInCategory>8</displayOrderInCategory>
+    <customEffectDescriptions>
+      <li>Always a mage, born to the explosion affinity (or, rarely, one of its divergents).</li>
+      <li>A mage of another affinity holds explosion as well, beyond their affinity slots.</li>
+      <li>Passes to children even when implanted: half a chance from one parent, sure from both.</li>
+      <li>Only one affinity gene per person.</li>
+    </customEffectDescriptions>
+    <exclusionTags><li>MO_AffinityGene</li></exclusionTags>
+    <biostatCpx>3</biostatCpx>
+    <biostatMet>-2</biostatMet>
+    <selectionWeight>0.6</selectionWeight>
+  </GeneDef>
+  <GeneDef MayRequire="Ludeon.RimWorld.Biotech">
+    <defName>MO_Gene_Metal</defName>
+    <label>metal affinity</label>
+    <description>Carriers of this gene are born mages of the metal affinity, the magic running in their blood from parent to child. Now and then one is born to a divergent of it instead.</description>
+    <geneClass>ManaOdyssey.Core.Gene_Magic</geneClass>
+    <iconPath>UI/Icons/Genes/MO_Gene_Metal</iconPath>
+    <displayCategory>MO_Magic</displayCategory>
+    <displayOrderInCategory>9</displayOrderInCategory>
+    <customEffectDescriptions>
+      <li>Always a mage, born to the metal affinity (or, rarely, one of its divergents).</li>
+      <li>A mage of another affinity holds metal as well, beyond their affinity slots.</li>
+      <li>Passes to children even when implanted: half a chance from one parent, sure from both.</li>
+      <li>Only one affinity gene per person.</li>
+    </customEffectDescriptions>
+    <exclusionTags><li>MO_AffinityGene</li></exclusionTags>
+    <biostatCpx>3</biostatCpx>
+    <biostatMet>-2</biostatMet>
+    <selectionWeight>0.6</selectionWeight>
+  </GeneDef>
+  <GeneDef MayRequire="Ludeon.RimWorld.Biotech">
+    <defName>MO_Gene_Ice</defName>
+    <label>ice affinity</label>
+    <description>Carriers of this gene are born mages of the ice affinity, the magic running in their blood from parent to child. Now and then one is born to a divergent of it instead.</description>
+    <geneClass>ManaOdyssey.Core.Gene_Magic</geneClass>
+    <iconPath>UI/Icons/Genes/MO_Gene_Ice</iconPath>
+    <displayCategory>MO_Magic</displayCategory>
+    <displayOrderInCategory>10</displayOrderInCategory>
+    <customEffectDescriptions>
+      <li>Always a mage, born to the ice affinity (or, rarely, one of its divergents).</li>
+      <li>A mage of another affinity holds ice as well, beyond their affinity slots.</li>
+      <li>Passes to children even when implanted: half a chance from one parent, sure from both.</li>
+      <li>Only one affinity gene per person.</li>
+    </customEffectDescriptions>
+    <exclusionTags><li>MO_AffinityGene</li></exclusionTags>
+    <biostatCpx>3</biostatCpx>
+    <biostatMet>-2</biostatMet>
+    <selectionWeight>0.6</selectionWeight>
+  </GeneDef>
+  <GeneDef MayRequire="Ludeon.RimWorld.Biotech">
+    <defName>MO_Gene_Blood</defName>
+    <label>blood affinity</label>
+    <description>Carriers of this gene are born mages of the blood affinity, the magic running in their blood from parent to child. Now and then one is born to a divergent of it instead.</description>
+    <geneClass>ManaOdyssey.Core.Gene_Magic</geneClass>
+    <iconPath>UI/Icons/Genes/MO_Gene_Blood</iconPath>
+    <displayCategory>MO_Magic</displayCategory>
+    <displayOrderInCategory>11</displayOrderInCategory>
+    <customEffectDescriptions>
+      <li>Always a mage, born to the blood affinity (or, rarely, one of its divergents).</li>
+      <li>A mage of another affinity holds blood as well, beyond their affinity slots.</li>
+      <li>Passes to children even when implanted: half a chance from one parent, sure from both.</li>
+      <li>Only one affinity gene per person.</li>
+    </customEffectDescriptions>
+    <exclusionTags><li>MO_AffinityGene</li></exclusionTags>
+    <biostatCpx>3</biostatCpx>
+    <biostatMet>-2</biostatMet>
+    <selectionWeight>0.6</selectionWeight>
+  </GeneDef>
+  <GeneDef MayRequire="Ludeon.RimWorld.Biotech">
+    <defName>MO_Gene_Light</defName>
+    <label>light affinity</label>
+    <description>Carriers of this gene are born mages of the light affinity, the magic running in their blood from parent to child. Now and then one is born to a divergent of it instead.</description>
+    <geneClass>ManaOdyssey.Core.Gene_Magic</geneClass>
+    <iconPath>UI/Icons/Genes/MO_Gene_Light</iconPath>
+    <displayCategory>MO_Magic</displayCategory>
+    <displayOrderInCategory>12</displayOrderInCategory>
+    <customEffectDescriptions>
+      <li>Always a mage, born to the light affinity (or, rarely, one of its divergents).</li>
+      <li>A mage of another affinity holds light as well, beyond their affinity slots.</li>
+      <li>Passes to children even when implanted: half a chance from one parent, sure from both.</li>
+      <li>Only one affinity gene per person.</li>
+    </customEffectDescriptions>
+    <exclusionTags><li>MO_AffinityGene</li></exclusionTags>
+    <biostatCpx>4</biostatCpx>
+    <biostatMet>-2</biostatMet>
+    <biostatArc>1</biostatArc>
+    <selectionWeight>0.5</selectionWeight>
+  </GeneDef>
+  <GeneDef MayRequire="Ludeon.RimWorld.Biotech">
+    <defName>MO_Gene_Dark</defName>
+    <label>dark affinity</label>
+    <description>Carriers of this gene are born mages of the dark affinity, the magic running in their blood from parent to child. Now and then one is born to a divergent of it instead.</description>
+    <geneClass>ManaOdyssey.Core.Gene_Magic</geneClass>
+    <iconPath>UI/Icons/Genes/MO_Gene_Dark</iconPath>
+    <displayCategory>MO_Magic</displayCategory>
+    <displayOrderInCategory>13</displayOrderInCategory>
+    <customEffectDescriptions>
+      <li>Always a mage, born to the dark affinity (or, rarely, one of its divergents).</li>
+      <li>A mage of another affinity holds dark as well, beyond their affinity slots.</li>
+      <li>Passes to children even when implanted: half a chance from one parent, sure from both.</li>
+      <li>Only one affinity gene per person.</li>
+    </customEffectDescriptions>
+    <exclusionTags><li>MO_AffinityGene</li></exclusionTags>
+    <biostatCpx>4</biostatCpx>
+    <biostatMet>-2</biostatMet>
+    <biostatArc>1</biostatArc>
+    <selectionWeight>0.5</selectionWeight>
+  </GeneDef>
+  <GeneDef MayRequire="Ludeon.RimWorld.Biotech">
+    <defName>MO_Gene_Star</defName>
+    <label>star affinity</label>
+    <description>Carriers of this gene are born mages of the star affinity, the magic running in their blood from parent to child. Now and then one is born to a divergent of it instead.</description>
+    <geneClass>ManaOdyssey.Core.Gene_Magic</geneClass>
+    <iconPath>UI/Icons/Genes/MO_Gene_Star</iconPath>
+    <displayCategory>MO_Magic</displayCategory>
+    <displayOrderInCategory>14</displayOrderInCategory>
+    <customEffectDescriptions>
+      <li>Always a mage, born to the star affinity (or, rarely, one of its divergents).</li>
+      <li>A mage of another affinity holds star as well, beyond their affinity slots.</li>
+      <li>Passes to children even when implanted: half a chance from one parent, sure from both.</li>
+      <li>Only one affinity gene per person.</li>
+    </customEffectDescriptions>
+    <exclusionTags><li>MO_AffinityGene</li></exclusionTags>
+    <biostatCpx>4</biostatCpx>
+    <biostatMet>-2</biostatMet>
+    <biostatArc>1</biostatArc>
+    <selectionWeight>0.5</selectionWeight>
+  </GeneDef>
+  <GeneDef MayRequire="Ludeon.RimWorld.Biotech">
+    <defName>MO_Gene_Time</defName>
+    <label>time affinity</label>
+    <description>Carriers of this gene are born mages of the time affinity, the magic running in their blood from parent to child. Now and then one is born to a divergent of it instead.</description>
+    <geneClass>ManaOdyssey.Core.Gene_Magic</geneClass>
+    <iconPath>UI/Icons/Genes/MO_Gene_Time</iconPath>
+    <displayCategory>MO_Magic</displayCategory>
+    <displayOrderInCategory>15</displayOrderInCategory>
+    <customEffectDescriptions>
+      <li>Always a mage, born to the time affinity (or, rarely, one of its divergents).</li>
+      <li>A mage of another affinity holds time as well, beyond their affinity slots.</li>
+      <li>Passes to children even when implanted: half a chance from one parent, sure from both.</li>
+      <li>Only one affinity gene per person.</li>
+    </customEffectDescriptions>
+    <exclusionTags><li>MO_AffinityGene</li></exclusionTags>
+    <biostatCpx>4</biostatCpx>
+    <biostatMet>-2</biostatMet>
+    <biostatArc>1</biostatArc>
+    <selectionWeight>0.5</selectionWeight>
+  </GeneDef>
+  <GeneDef MayRequire="Ludeon.RimWorld.Biotech">
+    <defName>MO_Gene_Death</defName>
+    <label>death affinity</label>
+    <description>Carriers of this gene are born mages of the death affinity, the magic running in their blood from parent to child. Now and then one is born to a divergent of it instead.</description>
+    <geneClass>ManaOdyssey.Core.Gene_Magic</geneClass>
+    <iconPath>UI/Icons/Genes/MO_Gene_Death</iconPath>
+    <displayCategory>MO_Magic</displayCategory>
+    <displayOrderInCategory>16</displayOrderInCategory>
+    <customEffectDescriptions>
+      <li>Always a mage, born to the death affinity (or, rarely, one of its divergents).</li>
+      <li>A mage of another affinity holds death as well, beyond their affinity slots.</li>
+      <li>Passes to children even when implanted: half a chance from one parent, sure from both.</li>
+      <li>Only one affinity gene per person.</li>
+    </customEffectDescriptions>
+    <exclusionTags><li>MO_AffinityGene</li></exclusionTags>
+    <biostatCpx>4</biostatCpx>
+    <biostatMet>-2</biostatMet>
+    <biostatArc>1</biostatArc>
+    <selectionWeight>0.5</selectionWeight>
+  </GeneDef>
+  <GeneDef MayRequire="Ludeon.RimWorld.Biotech">
+    <defName>MO_Gene_AntiMagic</defName>
+    <label>anti-magic affinity</label>
+    <description>Carriers of this gene are born mages of the anti-magic affinity, the magic running in their blood from parent to child. Now and then one is born to a divergent of it instead.</description>
+    <geneClass>ManaOdyssey.Core.Gene_Magic</geneClass>
+    <iconPath>UI/Icons/Genes/MO_Gene_AntiMagic</iconPath>
+    <displayCategory>MO_Magic</displayCategory>
+    <displayOrderInCategory>17</displayOrderInCategory>
+    <customEffectDescriptions>
+      <li>Always a mage, born to the anti-magic affinity (or, rarely, one of its divergents).</li>
+      <li>A mage of another affinity holds anti-magic as well, beyond their affinity slots.</li>
+      <li>Passes to children even when implanted: half a chance from one parent, sure from both.</li>
+      <li>Only one affinity gene per person.</li>
+    </customEffectDescriptions>
+    <exclusionTags><li>MO_AffinityGene</li></exclusionTags>
+    <biostatCpx>4</biostatCpx>
+    <biostatMet>-2</biostatMet>
+    <biostatArc>1</biostatArc>
+    <selectionWeight>0.5</selectionWeight>
+  </GeneDef>
+  <GeneDef MayRequire="Ludeon.RimWorld.Biotech">
+    <defName>MO_Gene_Ichor</defName>
+    <label>ichor affinity</label>
+    <description>Carriers of this gene are born mages of ichor, a divergent of the blood affinity, the magic running in their blood from parent to child.</description>
+    <geneClass>ManaOdyssey.Core.Gene_Magic</geneClass>
+    <iconPath>UI/Icons/Genes/MO_Gene_Ichor</iconPath>
+    <displayCategory>MO_Magic</displayCategory>
+    <displayOrderInCategory>18</displayOrderInCategory>
+    <customEffectDescriptions>
+      <li>Always a mage, born to ichor.</li>
+      <li>A mage of another affinity holds ichor as well, beyond their affinity slots.</li>
+      <li>Passes to children even when implanted: half a chance from one parent, sure from both.</li>
+      <li>Only one affinity gene per person.</li>
+    </customEffectDescriptions>
+    <exclusionTags><li>MO_AffinityGene</li></exclusionTags>
+    <biostatCpx>4</biostatCpx>
+    <biostatMet>-2</biostatMet>
+    <selectionWeight>0.15</selectionWeight>
+  </GeneDef>
+  <GeneDef MayRequire="Ludeon.RimWorld.Biotech">
+    <defName>MO_Gene_BlackBlood</defName>
+    <label>black blood affinity</label>
+    <description>Carriers of this gene are born mages of black blood, a divergent of the blood affinity, the magic running in their blood from parent to child.</description>
+    <geneClass>ManaOdyssey.Core.Gene_Magic</geneClass>
+    <iconPath>UI/Icons/Genes/MO_Gene_BlackBlood</iconPath>
+    <displayCategory>MO_Magic</displayCategory>
+    <displayOrderInCategory>19</displayOrderInCategory>
+    <customEffectDescriptions>
+      <li>Always a mage, born to black blood.</li>
+      <li>A mage of another affinity holds black blood as well, beyond their affinity slots.</li>
+      <li>Passes to children even when implanted: half a chance from one parent, sure from both.</li>
+      <li>Only one affinity gene per person.</li>
+    </customEffectDescriptions>
+    <exclusionTags><li>MO_AffinityGene</li></exclusionTags>
+    <biostatCpx>4</biostatCpx>
+    <biostatMet>-2</biostatMet>
+    <selectionWeight>0.15</selectionWeight>
+  </GeneDef>
+  <GeneDef MayRequire="Ludeon.RimWorld.Biotech">
+    <defName>MO_Gene_Vampiric</defName>
+    <label>vampiric affinity</label>
+    <description>Carriers of this gene are born mages of vampiric, a divergent of the blood affinity, the magic running in their blood from parent to child.</description>
+    <geneClass>ManaOdyssey.Core.Gene_Magic</geneClass>
+    <iconPath>UI/Icons/Genes/MO_Gene_Vampiric</iconPath>
+    <displayCategory>MO_Magic</displayCategory>
+    <displayOrderInCategory>20</displayOrderInCategory>
+    <customEffectDescriptions>
+      <li>Always a mage, born to vampiric.</li>
+      <li>A mage of another affinity holds vampiric as well, beyond their affinity slots.</li>
+      <li>Passes to children even when implanted: half a chance from one parent, sure from both.</li>
+      <li>Only one affinity gene per person.</li>
+    </customEffectDescriptions>
+    <exclusionTags><li>MO_AffinityGene</li></exclusionTags>
+    <biostatCpx>4</biostatCpx>
+    <biostatMet>-2</biostatMet>
+    <selectionWeight>0.15</selectionWeight>
+  </GeneDef>
+  <GeneDef MayRequire="Ludeon.RimWorld.Biotech">
+    <defName>MO_Gene_Smog</defName>
+    <label>smog affinity</label>
+    <description>Carriers of this gene are born mages of smog, a divergent of the cloud affinity, the magic running in their blood from parent to child.</description>
+    <geneClass>ManaOdyssey.Core.Gene_Magic</geneClass>
+    <iconPath>UI/Icons/Genes/MO_Gene_Smog</iconPath>
+    <displayCategory>MO_Magic</displayCategory>
+    <displayOrderInCategory>21</displayOrderInCategory>
+    <customEffectDescriptions>
+      <li>Always a mage, born to smog.</li>
+      <li>A mage of another affinity holds smog as well, beyond their affinity slots.</li>
+      <li>Passes to children even when implanted: half a chance from one parent, sure from both.</li>
+      <li>Only one affinity gene per person.</li>
+    </customEffectDescriptions>
+    <exclusionTags><li>MO_AffinityGene</li></exclusionTags>
+    <biostatCpx>4</biostatCpx>
+    <biostatMet>-2</biostatMet>
+    <selectionWeight>0.15</selectionWeight>
+  </GeneDef>
+  <GeneDef MayRequire="Ludeon.RimWorld.Biotech">
+    <defName>MO_Gene_Thunderhead</defName>
+    <label>thunderhead affinity</label>
+    <description>Carriers of this gene are born mages of thunderhead, a divergent of the cloud affinity, the magic running in their blood from parent to child.</description>
+    <geneClass>ManaOdyssey.Core.Gene_Magic</geneClass>
+    <iconPath>UI/Icons/Genes/MO_Gene_Thunderhead</iconPath>
+    <displayCategory>MO_Magic</displayCategory>
+    <displayOrderInCategory>22</displayOrderInCategory>
+    <customEffectDescriptions>
+      <li>Always a mage, born to thunderhead.</li>
+      <li>A mage of another affinity holds thunderhead as well, beyond their affinity slots.</li>
+      <li>Passes to children even when implanted: half a chance from one parent, sure from both.</li>
+      <li>Only one affinity gene per person.</li>
+    </customEffectDescriptions>
+    <exclusionTags><li>MO_AffinityGene</li></exclusionTags>
+    <biostatCpx>4</biostatCpx>
+    <biostatMet>-2</biostatMet>
+    <selectionWeight>0.15</selectionWeight>
+  </GeneDef>
+  <GeneDef MayRequire="Ludeon.RimWorld.Biotech">
+    <defName>MO_Gene_DawnCloud</defName>
+    <label>dawn cloud affinity</label>
+    <description>Carriers of this gene are born mages of dawn cloud, a divergent of the cloud affinity, the magic running in their blood from parent to child.</description>
+    <geneClass>ManaOdyssey.Core.Gene_Magic</geneClass>
+    <iconPath>UI/Icons/Genes/MO_Gene_DawnCloud</iconPath>
+    <displayCategory>MO_Magic</displayCategory>
+    <displayOrderInCategory>23</displayOrderInCategory>
+    <customEffectDescriptions>
+      <li>Always a mage, born to dawn cloud.</li>
+      <li>A mage of another affinity holds dawn cloud as well, beyond their affinity slots.</li>
+      <li>Passes to children even when implanted: half a chance from one parent, sure from both.</li>
+      <li>Only one affinity gene per person.</li>
+    </customEffectDescriptions>
+    <exclusionTags><li>MO_AffinityGene</li></exclusionTags>
+    <biostatCpx>4</biostatCpx>
+    <biostatMet>-2</biostatMet>
+    <selectionWeight>0.15</selectionWeight>
+  </GeneDef>
+  <GeneDef MayRequire="Ludeon.RimWorld.Biotech">
+    <defName>MO_Gene_Void</defName>
+    <label>void affinity</label>
+    <description>Carriers of this gene are born mages of void, a divergent of the dark affinity, the magic running in their blood from parent to child.</description>
+    <geneClass>ManaOdyssey.Core.Gene_Magic</geneClass>
+    <iconPath>UI/Icons/Genes/MO_Gene_Void</iconPath>
+    <displayCategory>MO_Magic</displayCategory>
+    <displayOrderInCategory>24</displayOrderInCategory>
+    <customEffectDescriptions>
+      <li>Always a mage, born to void.</li>
+      <li>A mage of another affinity holds void as well, beyond their affinity slots.</li>
+      <li>Passes to children even when implanted: half a chance from one parent, sure from both.</li>
+      <li>Only one affinity gene per person.</li>
+    </customEffectDescriptions>
+    <exclusionTags><li>MO_AffinityGene</li></exclusionTags>
+    <biostatCpx>5</biostatCpx>
+    <biostatMet>-3</biostatMet>
+    <biostatArc>1</biostatArc>
+    <selectionWeight>0.12</selectionWeight>
+  </GeneDef>
+  <GeneDef MayRequire="Ludeon.RimWorld.Biotech">
+    <defName>MO_Gene_Penumbra</defName>
+    <label>penumbra affinity</label>
+    <description>Carriers of this gene are born mages of penumbra, a divergent of the dark affinity, the magic running in their blood from parent to child.</description>
+    <geneClass>ManaOdyssey.Core.Gene_Magic</geneClass>
+    <iconPath>UI/Icons/Genes/MO_Gene_Penumbra</iconPath>
+    <displayCategory>MO_Magic</displayCategory>
+    <displayOrderInCategory>25</displayOrderInCategory>
+    <customEffectDescriptions>
+      <li>Always a mage, born to penumbra.</li>
+      <li>A mage of another affinity holds penumbra as well, beyond their affinity slots.</li>
+      <li>Passes to children even when implanted: half a chance from one parent, sure from both.</li>
+      <li>Only one affinity gene per person.</li>
+    </customEffectDescriptions>
+    <exclusionTags><li>MO_AffinityGene</li></exclusionTags>
+    <biostatCpx>5</biostatCpx>
+    <biostatMet>-3</biostatMet>
+    <biostatArc>1</biostatArc>
+    <selectionWeight>0.12</selectionWeight>
+  </GeneDef>
+  <GeneDef MayRequire="Ludeon.RimWorld.Biotech">
+    <defName>MO_Gene_Necrotic</defName>
+    <label>necrotic affinity</label>
+    <description>Carriers of this gene are born mages of necrotic, a divergent of the dark affinity, the magic running in their blood from parent to child.</description>
+    <geneClass>ManaOdyssey.Core.Gene_Magic</geneClass>
+    <iconPath>UI/Icons/Genes/MO_Gene_Necrotic</iconPath>
+    <displayCategory>MO_Magic</displayCategory>
+    <displayOrderInCategory>26</displayOrderInCategory>
+    <customEffectDescriptions>
+      <li>Always a mage, born to necrotic.</li>
+      <li>A mage of another affinity holds necrotic as well, beyond their affinity slots.</li>
+      <li>Passes to children even when implanted: half a chance from one parent, sure from both.</li>
+      <li>Only one affinity gene per person.</li>
+    </customEffectDescriptions>
+    <exclusionTags><li>MO_AffinityGene</li></exclusionTags>
+    <biostatCpx>5</biostatCpx>
+    <biostatMet>-3</biostatMet>
+    <biostatArc>1</biostatArc>
+    <selectionWeight>0.12</selectionWeight>
+  </GeneDef>
+  <GeneDef MayRequire="Ludeon.RimWorld.Biotech">
+    <defName>MO_Gene_Monarch</defName>
+    <label>monarch affinity</label>
+    <description>Carriers of this gene are born mages of monarch, a divergent of the death affinity, the magic running in their blood from parent to child.</description>
+    <geneClass>ManaOdyssey.Core.Gene_Magic</geneClass>
+    <iconPath>UI/Icons/Genes/MO_Gene_Monarch</iconPath>
+    <displayCategory>MO_Magic</displayCategory>
+    <displayOrderInCategory>27</displayOrderInCategory>
+    <customEffectDescriptions>
+      <li>Always a mage, born to monarch.</li>
+      <li>A mage of another affinity holds monarch as well, beyond their affinity slots.</li>
+      <li>Passes to children even when implanted: half a chance from one parent, sure from both.</li>
+      <li>Only one affinity gene per person.</li>
+    </customEffectDescriptions>
+    <exclusionTags><li>MO_AffinityGene</li></exclusionTags>
+    <biostatCpx>5</biostatCpx>
+    <biostatMet>-3</biostatMet>
+    <biostatArc>1</biostatArc>
+    <selectionWeight>0.12</selectionWeight>
+  </GeneDef>
+  <GeneDef MayRequire="Ludeon.RimWorld.Biotech">
+    <defName>MO_Gene_Pestilence</defName>
+    <label>pestilence affinity</label>
+    <description>Carriers of this gene are born mages of pestilence, a divergent of the death affinity, the magic running in their blood from parent to child.</description>
+    <geneClass>ManaOdyssey.Core.Gene_Magic</geneClass>
+    <iconPath>UI/Icons/Genes/MO_Gene_Pestilence</iconPath>
+    <displayCategory>MO_Magic</displayCategory>
+    <displayOrderInCategory>28</displayOrderInCategory>
+    <customEffectDescriptions>
+      <li>Always a mage, born to pestilence.</li>
+      <li>A mage of another affinity holds pestilence as well, beyond their affinity slots.</li>
+      <li>Passes to children even when implanted: half a chance from one parent, sure from both.</li>
+      <li>Only one affinity gene per person.</li>
+    </customEffectDescriptions>
+    <exclusionTags><li>MO_AffinityGene</li></exclusionTags>
+    <biostatCpx>5</biostatCpx>
+    <biostatMet>-3</biostatMet>
+    <biostatArc>1</biostatArc>
+    <selectionWeight>0.12</selectionWeight>
+  </GeneDef>
+  <GeneDef MayRequire="Ludeon.RimWorld.Biotech">
+    <defName>MO_Gene_Duat</defName>
+    <label>duat affinity</label>
+    <description>Carriers of this gene are born mages of duat, a divergent of the death affinity, the magic running in their blood from parent to child.</description>
+    <geneClass>ManaOdyssey.Core.Gene_Magic</geneClass>
+    <iconPath>UI/Icons/Genes/MO_Gene_Duat</iconPath>
+    <displayCategory>MO_Magic</displayCategory>
+    <displayOrderInCategory>29</displayOrderInCategory>
+    <customEffectDescriptions>
+      <li>Always a mage, born to duat.</li>
+      <li>A mage of another affinity holds duat as well, beyond their affinity slots.</li>
+      <li>Passes to children even when implanted: half a chance from one parent, sure from both.</li>
+      <li>Only one affinity gene per person.</li>
+    </customEffectDescriptions>
+    <exclusionTags><li>MO_AffinityGene</li></exclusionTags>
+    <biostatCpx>5</biostatCpx>
+    <biostatMet>-3</biostatMet>
+    <biostatArc>1</biostatArc>
+    <selectionWeight>0.12</selectionWeight>
+  </GeneDef>
+  <GeneDef MayRequire="Ludeon.RimWorld.Biotech">
+    <defName>MO_Gene_Magma</defName>
+    <label>magma affinity</label>
+    <description>Carriers of this gene are born mages of magma, a divergent of the earth affinity, the magic running in their blood from parent to child.</description>
+    <geneClass>ManaOdyssey.Core.Gene_Magic</geneClass>
+    <iconPath>UI/Icons/Genes/MO_Gene_Magma</iconPath>
+    <displayCategory>MO_Magic</displayCategory>
+    <displayOrderInCategory>30</displayOrderInCategory>
+    <customEffectDescriptions>
+      <li>Always a mage, born to magma.</li>
+      <li>A mage of another affinity holds magma as well, beyond their affinity slots.</li>
+      <li>Passes to children even when implanted: half a chance from one parent, sure from both.</li>
+      <li>Only one affinity gene per person.</li>
+    </customEffectDescriptions>
+    <exclusionTags><li>MO_AffinityGene</li></exclusionTags>
+    <biostatCpx>3</biostatCpx>
+    <biostatMet>-2</biostatMet>
+    <selectionWeight>0.25</selectionWeight>
+  </GeneDef>
+  <GeneDef MayRequire="Ludeon.RimWorld.Biotech">
+    <defName>MO_Gene_Amethyst</defName>
+    <label>amethyst affinity</label>
+    <description>Carriers of this gene are born mages of amethyst, a divergent of the earth affinity, the magic running in their blood from parent to child.</description>
+    <geneClass>ManaOdyssey.Core.Gene_Magic</geneClass>
+    <iconPath>UI/Icons/Genes/MO_Gene_Amethyst</iconPath>
+    <displayCategory>MO_Magic</displayCategory>
+    <displayOrderInCategory>31</displayOrderInCategory>
+    <customEffectDescriptions>
+      <li>Always a mage, born to amethyst.</li>
+      <li>A mage of another affinity holds amethyst as well, beyond their affinity slots.</li>
+      <li>Passes to children even when implanted: half a chance from one parent, sure from both.</li>
+      <li>Only one affinity gene per person.</li>
+    </customEffectDescriptions>
+    <exclusionTags><li>MO_AffinityGene</li></exclusionTags>
+    <biostatCpx>3</biostatCpx>
+    <biostatMet>-2</biostatMet>
+    <selectionWeight>0.25</selectionWeight>
+  </GeneDef>
+  <GeneDef MayRequire="Ludeon.RimWorld.Biotech">
+    <defName>MO_Gene_RedSands</defName>
+    <label>red sands affinity</label>
+    <description>Carriers of this gene are born mages of red sands, a divergent of the earth affinity, the magic running in their blood from parent to child.</description>
+    <geneClass>ManaOdyssey.Core.Gene_Magic</geneClass>
+    <iconPath>UI/Icons/Genes/MO_Gene_RedSands</iconPath>
+    <displayCategory>MO_Magic</displayCategory>
+    <displayOrderInCategory>32</displayOrderInCategory>
+    <customEffectDescriptions>
+      <li>Always a mage, born to red sands.</li>
+      <li>A mage of another affinity holds red sands as well, beyond their affinity slots.</li>
+      <li>Passes to children even when implanted: half a chance from one parent, sure from both.</li>
+      <li>Only one affinity gene per person.</li>
+    </customEffectDescriptions>
+    <exclusionTags><li>MO_AffinityGene</li></exclusionTags>
+    <biostatCpx>3</biostatCpx>
+    <biostatMet>-2</biostatMet>
+    <selectionWeight>0.25</selectionWeight>
+  </GeneDef>
+  <GeneDef MayRequire="Ludeon.RimWorld.Biotech">
+    <defName>MO_Gene_Hanabi</defName>
+    <label>hanabi affinity</label>
+    <description>Carriers of this gene are born mages of hanabi, a divergent of the explosion affinity, the magic running in their blood from parent to child.</description>
+    <geneClass>ManaOdyssey.Core.Gene_Magic</geneClass>
+    <iconPath>UI/Icons/Genes/MO_Gene_Hanabi</iconPath>
+    <displayCategory>MO_Magic</displayCategory>
+    <displayOrderInCategory>33</displayOrderInCategory>
+    <customEffectDescriptions>
+      <li>Always a mage, born to hanabi.</li>
+      <li>A mage of another affinity holds hanabi as well, beyond their affinity slots.</li>
+      <li>Passes to children even when implanted: half a chance from one parent, sure from both.</li>
+      <li>Only one affinity gene per person.</li>
+    </customEffectDescriptions>
+    <exclusionTags><li>MO_AffinityGene</li></exclusionTags>
+    <biostatCpx>4</biostatCpx>
+    <biostatMet>-2</biostatMet>
+    <selectionWeight>0.15</selectionWeight>
+  </GeneDef>
+  <GeneDef MayRequire="Ludeon.RimWorld.Biotech">
+    <defName>MO_Gene_BlackPowder</defName>
+    <label>black powder affinity</label>
+    <description>Carriers of this gene are born mages of black powder, a divergent of the explosion affinity, the magic running in their blood from parent to child.</description>
+    <geneClass>ManaOdyssey.Core.Gene_Magic</geneClass>
+    <iconPath>UI/Icons/Genes/MO_Gene_BlackPowder</iconPath>
+    <displayCategory>MO_Magic</displayCategory>
+    <displayOrderInCategory>34</displayOrderInCategory>
+    <customEffectDescriptions>
+      <li>Always a mage, born to black powder.</li>
+      <li>A mage of another affinity holds black powder as well, beyond their affinity slots.</li>
+      <li>Passes to children even when implanted: half a chance from one parent, sure from both.</li>
+      <li>Only one affinity gene per person.</li>
+    </customEffectDescriptions>
+    <exclusionTags><li>MO_AffinityGene</li></exclusionTags>
+    <biostatCpx>4</biostatCpx>
+    <biostatMet>-2</biostatMet>
+    <selectionWeight>0.15</selectionWeight>
+  </GeneDef>
+  <GeneDef MayRequire="Ludeon.RimWorld.Biotech">
+    <defName>MO_Gene_Ion</defName>
+    <label>ion affinity</label>
+    <description>Carriers of this gene are born mages of ion, a divergent of the explosion affinity, the magic running in their blood from parent to child.</description>
+    <geneClass>ManaOdyssey.Core.Gene_Magic</geneClass>
+    <iconPath>UI/Icons/Genes/MO_Gene_Ion</iconPath>
+    <displayCategory>MO_Magic</displayCategory>
+    <displayOrderInCategory>35</displayOrderInCategory>
+    <customEffectDescriptions>
+      <li>Always a mage, born to ion.</li>
+      <li>A mage of another affinity holds ion as well, beyond their affinity slots.</li>
+      <li>Passes to children even when implanted: half a chance from one parent, sure from both.</li>
+      <li>Only one affinity gene per person.</li>
+    </customEffectDescriptions>
+    <exclusionTags><li>MO_AffinityGene</li></exclusionTags>
+    <biostatCpx>4</biostatCpx>
+    <biostatMet>-2</biostatMet>
+    <selectionWeight>0.15</selectionWeight>
+  </GeneDef>
+  <GeneDef MayRequire="Ludeon.RimWorld.Biotech">
+    <defName>MO_Gene_FrozenFire</defName>
+    <label>frozen fire affinity</label>
+    <description>Carriers of this gene are born mages of frozen fire, a divergent of the fire affinity, the magic running in their blood from parent to child.</description>
+    <geneClass>ManaOdyssey.Core.Gene_Magic</geneClass>
+    <iconPath>UI/Icons/Genes/MO_Gene_FrozenFire</iconPath>
+    <displayCategory>MO_Magic</displayCategory>
+    <displayOrderInCategory>36</displayOrderInCategory>
+    <customEffectDescriptions>
+      <li>Always a mage, born to frozen fire.</li>
+      <li>A mage of another affinity holds frozen fire as well, beyond their affinity slots.</li>
+      <li>Passes to children even when implanted: half a chance from one parent, sure from both.</li>
+      <li>Only one affinity gene per person.</li>
+    </customEffectDescriptions>
+    <exclusionTags><li>MO_AffinityGene</li></exclusionTags>
+    <biostatCpx>3</biostatCpx>
+    <biostatMet>-2</biostatMet>
+    <selectionWeight>0.25</selectionWeight>
+  </GeneDef>
+  <GeneDef MayRequire="Ludeon.RimWorld.Biotech">
+    <defName>MO_Gene_Amaterasu</defName>
+    <label>amaterasu affinity</label>
+    <description>Carriers of this gene are born mages of amaterasu, a divergent of the fire affinity, the magic running in their blood from parent to child.</description>
+    <geneClass>ManaOdyssey.Core.Gene_Magic</geneClass>
+    <iconPath>UI/Icons/Genes/MO_Gene_Amaterasu</iconPath>
+    <displayCategory>MO_Magic</displayCategory>
+    <displayOrderInCategory>37</displayOrderInCategory>
+    <customEffectDescriptions>
+      <li>Always a mage, born to amaterasu.</li>
+      <li>A mage of another affinity holds amaterasu as well, beyond their affinity slots.</li>
+      <li>Passes to children even when implanted: half a chance from one parent, sure from both.</li>
+      <li>Only one affinity gene per person.</li>
+    </customEffectDescriptions>
+    <exclusionTags><li>MO_AffinityGene</li></exclusionTags>
+    <biostatCpx>3</biostatCpx>
+    <biostatMet>-2</biostatMet>
+    <selectionWeight>0.25</selectionWeight>
+  </GeneDef>
+  <GeneDef MayRequire="Ludeon.RimWorld.Biotech">
+    <defName>MO_Gene_Ghostfire</defName>
+    <label>ghostfire affinity</label>
+    <description>Carriers of this gene are born mages of ghostfire, a divergent of the fire affinity, the magic running in their blood from parent to child.</description>
+    <geneClass>ManaOdyssey.Core.Gene_Magic</geneClass>
+    <iconPath>UI/Icons/Genes/MO_Gene_Ghostfire</iconPath>
+    <displayCategory>MO_Magic</displayCategory>
+    <displayOrderInCategory>38</displayOrderInCategory>
+    <customEffectDescriptions>
+      <li>Always a mage, born to ghostfire.</li>
+      <li>A mage of another affinity holds ghostfire as well, beyond their affinity slots.</li>
+      <li>Passes to children even when implanted: half a chance from one parent, sure from both.</li>
+      <li>Only one affinity gene per person.</li>
+    </customEffectDescriptions>
+    <exclusionTags><li>MO_AffinityGene</li></exclusionTags>
+    <biostatCpx>3</biostatCpx>
+    <biostatMet>-2</biostatMet>
+    <selectionWeight>0.25</selectionWeight>
+  </GeneDef>
+  <GeneDef MayRequire="Ludeon.RimWorld.Biotech">
+    <defName>MO_Gene_BlackIce</defName>
+    <label>black ice affinity</label>
+    <description>Carriers of this gene are born mages of black ice, a divergent of the ice affinity, the magic running in their blood from parent to child.</description>
+    <geneClass>ManaOdyssey.Core.Gene_Magic</geneClass>
+    <iconPath>UI/Icons/Genes/MO_Gene_BlackIce</iconPath>
+    <displayCategory>MO_Magic</displayCategory>
+    <displayOrderInCategory>39</displayOrderInCategory>
+    <customEffectDescriptions>
+      <li>Always a mage, born to black ice.</li>
+      <li>A mage of another affinity holds black ice as well, beyond their affinity slots.</li>
+      <li>Passes to children even when implanted: half a chance from one parent, sure from both.</li>
+      <li>Only one affinity gene per person.</li>
+    </customEffectDescriptions>
+    <exclusionTags><li>MO_AffinityGene</li></exclusionTags>
+    <biostatCpx>4</biostatCpx>
+    <biostatMet>-2</biostatMet>
+    <selectionWeight>0.15</selectionWeight>
+  </GeneDef>
+  <GeneDef MayRequire="Ludeon.RimWorld.Biotech">
+    <defName>MO_Gene_AncientIce</defName>
+    <label>ancient ice affinity</label>
+    <description>Carriers of this gene are born mages of ancient ice, a divergent of the ice affinity, the magic running in their blood from parent to child.</description>
+    <geneClass>ManaOdyssey.Core.Gene_Magic</geneClass>
+    <iconPath>UI/Icons/Genes/MO_Gene_AncientIce</iconPath>
+    <displayCategory>MO_Magic</displayCategory>
+    <displayOrderInCategory>40</displayOrderInCategory>
+    <customEffectDescriptions>
+      <li>Always a mage, born to ancient ice.</li>
+      <li>A mage of another affinity holds ancient ice as well, beyond their affinity slots.</li>
+      <li>Passes to children even when implanted: half a chance from one parent, sure from both.</li>
+      <li>Only one affinity gene per person.</li>
+    </customEffectDescriptions>
+    <exclusionTags><li>MO_AffinityGene</li></exclusionTags>
+    <biostatCpx>4</biostatCpx>
+    <biostatMet>-2</biostatMet>
+    <selectionWeight>0.15</selectionWeight>
+  </GeneDef>
+  <GeneDef MayRequire="Ludeon.RimWorld.Biotech">
+    <defName>MO_Gene_DiamondDust</defName>
+    <label>diamond dust affinity</label>
+    <description>Carriers of this gene are born mages of diamond dust, a divergent of the ice affinity, the magic running in their blood from parent to child.</description>
+    <geneClass>ManaOdyssey.Core.Gene_Magic</geneClass>
+    <iconPath>UI/Icons/Genes/MO_Gene_DiamondDust</iconPath>
+    <displayCategory>MO_Magic</displayCategory>
+    <displayOrderInCategory>41</displayOrderInCategory>
+    <customEffectDescriptions>
+      <li>Always a mage, born to diamond dust.</li>
+      <li>A mage of another affinity holds diamond dust as well, beyond their affinity slots.</li>
+      <li>Passes to children even when implanted: half a chance from one parent, sure from both.</li>
+      <li>Only one affinity gene per person.</li>
+    </customEffectDescriptions>
+    <exclusionTags><li>MO_AffinityGene</li></exclusionTags>
+    <biostatCpx>4</biostatCpx>
+    <biostatMet>-2</biostatMet>
+    <selectionWeight>0.15</selectionWeight>
+  </GeneDef>
+  <GeneDef MayRequire="Ludeon.RimWorld.Biotech">
+    <defName>MO_Gene_Moonlight</defName>
+    <label>moonlight affinity</label>
+    <description>Carriers of this gene are born mages of moonlight, a divergent of the light affinity, the magic running in their blood from parent to child.</description>
+    <geneClass>ManaOdyssey.Core.Gene_Magic</geneClass>
+    <iconPath>UI/Icons/Genes/MO_Gene_Moonlight</iconPath>
+    <displayCategory>MO_Magic</displayCategory>
+    <displayOrderInCategory>42</displayOrderInCategory>
+    <customEffectDescriptions>
+      <li>Always a mage, born to moonlight.</li>
+      <li>A mage of another affinity holds moonlight as well, beyond their affinity slots.</li>
+      <li>Passes to children even when implanted: half a chance from one parent, sure from both.</li>
+      <li>Only one affinity gene per person.</li>
+    </customEffectDescriptions>
+    <exclusionTags><li>MO_AffinityGene</li></exclusionTags>
+    <biostatCpx>5</biostatCpx>
+    <biostatMet>-3</biostatMet>
+    <biostatArc>1</biostatArc>
+    <selectionWeight>0.12</selectionWeight>
+  </GeneDef>
+  <GeneDef MayRequire="Ludeon.RimWorld.Biotech">
+    <defName>MO_Gene_Prismatic</defName>
+    <label>prismatic affinity</label>
+    <description>Carriers of this gene are born mages of prismatic, a divergent of the light affinity, the magic running in their blood from parent to child.</description>
+    <geneClass>ManaOdyssey.Core.Gene_Magic</geneClass>
+    <iconPath>UI/Icons/Genes/MO_Gene_Prismatic</iconPath>
+    <displayCategory>MO_Magic</displayCategory>
+    <displayOrderInCategory>43</displayOrderInCategory>
+    <customEffectDescriptions>
+      <li>Always a mage, born to prismatic.</li>
+      <li>A mage of another affinity holds prismatic as well, beyond their affinity slots.</li>
+      <li>Passes to children even when implanted: half a chance from one parent, sure from both.</li>
+      <li>Only one affinity gene per person.</li>
+    </customEffectDescriptions>
+    <exclusionTags><li>MO_AffinityGene</li></exclusionTags>
+    <biostatCpx>5</biostatCpx>
+    <biostatMet>-3</biostatMet>
+    <biostatArc>1</biostatArc>
+    <selectionWeight>0.12</selectionWeight>
+  </GeneDef>
+  <GeneDef MayRequire="Ludeon.RimWorld.Biotech">
+    <defName>MO_Gene_SolarFlare</defName>
+    <label>solar flare affinity</label>
+    <description>Carriers of this gene are born mages of solar flare, a divergent of the light affinity, the magic running in their blood from parent to child.</description>
+    <geneClass>ManaOdyssey.Core.Gene_Magic</geneClass>
+    <iconPath>UI/Icons/Genes/MO_Gene_SolarFlare</iconPath>
+    <displayCategory>MO_Magic</displayCategory>
+    <displayOrderInCategory>44</displayOrderInCategory>
+    <customEffectDescriptions>
+      <li>Always a mage, born to solar flare.</li>
+      <li>A mage of another affinity holds solar flare as well, beyond their affinity slots.</li>
+      <li>Passes to children even when implanted: half a chance from one parent, sure from both.</li>
+      <li>Only one affinity gene per person.</li>
+    </customEffectDescriptions>
+    <exclusionTags><li>MO_AffinityGene</li></exclusionTags>
+    <biostatCpx>5</biostatCpx>
+    <biostatMet>-3</biostatMet>
+    <biostatArc>1</biostatArc>
+    <selectionWeight>0.12</selectionWeight>
+  </GeneDef>
+  <GeneDef MayRequire="Ludeon.RimWorld.Biotech">
+    <defName>MO_Gene_BlackFlash</defName>
+    <label>black flash affinity</label>
+    <description>Carriers of this gene are born mages of black flash, a divergent of the lightning affinity, the magic running in their blood from parent to child.</description>
+    <geneClass>ManaOdyssey.Core.Gene_Magic</geneClass>
+    <iconPath>UI/Icons/Genes/MO_Gene_BlackFlash</iconPath>
+    <displayCategory>MO_Magic</displayCategory>
+    <displayOrderInCategory>45</displayOrderInCategory>
+    <customEffectDescriptions>
+      <li>Always a mage, born to black flash.</li>
+      <li>A mage of another affinity holds black flash as well, beyond their affinity slots.</li>
+      <li>Passes to children even when implanted: half a chance from one parent, sure from both.</li>
+      <li>Only one affinity gene per person.</li>
+    </customEffectDescriptions>
+    <exclusionTags><li>MO_AffinityGene</li></exclusionTags>
+    <biostatCpx>4</biostatCpx>
+    <biostatMet>-2</biostatMet>
+    <selectionWeight>0.15</selectionWeight>
+  </GeneDef>
+  <GeneDef MayRequire="Ludeon.RimWorld.Biotech">
+    <defName>MO_Gene_Plasma</defName>
+    <label>plasma affinity</label>
+    <description>Carriers of this gene are born mages of plasma, a divergent of the lightning affinity, the magic running in their blood from parent to child.</description>
+    <geneClass>ManaOdyssey.Core.Gene_Magic</geneClass>
+    <iconPath>UI/Icons/Genes/MO_Gene_Plasma</iconPath>
+    <displayCategory>MO_Magic</displayCategory>
+    <displayOrderInCategory>46</displayOrderInCategory>
+    <customEffectDescriptions>
+      <li>Always a mage, born to plasma.</li>
+      <li>A mage of another affinity holds plasma as well, beyond their affinity slots.</li>
+      <li>Passes to children even when implanted: half a chance from one parent, sure from both.</li>
+      <li>Only one affinity gene per person.</li>
+    </customEffectDescriptions>
+    <exclusionTags><li>MO_AffinityGene</li></exclusionTags>
+    <biostatCpx>4</biostatCpx>
+    <biostatMet>-2</biostatMet>
+    <selectionWeight>0.15</selectionWeight>
+  </GeneDef>
+  <GeneDef MayRequire="Ludeon.RimWorld.Biotech">
+    <defName>MO_Gene_CobaltLightning</defName>
+    <label>cobalt lightning affinity</label>
+    <description>Carriers of this gene are born mages of cobalt lightning, a divergent of the lightning affinity, the magic running in their blood from parent to child.</description>
+    <geneClass>ManaOdyssey.Core.Gene_Magic</geneClass>
+    <iconPath>UI/Icons/Genes/MO_Gene_CobaltLightning</iconPath>
+    <displayCategory>MO_Magic</displayCategory>
+    <displayOrderInCategory>47</displayOrderInCategory>
+    <customEffectDescriptions>
+      <li>Always a mage, born to cobalt lightning.</li>
+      <li>A mage of another affinity holds cobalt lightning as well, beyond their affinity slots.</li>
+      <li>Passes to children even when implanted: half a chance from one parent, sure from both.</li>
+      <li>Only one affinity gene per person.</li>
+    </customEffectDescriptions>
+    <exclusionTags><li>MO_AffinityGene</li></exclusionTags>
+    <biostatCpx>4</biostatCpx>
+    <biostatMet>-2</biostatMet>
+    <selectionWeight>0.15</selectionWeight>
+  </GeneDef>
+  <GeneDef MayRequire="Ludeon.RimWorld.Biotech">
+    <defName>MO_Gene_Rust</defName>
+    <label>rust affinity</label>
+    <description>Carriers of this gene are born mages of rust, a divergent of the metal affinity, the magic running in their blood from parent to child.</description>
+    <geneClass>ManaOdyssey.Core.Gene_Magic</geneClass>
+    <iconPath>UI/Icons/Genes/MO_Gene_Rust</iconPath>
+    <displayCategory>MO_Magic</displayCategory>
+    <displayOrderInCategory>48</displayOrderInCategory>
+    <customEffectDescriptions>
+      <li>Always a mage, born to rust.</li>
+      <li>A mage of another affinity holds rust as well, beyond their affinity slots.</li>
+      <li>Passes to children even when implanted: half a chance from one parent, sure from both.</li>
+      <li>Only one affinity gene per person.</li>
+    </customEffectDescriptions>
+    <exclusionTags><li>MO_AffinityGene</li></exclusionTags>
+    <biostatCpx>4</biostatCpx>
+    <biostatMet>-2</biostatMet>
+    <selectionWeight>0.15</selectionWeight>
+  </GeneDef>
+  <GeneDef MayRequire="Ludeon.RimWorld.Biotech">
+    <defName>MO_Gene_Gold</defName>
+    <label>gold affinity</label>
+    <description>Carriers of this gene are born mages of gold, a divergent of the metal affinity, the magic running in their blood from parent to child.</description>
+    <geneClass>ManaOdyssey.Core.Gene_Magic</geneClass>
+    <iconPath>UI/Icons/Genes/MO_Gene_Gold</iconPath>
+    <displayCategory>MO_Magic</displayCategory>
+    <displayOrderInCategory>49</displayOrderInCategory>
+    <customEffectDescriptions>
+      <li>Always a mage, born to gold.</li>
+      <li>A mage of another affinity holds gold as well, beyond their affinity slots.</li>
+      <li>Passes to children even when implanted: half a chance from one parent, sure from both.</li>
+      <li>Only one affinity gene per person.</li>
+    </customEffectDescriptions>
+    <exclusionTags><li>MO_AffinityGene</li></exclusionTags>
+    <biostatCpx>4</biostatCpx>
+    <biostatMet>-2</biostatMet>
+    <selectionWeight>0.15</selectionWeight>
+  </GeneDef>
+  <GeneDef MayRequire="Ludeon.RimWorld.Biotech">
+    <defName>MO_Gene_Damascus</defName>
+    <label>damascus affinity</label>
+    <description>Carriers of this gene are born mages of damascus, a divergent of the metal affinity, the magic running in their blood from parent to child.</description>
+    <geneClass>ManaOdyssey.Core.Gene_Magic</geneClass>
+    <iconPath>UI/Icons/Genes/MO_Gene_Damascus</iconPath>
+    <displayCategory>MO_Magic</displayCategory>
+    <displayOrderInCategory>50</displayOrderInCategory>
+    <customEffectDescriptions>
+      <li>Always a mage, born to damascus.</li>
+      <li>A mage of another affinity holds damascus as well, beyond their affinity slots.</li>
+      <li>Passes to children even when implanted: half a chance from one parent, sure from both.</li>
+      <li>Only one affinity gene per person.</li>
+    </customEffectDescriptions>
+    <exclusionTags><li>MO_AffinityGene</li></exclusionTags>
+    <biostatCpx>4</biostatCpx>
+    <biostatMet>-2</biostatMet>
+    <selectionWeight>0.15</selectionWeight>
+  </GeneDef>
+  <GeneDef MayRequire="Ludeon.RimWorld.Biotech">
+    <defName>MO_Gene_RedDwarf</defName>
+    <label>red dwarf affinity</label>
+    <description>Carriers of this gene are born mages of red dwarf, a divergent of the star affinity, the magic running in their blood from parent to child.</description>
+    <geneClass>ManaOdyssey.Core.Gene_Magic</geneClass>
+    <iconPath>UI/Icons/Genes/MO_Gene_RedDwarf</iconPath>
+    <displayCategory>MO_Magic</displayCategory>
+    <displayOrderInCategory>51</displayOrderInCategory>
+    <customEffectDescriptions>
+      <li>Always a mage, born to red dwarf.</li>
+      <li>A mage of another affinity holds red dwarf as well, beyond their affinity slots.</li>
+      <li>Passes to children even when implanted: half a chance from one parent, sure from both.</li>
+      <li>Only one affinity gene per person.</li>
+    </customEffectDescriptions>
+    <exclusionTags><li>MO_AffinityGene</li></exclusionTags>
+    <biostatCpx>5</biostatCpx>
+    <biostatMet>-3</biostatMet>
+    <biostatArc>1</biostatArc>
+    <selectionWeight>0.12</selectionWeight>
+  </GeneDef>
+  <GeneDef MayRequire="Ludeon.RimWorld.Biotech">
+    <defName>MO_Gene_Zodiac</defName>
+    <label>zodiac affinity</label>
+    <description>Carriers of this gene are born mages of zodiac, a divergent of the star affinity, the magic running in their blood from parent to child.</description>
+    <geneClass>ManaOdyssey.Core.Gene_Magic</geneClass>
+    <iconPath>UI/Icons/Genes/MO_Gene_Zodiac</iconPath>
+    <displayCategory>MO_Magic</displayCategory>
+    <displayOrderInCategory>52</displayOrderInCategory>
+    <customEffectDescriptions>
+      <li>Always a mage, born to zodiac.</li>
+      <li>A mage of another affinity holds zodiac as well, beyond their affinity slots.</li>
+      <li>Passes to children even when implanted: half a chance from one parent, sure from both.</li>
+      <li>Only one affinity gene per person.</li>
+    </customEffectDescriptions>
+    <exclusionTags><li>MO_AffinityGene</li></exclusionTags>
+    <biostatCpx>5</biostatCpx>
+    <biostatMet>-3</biostatMet>
+    <biostatArc>1</biostatArc>
+    <selectionWeight>0.12</selectionWeight>
+  </GeneDef>
+  <GeneDef MayRequire="Ludeon.RimWorld.Biotech">
+    <defName>MO_Gene_Starcloud</defName>
+    <label>starcloud affinity</label>
+    <description>Carriers of this gene are born mages of starcloud, a divergent of the star affinity, the magic running in their blood from parent to child.</description>
+    <geneClass>ManaOdyssey.Core.Gene_Magic</geneClass>
+    <iconPath>UI/Icons/Genes/MO_Gene_Starcloud</iconPath>
+    <displayCategory>MO_Magic</displayCategory>
+    <displayOrderInCategory>53</displayOrderInCategory>
+    <customEffectDescriptions>
+      <li>Always a mage, born to starcloud.</li>
+      <li>A mage of another affinity holds starcloud as well, beyond their affinity slots.</li>
+      <li>Passes to children even when implanted: half a chance from one parent, sure from both.</li>
+      <li>Only one affinity gene per person.</li>
+    </customEffectDescriptions>
+    <exclusionTags><li>MO_AffinityGene</li></exclusionTags>
+    <biostatCpx>5</biostatCpx>
+    <biostatMet>-3</biostatMet>
+    <biostatArc>1</biostatArc>
+    <selectionWeight>0.12</selectionWeight>
+  </GeneDef>
+  <GeneDef MayRequire="Ludeon.RimWorld.Biotech">
+    <defName>MO_Gene_SilverHours</defName>
+    <label>silver hours affinity</label>
+    <description>Carriers of this gene are born mages of silver hours, a divergent of the time affinity, the magic running in their blood from parent to child.</description>
+    <geneClass>ManaOdyssey.Core.Gene_Magic</geneClass>
+    <iconPath>UI/Icons/Genes/MO_Gene_SilverHours</iconPath>
+    <displayCategory>MO_Magic</displayCategory>
+    <displayOrderInCategory>54</displayOrderInCategory>
+    <customEffectDescriptions>
+      <li>Always a mage, born to silver hours.</li>
+      <li>A mage of another affinity holds silver hours as well, beyond their affinity slots.</li>
+      <li>Passes to children even when implanted: half a chance from one parent, sure from both.</li>
+      <li>Only one affinity gene per person.</li>
+    </customEffectDescriptions>
+    <exclusionTags><li>MO_AffinityGene</li></exclusionTags>
+    <biostatCpx>5</biostatCpx>
+    <biostatMet>-3</biostatMet>
+    <biostatArc>1</biostatArc>
+    <selectionWeight>0.12</selectionWeight>
+  </GeneDef>
+  <GeneDef MayRequire="Ludeon.RimWorld.Biotech">
+    <defName>MO_Gene_Verdigris</defName>
+    <label>verdigris affinity</label>
+    <description>Carriers of this gene are born mages of verdigris, a divergent of the time affinity, the magic running in their blood from parent to child.</description>
+    <geneClass>ManaOdyssey.Core.Gene_Magic</geneClass>
+    <iconPath>UI/Icons/Genes/MO_Gene_Verdigris</iconPath>
+    <displayCategory>MO_Magic</displayCategory>
+    <displayOrderInCategory>55</displayOrderInCategory>
+    <customEffectDescriptions>
+      <li>Always a mage, born to verdigris.</li>
+      <li>A mage of another affinity holds verdigris as well, beyond their affinity slots.</li>
+      <li>Passes to children even when implanted: half a chance from one parent, sure from both.</li>
+      <li>Only one affinity gene per person.</li>
+    </customEffectDescriptions>
+    <exclusionTags><li>MO_AffinityGene</li></exclusionTags>
+    <biostatCpx>5</biostatCpx>
+    <biostatMet>-3</biostatMet>
+    <biostatArc>1</biostatArc>
+    <selectionWeight>0.12</selectionWeight>
+  </GeneDef>
+  <GeneDef MayRequire="Ludeon.RimWorld.Biotech">
+    <defName>MO_Gene_ObsidianHours</defName>
+    <label>obsidian hours affinity</label>
+    <description>Carriers of this gene are born mages of obsidian hours, a divergent of the time affinity, the magic running in their blood from parent to child.</description>
+    <geneClass>ManaOdyssey.Core.Gene_Magic</geneClass>
+    <iconPath>UI/Icons/Genes/MO_Gene_ObsidianHours</iconPath>
+    <displayCategory>MO_Magic</displayCategory>
+    <displayOrderInCategory>56</displayOrderInCategory>
+    <customEffectDescriptions>
+      <li>Always a mage, born to obsidian hours.</li>
+      <li>A mage of another affinity holds obsidian hours as well, beyond their affinity slots.</li>
+      <li>Passes to children even when implanted: half a chance from one parent, sure from both.</li>
+      <li>Only one affinity gene per person.</li>
+    </customEffectDescriptions>
+    <exclusionTags><li>MO_AffinityGene</li></exclusionTags>
+    <biostatCpx>5</biostatCpx>
+    <biostatMet>-3</biostatMet>
+    <biostatArc>1</biostatArc>
+    <selectionWeight>0.12</selectionWeight>
+  </GeneDef>
+  <GeneDef MayRequire="Ludeon.RimWorld.Biotech">
+    <defName>MO_Gene_Acid</defName>
+    <label>acid affinity</label>
+    <description>Carriers of this gene are born mages of acid, a divergent of the water affinity, the magic running in their blood from parent to child.</description>
+    <geneClass>ManaOdyssey.Core.Gene_Magic</geneClass>
+    <iconPath>UI/Icons/Genes/MO_Gene_Acid</iconPath>
+    <displayCategory>MO_Magic</displayCategory>
+    <displayOrderInCategory>57</displayOrderInCategory>
+    <customEffectDescriptions>
+      <li>Always a mage, born to acid.</li>
+      <li>A mage of another affinity holds acid as well, beyond their affinity slots.</li>
+      <li>Passes to children even when implanted: half a chance from one parent, sure from both.</li>
+      <li>Only one affinity gene per person.</li>
+    </customEffectDescriptions>
+    <exclusionTags><li>MO_AffinityGene</li></exclusionTags>
+    <biostatCpx>3</biostatCpx>
+    <biostatMet>-2</biostatMet>
+    <selectionWeight>0.25</selectionWeight>
+  </GeneDef>
+  <GeneDef MayRequire="Ludeon.RimWorld.Biotech">
+    <defName>MO_Gene_HadalWater</defName>
+    <label>hadal water affinity</label>
+    <description>Carriers of this gene are born mages of hadal water, a divergent of the water affinity, the magic running in their blood from parent to child.</description>
+    <geneClass>ManaOdyssey.Core.Gene_Magic</geneClass>
+    <iconPath>UI/Icons/Genes/MO_Gene_HadalWater</iconPath>
+    <displayCategory>MO_Magic</displayCategory>
+    <displayOrderInCategory>58</displayOrderInCategory>
+    <customEffectDescriptions>
+      <li>Always a mage, born to hadal water.</li>
+      <li>A mage of another affinity holds hadal water as well, beyond their affinity slots.</li>
+      <li>Passes to children even when implanted: half a chance from one parent, sure from both.</li>
+      <li>Only one affinity gene per person.</li>
+    </customEffectDescriptions>
+    <exclusionTags><li>MO_AffinityGene</li></exclusionTags>
+    <biostatCpx>3</biostatCpx>
+    <biostatMet>-2</biostatMet>
+    <selectionWeight>0.25</selectionWeight>
+  </GeneDef>
+  <GeneDef MayRequire="Ludeon.RimWorld.Biotech">
+    <defName>MO_Gene_HolyWater</defName>
+    <label>holy water affinity</label>
+    <description>Carriers of this gene are born mages of holy water, a divergent of the water affinity, the magic running in their blood from parent to child.</description>
+    <geneClass>ManaOdyssey.Core.Gene_Magic</geneClass>
+    <iconPath>UI/Icons/Genes/MO_Gene_HolyWater</iconPath>
+    <displayCategory>MO_Magic</displayCategory>
+    <displayOrderInCategory>59</displayOrderInCategory>
+    <customEffectDescriptions>
+      <li>Always a mage, born to holy water.</li>
+      <li>A mage of another affinity holds holy water as well, beyond their affinity slots.</li>
+      <li>Passes to children even when implanted: half a chance from one parent, sure from both.</li>
+      <li>Only one affinity gene per person.</li>
+    </customEffectDescriptions>
+    <exclusionTags><li>MO_AffinityGene</li></exclusionTags>
+    <biostatCpx>3</biostatCpx>
+    <biostatMet>-2</biostatMet>
+    <selectionWeight>0.25</selectionWeight>
+  </GeneDef>
+  <GeneDef MayRequire="Ludeon.RimWorld.Biotech">
+    <defName>MO_Gene_SakuraWind</defName>
+    <label>sakura wind affinity</label>
+    <description>Carriers of this gene are born mages of sakura wind, a divergent of the wind affinity, the magic running in their blood from parent to child.</description>
+    <geneClass>ManaOdyssey.Core.Gene_Magic</geneClass>
+    <iconPath>UI/Icons/Genes/MO_Gene_SakuraWind</iconPath>
+    <displayCategory>MO_Magic</displayCategory>
+    <displayOrderInCategory>60</displayOrderInCategory>
+    <customEffectDescriptions>
+      <li>Always a mage, born to sakura wind.</li>
+      <li>A mage of another affinity holds sakura wind as well, beyond their affinity slots.</li>
+      <li>Passes to children even when implanted: half a chance from one parent, sure from both.</li>
+      <li>Only one affinity gene per person.</li>
+    </customEffectDescriptions>
+    <exclusionTags><li>MO_AffinityGene</li></exclusionTags>
+    <biostatCpx>3</biostatCpx>
+    <biostatMet>-2</biostatMet>
+    <selectionWeight>0.25</selectionWeight>
+  </GeneDef>
+  <GeneDef MayRequire="Ludeon.RimWorld.Biotech">
+    <defName>MO_Gene_Miasma</defName>
+    <label>miasma affinity</label>
+    <description>Carriers of this gene are born mages of miasma, a divergent of the wind affinity, the magic running in their blood from parent to child.</description>
+    <geneClass>ManaOdyssey.Core.Gene_Magic</geneClass>
+    <iconPath>UI/Icons/Genes/MO_Gene_Miasma</iconPath>
+    <displayCategory>MO_Magic</displayCategory>
+    <displayOrderInCategory>61</displayOrderInCategory>
+    <customEffectDescriptions>
+      <li>Always a mage, born to miasma.</li>
+      <li>A mage of another affinity holds miasma as well, beyond their affinity slots.</li>
+      <li>Passes to children even when implanted: half a chance from one parent, sure from both.</li>
+      <li>Only one affinity gene per person.</li>
+    </customEffectDescriptions>
+    <exclusionTags><li>MO_AffinityGene</li></exclusionTags>
+    <biostatCpx>3</biostatCpx>
+    <biostatMet>-2</biostatMet>
+    <selectionWeight>0.25</selectionWeight>
+  </GeneDef>
+  <GeneDef MayRequire="Ludeon.RimWorld.Biotech">
+    <defName>MO_Gene_Vacuum</defName>
+    <label>vacuum affinity</label>
+    <description>Carriers of this gene are born mages of vacuum, a divergent of the wind affinity, the magic running in their blood from parent to child.</description>
+    <geneClass>ManaOdyssey.Core.Gene_Magic</geneClass>
+    <iconPath>UI/Icons/Genes/MO_Gene_Vacuum</iconPath>
+    <displayCategory>MO_Magic</displayCategory>
+    <displayOrderInCategory>62</displayOrderInCategory>
+    <customEffectDescriptions>
+      <li>Always a mage, born to vacuum.</li>
+      <li>A mage of another affinity holds vacuum as well, beyond their affinity slots.</li>
+      <li>Passes to children even when implanted: half a chance from one parent, sure from both.</li>
+      <li>Only one affinity gene per person.</li>
+    </customEffectDescriptions>
+    <exclusionTags><li>MO_AffinityGene</li></exclusionTags>
+    <biostatCpx>3</biostatCpx>
+    <biostatMet>-2</biostatMet>
+    <selectionWeight>0.25</selectionWeight>
+  </GeneDef>
+  <GeneDef MayRequire="Ludeon.RimWorld.Biotech">
+    <defName>MO_Gene_PetrifiedWood</defName>
+    <label>petrified wood affinity</label>
+    <description>Carriers of this gene are born mages of petrified wood, a divergent of the wood affinity, the magic running in their blood from parent to child.</description>
+    <geneClass>ManaOdyssey.Core.Gene_Magic</geneClass>
+    <iconPath>UI/Icons/Genes/MO_Gene_PetrifiedWood</iconPath>
+    <displayCategory>MO_Magic</displayCategory>
+    <displayOrderInCategory>63</displayOrderInCategory>
+    <customEffectDescriptions>
+      <li>Always a mage, born to petrified wood.</li>
+      <li>A mage of another affinity holds petrified wood as well, beyond their affinity slots.</li>
+      <li>Passes to children even when implanted: half a chance from one parent, sure from both.</li>
+      <li>Only one affinity gene per person.</li>
+    </customEffectDescriptions>
+    <exclusionTags><li>MO_AffinityGene</li></exclusionTags>
+    <biostatCpx>4</biostatCpx>
+    <biostatMet>-2</biostatMet>
+    <selectionWeight>0.15</selectionWeight>
+  </GeneDef>
+  <GeneDef MayRequire="Ludeon.RimWorld.Biotech">
+    <defName>MO_Gene_Mycelium</defName>
+    <label>mycelium affinity</label>
+    <description>Carriers of this gene are born mages of mycelium, a divergent of the wood affinity, the magic running in their blood from parent to child.</description>
+    <geneClass>ManaOdyssey.Core.Gene_Magic</geneClass>
+    <iconPath>UI/Icons/Genes/MO_Gene_Mycelium</iconPath>
+    <displayCategory>MO_Magic</displayCategory>
+    <displayOrderInCategory>64</displayOrderInCategory>
+    <customEffectDescriptions>
+      <li>Always a mage, born to mycelium.</li>
+      <li>A mage of another affinity holds mycelium as well, beyond their affinity slots.</li>
+      <li>Passes to children even when implanted: half a chance from one parent, sure from both.</li>
+      <li>Only one affinity gene per person.</li>
+    </customEffectDescriptions>
+    <exclusionTags><li>MO_AffinityGene</li></exclusionTags>
+    <biostatCpx>4</biostatCpx>
+    <biostatMet>-2</biostatMet>
+    <selectionWeight>0.15</selectionWeight>
+  </GeneDef>
+  <GeneDef MayRequire="Ludeon.RimWorld.Biotech">
+    <defName>MO_Gene_Blossom</defName>
+    <label>blossom affinity</label>
+    <description>Carriers of this gene are born mages of blossom, a divergent of the wood affinity, the magic running in their blood from parent to child.</description>
+    <geneClass>ManaOdyssey.Core.Gene_Magic</geneClass>
+    <iconPath>UI/Icons/Genes/MO_Gene_Blossom</iconPath>
+    <displayCategory>MO_Magic</displayCategory>
+    <displayOrderInCategory>65</displayOrderInCategory>
+    <customEffectDescriptions>
+      <li>Always a mage, born to blossom.</li>
+      <li>A mage of another affinity holds blossom as well, beyond their affinity slots.</li>
+      <li>Passes to children even when implanted: half a chance from one parent, sure from both.</li>
+      <li>Only one affinity gene per person.</li>
+    </customEffectDescriptions>
+    <exclusionTags><li>MO_AffinityGene</li></exclusionTags>
+    <biostatCpx>4</biostatCpx>
+    <biostatMet>-2</biostatMet>
+    <selectionWeight>0.15</selectionWeight>
+  </GeneDef>
+</Defs>

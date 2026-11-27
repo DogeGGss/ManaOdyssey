@@ -1,0 +1,2087 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!-- SUMMON: written by AManaOdyssey-Dev/Summons/make_summons.py -->
+  <!-- One race and one pawn kind a summon. Their base Defs, think trees and hediff are in Summons.xml (by hand). -->
+
+  <ThingDef ParentName="MO_SummonBase">
+    <defName>MO_Summon_BrookFrog</defName>
+    <label>brook frog</label>
+    <description>A summoned creature of water. It spits water bolts at its summoner's enemies. It goes back into water when its time is up or it is beaten.</description>
+    <statBases>
+      <MoveSpeed>4.6</MoveSpeed>
+      <ArmorRating_Sharp>0.1</ArmorRating_Sharp>
+      <ArmorRating_Blunt>0.05</ArmorRating_Blunt>
+    </statBases>
+    <tools>
+      <li><label>tongue</label><capacities><li>Blunt</li></capacities><power>8.0</power><cooldownTime>1.6</cooldownTime></li>
+    </tools>
+    <race>
+      <body>QuadrupedAnimalWithPaws</body>
+      <baseBodySize>0.6</baseBodySize>
+      <baseHealthScale>0.8</baseHealthScale>
+    </race>
+  </ThingDef>
+  <PawnKindDef ParentName="MO_SummonKindBase">
+    <defName>MO_Summon_BrookFrog</defName>
+    <label>brook frog</label>
+    <race>MO_Summon_BrookFrog</race>
+    <combatPower>45</combatPower>
+    <lifeStages>
+      <li>
+        <bodyGraphicData>
+          <texPath>Things/Pawn/Summons/Water/BrookFrog</texPath>
+          <graphicClass>Graphic_Multi</graphicClass>
+          <drawSize>(1.13, 0.78)</drawSize>
+          <shadowData><volume>(0.25, 0.3, 0.18)</volume><offset>(0,0,-0.21)</offset></shadowData>
+        </bodyGraphicData>
+      </li>
+    </lifeStages>
+  </PawnKindDef>
+
+  <ThingDef ParentName="MO_SummonBase">
+    <defName>MO_Summon_SpringOtter</defName>
+    <label>spring otter</label>
+    <description>A summoned creature of water. It tends the wounds of its summoner's side with mending water. It goes back into water when its time is up or it is beaten.</description>
+    <statBases>
+      <MoveSpeed>4.8</MoveSpeed>
+      <ArmorRating_Sharp>0.2</ArmorRating_Sharp>
+      <ArmorRating_Blunt>0.1</ArmorRating_Blunt>
+    </statBases>
+    <tools>
+      <li><label>bite</label><capacities><li>Bite</li></capacities><power>11.0</power><cooldownTime>1.7</cooldownTime></li>
+    </tools>
+    <race>
+      <body>QuadrupedAnimalWithPawsAndTail</body>
+      <baseBodySize>0.9</baseBodySize>
+      <baseHealthScale>1.4</baseHealthScale>
+    </race>
+  </ThingDef>
+  <PawnKindDef ParentName="MO_SummonKindBase">
+    <defName>MO_Summon_SpringOtter</defName>
+    <label>spring otter</label>
+    <race>MO_Summon_SpringOtter</race>
+    <combatPower>80</combatPower>
+    <lifeStages>
+      <li>
+        <bodyGraphicData>
+          <texPath>Things/Pawn/Summons/Water/SpringOtter</texPath>
+          <graphicClass>Graphic_Multi</graphicClass>
+          <drawSize>(1.62, 0.82)</drawSize>
+          <shadowData><volume>(0.36, 0.3, 0.26)</volume><offset>(0,0,-0.22)</offset></shadowData>
+        </bodyGraphicData>
+      </li>
+    </lifeStages>
+  </PawnKindDef>
+
+  <ThingDef ParentName="MO_SummonBase">
+    <defName>MO_Summon_ShellTurtle</defName>
+    <label>shell turtle</label>
+    <description>A summoned creature of water. It stands in the way, and veils hurt allies in water. It goes back into water when its time is up or it is beaten.</description>
+    <statBases>
+      <MoveSpeed>3.4</MoveSpeed>
+      <ArmorRating_Sharp>0.45</ArmorRating_Sharp>
+      <ArmorRating_Blunt>0.28</ArmorRating_Blunt>
+    </statBases>
+    <tools>
+      <li><label>beak</label><capacities><li>Bite</li></capacities><power>15.0</power><cooldownTime>1.9</cooldownTime></li>
+    </tools>
+    <race>
+      <body>TurtleLike</body>
+      <baseBodySize>1.5</baseBodySize>
+      <baseHealthScale>3.6</baseHealthScale>
+    </race>
+  </ThingDef>
+  <PawnKindDef ParentName="MO_SummonKindBase">
+    <defName>MO_Summon_ShellTurtle</defName>
+    <label>shell turtle</label>
+    <race>MO_Summon_ShellTurtle</race>
+    <combatPower>140</combatPower>
+    <lifeStages>
+      <li>
+        <bodyGraphicData>
+          <texPath>Things/Pawn/Summons/Water/ShellTurtle</texPath>
+          <graphicClass>Graphic_Multi</graphicClass>
+          <drawSize>(1.42, 0.91)</drawSize>
+          <shadowData><volume>(0.31, 0.3, 0.23)</volume><offset>(0,0,-0.25)</offset></shadowData>
+        </bodyGraphicData>
+      </li>
+    </lifeStages>
+  </PawnKindDef>
+
+  <ThingDef ParentName="MO_SummonBase">
+    <defName>MO_Summon_Undine</defName>
+    <label>undine</label>
+    <description>A summoned creature of water. A spirit of water: it heals the hurt of its summoner's side. It goes back into water when its time is up or it is beaten.</description>
+    <statBases>
+      <MoveSpeed>4.6</MoveSpeed>
+      <ArmorRating_Sharp>0.3</ArmorRating_Sharp>
+      <ArmorRating_Blunt>0.2</ArmorRating_Blunt>
+    </statBases>
+    <tools>
+      <li><label>touch</label><capacities><li>Blunt</li></capacities><power>7.7</power><cooldownTime>1.8</cooldownTime></li>
+    </tools>
+    <race>
+      <body>Monkey</body>
+      <baseBodySize>1.0</baseBodySize>
+      <baseHealthScale>2.0</baseHealthScale>
+    </race>
+  </ThingDef>
+  <PawnKindDef ParentName="MO_SummonKindBase">
+    <defName>MO_Summon_Undine</defName>
+    <label>undine</label>
+    <race>MO_Summon_Undine</race>
+    <combatPower>200</combatPower>
+    <lifeStages>
+      <li>
+        <bodyGraphicData>
+          <texPath>Things/Pawn/Summons/Water/Undine</texPath>
+          <graphicClass>Graphic_Multi</graphicClass>
+          <drawSize>(1.14, 0.84)</drawSize>
+          <shadowData><volume>(0.14, 0.2, 0.11)</volume><offset>(0,0,-0.6)</offset></shadowData>
+        </bodyGraphicData>
+      </li>
+    </lifeStages>
+  </PawnKindDef>
+
+  <ThingDef ParentName="MO_SummonBase">
+    <defName>MO_Summon_Kelpie</defName>
+    <label>kelpie</label>
+    <description>A summoned creature of water. A water horse that tramples its summoner's enemies. It goes back into water when its time is up or it is beaten.</description>
+    <statBases>
+      <MoveSpeed>6.2</MoveSpeed>
+      <ArmorRating_Sharp>0.45</ArmorRating_Sharp>
+      <ArmorRating_Blunt>0.3</ArmorRating_Blunt>
+    </statBases>
+    <tools>
+      <li><label>hooves</label><capacities><li>Blunt</li></capacities><power>17.6</power><cooldownTime>2.1</cooldownTime></li>
+      <li><label>bite</label><capacities><li>Bite</li></capacities><power>22.0</power><cooldownTime>2.1</cooldownTime></li>
+    </tools>
+    <race>
+      <body>QuadrupedAnimalWithHooves</body>
+      <baseBodySize>2.4</baseBodySize>
+      <baseHealthScale>4.0</baseHealthScale>
+    </race>
+  </ThingDef>
+  <PawnKindDef ParentName="MO_SummonKindBase">
+    <defName>MO_Summon_Kelpie</defName>
+    <label>kelpie</label>
+    <race>MO_Summon_Kelpie</race>
+    <combatPower>320</combatPower>
+    <lifeStages>
+      <li>
+        <bodyGraphicData>
+          <texPath>Things/Pawn/Summons/Water/Kelpie</texPath>
+          <graphicClass>Graphic_Multi</graphicClass>
+          <drawSize>(2.1, 1.43)</drawSize>
+          <shadowData><volume>(0.46, 0.3, 0.34)</volume><offset>(0,0,-0.41)</offset></shadowData>
+        </bodyGraphicData>
+      </li>
+    </lifeStages>
+  </PawnKindDef>
+
+  <ThingDef ParentName="MO_SummonBase">
+    <defName>MO_Summon_SkyManta</defName>
+    <label>sky manta</label>
+    <description>A summoned creature of water. It flies over its summoner's side and rains mending water on the hurt. It goes back into water when its time is up or it is beaten.</description>
+    <statBases>
+      <MoveSpeed>5.2</MoveSpeed>
+      <ArmorRating_Sharp>0.55</ArmorRating_Sharp>
+      <ArmorRating_Blunt>0.38</ArmorRating_Blunt>
+    </statBases>
+    <tools>
+      <li><label>wing</label><capacities><li>Blunt</li></capacities><power>25.2</power><cooldownTime>2.2</cooldownTime></li>
+    </tools>
+    <race>
+      <body>Bird</body>
+      <baseBodySize>3.2</baseBodySize>
+      <baseHealthScale>6.0</baseHealthScale>
+    </race>
+  </ThingDef>
+  <PawnKindDef ParentName="MO_SummonKindBase">
+    <defName>MO_Summon_SkyManta</defName>
+    <label>sky manta</label>
+    <race>MO_Summon_SkyManta</race>
+    <combatPower>480</combatPower>
+    <lifeStages>
+      <li>
+        <bodyGraphicData>
+          <texPath>Things/Pawn/Summons/Water/SkyManta</texPath>
+          <graphicClass>Graphic_Multi</graphicClass>
+          <drawSize>(2.98, 1.35)</drawSize>
+          <shadowData><volume>(0.36, 0.2, 0.3)</volume><offset>(0,0,-0.84)</offset></shadowData>
+        </bodyGraphicData>
+      </li>
+    </lifeStages>
+  </PawnKindDef>
+
+  <ThingDef ParentName="MO_SummonBase">
+    <defName>MO_Summon_Leviathan</defName>
+    <label>leviathan</label>
+    <description>A summoned creature of water. A sea serpent the size of a house: it bites, crushes and calls geysers under its summoner's enemies. It goes back into water when its time is up or it is beaten.</description>
+    <statBases>
+      <MoveSpeed>3.8</MoveSpeed>
+      <ArmorRating_Sharp>0.85</ArmorRating_Sharp>
+      <ArmorRating_Blunt>0.55</ArmorRating_Blunt>
+    </statBases>
+    <tools>
+      <li><label>bite</label><capacities><li>Bite</li></capacities><power>40.0</power><cooldownTime>2.4</cooldownTime></li>
+      <li><label>coils</label><capacities><li>Blunt</li></capacities><power>28.0</power><cooldownTime>2.4</cooldownTime></li>
+    </tools>
+    <race>
+      <body>Snake</body>
+      <baseBodySize>4.5</baseBodySize>
+      <baseHealthScale>16.5</baseHealthScale>
+    </race>
+  </ThingDef>
+  <PawnKindDef ParentName="MO_SummonKindBase">
+    <defName>MO_Summon_Leviathan</defName>
+    <label>leviathan</label>
+    <race>MO_Summon_Leviathan</race>
+    <combatPower>900</combatPower>
+    <lifeStages>
+      <li>
+        <bodyGraphicData>
+          <texPath>Things/Pawn/Summons/Water/Leviathan</texPath>
+          <graphicClass>Graphic_Multi</graphicClass>
+          <drawSize>(9.63, 5.07)</drawSize>
+          <shadowData><volume>(1.6, 0.3, 1.2)</volume><offset>(0,0,-0.96)</offset></shadowData>
+        </bodyGraphicData>
+      </li>
+    </lifeStages>
+  </PawnKindDef>
+
+  <ThingDef ParentName="MO_SummonBase">
+    <defName>MO_Summon_Sproutling</defName>
+    <label>sproutling</label>
+    <description>A summoned creature of living wood. It feeds healing sap to the hurt of its summoner's side. It goes back into living wood when its time is up or it is beaten.</description>
+    <statBases>
+      <MoveSpeed>4.6</MoveSpeed>
+      <ArmorRating_Sharp>0.1</ArmorRating_Sharp>
+      <ArmorRating_Blunt>0.05</ArmorRating_Blunt>
+    </statBases>
+    <tools>
+      <li><label>twig</label><capacities><li>Blunt</li></capacities><power>6.4</power><cooldownTime>1.6</cooldownTime></li>
+    </tools>
+    <race>
+      <body>QuadrupedAnimalWithPaws</body>
+      <baseBodySize>0.6</baseBodySize>
+      <baseHealthScale>0.8</baseHealthScale>
+    </race>
+  </ThingDef>
+  <PawnKindDef ParentName="MO_SummonKindBase">
+    <defName>MO_Summon_Sproutling</defName>
+    <label>sproutling</label>
+    <race>MO_Summon_Sproutling</race>
+    <combatPower>45</combatPower>
+    <lifeStages>
+      <li>
+        <bodyGraphicData>
+          <texPath>Things/Pawn/Summons/Wood/Sproutling</texPath>
+          <graphicClass>Graphic_Multi</graphicClass>
+          <drawSize>(1.01, 0.96)</drawSize>
+          <shadowData><volume>(0.22, 0.3, 0.16)</volume><offset>(0,0,-0.26)</offset></shadowData>
+        </bodyGraphicData>
+      </li>
+    </lifeStages>
+  </PawnKindDef>
+
+  <ThingDef ParentName="MO_SummonBase">
+    <defName>MO_Summon_BrambleWolf</defName>
+    <label>bramble wolf</label>
+    <description>A summoned creature of living wood. A wolf of bark and brambles that runs down its summoner's enemies. It goes back into living wood when its time is up or it is beaten.</description>
+    <statBases>
+      <MoveSpeed>6.0</MoveSpeed>
+      <ArmorRating_Sharp>0.2</ArmorRating_Sharp>
+      <ArmorRating_Blunt>0.1</ArmorRating_Blunt>
+    </statBases>
+    <tools>
+      <li><label>bite</label><capacities><li>Bite</li></capacities><power>11.0</power><cooldownTime>1.7</cooldownTime></li>
+      <li><label>thorns</label><capacities><li>Scratch</li></capacities><power>7.7</power><cooldownTime>1.7</cooldownTime></li>
+    </tools>
+    <race>
+      <body>QuadrupedAnimalWithPawsAndTail</body>
+      <baseBodySize>0.9</baseBodySize>
+      <baseHealthScale>1.4</baseHealthScale>
+    </race>
+  </ThingDef>
+  <PawnKindDef ParentName="MO_SummonKindBase">
+    <defName>MO_Summon_BrambleWolf</defName>
+    <label>bramble wolf</label>
+    <race>MO_Summon_BrambleWolf</race>
+    <combatPower>80</combatPower>
+    <lifeStages>
+      <li>
+        <bodyGraphicData>
+          <texPath>Things/Pawn/Summons/Wood/BrambleWolf</texPath>
+          <graphicClass>Graphic_Multi</graphicClass>
+          <drawSize>(1.9, 1.12)</drawSize>
+          <shadowData><volume>(0.42, 0.3, 0.3)</volume><offset>(0,0,-0.31)</offset></shadowData>
+        </bodyGraphicData>
+      </li>
+    </lifeStages>
+  </PawnKindDef>
+
+  <ThingDef ParentName="MO_SummonBase">
+    <defName>MO_Summon_MossbackBear</defName>
+    <label>mossback bear</label>
+    <description>A summoned creature of living wood. A heavy bear of bark and moss that holds the line. It goes back into living wood when its time is up or it is beaten.</description>
+    <statBases>
+      <MoveSpeed>3.4</MoveSpeed>
+      <ArmorRating_Sharp>0.45</ArmorRating_Sharp>
+      <ArmorRating_Blunt>0.28</ArmorRating_Blunt>
+    </statBases>
+    <tools>
+      <li><label>claws</label><capacities><li>Scratch</li></capacities><power>12.0</power><cooldownTime>1.9</cooldownTime></li>
+      <li><label>bite</label><capacities><li>Bite</li></capacities><power>15.0</power><cooldownTime>1.9</cooldownTime></li>
+    </tools>
+    <race>
+      <body>QuadrupedAnimalWithPaws</body>
+      <baseBodySize>1.5</baseBodySize>
+      <baseHealthScale>3.6</baseHealthScale>
+    </race>
+  </ThingDef>
+  <PawnKindDef ParentName="MO_SummonKindBase">
+    <defName>MO_Summon_MossbackBear</defName>
+    <label>mossback bear</label>
+    <race>MO_Summon_MossbackBear</race>
+    <combatPower>140</combatPower>
+    <lifeStages>
+      <li>
+        <bodyGraphicData>
+          <texPath>Things/Pawn/Summons/Wood/MossbackBear</texPath>
+          <graphicClass>Graphic_Multi</graphicClass>
+          <drawSize>(2.5, 1.64)</drawSize>
+          <shadowData><volume>(0.55, 0.3, 0.4)</volume><offset>(0,0,-0.47)</offset></shadowData>
+        </bodyGraphicData>
+      </li>
+    </lifeStages>
+  </PawnKindDef>
+
+  <ThingDef ParentName="MO_SummonBase">
+    <defName>MO_Summon_Dryad</defName>
+    <label>dryad</label>
+    <description>A summoned creature of living wood. A spirit of the forest: it throws wood stakes at its summoner's enemies. It goes back into living wood when its time is up or it is beaten.</description>
+    <statBases>
+      <MoveSpeed>4.6</MoveSpeed>
+      <ArmorRating_Sharp>0.3</ArmorRating_Sharp>
+      <ArmorRating_Blunt>0.2</ArmorRating_Blunt>
+    </statBases>
+    <tools>
+      <li><label>touch</label><capacities><li>Blunt</li></capacities><power>7.7</power><cooldownTime>1.8</cooldownTime></li>
+    </tools>
+    <race>
+      <body>Monkey</body>
+      <baseBodySize>1.0</baseBodySize>
+      <baseHealthScale>2.0</baseHealthScale>
+    </race>
+  </ThingDef>
+  <PawnKindDef ParentName="MO_SummonKindBase">
+    <defName>MO_Summon_Dryad</defName>
+    <label>dryad</label>
+    <race>MO_Summon_Dryad</race>
+    <combatPower>200</combatPower>
+    <lifeStages>
+      <li>
+        <bodyGraphicData>
+          <texPath>Things/Pawn/Summons/Wood/Dryad</texPath>
+          <graphicClass>Graphic_Multi</graphicClass>
+          <drawSize>(1.26, 1.74)</drawSize>
+          <shadowData><volume>(0.15, 0.2, 0.13)</volume><offset>(0,0,-1.09)</offset></shadowData>
+        </bodyGraphicData>
+      </li>
+    </lifeStages>
+  </PawnKindDef>
+
+  <ThingDef ParentName="MO_SummonBase">
+    <defName>MO_Summon_WoodDragon</defName>
+    <label>wood dragon</label>
+    <description>A summoned creature of living wood. A long dragon of braided living trunks. It goes back into living wood when its time is up or it is beaten.</description>
+    <statBases>
+      <MoveSpeed>5.0</MoveSpeed>
+      <ArmorRating_Sharp>0.45</ArmorRating_Sharp>
+      <ArmorRating_Blunt>0.3</ArmorRating_Blunt>
+    </statBases>
+    <tools>
+      <li><label>bite</label><capacities><li>Bite</li></capacities><power>22.0</power><cooldownTime>2.1</cooldownTime></li>
+      <li><label>claws</label><capacities><li>Scratch</li></capacities><power>17.6</power><cooldownTime>2.1</cooldownTime></li>
+    </tools>
+    <race>
+      <body>QuadrupedAnimalWithClawsTailAndJowl</body>
+      <baseBodySize>2.4</baseBodySize>
+      <baseHealthScale>4.0</baseHealthScale>
+    </race>
+  </ThingDef>
+  <PawnKindDef ParentName="MO_SummonKindBase">
+    <defName>MO_Summon_WoodDragon</defName>
+    <label>wood dragon</label>
+    <race>MO_Summon_WoodDragon</race>
+    <combatPower>320</combatPower>
+    <lifeStages>
+      <li>
+        <bodyGraphicData>
+          <texPath>Things/Pawn/Summons/Wood/WoodDragon</texPath>
+          <graphicClass>Graphic_Multi</graphicClass>
+          <drawSize>(4.29, 2.38)</drawSize>
+          <shadowData><volume>(0.94, 0.3, 0.69)</volume><offset>(0,0,-0.64)</offset></shadowData>
+        </bodyGraphicData>
+      </li>
+    </lifeStages>
+  </PawnKindDef>
+
+  <ThingDef ParentName="MO_SummonBase">
+    <defName>MO_Summon_Maneater</defName>
+    <label>maneater</label>
+    <description>A summoned creature of living wood. A giant flytrap rooted where it is called: it never moves, snares enemies from afar and snaps at whoever comes near. It goes back into living wood when its time is up or it is beaten.</description>
+    <statBases>
+      <MoveSpeed>0.1</MoveSpeed>
+      <ArmorRating_Sharp>0.7</ArmorRating_Sharp>
+      <ArmorRating_Blunt>0.48</ArmorRating_Blunt>
+    </statBases>
+    <tools>
+      <li><label>trap</label><capacities><li>Bite</li></capacities><power>36.4</power><cooldownTime>2.2</cooldownTime></li>
+    </tools>
+    <race>
+      <body>Snake</body>
+      <baseBodySize>3.2</baseBodySize>
+      <baseHealthScale>9.0</baseHealthScale>
+      <doesntMove>true</doesntMove>
+    </race>
+  </ThingDef>
+  <PawnKindDef ParentName="MO_SummonKindBase">
+    <defName>MO_Summon_Maneater</defName>
+    <label>maneater</label>
+    <race>MO_Summon_Maneater</race>
+    <combatPower>480</combatPower>
+    <lifeStages>
+      <li>
+        <bodyGraphicData>
+          <texPath>Things/Pawn/Summons/Wood/Maneater</texPath>
+          <graphicClass>Graphic_Multi</graphicClass>
+          <drawSize>(2.69, 2.93)</drawSize>
+          <shadowData><volume>(0.59, 0.3, 0.43)</volume><offset>(0,0,-0.85)</offset></shadowData>
+        </bodyGraphicData>
+      </li>
+    </lifeStages>
+  </PawnKindDef>
+
+  <ThingDef ParentName="MO_SummonBase">
+    <defName>MO_Summon_Greatstag</defName>
+    <label>greatstag</label>
+    <description>A summoned creature of living wood. An immense stag with a forest in its antlers: thorns bloom under its summoner's enemies. It goes back into living wood when its time is up or it is beaten.</description>
+    <statBases>
+      <MoveSpeed>3.8</MoveSpeed>
+      <ArmorRating_Sharp>0.85</ArmorRating_Sharp>
+      <ArmorRating_Blunt>0.55</ArmorRating_Blunt>
+    </statBases>
+    <tools>
+      <li><label>antlers</label><capacities><li>Stab</li></capacities><power>40.0</power><cooldownTime>2.4</cooldownTime></li>
+      <li><label>hooves</label><capacities><li>Blunt</li></capacities><power>32.0</power><cooldownTime>2.4</cooldownTime></li>
+    </tools>
+    <race>
+      <body>QuadrupedAnimalWithHoovesAndHorn</body>
+      <baseBodySize>4.5</baseBodySize>
+      <baseHealthScale>16.5</baseHealthScale>
+    </race>
+  </ThingDef>
+  <PawnKindDef ParentName="MO_SummonKindBase">
+    <defName>MO_Summon_Greatstag</defName>
+    <label>greatstag</label>
+    <race>MO_Summon_Greatstag</race>
+    <combatPower>900</combatPower>
+    <lifeStages>
+      <li>
+        <bodyGraphicData>
+          <texPath>Things/Pawn/Summons/Wood/Greatstag</texPath>
+          <graphicClass>Graphic_Multi</graphicClass>
+          <drawSize>(3.14, 3.27)</drawSize>
+          <shadowData><volume>(0.69, 0.3, 0.5)</volume><offset>(0,0,-0.96)</offset></shadowData>
+        </bodyGraphicData>
+      </li>
+    </lifeStages>
+  </PawnKindDef>
+
+  <ThingDef ParentName="MO_SummonBase">
+    <defName>MO_Summon_PebbleMole</defName>
+    <label>pebble mole</label>
+    <description>A summoned creature of stone. It flicks stone bullets at its summoner's enemies. It goes back into stone when its time is up or it is beaten.</description>
+    <statBases>
+      <MoveSpeed>4.6</MoveSpeed>
+      <ArmorRating_Sharp>0.1</ArmorRating_Sharp>
+      <ArmorRating_Blunt>0.05</ArmorRating_Blunt>
+    </statBases>
+    <tools>
+      <li><label>claws</label><capacities><li>Scratch</li></capacities><power>6.4</power><cooldownTime>1.6</cooldownTime></li>
+    </tools>
+    <race>
+      <body>QuadrupedAnimalWithPaws</body>
+      <baseBodySize>0.6</baseBodySize>
+      <baseHealthScale>0.8</baseHealthScale>
+    </race>
+  </ThingDef>
+  <PawnKindDef ParentName="MO_SummonKindBase">
+    <defName>MO_Summon_PebbleMole</defName>
+    <label>pebble mole</label>
+    <race>MO_Summon_PebbleMole</race>
+    <combatPower>45</combatPower>
+    <lifeStages>
+      <li>
+        <bodyGraphicData>
+          <texPath>Things/Pawn/Summons/Earth/PebbleMole</texPath>
+          <graphicClass>Graphic_Multi</graphicClass>
+          <drawSize>(1.02, 0.59)</drawSize>
+          <shadowData><volume>(0.22, 0.3, 0.16)</volume><offset>(0,0,-0.15)</offset></shadowData>
+        </bodyGraphicData>
+      </li>
+    </lifeStages>
+  </PawnKindDef>
+
+  <ThingDef ParentName="MO_SummonBase">
+    <defName>MO_Summon_ClayHound</defName>
+    <label>clay hound</label>
+    <description>A summoned creature of stone. A sturdy hound of fired clay that guards its summoner. It goes back into stone when its time is up or it is beaten.</description>
+    <statBases>
+      <MoveSpeed>4.0</MoveSpeed>
+      <ArmorRating_Sharp>0.35</ArmorRating_Sharp>
+      <ArmorRating_Blunt>0.2</ArmorRating_Blunt>
+    </statBases>
+    <tools>
+      <li><label>bite</label><capacities><li>Bite</li></capacities><power>11.0</power><cooldownTime>1.7</cooldownTime></li>
+    </tools>
+    <race>
+      <body>QuadrupedAnimalWithPawsAndTail</body>
+      <baseBodySize>0.9</baseBodySize>
+      <baseHealthScale>2.1</baseHealthScale>
+    </race>
+  </ThingDef>
+  <PawnKindDef ParentName="MO_SummonKindBase">
+    <defName>MO_Summon_ClayHound</defName>
+    <label>clay hound</label>
+    <race>MO_Summon_ClayHound</race>
+    <combatPower>80</combatPower>
+    <lifeStages>
+      <li>
+        <bodyGraphicData>
+          <texPath>Things/Pawn/Summons/Earth/ClayHound</texPath>
+          <graphicClass>Graphic_Multi</graphicClass>
+          <drawSize>(1.7, 1.16)</drawSize>
+          <shadowData><volume>(0.37, 0.3, 0.27)</volume><offset>(0,0,-0.32)</offset></shadowData>
+        </bodyGraphicData>
+      </li>
+    </lifeStages>
+  </PawnKindDef>
+
+  <ThingDef ParentName="MO_SummonBase">
+    <defName>MO_Summon_RockBeetle</defName>
+    <label>rock beetle</label>
+    <description>A summoned creature of stone. A beetle under a boulder of a shell: it takes the blows meant for its summoner. It goes back into stone when its time is up or it is beaten.</description>
+    <statBases>
+      <MoveSpeed>3.4</MoveSpeed>
+      <ArmorRating_Sharp>0.45</ArmorRating_Sharp>
+      <ArmorRating_Blunt>0.28</ArmorRating_Blunt>
+    </statBases>
+    <tools>
+      <li><label>mandibles</label><capacities><li>Bite</li></capacities><power>15.0</power><cooldownTime>1.9</cooldownTime></li>
+    </tools>
+    <race>
+      <body>BeetleLike</body>
+      <baseBodySize>1.5</baseBodySize>
+      <baseHealthScale>3.6</baseHealthScale>
+    </race>
+  </ThingDef>
+  <PawnKindDef ParentName="MO_SummonKindBase">
+    <defName>MO_Summon_RockBeetle</defName>
+    <label>rock beetle</label>
+    <race>MO_Summon_RockBeetle</race>
+    <combatPower>140</combatPower>
+    <lifeStages>
+      <li>
+        <bodyGraphicData>
+          <texPath>Things/Pawn/Summons/Earth/RockBeetle</texPath>
+          <graphicClass>Graphic_Multi</graphicClass>
+          <drawSize>(1.9, 1.05)</drawSize>
+          <shadowData><volume>(0.42, 0.3, 0.3)</volume><offset>(0,0,-0.29)</offset></shadowData>
+        </bodyGraphicData>
+      </li>
+    </lifeStages>
+  </PawnKindDef>
+
+  <ThingDef ParentName="MO_SummonBase">
+    <defName>MO_Summon_Golem</defName>
+    <label>golem</label>
+    <description>A summoned creature of stone. A spirit of stone: it hurls boulders at its summoner's enemies and draws them onto itself. It goes back into stone when its time is up or it is beaten.</description>
+    <statBases>
+      <MoveSpeed>3.8</MoveSpeed>
+      <ArmorRating_Sharp>0.45</ArmorRating_Sharp>
+      <ArmorRating_Blunt>0.3</ArmorRating_Blunt>
+    </statBases>
+    <tools>
+      <li><label>stone fist</label><capacities><li>Blunt</li></capacities><power>11.0</power><cooldownTime>1.8</cooldownTime></li>
+    </tools>
+    <race>
+      <body>Monkey</body>
+      <baseBodySize>1.0</baseBodySize>
+      <baseHealthScale>3.0</baseHealthScale>
+    </race>
+  </ThingDef>
+  <PawnKindDef ParentName="MO_SummonKindBase">
+    <defName>MO_Summon_Golem</defName>
+    <label>golem</label>
+    <race>MO_Summon_Golem</race>
+    <combatPower>200</combatPower>
+    <lifeStages>
+      <li>
+        <bodyGraphicData>
+          <texPath>Things/Pawn/Summons/Earth/Golem</texPath>
+          <graphicClass>Graphic_Multi</graphicClass>
+          <drawSize>(1.38, 1.41)</drawSize>
+          <shadowData><volume>(0.17, 0.2, 0.14)</volume><offset>(0,0,-0.93)</offset></shadowData>
+        </bodyGraphicData>
+      </li>
+    </lifeStages>
+  </PawnKindDef>
+
+  <ThingDef ParentName="MO_SummonBase">
+    <defName>MO_Summon_Basilisk</defName>
+    <label>basilisk</label>
+    <description>A summoned creature of stone. A long lizard of stone scales whose bite stuns. It goes back into stone when its time is up or it is beaten.</description>
+    <statBases>
+      <MoveSpeed>5.0</MoveSpeed>
+      <ArmorRating_Sharp>0.45</ArmorRating_Sharp>
+      <ArmorRating_Blunt>0.3</ArmorRating_Blunt>
+    </statBases>
+    <tools>
+      <li><label>bite</label><capacities><li>Bite</li></capacities><power>22.0</power><cooldownTime>2.1</cooldownTime></li>
+      <li><label>claws</label><capacities><li>Scratch</li></capacities><power>17.6</power><cooldownTime>2.1</cooldownTime></li>
+    </tools>
+    <race>
+      <body>QuadrupedAnimalWithClawsTailAndJowl</body>
+      <baseBodySize>2.4</baseBodySize>
+      <baseHealthScale>4.0</baseHealthScale>
+    </race>
+  </ThingDef>
+  <PawnKindDef ParentName="MO_SummonKindBase">
+    <defName>MO_Summon_Basilisk</defName>
+    <label>basilisk</label>
+    <race>MO_Summon_Basilisk</race>
+    <combatPower>320</combatPower>
+    <lifeStages>
+      <li>
+        <bodyGraphicData>
+          <texPath>Things/Pawn/Summons/Earth/Basilisk</texPath>
+          <graphicClass>Graphic_Multi</graphicClass>
+          <drawSize>(3.89, 1.96)</drawSize>
+          <shadowData><volume>(0.86, 0.3, 0.62)</volume><offset>(0,0,-0.41)</offset></shadowData>
+        </bodyGraphicData>
+      </li>
+    </lifeStages>
+  </PawnKindDef>
+
+  <ThingDef ParentName="MO_SummonBase">
+    <defName>MO_Summon_CragRhino</defName>
+    <label>crag rhino</label>
+    <description>A summoned creature of stone. A huge rhino of crag rock that charges through its summoner's enemies. It goes back into stone when its time is up or it is beaten.</description>
+    <statBases>
+      <MoveSpeed>4.0</MoveSpeed>
+      <ArmorRating_Sharp>0.7</ArmorRating_Sharp>
+      <ArmorRating_Blunt>0.48</ArmorRating_Blunt>
+    </statBases>
+    <tools>
+      <li><label>horn</label><capacities><li>Stab</li></capacities><power>28.0</power><cooldownTime>2.2</cooldownTime></li>
+      <li><label>head</label><capacities><li>Blunt</li></capacities><power>16.8</power><cooldownTime>2.2</cooldownTime></li>
+    </tools>
+    <race>
+      <body>QuadrupedAnimalWithHoovesAndHorn</body>
+      <baseBodySize>3.2</baseBodySize>
+      <baseHealthScale>9.0</baseHealthScale>
+    </race>
+  </ThingDef>
+  <PawnKindDef ParentName="MO_SummonKindBase">
+    <defName>MO_Summon_CragRhino</defName>
+    <label>crag rhino</label>
+    <race>MO_Summon_CragRhino</race>
+    <combatPower>480</combatPower>
+    <lifeStages>
+      <li>
+        <bodyGraphicData>
+          <texPath>Things/Pawn/Summons/Earth/CragRhino</texPath>
+          <graphicClass>Graphic_Multi</graphicClass>
+          <drawSize>(3.49, 2.42)</drawSize>
+          <shadowData><volume>(0.77, 0.3, 0.56)</volume><offset>(0,0,-0.66)</offset></shadowData>
+        </bodyGraphicData>
+      </li>
+    </lifeStages>
+  </PawnKindDef>
+
+  <ThingDef ParentName="MO_SummonBase">
+    <defName>MO_Summon_AtlasTortoise</defName>
+    <label>atlas tortoise</label>
+    <description>A summoned creature of stone. An immense tortoise carrying a mountain: stone spires burst under its summoner's enemies. It goes back into stone when its time is up or it is beaten.</description>
+    <statBases>
+      <MoveSpeed>3.8</MoveSpeed>
+      <ArmorRating_Sharp>0.85</ArmorRating_Sharp>
+      <ArmorRating_Blunt>0.55</ArmorRating_Blunt>
+    </statBases>
+    <tools>
+      <li><label>beak</label><capacities><li>Bite</li></capacities><power>40.0</power><cooldownTime>2.4</cooldownTime></li>
+      <li><label>stomp</label><capacities><li>Blunt</li></capacities><power>32.0</power><cooldownTime>2.4</cooldownTime></li>
+    </tools>
+    <race>
+      <body>TurtleLike</body>
+      <baseBodySize>4.5</baseBodySize>
+      <baseHealthScale>16.5</baseHealthScale>
+    </race>
+  </ThingDef>
+  <PawnKindDef ParentName="MO_SummonKindBase">
+    <defName>MO_Summon_AtlasTortoise</defName>
+    <label>atlas tortoise</label>
+    <race>MO_Summon_AtlasTortoise</race>
+    <combatPower>900</combatPower>
+    <lifeStages>
+      <li>
+        <bodyGraphicData>
+          <texPath>Things/Pawn/Summons/Earth/AtlasTortoise</texPath>
+          <graphicClass>Graphic_Multi</graphicClass>
+          <drawSize>(4.86, 3.27)</drawSize>
+          <shadowData><volume>(1.07, 0.3, 0.78)</volume><offset>(0,0,-0.96)</offset></shadowData>
+        </bodyGraphicData>
+      </li>
+    </lifeStages>
+  </PawnKindDef>
+
+  <ThingDef ParentName="MO_SummonBase">
+    <defName>MO_Summon_FleeceLamb</defName>
+    <label>fleece lamb</label>
+    <description>A summoned creature of cloud. A sleepy lamb of cloud that shades the hurt of its summoner's side. It goes back into cloud when its time is up or it is beaten.</description>
+    <statBases>
+      <MoveSpeed>4.6</MoveSpeed>
+      <ArmorRating_Sharp>0.1</ArmorRating_Sharp>
+      <ArmorRating_Blunt>0.05</ArmorRating_Blunt>
+    </statBases>
+    <tools>
+      <li><label>head</label><capacities><li>Blunt</li></capacities><power>4.8</power><cooldownTime>1.6</cooldownTime></li>
+    </tools>
+    <race>
+      <body>QuadrupedAnimalWithHooves</body>
+      <baseBodySize>0.6</baseBodySize>
+      <baseHealthScale>0.8</baseHealthScale>
+    </race>
+  </ThingDef>
+  <PawnKindDef ParentName="MO_SummonKindBase">
+    <defName>MO_Summon_FleeceLamb</defName>
+    <label>fleece lamb</label>
+    <race>MO_Summon_FleeceLamb</race>
+    <combatPower>45</combatPower>
+    <lifeStages>
+      <li>
+        <bodyGraphicData>
+          <texPath>Things/Pawn/Summons/Cloud/FleeceLamb</texPath>
+          <graphicClass>Graphic_Multi</graphicClass>
+          <drawSize>(1.13, 0.77)</drawSize>
+          <shadowData><volume>(0.25, 0.3, 0.18)</volume><offset>(0,0,-0.2)</offset></shadowData>
+        </bodyGraphicData>
+      </li>
+    </lifeStages>
+  </PawnKindDef>
+
+  <ThingDef ParentName="MO_SummonBase">
+    <defName>MO_Summon_MistHare</defName>
+    <label>mist hare</label>
+    <description>A summoned creature of cloud. A quick hare of mist. It goes back into cloud when its time is up or it is beaten.</description>
+    <statBases>
+      <MoveSpeed>6.0</MoveSpeed>
+      <ArmorRating_Sharp>0.2</ArmorRating_Sharp>
+      <ArmorRating_Blunt>0.1</ArmorRating_Blunt>
+    </statBases>
+    <tools>
+      <li><label>bite</label><capacities><li>Bite</li></capacities><power>11.0</power><cooldownTime>1.7</cooldownTime></li>
+    </tools>
+    <race>
+      <body>QuadrupedAnimalWithPaws</body>
+      <baseBodySize>0.9</baseBodySize>
+      <baseHealthScale>1.4</baseHealthScale>
+    </race>
+  </ThingDef>
+  <PawnKindDef ParentName="MO_SummonKindBase">
+    <defName>MO_Summon_MistHare</defName>
+    <label>mist hare</label>
+    <race>MO_Summon_MistHare</race>
+    <combatPower>80</combatPower>
+    <lifeStages>
+      <li>
+        <bodyGraphicData>
+          <texPath>Things/Pawn/Summons/Cloud/MistHare</texPath>
+          <graphicClass>Graphic_Multi</graphicClass>
+          <drawSize>(1.21, 0.79)</drawSize>
+          <shadowData><volume>(0.27, 0.3, 0.19)</volume><offset>(0,0,-0.21)</offset></shadowData>
+        </bodyGraphicData>
+      </li>
+    </lifeStages>
+  </PawnKindDef>
+
+  <ThingDef ParentName="MO_SummonBase">
+    <defName>MO_Summon_CloudBison</defName>
+    <label>cloud bison</label>
+    <description>A summoned creature of cloud. A big gentle bison of cumulus that stands in the way. It goes back into cloud when its time is up or it is beaten.</description>
+    <statBases>
+      <MoveSpeed>3.4</MoveSpeed>
+      <ArmorRating_Sharp>0.45</ArmorRating_Sharp>
+      <ArmorRating_Blunt>0.28</ArmorRating_Blunt>
+    </statBases>
+    <tools>
+      <li><label>head</label><capacities><li>Blunt</li></capacities><power>9.0</power><cooldownTime>1.9</cooldownTime></li>
+      <li><label>hooves</label><capacities><li>Blunt</li></capacities><power>12.0</power><cooldownTime>1.9</cooldownTime></li>
+    </tools>
+    <race>
+      <body>QuadrupedAnimalWithHoovesAndHump</body>
+      <baseBodySize>1.5</baseBodySize>
+      <baseHealthScale>3.6</baseHealthScale>
+    </race>
+  </ThingDef>
+  <PawnKindDef ParentName="MO_SummonKindBase">
+    <defName>MO_Summon_CloudBison</defName>
+    <label>cloud bison</label>
+    <race>MO_Summon_CloudBison</race>
+    <combatPower>140</combatPower>
+    <lifeStages>
+      <li>
+        <bodyGraphicData>
+          <texPath>Things/Pawn/Summons/Cloud/CloudBison</texPath>
+          <graphicClass>Graphic_Multi</graphicClass>
+          <drawSize>(2.51, 1.58)</drawSize>
+          <shadowData><volume>(0.55, 0.3, 0.4)</volume><offset>(0,0,-0.45)</offset></shadowData>
+        </bodyGraphicData>
+      </li>
+    </lifeStages>
+  </PawnKindDef>
+
+  <ThingDef ParentName="MO_SummonBase">
+    <defName>MO_Summon_Nephele</defName>
+    <label>nephele</label>
+    <description>A summoned creature of cloud. A spirit of cloud: it shades the hurt of its summoner's side. It goes back into cloud when its time is up or it is beaten.</description>
+    <statBases>
+      <MoveSpeed>4.6</MoveSpeed>
+      <ArmorRating_Sharp>0.3</ArmorRating_Sharp>
+      <ArmorRating_Blunt>0.2</ArmorRating_Blunt>
+    </statBases>
+    <tools>
+      <li><label>touch</label><capacities><li>Blunt</li></capacities><power>7.7</power><cooldownTime>1.8</cooldownTime></li>
+    </tools>
+    <race>
+      <body>Monkey</body>
+      <baseBodySize>1.0</baseBodySize>
+      <baseHealthScale>2.0</baseHealthScale>
+    </race>
+  </ThingDef>
+  <PawnKindDef ParentName="MO_SummonKindBase">
+    <defName>MO_Summon_Nephele</defName>
+    <label>nephele</label>
+    <race>MO_Summon_Nephele</race>
+    <combatPower>200</combatPower>
+    <lifeStages>
+      <li>
+        <bodyGraphicData>
+          <texPath>Things/Pawn/Summons/Cloud/Nephele</texPath>
+          <graphicClass>Graphic_Multi</graphicClass>
+          <drawSize>(1.39, 1.6)</drawSize>
+          <shadowData><volume>(0.17, 0.2, 0.14)</volume><offset>(0,0,-1.04)</offset></shadowData>
+        </bodyGraphicData>
+      </li>
+    </lifeStages>
+  </PawnKindDef>
+
+  <ThingDef ParentName="MO_SummonBase">
+    <defName>MO_Summon_ThunderheadRam</defName>
+    <label>thunderhead ram</label>
+    <description>A summoned creature of cloud. A ram of storm cloud whose charge stuns. It goes back into cloud when its time is up or it is beaten.</description>
+    <statBases>
+      <MoveSpeed>5.0</MoveSpeed>
+      <ArmorRating_Sharp>0.45</ArmorRating_Sharp>
+      <ArmorRating_Blunt>0.3</ArmorRating_Blunt>
+    </statBases>
+    <tools>
+      <li><label>horns</label><capacities><li>Blunt</li></capacities><power>24.2</power><cooldownTime>2.1</cooldownTime></li>
+      <li><label>hooves</label><capacities><li>Blunt</li></capacities><power>17.6</power><cooldownTime>2.1</cooldownTime></li>
+    </tools>
+    <race>
+      <body>QuadrupedAnimalWithHoovesAndHorn</body>
+      <baseBodySize>2.4</baseBodySize>
+      <baseHealthScale>4.0</baseHealthScale>
+    </race>
+  </ThingDef>
+  <PawnKindDef ParentName="MO_SummonKindBase">
+    <defName>MO_Summon_ThunderheadRam</defName>
+    <label>thunderhead ram</label>
+    <race>MO_Summon_ThunderheadRam</race>
+    <combatPower>320</combatPower>
+    <lifeStages>
+      <li>
+        <bodyGraphicData>
+          <texPath>Things/Pawn/Summons/Cloud/ThunderheadRam</texPath>
+          <graphicClass>Graphic_Multi</graphicClass>
+          <drawSize>(2.29, 1.66)</drawSize>
+          <shadowData><volume>(0.5, 0.3, 0.37)</volume><offset>(0,0,-0.47)</offset></shadowData>
+        </bodyGraphicData>
+      </li>
+    </lifeStages>
+  </PawnKindDef>
+
+  <ThingDef ParentName="MO_SummonBase">
+    <defName>MO_Summon_CloudElephant</defName>
+    <label>cloud elephant</label>
+    <description>A summoned creature of cloud. An elephant of white cumulus that rains shade on the hurt of its summoner's side. It goes back into cloud when its time is up or it is beaten.</description>
+    <statBases>
+      <MoveSpeed>4.0</MoveSpeed>
+      <ArmorRating_Sharp>0.7</ArmorRating_Sharp>
+      <ArmorRating_Blunt>0.48</ArmorRating_Blunt>
+    </statBases>
+    <tools>
+      <li><label>trunk</label><capacities><li>Blunt</li></capacities><power>28.0</power><cooldownTime>2.2</cooldownTime></li>
+      <li><label>tusks</label><capacities><li>Stab</li></capacities><power>25.2</power><cooldownTime>2.2</cooldownTime></li>
+    </tools>
+    <race>
+      <body>QuadrupedAnimalWithHoovesTusksAndTrunk</body>
+      <baseBodySize>3.2</baseBodySize>
+      <baseHealthScale>9.0</baseHealthScale>
+    </race>
+  </ThingDef>
+  <PawnKindDef ParentName="MO_SummonKindBase">
+    <defName>MO_Summon_CloudElephant</defName>
+    <label>cloud elephant</label>
+    <race>MO_Summon_CloudElephant</race>
+    <combatPower>480</combatPower>
+    <lifeStages>
+      <li>
+        <bodyGraphicData>
+          <texPath>Things/Pawn/Summons/Cloud/CloudElephant</texPath>
+          <graphicClass>Graphic_Multi</graphicClass>
+          <drawSize>(3.49, 2.47)</drawSize>
+          <shadowData><volume>(0.77, 0.3, 0.56)</volume><offset>(0,0,-0.68)</offset></shadowData>
+        </bodyGraphicData>
+      </li>
+    </lifeStages>
+  </PawnKindDef>
+
+  <ThingDef ParentName="MO_SummonBase">
+    <defName>MO_Summon_Qilin</defName>
+    <label>qilin</label>
+    <description>A summoned creature of cloud. An immense qilin that walks on cloud: downbursts fall on its summoner's enemies. It goes back into cloud when its time is up or it is beaten.</description>
+    <statBases>
+      <MoveSpeed>5.0</MoveSpeed>
+      <ArmorRating_Sharp>0.7</ArmorRating_Sharp>
+      <ArmorRating_Blunt>0.45</ArmorRating_Blunt>
+    </statBases>
+    <tools>
+      <li><label>horn</label><capacities><li>Stab</li></capacities><power>40.0</power><cooldownTime>2.4</cooldownTime></li>
+      <li><label>hooves</label><capacities><li>Blunt</li></capacities><power>32.0</power><cooldownTime>2.4</cooldownTime></li>
+    </tools>
+    <race>
+      <body>QuadrupedAnimalWithHoovesAndHorn</body>
+      <baseBodySize>4.5</baseBodySize>
+      <baseHealthScale>11.0</baseHealthScale>
+    </race>
+  </ThingDef>
+  <PawnKindDef ParentName="MO_SummonKindBase">
+    <defName>MO_Summon_Qilin</defName>
+    <label>qilin</label>
+    <race>MO_Summon_Qilin</race>
+    <combatPower>900</combatPower>
+    <lifeStages>
+      <li>
+        <bodyGraphicData>
+          <texPath>Things/Pawn/Summons/Cloud/Qilin</texPath>
+          <graphicClass>Graphic_Multi</graphicClass>
+          <drawSize>(3.74, 3.32)</drawSize>
+          <shadowData><volume>(0.45, 0.2, 0.37)</volume><offset>(0,0,-1.95)</offset></shadowData>
+        </bodyGraphicData>
+      </li>
+    </lifeStages>
+  </PawnKindDef>
+
+  <ThingDef ParentName="MO_SummonBase">
+    <defName>MO_Summon_SnowFox</defName>
+    <label>snow fox</label>
+    <description>A summoned creature of ice. A fox of packed snow that throws ice shards. It goes back into ice when its time is up or it is beaten.</description>
+    <statBases>
+      <MoveSpeed>5.8</MoveSpeed>
+      <ArmorRating_Sharp>0.1</ArmorRating_Sharp>
+      <ArmorRating_Blunt>0.05</ArmorRating_Blunt>
+    </statBases>
+    <tools>
+      <li><label>bite</label><capacities><li>Bite</li></capacities><power>8.0</power><cooldownTime>1.6</cooldownTime></li>
+    </tools>
+    <race>
+      <body>QuadrupedAnimalWithPawsAndTail</body>
+      <baseBodySize>0.6</baseBodySize>
+      <baseHealthScale>0.8</baseHealthScale>
+    </race>
+  </ThingDef>
+  <PawnKindDef ParentName="MO_SummonKindBase">
+    <defName>MO_Summon_SnowFox</defName>
+    <label>snow fox</label>
+    <race>MO_Summon_SnowFox</race>
+    <combatPower>45</combatPower>
+    <lifeStages>
+      <li>
+        <bodyGraphicData>
+          <texPath>Things/Pawn/Summons/Ice/SnowFox</texPath>
+          <graphicClass>Graphic_Multi</graphicClass>
+          <drawSize>(1.14, 0.77)</drawSize>
+          <shadowData><volume>(0.25, 0.3, 0.18)</volume><offset>(0,0,-0.17)</offset></shadowData>
+        </bodyGraphicData>
+      </li>
+    </lifeStages>
+  </PawnKindDef>
+
+  <ThingDef ParentName="MO_SummonBase">
+    <defName>MO_Summon_FrostWolf</defName>
+    <label>frost wolf</label>
+    <description>A summoned creature of ice. Two wolves of frost that hunt together. It goes back into ice when its time is up or it is beaten.</description>
+    <statBases>
+      <MoveSpeed>6.0</MoveSpeed>
+      <ArmorRating_Sharp>0.2</ArmorRating_Sharp>
+      <ArmorRating_Blunt>0.1</ArmorRating_Blunt>
+    </statBases>
+    <tools>
+      <li><label>bite</label><capacities><li>Bite</li></capacities><power>11.0</power><cooldownTime>1.7</cooldownTime></li>
+      <li><label>claws</label><capacities><li>Scratch</li></capacities><power>8.8</power><cooldownTime>1.7</cooldownTime></li>
+    </tools>
+    <race>
+      <body>QuadrupedAnimalWithPawsAndTail</body>
+      <baseBodySize>0.9</baseBodySize>
+      <baseHealthScale>1.4</baseHealthScale>
+    </race>
+  </ThingDef>
+  <PawnKindDef ParentName="MO_SummonKindBase">
+    <defName>MO_Summon_FrostWolf</defName>
+    <label>frost wolf</label>
+    <race>MO_Summon_FrostWolf</race>
+    <combatPower>80</combatPower>
+    <lifeStages>
+      <li>
+        <bodyGraphicData>
+          <texPath>Things/Pawn/Summons/Ice/FrostWolf</texPath>
+          <graphicClass>Graphic_Multi</graphicClass>
+          <drawSize>(1.9, 1.31)</drawSize>
+          <shadowData><volume>(0.42, 0.3, 0.3)</volume><offset>(0,0,-0.34)</offset></shadowData>
+        </bodyGraphicData>
+      </li>
+    </lifeStages>
+  </PawnKindDef>
+
+  <ThingDef ParentName="MO_SummonBase">
+    <defName>MO_Summon_GlacierBear</defName>
+    <label>glacier bear</label>
+    <description>A summoned creature of ice. A heavy bear plated in glacier ice. It goes back into ice when its time is up or it is beaten.</description>
+    <statBases>
+      <MoveSpeed>3.4</MoveSpeed>
+      <ArmorRating_Sharp>0.45</ArmorRating_Sharp>
+      <ArmorRating_Blunt>0.28</ArmorRating_Blunt>
+    </statBases>
+    <tools>
+      <li><label>claws</label><capacities><li>Scratch</li></capacities><power>12.0</power><cooldownTime>1.9</cooldownTime></li>
+      <li><label>bite</label><capacities><li>Bite</li></capacities><power>15.0</power><cooldownTime>1.9</cooldownTime></li>
+    </tools>
+    <race>
+      <body>QuadrupedAnimalWithPaws</body>
+      <baseBodySize>1.5</baseBodySize>
+      <baseHealthScale>3.6</baseHealthScale>
+    </race>
+  </ThingDef>
+  <PawnKindDef ParentName="MO_SummonKindBase">
+    <defName>MO_Summon_GlacierBear</defName>
+    <label>glacier bear</label>
+    <race>MO_Summon_GlacierBear</race>
+    <combatPower>140</combatPower>
+    <lifeStages>
+      <li>
+        <bodyGraphicData>
+          <texPath>Things/Pawn/Summons/Ice/GlacierBear</texPath>
+          <graphicClass>Graphic_Multi</graphicClass>
+          <drawSize>(2.5, 1.5)</drawSize>
+          <shadowData><volume>(0.55, 0.3, 0.4)</volume><offset>(0,0,-0.42)</offset></shadowData>
+        </bodyGraphicData>
+      </li>
+    </lifeStages>
+  </PawnKindDef>
+
+  <ThingDef ParentName="MO_SummonBase">
+    <defName>MO_Summon_Chione</defName>
+    <label>chione</label>
+    <description>A summoned creature of ice. A spirit of ice: it throws ice shards at its summoner's enemies. It goes back into ice when its time is up or it is beaten.</description>
+    <statBases>
+      <MoveSpeed>4.6</MoveSpeed>
+      <ArmorRating_Sharp>0.3</ArmorRating_Sharp>
+      <ArmorRating_Blunt>0.2</ArmorRating_Blunt>
+    </statBases>
+    <tools>
+      <li><label>touch</label><capacities><li>Blunt</li></capacities><power>7.7</power><cooldownTime>1.8</cooldownTime></li>
+    </tools>
+    <race>
+      <body>Monkey</body>
+      <baseBodySize>1.0</baseBodySize>
+      <baseHealthScale>2.0</baseHealthScale>
+    </race>
+  </ThingDef>
+  <PawnKindDef ParentName="MO_SummonKindBase">
+    <defName>MO_Summon_Chione</defName>
+    <label>chione</label>
+    <race>MO_Summon_Chione</race>
+    <combatPower>200</combatPower>
+    <lifeStages>
+      <li>
+        <bodyGraphicData>
+          <texPath>Things/Pawn/Summons/Ice/Chione</texPath>
+          <graphicClass>Graphic_Multi</graphicClass>
+          <drawSize>(1.06, 1.22)</drawSize>
+          <shadowData><volume>(0.13, 0.2, 0.11)</volume><offset>(0,0,-0.83)</offset></shadowData>
+        </bodyGraphicData>
+      </li>
+    </lifeStages>
+  </PawnKindDef>
+
+  <ThingDef ParentName="MO_SummonBase">
+    <defName>MO_Summon_Mammoth</defName>
+    <label>mammoth</label>
+    <description>A summoned creature of ice. A woolly mammoth of snow with tusks of clear ice. It goes back into ice when its time is up or it is beaten.</description>
+    <statBases>
+      <MoveSpeed>4.2</MoveSpeed>
+      <ArmorRating_Sharp>0.6</ArmorRating_Sharp>
+      <ArmorRating_Blunt>0.4</ArmorRating_Blunt>
+    </statBases>
+    <tools>
+      <li><label>tusks</label><capacities><li>Stab</li></capacities><power>22.0</power><cooldownTime>2.1</cooldownTime></li>
+      <li><label>hooves</label><capacities><li>Blunt</li></capacities><power>17.6</power><cooldownTime>2.1</cooldownTime></li>
+    </tools>
+    <race>
+      <body>QuadrupedAnimalWithHoovesTusksAndTrunk</body>
+      <baseBodySize>2.4</baseBodySize>
+      <baseHealthScale>6.0</baseHealthScale>
+    </race>
+  </ThingDef>
+  <PawnKindDef ParentName="MO_SummonKindBase">
+    <defName>MO_Summon_Mammoth</defName>
+    <label>mammoth</label>
+    <race>MO_Summon_Mammoth</race>
+    <combatPower>320</combatPower>
+    <lifeStages>
+      <li>
+        <bodyGraphicData>
+          <texPath>Things/Pawn/Summons/Ice/Mammoth</texPath>
+          <graphicClass>Graphic_Multi</graphicClass>
+          <drawSize>(3.69, 2.38)</drawSize>
+          <shadowData><volume>(0.81, 0.3, 0.59)</volume><offset>(0,0,-0.69)</offset></shadowData>
+        </bodyGraphicData>
+      </li>
+    </lifeStages>
+  </PawnKindDef>
+
+  <ThingDef ParentName="MO_SummonBase">
+    <defName>MO_Summon_FrostWyrm</defName>
+    <label>frost wyrm</label>
+    <description>A summoned creature of ice. A winged ice dragon: ice falls from the sky on its summoner's enemies. It goes back into ice when its time is up or it is beaten.</description>
+    <statBases>
+      <MoveSpeed>5.2</MoveSpeed>
+      <ArmorRating_Sharp>0.55</ArmorRating_Sharp>
+      <ArmorRating_Blunt>0.38</ArmorRating_Blunt>
+    </statBases>
+    <tools>
+      <li><label>bite</label><capacities><li>Bite</li></capacities><power>28.0</power><cooldownTime>2.2</cooldownTime></li>
+      <li><label>claws</label><capacities><li>Scratch</li></capacities><power>22.4</power><cooldownTime>2.2</cooldownTime></li>
+    </tools>
+    <race>
+      <body>Bird</body>
+      <baseBodySize>3.2</baseBodySize>
+      <baseHealthScale>6.0</baseHealthScale>
+    </race>
+  </ThingDef>
+  <PawnKindDef ParentName="MO_SummonKindBase">
+    <defName>MO_Summon_FrostWyrm</defName>
+    <label>frost wyrm</label>
+    <race>MO_Summon_FrostWyrm</race>
+    <combatPower>480</combatPower>
+    <lifeStages>
+      <li>
+        <bodyGraphicData>
+          <texPath>Things/Pawn/Summons/Ice/FrostWyrm</texPath>
+          <graphicClass>Graphic_Multi</graphicClass>
+          <drawSize>(4.54, 2.39)</drawSize>
+          <shadowData><volume>(0.54, 0.2, 0.45)</volume><offset>(0,0,-1.47)</offset></shadowData>
+        </bodyGraphicData>
+      </li>
+    </lifeStages>
+  </PawnKindDef>
+
+  <ThingDef ParentName="MO_SummonBase">
+    <defName>MO_Summon_WinterWolf</defName>
+    <label>winter wolf</label>
+    <description>A summoned creature of ice. An immense wolf of snow and frost with a blizzard at its heels. It goes back into ice when its time is up or it is beaten.</description>
+    <statBases>
+      <MoveSpeed>5.8</MoveSpeed>
+      <ArmorRating_Sharp>0.7</ArmorRating_Sharp>
+      <ArmorRating_Blunt>0.45</ArmorRating_Blunt>
+    </statBases>
+    <tools>
+      <li><label>bite</label><capacities><li>Bite</li></capacities><power>40.0</power><cooldownTime>2.4</cooldownTime></li>
+      <li><label>claws</label><capacities><li>Scratch</li></capacities><power>32.0</power><cooldownTime>2.4</cooldownTime></li>
+    </tools>
+    <race>
+      <body>QuadrupedAnimalWithPawsAndTail</body>
+      <baseBodySize>4.5</baseBodySize>
+      <baseHealthScale>11.0</baseHealthScale>
+    </race>
+  </ThingDef>
+  <PawnKindDef ParentName="MO_SummonKindBase">
+    <defName>MO_Summon_WinterWolf</defName>
+    <label>winter wolf</label>
+    <race>MO_Summon_WinterWolf</race>
+    <combatPower>900</combatPower>
+    <lifeStages>
+      <li>
+        <bodyGraphicData>
+          <texPath>Things/Pawn/Summons/Ice/WinterWolf</texPath>
+          <graphicClass>Graphic_Multi</graphicClass>
+          <drawSize>(5.61, 3.27)</drawSize>
+          <shadowData><volume>(1.23, 0.3, 0.9)</volume><offset>(0,0,-0.96)</offset></shadowData>
+        </bodyGraphicData>
+      </li>
+    </lifeStages>
+  </PawnKindDef>
+
+  <ThingDef ParentName="MO_SummonBase">
+    <defName>MO_Summon_BrassBeetle</defName>
+    <label>brass beetle</label>
+    <description>A summoned creature of metal. A little clockwork beetle that fires steel darts. It goes back into metal when its time is up or it is beaten.</description>
+    <statBases>
+      <MoveSpeed>4.6</MoveSpeed>
+      <ArmorRating_Sharp>0.1</ArmorRating_Sharp>
+      <ArmorRating_Blunt>0.05</ArmorRating_Blunt>
+    </statBases>
+    <tools>
+      <li><label>mandibles</label><capacities><li>Bite</li></capacities><power>7.2</power><cooldownTime>1.6</cooldownTime></li>
+    </tools>
+    <race>
+      <body>BeetleLike</body>
+      <baseBodySize>0.6</baseBodySize>
+      <baseHealthScale>0.8</baseHealthScale>
+    </race>
+  </ThingDef>
+  <PawnKindDef ParentName="MO_SummonKindBase">
+    <defName>MO_Summon_BrassBeetle</defName>
+    <label>brass beetle</label>
+    <race>MO_Summon_BrassBeetle</race>
+    <combatPower>45</combatPower>
+    <lifeStages>
+      <li>
+        <bodyGraphicData>
+          <texPath>Things/Pawn/Summons/Metal/BrassBeetle</texPath>
+          <graphicClass>Graphic_Multi</graphicClass>
+          <drawSize>(0.93, 0.86)</drawSize>
+          <shadowData><volume>(0.2, 0.3, 0.15)</volume><offset>(0,0,-0.23)</offset></shadowData>
+        </bodyGraphicData>
+      </li>
+    </lifeStages>
+  </PawnKindDef>
+
+  <ThingDef ParentName="MO_SummonBase">
+    <defName>MO_Summon_IronHound</defName>
+    <label>iron hound</label>
+    <description>A summoned creature of metal. A hound of riveted iron plates. It goes back into metal when its time is up or it is beaten.</description>
+    <statBases>
+      <MoveSpeed>4.0</MoveSpeed>
+      <ArmorRating_Sharp>0.35</ArmorRating_Sharp>
+      <ArmorRating_Blunt>0.2</ArmorRating_Blunt>
+    </statBases>
+    <tools>
+      <li><label>bite</label><capacities><li>Bite</li></capacities><power>11.0</power><cooldownTime>1.7</cooldownTime></li>
+    </tools>
+    <race>
+      <body>QuadrupedAnimalWithPawsAndTail</body>
+      <baseBodySize>0.9</baseBodySize>
+      <baseHealthScale>2.1</baseHealthScale>
+    </race>
+  </ThingDef>
+  <PawnKindDef ParentName="MO_SummonKindBase">
+    <defName>MO_Summon_IronHound</defName>
+    <label>iron hound</label>
+    <race>MO_Summon_IronHound</race>
+    <combatPower>80</combatPower>
+    <lifeStages>
+      <li>
+        <bodyGraphicData>
+          <texPath>Things/Pawn/Summons/Metal/IronHound</texPath>
+          <graphicClass>Graphic_Multi</graphicClass>
+          <drawSize>(1.81, 1.2)</drawSize>
+          <shadowData><volume>(0.4, 0.3, 0.29)</volume><offset>(0,0,-0.34)</offset></shadowData>
+        </bodyGraphicData>
+      </li>
+    </lifeStages>
+  </PawnKindDef>
+
+  <ThingDef ParentName="MO_SummonBase">
+    <defName>MO_Summon_AnvilCrab</defName>
+    <label>anvil crab</label>
+    <description>A summoned creature of metal. A crab whose shell is an anvil and whose claw is a hammer. It goes back into metal when its time is up or it is beaten.</description>
+    <statBases>
+      <MoveSpeed>3.4</MoveSpeed>
+      <ArmorRating_Sharp>0.45</ArmorRating_Sharp>
+      <ArmorRating_Blunt>0.28</ArmorRating_Blunt>
+    </statBases>
+    <tools>
+      <li><label>hammer claw</label><capacities><li>Blunt</li></capacities><power>16.5</power><cooldownTime>1.9</cooldownTime></li>
+    </tools>
+    <race>
+      <body>BeetleLikeWithClaw</body>
+      <baseBodySize>1.5</baseBodySize>
+      <baseHealthScale>3.6</baseHealthScale>
+    </race>
+  </ThingDef>
+  <PawnKindDef ParentName="MO_SummonKindBase">
+    <defName>MO_Summon_AnvilCrab</defName>
+    <label>anvil crab</label>
+    <race>MO_Summon_AnvilCrab</race>
+    <combatPower>140</combatPower>
+    <lifeStages>
+      <li>
+        <bodyGraphicData>
+          <texPath>Things/Pawn/Summons/Metal/AnvilCrab</texPath>
+          <graphicClass>Graphic_Multi</graphicClass>
+          <drawSize>(1.9, 1.26)</drawSize>
+          <shadowData><volume>(0.42, 0.3, 0.3)</volume><offset>(0,0,-0.35)</offset></shadowData>
+        </bodyGraphicData>
+      </li>
+    </lifeStages>
+  </PawnKindDef>
+
+  <ThingDef ParentName="MO_SummonBase">
+    <defName>MO_Summon_Mercury</defName>
+    <label>mercury</label>
+    <description>A summoned creature of metal. A spirit of quicksilver: it fires steel darts at its summoner's enemies. It goes back into metal when its time is up or it is beaten.</description>
+    <statBases>
+      <MoveSpeed>4.6</MoveSpeed>
+      <ArmorRating_Sharp>0.3</ArmorRating_Sharp>
+      <ArmorRating_Blunt>0.2</ArmorRating_Blunt>
+    </statBases>
+    <tools>
+      <li><label>touch</label><capacities><li>Blunt</li></capacities><power>7.7</power><cooldownTime>1.8</cooldownTime></li>
+    </tools>
+    <race>
+      <body>Monkey</body>
+      <baseBodySize>1.0</baseBodySize>
+      <baseHealthScale>2.0</baseHealthScale>
+    </race>
+  </ThingDef>
+  <PawnKindDef ParentName="MO_SummonKindBase">
+    <defName>MO_Summon_Mercury</defName>
+    <label>mercury</label>
+    <race>MO_Summon_Mercury</race>
+    <combatPower>200</combatPower>
+    <lifeStages>
+      <li>
+        <bodyGraphicData>
+          <texPath>Things/Pawn/Summons/Metal/Mercury</texPath>
+          <graphicClass>Graphic_Multi</graphicClass>
+          <drawSize>(1.13, 1.16)</drawSize>
+          <shadowData><volume>(0.14, 0.2, 0.11)</volume><offset>(0,0,-0.79)</offset></shadowData>
+        </bodyGraphicData>
+      </li>
+    </lifeStages>
+  </PawnKindDef>
+
+  <ThingDef ParentName="MO_SummonBase">
+    <defName>MO_Summon_ForgeBull</defName>
+    <label>forge bull</label>
+    <description>A summoned creature of metal. A bull of bronze plates with a furnace in its chest. It goes back into metal when its time is up or it is beaten.</description>
+    <statBases>
+      <MoveSpeed>4.2</MoveSpeed>
+      <ArmorRating_Sharp>0.6</ArmorRating_Sharp>
+      <ArmorRating_Blunt>0.4</ArmorRating_Blunt>
+    </statBases>
+    <tools>
+      <li><label>horn</label><capacities><li>Stab</li></capacities><power>22.0</power><cooldownTime>2.1</cooldownTime></li>
+      <li><label>hooves</label><capacities><li>Blunt</li></capacities><power>17.6</power><cooldownTime>2.1</cooldownTime></li>
+    </tools>
+    <race>
+      <body>QuadrupedAnimalWithHoovesAndHorn</body>
+      <baseBodySize>2.4</baseBodySize>
+      <baseHealthScale>6.0</baseHealthScale>
+    </race>
+  </ThingDef>
+  <PawnKindDef ParentName="MO_SummonKindBase">
+    <defName>MO_Summon_ForgeBull</defName>
+    <label>forge bull</label>
+    <race>MO_Summon_ForgeBull</race>
+    <combatPower>320</combatPower>
+    <lifeStages>
+      <li>
+        <bodyGraphicData>
+          <texPath>Things/Pawn/Summons/Metal/ForgeBull</texPath>
+          <graphicClass>Graphic_Multi</graphicClass>
+          <drawSize>(2.69, 1.96)</drawSize>
+          <shadowData><volume>(0.59, 0.3, 0.43)</volume><offset>(0,0,-0.56)</offset></shadowData>
+        </bodyGraphicData>
+      </li>
+    </lifeStages>
+  </PawnKindDef>
+
+  <ThingDef ParentName="MO_SummonBase">
+    <defName>MO_Summon_SteelScorpion</defName>
+    <label>steel scorpion</label>
+    <description>A summoned creature of metal. A huge scorpion of plated steel with shears and a tail blade. It goes back into metal when its time is up or it is beaten.</description>
+    <statBases>
+      <MoveSpeed>4.0</MoveSpeed>
+      <ArmorRating_Sharp>0.7</ArmorRating_Sharp>
+      <ArmorRating_Blunt>0.48</ArmorRating_Blunt>
+    </statBases>
+    <tools>
+      <li><label>shears</label><capacities><li>Cut</li></capacities><power>28.0</power><cooldownTime>2.2</cooldownTime></li>
+      <li><label>tail blade</label><capacities><li>Stab</li></capacities><power>28.0</power><cooldownTime>2.2</cooldownTime></li>
+    </tools>
+    <race>
+      <body>BeetleLikeWithClaw</body>
+      <baseBodySize>3.2</baseBodySize>
+      <baseHealthScale>9.0</baseHealthScale>
+    </race>
+  </ThingDef>
+  <PawnKindDef ParentName="MO_SummonKindBase">
+    <defName>MO_Summon_SteelScorpion</defName>
+    <label>steel scorpion</label>
+    <race>MO_Summon_SteelScorpion</race>
+    <combatPower>480</combatPower>
+    <lifeStages>
+      <li>
+        <bodyGraphicData>
+          <texPath>Things/Pawn/Summons/Metal/SteelScorpion</texPath>
+          <graphicClass>Graphic_Multi</graphicClass>
+          <drawSize>(3.69, 2.74)</drawSize>
+          <shadowData><volume>(0.81, 0.3, 0.59)</volume><offset>(0,0,-0.79)</offset></shadowData>
+        </bodyGraphicData>
+      </li>
+    </lifeStages>
+  </PawnKindDef>
+
+  <ThingDef ParentName="MO_SummonBase">
+    <defName>MO_Summon_BrassColossus</defName>
+    <label>brass colossus</label>
+    <description>A summoned creature of metal. An immense clockwork guardian of brass and steel. It goes back into metal when its time is up or it is beaten.</description>
+    <statBases>
+      <MoveSpeed>3.8</MoveSpeed>
+      <ArmorRating_Sharp>0.85</ArmorRating_Sharp>
+      <ArmorRating_Blunt>0.55</ArmorRating_Blunt>
+    </statBases>
+    <tools>
+      <li><label>fist</label><capacities><li>Blunt</li></capacities><power>44.0</power><cooldownTime>2.4</cooldownTime></li>
+    </tools>
+    <race>
+      <body>Monkey</body>
+      <baseBodySize>4.5</baseBodySize>
+      <baseHealthScale>16.5</baseHealthScale>
+    </race>
+  </ThingDef>
+  <PawnKindDef ParentName="MO_SummonKindBase">
+    <defName>MO_Summon_BrassColossus</defName>
+    <label>brass colossus</label>
+    <race>MO_Summon_BrassColossus</race>
+    <combatPower>900</combatPower>
+    <lifeStages>
+      <li>
+        <bodyGraphicData>
+          <texPath>Things/Pawn/Summons/Metal/BrassColossus</texPath>
+          <graphicClass>Graphic_Multi</graphicClass>
+          <drawSize>(2.51, 3.27)</drawSize>
+          <shadowData><volume>(0.55, 0.3, 0.4)</volume><offset>(0,0,-0.96)</offset></shadowData>
+        </bodyGraphicData>
+      </li>
+    </lifeStages>
+  </PawnKindDef>
+
+  <ThingDef ParentName="MO_SummonBase">
+    <defName>MO_Summon_ShadeRats</defName>
+    <label>shade rats</label>
+    <description>A summoned creature of shadow. Three rats of shadow that swarm its summoner's enemies. It goes back into shadow when its time is up or it is beaten.</description>
+    <statBases>
+      <MoveSpeed>5.8</MoveSpeed>
+      <ArmorRating_Sharp>0.1</ArmorRating_Sharp>
+      <ArmorRating_Blunt>0.05</ArmorRating_Blunt>
+    </statBases>
+    <tools>
+      <li><label>bite</label><capacities><li>Bite</li></capacities><power>8.0</power><cooldownTime>1.6</cooldownTime></li>
+    </tools>
+    <race>
+      <body>QuadrupedAnimalWithPawsAndTail</body>
+      <baseBodySize>0.6</baseBodySize>
+      <baseHealthScale>0.8</baseHealthScale>
+    </race>
+  </ThingDef>
+  <PawnKindDef ParentName="MO_SummonKindBase">
+    <defName>MO_Summon_ShadeRats</defName>
+    <label>shade rats</label>
+    <race>MO_Summon_ShadeRats</race>
+    <combatPower>45</combatPower>
+    <lifeStages>
+      <li>
+        <bodyGraphicData>
+          <texPath>Things/Pawn/Summons/Dark/ShadeRats</texPath>
+          <graphicClass>Graphic_Multi</graphicClass>
+          <drawSize>(0.93, 0.67)</drawSize>
+          <shadowData><volume>(0.2, 0.3, 0.15)</volume><offset>(0,0,-0.14)</offset></shadowData>
+        </bodyGraphicData>
+      </li>
+    </lifeStages>
+  </PawnKindDef>
+
+  <ThingDef ParentName="MO_SummonBase">
+    <defName>MO_Summon_ShadowHound</defName>
+    <label>shadow hound</label>
+    <description>A summoned creature of shadow. A lean hound of black fire. It goes back into shadow when its time is up or it is beaten.</description>
+    <statBases>
+      <MoveSpeed>6.0</MoveSpeed>
+      <ArmorRating_Sharp>0.2</ArmorRating_Sharp>
+      <ArmorRating_Blunt>0.1</ArmorRating_Blunt>
+    </statBases>
+    <tools>
+      <li><label>bite</label><capacities><li>Bite</li></capacities><power>11.0</power><cooldownTime>1.7</cooldownTime></li>
+    </tools>
+    <race>
+      <body>QuadrupedAnimalWithPawsAndTail</body>
+      <baseBodySize>0.9</baseBodySize>
+      <baseHealthScale>1.4</baseHealthScale>
+    </race>
+  </ThingDef>
+  <PawnKindDef ParentName="MO_SummonKindBase">
+    <defName>MO_Summon_ShadowHound</defName>
+    <label>shadow hound</label>
+    <race>MO_Summon_ShadowHound</race>
+    <combatPower>80</combatPower>
+    <lifeStages>
+      <li>
+        <bodyGraphicData>
+          <texPath>Things/Pawn/Summons/Dark/ShadowHound</texPath>
+          <graphicClass>Graphic_Multi</graphicClass>
+          <drawSize>(1.82, 1.09)</drawSize>
+          <shadowData><volume>(0.4, 0.3, 0.29)</volume><offset>(0,0,-0.29)</offset></shadowData>
+        </bodyGraphicData>
+      </li>
+    </lifeStages>
+  </PawnKindDef>
+
+  <ThingDef ParentName="MO_SummonBase">
+    <defName>MO_Summon_NightRaven</defName>
+    <label>night raven</label>
+    <description>A summoned creature of shadow. A raven of shadow that throws dark embers from the air. It goes back into shadow when its time is up or it is beaten.</description>
+    <statBases>
+      <MoveSpeed>4.6</MoveSpeed>
+      <ArmorRating_Sharp>0.3</ArmorRating_Sharp>
+      <ArmorRating_Blunt>0.18</ArmorRating_Blunt>
+    </statBases>
+    <tools>
+      <li><label>beak</label><capacities><li>Stab</li></capacities><power>13.5</power><cooldownTime>1.9</cooldownTime></li>
+    </tools>
+    <race>
+      <body>Bird</body>
+      <baseBodySize>1.5</baseBodySize>
+      <baseHealthScale>2.4</baseHealthScale>
+    </race>
+  </ThingDef>
+  <PawnKindDef ParentName="MO_SummonKindBase">
+    <defName>MO_Summon_NightRaven</defName>
+    <label>night raven</label>
+    <race>MO_Summon_NightRaven</race>
+    <combatPower>140</combatPower>
+    <lifeStages>
+      <li>
+        <bodyGraphicData>
+          <texPath>Things/Pawn/Summons/Dark/NightRaven</texPath>
+          <graphicClass>Graphic_Multi</graphicClass>
+          <drawSize>(2.01, 1.11)</drawSize>
+          <shadowData><volume>(0.24, 0.2, 0.2)</volume><offset>(0,0,-0.76)</offset></shadowData>
+        </bodyGraphicData>
+      </li>
+    </lifeStages>
+  </PawnKindDef>
+
+  <ThingDef ParentName="MO_SummonBase">
+    <defName>MO_Summon_Nyx</defName>
+    <label>nyx</label>
+    <description>A summoned creature of shadow. A spirit of night: it throws dark embers at its summoner's enemies. It goes back into shadow when its time is up or it is beaten.</description>
+    <statBases>
+      <MoveSpeed>4.6</MoveSpeed>
+      <ArmorRating_Sharp>0.3</ArmorRating_Sharp>
+      <ArmorRating_Blunt>0.2</ArmorRating_Blunt>
+    </statBases>
+    <tools>
+      <li><label>touch</label><capacities><li>Blunt</li></capacities><power>7.7</power><cooldownTime>1.8</cooldownTime></li>
+    </tools>
+    <race>
+      <body>Monkey</body>
+      <baseBodySize>1.0</baseBodySize>
+      <baseHealthScale>2.0</baseHealthScale>
+    </race>
+  </ThingDef>
+  <PawnKindDef ParentName="MO_SummonKindBase">
+    <defName>MO_Summon_Nyx</defName>
+    <label>nyx</label>
+    <race>MO_Summon_Nyx</race>
+    <combatPower>200</combatPower>
+    <lifeStages>
+      <li>
+        <bodyGraphicData>
+          <texPath>Things/Pawn/Summons/Dark/Nyx</texPath>
+          <graphicClass>Graphic_Multi</graphicClass>
+          <drawSize>(1.21, 1.53)</drawSize>
+          <shadowData><volume>(0.15, 0.2, 0.12)</volume><offset>(0,0,-1.0)</offset></shadowData>
+        </bodyGraphicData>
+      </li>
+    </lifeStages>
+  </PawnKindDef>
+
+  <ThingDef ParentName="MO_SummonBase">
+    <defName>MO_Summon_Nightmare</defName>
+    <label>nightmare</label>
+    <description>A summoned creature of shadow. A horse of black fire. It goes back into shadow when its time is up or it is beaten.</description>
+    <statBases>
+      <MoveSpeed>6.2</MoveSpeed>
+      <ArmorRating_Sharp>0.45</ArmorRating_Sharp>
+      <ArmorRating_Blunt>0.3</ArmorRating_Blunt>
+    </statBases>
+    <tools>
+      <li><label>hooves</label><capacities><li>Blunt</li></capacities><power>17.6</power><cooldownTime>2.1</cooldownTime></li>
+      <li><label>bite</label><capacities><li>Bite</li></capacities><power>22.0</power><cooldownTime>2.1</cooldownTime></li>
+    </tools>
+    <race>
+      <body>QuadrupedAnimalWithHooves</body>
+      <baseBodySize>2.4</baseBodySize>
+      <baseHealthScale>4.0</baseHealthScale>
+    </race>
+  </ThingDef>
+  <PawnKindDef ParentName="MO_SummonKindBase">
+    <defName>MO_Summon_Nightmare</defName>
+    <label>nightmare</label>
+    <race>MO_Summon_Nightmare</race>
+    <combatPower>320</combatPower>
+    <lifeStages>
+      <li>
+        <bodyGraphicData>
+          <texPath>Things/Pawn/Summons/Dark/Nightmare</texPath>
+          <graphicClass>Graphic_Multi</graphicClass>
+          <drawSize>(2.49, 1.88)</drawSize>
+          <shadowData><volume>(0.55, 0.3, 0.4)</volume><offset>(0,0,-0.54)</offset></shadowData>
+        </bodyGraphicData>
+      </li>
+    </lifeStages>
+  </PawnKindDef>
+
+  <ThingDef ParentName="MO_SummonBase">
+    <defName>MO_Summon_UmbralPanther</defName>
+    <label>umbral panther</label>
+    <description>A summoned creature of shadow. A big sleek panther of shadow. It goes back into shadow when its time is up or it is beaten.</description>
+    <statBases>
+      <MoveSpeed>6.0</MoveSpeed>
+      <ArmorRating_Sharp>0.55</ArmorRating_Sharp>
+      <ArmorRating_Blunt>0.38</ArmorRating_Blunt>
+    </statBases>
+    <tools>
+      <li><label>claws</label><capacities><li>Scratch</li></capacities><power>22.4</power><cooldownTime>2.2</cooldownTime></li>
+      <li><label>bite</label><capacities><li>Bite</li></capacities><power>28.0</power><cooldownTime>2.2</cooldownTime></li>
+    </tools>
+    <race>
+      <body>QuadrupedAnimalWithPawsAndTail</body>
+      <baseBodySize>3.2</baseBodySize>
+      <baseHealthScale>6.0</baseHealthScale>
+    </race>
+  </ThingDef>
+  <PawnKindDef ParentName="MO_SummonKindBase">
+    <defName>MO_Summon_UmbralPanther</defName>
+    <label>umbral panther</label>
+    <race>MO_Summon_UmbralPanther</race>
+    <combatPower>480</combatPower>
+    <lifeStages>
+      <li>
+        <bodyGraphicData>
+          <texPath>Things/Pawn/Summons/Dark/UmbralPanther</texPath>
+          <graphicClass>Graphic_Multi</graphicClass>
+          <drawSize>(2.89, 1.5)</drawSize>
+          <shadowData><volume>(0.64, 0.3, 0.46)</volume><offset>(0,0,-0.43)</offset></shadowData>
+        </bodyGraphicData>
+      </li>
+    </lifeStages>
+  </PawnKindDef>
+
+  <ThingDef ParentName="MO_SummonBase">
+    <defName>MO_Summon_UmbralBehemoth</defName>
+    <label>umbral behemoth</label>
+    <description>A summoned creature of shadow. An immense horned beast of black fire. It goes back into shadow when its time is up or it is beaten.</description>
+    <statBases>
+      <MoveSpeed>3.8</MoveSpeed>
+      <ArmorRating_Sharp>0.85</ArmorRating_Sharp>
+      <ArmorRating_Blunt>0.55</ArmorRating_Blunt>
+    </statBases>
+    <tools>
+      <li><label>horns</label><capacities><li>Stab</li></capacities><power>40.0</power><cooldownTime>2.4</cooldownTime></li>
+      <li><label>maw</label><capacities><li>Bite</li></capacities><power>40.0</power><cooldownTime>2.4</cooldownTime></li>
+    </tools>
+    <race>
+      <body>QuadrupedAnimalWithHoovesAndHorn</body>
+      <baseBodySize>4.5</baseBodySize>
+      <baseHealthScale>16.5</baseHealthScale>
+    </race>
+  </ThingDef>
+  <PawnKindDef ParentName="MO_SummonKindBase">
+    <defName>MO_Summon_UmbralBehemoth</defName>
+    <label>umbral behemoth</label>
+    <race>MO_Summon_UmbralBehemoth</race>
+    <combatPower>900</combatPower>
+    <lifeStages>
+      <li>
+        <bodyGraphicData>
+          <texPath>Things/Pawn/Summons/Dark/UmbralBehemoth</texPath>
+          <graphicClass>Graphic_Multi</graphicClass>
+          <drawSize>(4.13, 3.27)</drawSize>
+          <shadowData><volume>(0.91, 0.3, 0.66)</volume><offset>(0,0,-0.96)</offset></shadowData>
+        </bodyGraphicData>
+      </li>
+    </lifeStages>
+  </PawnKindDef>
+
+  <ThingDef ParentName="MO_SummonBase">
+    <defName>MO_Summon_Salamander</defName>
+    <label>salamander</label>
+    <description>A summoned creature of fire. A spirit of fire: it throws fireballs at its summoner's enemies. It goes back into fire when its time is up or it is beaten.</description>
+    <statBases>
+      <MoveSpeed>4.6</MoveSpeed>
+      <ArmorRating_Sharp>0.3</ArmorRating_Sharp>
+      <ArmorRating_Blunt>0.2</ArmorRating_Blunt>
+      <Flammability>0</Flammability>
+    </statBases>
+    <damageMultipliers>
+      <li><damageDef>Flame</damageDef><multiplier>0</multiplier></li>
+      <li><damageDef>Burn</damageDef><multiplier>0</multiplier></li>
+    </damageMultipliers>
+    <tools>
+      <li><label>touch</label><capacities><li>Blunt</li></capacities><power>7.7</power><cooldownTime>1.8</cooldownTime></li>
+    </tools>
+    <race>
+      <body>QuadrupedAnimalWithClawsTailAndJowl</body>
+      <baseBodySize>1.0</baseBodySize>
+      <baseHealthScale>2.0</baseHealthScale>
+    </race>
+  </ThingDef>
+  <PawnKindDef ParentName="MO_SummonKindBase">
+    <defName>MO_Summon_Salamander</defName>
+    <label>salamander</label>
+    <race>MO_Summon_Salamander</race>
+    <combatPower>200</combatPower>
+    <lifeStages>
+      <li>
+        <bodyGraphicData>
+          <texPath>Things/Pawn/Summons/Fire/Salamander</texPath>
+          <graphicClass>Graphic_Multi</graphicClass>
+          <drawSize>(1.62, 1.49)</drawSize>
+          <shadowData><volume>(0.19, 0.2, 0.16)</volume><offset>(0,0,-0.92)</offset></shadowData>
+        </bodyGraphicData>
+      </li>
+    </lifeStages>
+  </PawnKindDef>
+
+  <ThingDef ParentName="MO_SummonBase">
+    <defName>MO_Summon_Sylph</defName>
+    <label>sylph</label>
+    <description>A summoned creature of wind. A spirit of wind: its air shots throw its summoner's enemies out of cover. It goes back into wind when its time is up or it is beaten.</description>
+    <statBases>
+      <MoveSpeed>5.8</MoveSpeed>
+      <ArmorRating_Sharp>0.3</ArmorRating_Sharp>
+      <ArmorRating_Blunt>0.2</ArmorRating_Blunt>
+    </statBases>
+    <tools>
+      <li><label>touch</label><capacities><li>Blunt</li></capacities><power>7.7</power><cooldownTime>1.8</cooldownTime></li>
+    </tools>
+    <race>
+      <body>QuadrupedAnimalWithPawsAndTail</body>
+      <baseBodySize>1.0</baseBodySize>
+      <baseHealthScale>2.0</baseHealthScale>
+    </race>
+  </ThingDef>
+  <PawnKindDef ParentName="MO_SummonKindBase">
+    <defName>MO_Summon_Sylph</defName>
+    <label>sylph</label>
+    <race>MO_Summon_Sylph</race>
+    <combatPower>200</combatPower>
+    <lifeStages>
+      <li>
+        <bodyGraphicData>
+          <texPath>Things/Pawn/Summons/Wind/Sylph</texPath>
+          <graphicClass>Graphic_Multi</graphicClass>
+          <drawSize>(1.63, 1.38)</drawSize>
+          <shadowData><volume>(0.2, 0.2, 0.16)</volume><offset>(0,0,-0.92)</offset></shadowData>
+        </bodyGraphicData>
+      </li>
+    </lifeStages>
+  </PawnKindDef>
+
+  <ThingDef ParentName="MO_SummonBase">
+    <defName>MO_Summon_Raiju</defName>
+    <label>raiju</label>
+    <description>A summoned creature of lightning. A spirit of lightning: chain lightning leaps from it through its summoner's enemies. It goes back into lightning when its time is up or it is beaten.</description>
+    <statBases>
+      <MoveSpeed>5.8</MoveSpeed>
+      <ArmorRating_Sharp>0.3</ArmorRating_Sharp>
+      <ArmorRating_Blunt>0.2</ArmorRating_Blunt>
+    </statBases>
+    <damageMultipliers>
+      <li><damageDef>MO_Static</damageDef><multiplier>0</multiplier></li>
+      <li><damageDef>EMP</damageDef><multiplier>0</multiplier></li>
+    </damageMultipliers>
+    <tools>
+      <li><label>touch</label><capacities><li>Blunt</li></capacities><power>7.7</power><cooldownTime>1.8</cooldownTime></li>
+    </tools>
+    <race>
+      <body>QuadrupedAnimalWithPawsAndTail</body>
+      <baseBodySize>1.0</baseBodySize>
+      <baseHealthScale>2.0</baseHealthScale>
+    </race>
+  </ThingDef>
+  <PawnKindDef ParentName="MO_SummonKindBase">
+    <defName>MO_Summon_Raiju</defName>
+    <label>raiju</label>
+    <race>MO_Summon_Raiju</race>
+    <combatPower>200</combatPower>
+    <lifeStages>
+      <li>
+        <bodyGraphicData>
+          <texPath>Things/Pawn/Summons/Lightning/Raiju</texPath>
+          <graphicClass>Graphic_Multi</graphicClass>
+          <drawSize>(1.63, 1.1)</drawSize>
+          <shadowData><volume>(0.2, 0.2, 0.16)</volume><offset>(0,0,-0.7)</offset></shadowData>
+        </bodyGraphicData>
+      </li>
+    </lifeStages>
+  </PawnKindDef>
+
+  <ThingDef ParentName="MO_SummonBase">
+    <defName>MO_Summon_BlastWisp</defName>
+    <label>blast wisp</label>
+    <description>A summoned creature of embers. A spirit of embers: it throws blast beads at its summoner's enemies. It goes back into embers when its time is up or it is beaten.</description>
+    <statBases>
+      <MoveSpeed>4.6</MoveSpeed>
+      <ArmorRating_Sharp>0.3</ArmorRating_Sharp>
+      <ArmorRating_Blunt>0.2</ArmorRating_Blunt>
+      <Flammability>0</Flammability>
+    </statBases>
+    <damageMultipliers>
+      <li><damageDef>Bomb</damageDef><multiplier>0</multiplier></li>
+      <li><damageDef>Flame</damageDef><multiplier>0</multiplier></li>
+    </damageMultipliers>
+    <tools>
+      <li><label>touch</label><capacities><li>Blunt</li></capacities><power>7.7</power><cooldownTime>1.8</cooldownTime></li>
+    </tools>
+    <race>
+      <body>Monkey</body>
+      <baseBodySize>1.0</baseBodySize>
+      <baseHealthScale>2.0</baseHealthScale>
+    </race>
+  </ThingDef>
+  <PawnKindDef ParentName="MO_SummonKindBase">
+    <defName>MO_Summon_BlastWisp</defName>
+    <label>blast wisp</label>
+    <race>MO_Summon_BlastWisp</race>
+    <combatPower>200</combatPower>
+    <lifeStages>
+      <li>
+        <bodyGraphicData>
+          <texPath>Things/Pawn/Summons/Explosion/BlastWisp</texPath>
+          <graphicClass>Graphic_Multi</graphicClass>
+          <drawSize>(1.23, 1.07)</drawSize>
+          <shadowData><volume>(0.15, 0.2, 0.12)</volume><offset>(0,0,-0.65)</offset></shadowData>
+        </bodyGraphicData>
+      </li>
+    </lifeStages>
+  </PawnKindDef>
+
+  <ThingDef ParentName="MO_SummonBase">
+    <defName>MO_Summon_Sanguis</defName>
+    <label>sanguis</label>
+    <description>A summoned creature of blood. A spirit of blood: it shoots blood needles at its summoner's enemies. It goes back into blood when its time is up or it is beaten.</description>
+    <statBases>
+      <MoveSpeed>4.6</MoveSpeed>
+      <ArmorRating_Sharp>0.3</ArmorRating_Sharp>
+      <ArmorRating_Blunt>0.2</ArmorRating_Blunt>
+    </statBases>
+    <tools>
+      <li><label>touch</label><capacities><li>Blunt</li></capacities><power>7.7</power><cooldownTime>1.8</cooldownTime></li>
+    </tools>
+    <race>
+      <body>Monkey</body>
+      <baseBodySize>1.0</baseBodySize>
+      <baseHealthScale>2.0</baseHealthScale>
+    </race>
+  </ThingDef>
+  <PawnKindDef ParentName="MO_SummonKindBase">
+    <defName>MO_Summon_Sanguis</defName>
+    <label>sanguis</label>
+    <race>MO_Summon_Sanguis</race>
+    <combatPower>200</combatPower>
+    <lifeStages>
+      <li>
+        <bodyGraphicData>
+          <texPath>Things/Pawn/Summons/Blood/Sanguis</texPath>
+          <graphicClass>Graphic_Multi</graphicClass>
+          <drawSize>(1.06, 1.27)</drawSize>
+          <shadowData><volume>(0.13, 0.2, 0.11)</volume><offset>(0,0,-0.85)</offset></shadowData>
+        </bodyGraphicData>
+      </li>
+    </lifeStages>
+  </PawnKindDef>
+
+  <ThingDef ParentName="MO_SummonBase">
+    <defName>MO_Summon_Hemera</defName>
+    <label>hemera</label>
+    <description>A summoned creature of light. A spirit of light: it mends the wounds of its summoner's side. It goes back into light when its time is up or it is beaten.</description>
+    <statBases>
+      <MoveSpeed>4.6</MoveSpeed>
+      <ArmorRating_Sharp>0.3</ArmorRating_Sharp>
+      <ArmorRating_Blunt>0.2</ArmorRating_Blunt>
+      <Flammability>0</Flammability>
+    </statBases>
+    <damageMultipliers>
+      <li><damageDef>Flame</damageDef><multiplier>0</multiplier></li>
+      <li><damageDef>Burn</damageDef><multiplier>0</multiplier></li>
+    </damageMultipliers>
+    <tools>
+      <li><label>touch</label><capacities><li>Blunt</li></capacities><power>7.7</power><cooldownTime>1.8</cooldownTime></li>
+    </tools>
+    <race>
+      <body>Bird</body>
+      <baseBodySize>1.0</baseBodySize>
+      <baseHealthScale>2.0</baseHealthScale>
+    </race>
+  </ThingDef>
+  <PawnKindDef ParentName="MO_SummonKindBase">
+    <defName>MO_Summon_Hemera</defName>
+    <label>hemera</label>
+    <race>MO_Summon_Hemera</race>
+    <combatPower>200</combatPower>
+    <lifeStages>
+      <li>
+        <bodyGraphicData>
+          <texPath>Things/Pawn/Summons/Light/Hemera</texPath>
+          <graphicClass>Graphic_Multi</graphicClass>
+          <drawSize>(1.61, 1.73)</drawSize>
+          <shadowData><volume>(0.19, 0.2, 0.16)</volume><offset>(0,0,-1.06)</offset></shadowData>
+        </bodyGraphicData>
+      </li>
+    </lifeStages>
+  </PawnKindDef>
+
+  <ThingDef ParentName="MO_SummonBase">
+    <defName>MO_Summon_Asteria</defName>
+    <label>asteria</label>
+    <description>A summoned creature of starlight. A spirit of the night sky: Orion's Belt strikes its summoner's enemies. It goes back into starlight when its time is up or it is beaten.</description>
+    <statBases>
+      <MoveSpeed>4.6</MoveSpeed>
+      <ArmorRating_Sharp>0.3</ArmorRating_Sharp>
+      <ArmorRating_Blunt>0.2</ArmorRating_Blunt>
+      <Flammability>0</Flammability>
+    </statBases>
+    <damageMultipliers>
+      <li><damageDef>Flame</damageDef><multiplier>0</multiplier></li>
+      <li><damageDef>Burn</damageDef><multiplier>0</multiplier></li>
+    </damageMultipliers>
+    <tools>
+      <li><label>touch</label><capacities><li>Blunt</li></capacities><power>7.7</power><cooldownTime>1.8</cooldownTime></li>
+    </tools>
+    <race>
+      <body>Monkey</body>
+      <baseBodySize>1.0</baseBodySize>
+      <baseHealthScale>2.0</baseHealthScale>
+    </race>
+  </ThingDef>
+  <PawnKindDef ParentName="MO_SummonKindBase">
+    <defName>MO_Summon_Asteria</defName>
+    <label>asteria</label>
+    <race>MO_Summon_Asteria</race>
+    <combatPower>200</combatPower>
+    <lifeStages>
+      <li>
+        <bodyGraphicData>
+          <texPath>Things/Pawn/Summons/Star/Asteria</texPath>
+          <graphicClass>Graphic_Multi</graphicClass>
+          <drawSize>(1.7, 1.24)</drawSize>
+          <shadowData><volume>(0.2, 0.2, 0.17)</volume><offset>(0,0,-0.81)</offset></shadowData>
+        </bodyGraphicData>
+      </li>
+    </lifeStages>
+  </PawnKindDef>
+
+  <ThingDef ParentName="MO_SummonBase">
+    <defName>MO_Summon_Kairos</defName>
+    <label>kairos</label>
+    <description>A summoned creature of time. A spirit of time: it lays chrono breaks under its summoner's enemies. It goes back into time when its time is up or it is beaten.</description>
+    <statBases>
+      <MoveSpeed>4.6</MoveSpeed>
+      <ArmorRating_Sharp>0.3</ArmorRating_Sharp>
+      <ArmorRating_Blunt>0.2</ArmorRating_Blunt>
+    </statBases>
+    <tools>
+      <li><label>touch</label><capacities><li>Blunt</li></capacities><power>7.7</power><cooldownTime>1.8</cooldownTime></li>
+    </tools>
+    <race>
+      <body>Bird</body>
+      <baseBodySize>1.0</baseBodySize>
+      <baseHealthScale>2.0</baseHealthScale>
+    </race>
+  </ThingDef>
+  <PawnKindDef ParentName="MO_SummonKindBase">
+    <defName>MO_Summon_Kairos</defName>
+    <label>kairos</label>
+    <race>MO_Summon_Kairos</race>
+    <combatPower>200</combatPower>
+    <lifeStages>
+      <li>
+        <bodyGraphicData>
+          <texPath>Things/Pawn/Summons/Time/Kairos</texPath>
+          <graphicClass>Graphic_Multi</graphicClass>
+          <drawSize>(1.02, 1.14)</drawSize>
+          <shadowData><volume>(0.12, 0.2, 0.1)</volume><offset>(0,0,-0.78)</offset></shadowData>
+        </bodyGraphicData>
+      </li>
+    </lifeStages>
+  </PawnKindDef>
+
+  <ThingDef ParentName="MO_SummonBase">
+    <defName>MO_Summon_Thanatos</defName>
+    <label>thanatos</label>
+    <description>A summoned creature of death. A presence of death: it throws death orbs at its summoner's enemies. It goes back into death when its time is up or it is beaten.</description>
+    <statBases>
+      <MoveSpeed>3.8</MoveSpeed>
+      <ArmorRating_Sharp>0.45</ArmorRating_Sharp>
+      <ArmorRating_Blunt>0.3</ArmorRating_Blunt>
+    </statBases>
+    <damageMultipliers>
+      <li><damageDef>MO_Death</damageDef><multiplier>0</multiplier></li>
+    </damageMultipliers>
+    <tools>
+      <li><label>touch</label><capacities><li>Blunt</li></capacities><power>7.7</power><cooldownTime>1.8</cooldownTime></li>
+    </tools>
+    <race>
+      <body>BeetleLike</body>
+      <baseBodySize>1.0</baseBodySize>
+      <baseHealthScale>3.0</baseHealthScale>
+    </race>
+  </ThingDef>
+  <PawnKindDef ParentName="MO_SummonKindBase">
+    <defName>MO_Summon_Thanatos</defName>
+    <label>thanatos</label>
+    <race>MO_Summon_Thanatos</race>
+    <combatPower>200</combatPower>
+    <lifeStages>
+      <li>
+        <bodyGraphicData>
+          <texPath>Things/Pawn/Summons/Death/Thanatos</texPath>
+          <graphicClass>Graphic_Multi</graphicClass>
+          <drawSize>(1.41, 1.01)</drawSize>
+          <shadowData><volume>(0.17, 0.2, 0.14)</volume><offset>(0,0,-0.71)</offset></shadowData>
+        </bodyGraphicData>
+      </li>
+    </lifeStages>
+  </PawnKindDef>
+
+</Defs>

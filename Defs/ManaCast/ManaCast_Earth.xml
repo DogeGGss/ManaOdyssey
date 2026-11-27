@@ -1,0 +1,487 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  MANA CAST, Earth: the things the Earth spells leave on the map, and what they leave on people.
+  Every number is a first placeholder.
+
+  CONJURED STONE (the rule of the whole affinity, from its Notion intent page): what Earth raises stands for its
+  time and then crumbles to nothing. Nothing of it can be quarried, carried or sold: these things cost nothing, so
+  nothing comes back from them; they cannot be deconstructed, claimed or mined, and broken they leave only rubble
+  filth. The spell that raised them takes them away when its time is up (SpellEffect_Wall's <duration>).
+
+    MO_Earth_ConjuredWall    Stone Wall: one cell of the wall. A real wall: feet, sight, shots and wind stop at it.
+    MO_Earth_ShelterWall     Stone Shelter: one cell of its walls (they hold up the roof the spell lays).
+    MO_Earth_StandingStone   Bulwark: one of the standing stones round the caster. Cover to shoot over, slow to cross.
+    MO_Earth_Golem           Golem: the spirit of stone. A Spirit, as the Salamander is: to the game it is a building,
+                             so that enemies go for it and can break it. Unlike the Salamander it is IN THE WAY.
+
+  What the spells leave on people. A hediff given by SpellEffect_Hediff lasts the time its spell says; the ones in
+  stages are set to the spell's level (severityByLevel: stage 1 is level 1). The hediffs a ZONE lays (mud, sand,
+  weight, quake) are not timed: the zone adds to them every interval while someone stands in it, and they run out
+  a few seconds after that someone leaves (SeverityPerDay). A Disappears comp would not do here: the zone does not
+  renew it, so it would drop and come back every second and a half while they stood in it.
+
+    MO_Earth_Stoneskin       Stoneskin, on an ally: armour of stone (its picture, the lit seams, kept on them)
+    MO_Earth_StoneForm       Stone Form, on the caster: nothing hurts them, enemies lose sight of them, they cannot
+                             move or act (the mod's Ward comp)
+    MO_Earth_Grit            Sand Blast, on whoever its grit hits: they see less, more with every hit
+    MO_Earth_Mired           Quagmire's mud: they wade
+    MO_Earth_Sandblind       Sandstorm's sand: they hardly see
+    MO_Earth_Crushed         Crushing Weight: they crawl, and can hardly fight or aim
+    MO_Earth_Quaking         Earthquake: they stagger about
+-->
+<Defs>
+
+  <!-- ═══ Conjured stone ═══════════════════════════════════════════════════════════════════════════════════════ -->
+
+  <!-- A wall of conjured stone. It looks like the rock it was raised out of and links to it. It is a plain building: -->
+  <!-- no cost, no stuff, not buildable, not mineable, not deconstructible, nobody repairs or claims it. -->
+  <ThingDef Name="MO_Earth_ConjuredWallBase" Abstract="True">
+    <thingClass>Building</thingClass>
+    <category>Building</category>
+    <selectable>true</selectable>
+    <drawerType>MapMeshOnly</drawerType>
+    <altitudeLayer>Building</altitudeLayer>
+    <graphicData>
+      <texPath>Things/Building/Linked/Rock_Atlas</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <linkType>CornerFiller</linkType>
+      <linkFlags>
+        <li>Rock</li>
+      </linkFlags>
+      <color>(128,114,98)</color>
+    </graphicData>
+    <passability>Impassable</passability>
+    <fillPercent>1</fillPercent>
+    <blockWind>true</blockWind>
+    <blockLight>true</blockLight>
+    <holdsRoof>true</holdsRoof>
+    <coversFloor>true</coversFloor>
+    <castEdgeShadows>true</castEdgeShadows>
+    <staticSunShadowHeight>1.0</staticSunShadowHeight>
+    <canOverlapZones>false</canOverlapZones>
+    <neverMultiSelect>true</neverMultiSelect>
+    <rotatable>false</rotatable>
+    <useHitPoints>true</useHitPoints>
+    <filthLeaving>Filth_RubbleRock</filthLeaving>
+    <statBases>
+      <Flammability>0</Flammability>
+    </statBases>
+    <building>
+      <isInert>true</isInert>
+      <claimable>false</claimable>
+      <deconstructible>false</deconstructible>
+      <repairable>false</repairable>
+      <expandHomeArea>false</expandHomeArea>
+      <ai_chillDestination>false</ai_chillDestination>
+      <artificialForMeditationPurposes>false</artificialForMeditationPurposes>
+    </building>
+  </ThingDef>
+
+  <ThingDef ParentName="MO_Earth_ConjuredWallBase">
+    <defName>MO_Earth_ConjuredWall</defName>
+    <label>conjured stone wall</label>
+    <description>A slab of stone an Earth mage drove up out of the ground. It stops feet, sight and shots like any wall, and it can be broken down. When its time is up it crumbles to nothing: there is no stone to be had from it.</description>
+    <statBases>
+      <MaxHitPoints>300</MaxHitPoints>
+    </statBases>
+  </ThingDef>
+
+  <ThingDef ParentName="MO_Earth_ConjuredWallBase">
+    <defName>MO_Earth_ShelterWall</defName>
+    <label>conjured shelter wall</label>
+    <description>A wall of the shelter an Earth mage raised: it holds up the shelter's roof. It can be broken down. When its time is up it crumbles to nothing, and the roof with it.</description>
+    <statBases>
+      <MaxHitPoints>400</MaxHitPoints>
+    </statBases>
+  </ThingDef>
+
+  <!-- A standing stone of the Bulwark: waist-high cover, as a barricade is. Shot over, cast over, stepped through -->
+  <!-- slowly. Conjured stone like the walls. -->
+  <ThingDef>
+    <defName>MO_Earth_StandingStone</defName>
+    <label>standing stone</label>
+    <description>A stone an Earth mage raised round themselves as cover: waist-high, good to shoot from behind, slow to step through. When its time is up it sinks back into the ground.</description>
+    <thingClass>Building</thingClass>
+    <category>Building</category>
+    <selectable>true</selectable>
+    <drawerType>MapMeshOnly</drawerType>
+    <altitudeLayer>Building</altitudeLayer>
+    <graphicData>
+      <texPath>Things/Building/Linked/Barricade_Atlas</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <linkType>Basic</linkType>
+      <linkFlags>
+        <li>Barricades</li>
+      </linkFlags>
+      <color>(128,114,98)</color>
+    </graphicData>
+    <passability>PassThroughOnly</passability>
+    <pathCost>42</pathCost>
+    <pathCostIgnoreRepeat>true</pathCostIgnoreRepeat>
+    <fillPercent>0.65</fillPercent>
+    <castEdgeShadows>true</castEdgeShadows>
+    <staticSunShadowHeight>0.25</staticSunShadowHeight>
+    <canOverlapZones>false</canOverlapZones>
+    <neverMultiSelect>true</neverMultiSelect>
+    <rotatable>false</rotatable>
+    <useHitPoints>true</useHitPoints>
+    <filthLeaving>Filth_RubbleRock</filthLeaving>
+    <statBases>
+      <MaxHitPoints>250</MaxHitPoints>
+      <Flammability>0</Flammability>
+    </statBases>
+    <building>
+      <isInert>true</isInert>
+      <claimable>false</claimable>
+      <deconstructible>false</deconstructible>
+      <repairable>false</repairable>
+      <expandHomeArea>false</expandHomeArea>
+      <ai_chillDestination>false</ai_chillDestination>
+      <artificialForMeditationPurposes>false</artificialForMeditationPurposes>
+    </building>
+  </ThingDef>
+
+  <!-- ═══ The Golem ════════════════════════════════════════════════════════════════════════════════════════════ -->
+
+  <!-- The spirit of stone. What it throws, how far it senses, how often, and how much the enemy wants to attack it -->
+  <!-- (<threat>) are in the spell that calls it. Built as the Salamander is (ManaCast_Fire.xml: a building to the -->
+  <!-- game, so its summoner's enemies go for it as for a turret and can break it; broken it leaves nothing), with -->
+  <!-- two differences that are its job: it is in the way (Impassable: nothing walks through its cell) and it is -->
+  <!-- cover (fillPercent: what stands behind it is behind something). Slow and very hard to break: many hit -->
+  <!-- points, and blades, points and bullets do half. Fire does not hurt stone. It has no graphic: what shows is -->
+  <!-- its effect. It can be clicked, to read its hit points and the time it has left. -->
+  <ThingDef>
+    <defName>MO_Earth_Golem</defName>
+    <label>golem</label>
+    <description>A spirit of stone, called by a mage: loose stones held about a core of old-gold light. It stands where it was called, in the way: nothing walks through it, whoever stands behind it has cover, and the enemy goes for it before anyone else. It throws boulders at every enemy it can see, until its time is up or it is broken. Slow, and very hard to break.</description>
+    <thingClass>ManaOdyssey.Spirit</thingClass>
+    <category>Building</category>
+    <tickerType>Normal</tickerType>
+    <drawerType>None</drawerType>
+    <altitudeLayer>Building</altitudeLayer>
+    <selectable>true</selectable>
+    <useHitPoints>true</useHitPoints>
+    <passability>Impassable</passability>
+    <fillPercent>0.75</fillPercent>
+    <rotatable>false</rotatable>
+    <statBases>
+      <MaxHitPoints>500</MaxHitPoints>
+      <Flammability>0</Flammability>
+    </statBases>
+    <damageMultipliers>
+      <li>
+        <damageDef>Flame</damageDef>
+        <multiplier>0</multiplier>
+      </li>
+      <li>
+        <damageDef>Burn</damageDef>
+        <multiplier>0</multiplier>
+      </li>
+      <li>
+        <damageDef>Cut</damageDef>
+        <multiplier>0.5</multiplier>
+      </li>
+      <li>
+        <damageDef>Stab</damageDef>
+        <multiplier>0.5</multiplier>
+      </li>
+      <li>
+        <damageDef>Scratch</damageDef>
+        <multiplier>0.5</multiplier>
+      </li>
+      <li>
+        <damageDef>Bullet</damageDef>
+        <multiplier>0.5</multiplier>
+      </li>
+    </damageMultipliers>
+    <building>
+      <isEdifice>false</isEdifice>
+      <neverBuildable>true</neverBuildable>
+      <deconstructible>false</deconstructible>
+      <claimable>false</claimable>
+      <repairable>false</repairable>
+      <expandHomeArea>false</expandHomeArea>
+      <artificialForMeditationPurposes>false</artificialForMeditationPurposes>
+      <ai_chillDestination>false</ai_chillDestination>
+    </building>
+  </ThingDef>
+
+  <!-- ═══ Hediffs given by a spell (SpellEffect_Hediff sets their time) ═══════════════════════════════════════ -->
+
+  <!-- Stoneskin: armour of stone on an ally, a stage a level. Much better against blades and blows, a little against -->
+  <!-- heat; nothing staggers them (the game's own stagger time, made nothing); a tenth slower under the weight. -->
+  <!-- Its picture (the shell, gone clear, and its lit seams) stays on them while it lasts. -->
+  <HediffDef>
+    <defName>MO_Earth_Stoneskin</defName>
+    <label>stoneskin</label>
+    <description>Stone has closed over this person as armour. Until it passes, blades and blows turn aside far more often, nothing staggers them, and they move a little slower under its weight.</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(0.85, 0.7, 0.35)</defaultLabelColor>
+    <isBad>false</isBad>
+    <initialSeverity>1</initialSeverity>
+    <maxSeverity>5</maxSeverity>
+    <comps>
+      <li Class="HediffCompProperties_Disappears">
+        <disappearsAfterTicks>3600</disappearsAfterTicks>
+        <showRemainingTime>true</showRemainingTime>
+      </li>
+      <li Class="ManaOdyssey.HediffCompProperties_SpellFx">
+        <fx>MO_Earth_Stoneskin</fx>
+      </li>
+    </comps>
+    <stages>
+      <li>
+        <minSeverity>1</minSeverity>
+        <statOffsets>
+          <ArmorRating_Sharp>0.25</ArmorRating_Sharp>
+          <ArmorRating_Blunt>0.25</ArmorRating_Blunt>
+          <ArmorRating_Heat>0.1</ArmorRating_Heat>
+        </statOffsets>
+        <statFactors>
+          <MoveSpeed>0.9</MoveSpeed>
+          <StaggerDurationFactor>0</StaggerDurationFactor>
+        </statFactors>
+      </li>
+      <li>
+        <minSeverity>2</minSeverity>
+        <statOffsets>
+          <ArmorRating_Sharp>0.32</ArmorRating_Sharp>
+          <ArmorRating_Blunt>0.32</ArmorRating_Blunt>
+          <ArmorRating_Heat>0.13</ArmorRating_Heat>
+        </statOffsets>
+        <statFactors>
+          <MoveSpeed>0.9</MoveSpeed>
+          <StaggerDurationFactor>0</StaggerDurationFactor>
+        </statFactors>
+      </li>
+      <li>
+        <minSeverity>3</minSeverity>
+        <statOffsets>
+          <ArmorRating_Sharp>0.4</ArmorRating_Sharp>
+          <ArmorRating_Blunt>0.4</ArmorRating_Blunt>
+          <ArmorRating_Heat>0.16</ArmorRating_Heat>
+        </statOffsets>
+        <statFactors>
+          <MoveSpeed>0.9</MoveSpeed>
+          <StaggerDurationFactor>0</StaggerDurationFactor>
+        </statFactors>
+      </li>
+      <li>
+        <minSeverity>4</minSeverity>
+        <statOffsets>
+          <ArmorRating_Sharp>0.47</ArmorRating_Sharp>
+          <ArmorRating_Blunt>0.47</ArmorRating_Blunt>
+          <ArmorRating_Heat>0.19</ArmorRating_Heat>
+        </statOffsets>
+        <statFactors>
+          <MoveSpeed>0.9</MoveSpeed>
+          <StaggerDurationFactor>0</StaggerDurationFactor>
+        </statFactors>
+      </li>
+      <li>
+        <minSeverity>5</minSeverity>
+        <statOffsets>
+          <ArmorRating_Sharp>0.55</ArmorRating_Sharp>
+          <ArmorRating_Blunt>0.55</ArmorRating_Blunt>
+          <ArmorRating_Heat>0.22</ArmorRating_Heat>
+        </statOffsets>
+        <statFactors>
+          <MoveSpeed>0.9</MoveSpeed>
+          <StaggerDurationFactor>0</StaggerDurationFactor>
+        </statFactors>
+      </li>
+    </stages>
+  </HediffDef>
+
+  <!-- Stone Form: the mage is a boulder. The Ward takes every harm meant for them and holds them still (points 0: -->
+  <!-- it does not break, it lasts its time; immobile: they cannot move or act). The game's own invisibility makes -->
+  <!-- their enemies lose sight of them (a rock is not worth shooting at); the player still sees them. No picture of -->
+  <!-- its own: the spell's (the boulder closing, then flying apart) plays once, and this lasts as long as it is shut. -->
+  <HediffDef>
+    <defName>MO_Earth_StoneForm</defName>
+    <label>stone form</label>
+    <description>This mage is a boulder of stone. Until it breaks nothing can hurt them and their enemies lose sight of them, but they cannot move or act.</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(0.85, 0.7, 0.35)</defaultLabelColor>
+    <isBad>false</isBad>
+    <comps>
+      <li Class="HediffCompProperties_Disappears">
+        <disappearsAfterTicks>204</disappearsAfterTicks>
+        <showRemainingTime>true</showRemainingTime>
+      </li>
+      <li Class="ManaOdyssey.HediffCompProperties_Ward">
+        <immobile>true</immobile>
+      </li>
+      <li Class="HediffCompProperties_Invisibility">
+        <recoverFromDisruptedTicks>300</recoverFromDisruptedTicks>   <!-- hurt or hurting with a spell, seen for 5 s (Reactions.Struck) -->
+        <visibleToPlayer>true</visibleToPlayer>
+      </li>
+      <li Class="HediffCompProperties_DisappearsOnDeath" />   <!-- an unseen corpse breaks the colonist bar -->
+    </comps>
+  </HediffDef>
+
+  <!-- ═══ Hediffs laid by a blow (SpellOnHit: each hit adds its severity, up to maxSeverity, and starts the time -->
+  <!-- again) ═══════════════════════════════════════════════════════════════════════════════════════════════════ -->
+
+  <!-- Sand Blast: grit in the eyes. Four hits that get through and it is at its worst. Ten seconds after the last. -->
+  <HediffDef>
+    <defName>MO_Earth_Grit</defName>
+    <label>grit in the eyes</label>
+    <description>Sand and grit thrown into this person's eyes by a spell. They see less for a few seconds, and less with every blast that reaches them.</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(0.85, 0.7, 0.35)</defaultLabelColor>
+    <isBad>true</isBad>
+    <initialSeverity>0.25</initialSeverity>
+    <maxSeverity>1</maxSeverity>
+    <comps>
+      <li Class="HediffCompProperties_Disappears">
+        <disappearsAfterTicks>600</disappearsAfterTicks>
+        <showRemainingTime>true</showRemainingTime>
+      </li>
+    </comps>
+    <stages>
+      <li>
+        <label>gritty</label>
+        <capMods>
+          <li>
+            <capacity>Sight</capacity>
+            <offset>-0.15</offset>
+          </li>
+        </capMods>
+      </li>
+      <li>
+        <minSeverity>0.45</minSeverity>
+        <label>half blind</label>
+        <capMods>
+          <li>
+            <capacity>Sight</capacity>
+            <offset>-0.3</offset>
+          </li>
+        </capMods>
+      </li>
+      <li>
+        <minSeverity>0.95</minSeverity>
+        <label>blinded</label>
+        <capMods>
+          <li>
+            <capacity>Sight</capacity>
+            <offset>-0.5</offset>
+          </li>
+        </capMods>
+      </li>
+    </stages>
+  </HediffDef>
+
+  <!-- ═══ Hediffs laid by a zone, renewed while someone stands in it (the zone's severity a time, half a point; -->
+  <!-- maxSeverity 1; half a point lost every 200 ticks, so they last from 3 to 7 seconds after they leave) ═══════ -->
+
+  <HediffDef>
+    <defName>MO_Earth_Mired</defName>
+    <label>mired</label>
+    <description>Sunk to the knee in mud that a spell made. This person wades at a third of their pace, for as long as they are in it and a few seconds after.</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(0.85, 0.7, 0.35)</defaultLabelColor>
+    <isBad>true</isBad>
+    <initialSeverity>0.5</initialSeverity>
+    <maxSeverity>1</maxSeverity>
+    <comps>
+      <li Class="HediffCompProperties_SeverityPerDay">
+        <severityPerDay>-150</severityPerDay>
+      </li>
+    </comps>
+    <stages>
+      <li>
+        <statFactors>
+          <MoveSpeed>0.35</MoveSpeed>
+        </statFactors>
+      </li>
+    </stages>
+  </HediffDef>
+
+  <HediffDef>
+    <defName>MO_Earth_Sandblind</defName>
+    <label>sandblind</label>
+    <description>Inside a storm of sand that a spell raised. This person can hardly see, and aims far worse, for as long as they are in it and a few seconds after.</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(0.85, 0.7, 0.35)</defaultLabelColor>
+    <isBad>true</isBad>
+    <initialSeverity>0.5</initialSeverity>
+    <maxSeverity>1</maxSeverity>
+    <comps>
+      <li Class="HediffCompProperties_SeverityPerDay">
+        <severityPerDay>-150</severityPerDay>
+      </li>
+    </comps>
+    <stages>
+      <li>
+        <capMods>
+          <li>
+            <capacity>Sight</capacity>
+            <offset>-0.4</offset>
+          </li>
+        </capMods>
+      </li>
+    </stages>
+  </HediffDef>
+
+  <HediffDef>
+    <defName>MO_Earth_Crushed</defName>
+    <label>crushed</label>
+    <description>The weight of the world is on this person. They crawl, they can hardly lift their hands, and they are slow to aim, for as long as it is on them and a few seconds after.</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(0.85, 0.7, 0.35)</defaultLabelColor>
+    <isBad>true</isBad>
+    <initialSeverity>0.5</initialSeverity>
+    <maxSeverity>1</maxSeverity>
+    <comps>
+      <li Class="HediffCompProperties_SeverityPerDay">
+        <severityPerDay>-150</severityPerDay>
+      </li>
+    </comps>
+    <stages>
+      <li>
+        <statFactors>
+          <MoveSpeed>0.2</MoveSpeed>
+          <AimingDelayFactor>2</AimingDelayFactor>
+        </statFactors>
+        <capMods>
+          <li>
+            <capacity>Manipulation</capacity>
+            <offset>-0.4</offset>
+          </li>
+        </capMods>
+      </li>
+    </stages>
+  </HediffDef>
+
+  <HediffDef>
+    <defName>MO_Earth_Quaking</defName>
+    <label>quaking ground</label>
+    <description>The ground under this person heaves. They stagger about at half their pace, clumsy and slow to aim, for as long as they are on it and a few seconds after.</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(0.85, 0.7, 0.35)</defaultLabelColor>
+    <isBad>true</isBad>
+    <initialSeverity>0.5</initialSeverity>
+    <maxSeverity>1</maxSeverity>
+    <comps>
+      <li Class="HediffCompProperties_SeverityPerDay">
+        <severityPerDay>-150</severityPerDay>
+      </li>
+    </comps>
+    <stages>
+      <li>
+        <statFactors>
+          <MoveSpeed>0.5</MoveSpeed>
+          <AimingDelayFactor>1.5</AimingDelayFactor>
+        </statFactors>
+        <capMods>
+          <li>
+            <capacity>Manipulation</capacity>
+            <offset>-0.15</offset>
+          </li>
+        </capMods>
+      </li>
+    </stages>
+  </HediffDef>
+
+</Defs>

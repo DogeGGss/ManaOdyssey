@@ -1,0 +1,556 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Defs of the affinity variants that are NOT copies of their parents' (written by hand, unlike
+     Variants_<Parent>.xml): the damage types and hediffs their rules name (AManaOdyssey-Dev/VfxForge/variants/
+     variants.py, `cast`). A hediff laid by a variant's blows comes in through SpellOnHit (struck again, it grows by
+     its severity up to its maxSeverity, which is how many times it stacks, and lasts from the new blow). A hediff
+     a variant's zone lays is renewed every interval while someone stands in it, and runs out soon after they leave.
+     Every number is a placeholder. -->
+<Defs>
+
+  <!-- ═══ Damage types ═════════════════════════════════════════════════════════════════════════════════════════ -->
+
+  <!-- Frozen Fire's fire. Not the game's Frostbite damage, which only ever takes fingers, toes, ears and noses: the
+       game's frostbite WOUND, on any part, kept off by what keeps off heat. -->
+  <DamageDef>
+    <defName>MO_Frost</defName>
+    <soundExplosion>Explosion_Stun</soundExplosion>
+    <label>frost</label>
+    <workerClass>DamageWorker_AddInjury</workerClass>
+    <externalViolence>true</externalViolence>
+    <deathMessage>{0} has frozen to death.</deathMessage>
+    <hediff>Frostbite</hediff>
+    <armorCategory>Heat</armorCategory>
+    <harmAllLayersUntilOutside>true</harmAllLayersUntilOutside>
+    <canUseDeflectMetalEffect>false</canUseDeflectMetalEffect>
+    <makesBlood>false</makesBlood>
+    <defaultDamage>10</defaultDamage>
+  </DamageDef>
+
+  <!-- Red Sands: sand that grinds. Blunt, three times as hard on buildings. -->
+  <DamageDef ParentName="BluntBase">
+    <defName>MO_Erosion</defName>
+    <soundExplosion>Explosion_Thump</soundExplosion>
+    <label>erosion</label>
+    <deathMessage>{0} has been ground away.</deathMessage>
+    <buildingDamageFactor>3</buildingDamageFactor>
+  </DamageDef>
+
+  <!-- Hanabi: a firework's flash. A little burn, and a stun of a fixed second (not the game's Stun, which stuns for
+       30 ticks a point of damage: a ten-point shell would be a five-second area stun). -->
+  <DamageDef>
+    <defName>MO_Dazzle</defName>
+    <soundExplosion>Explosion_Stun</soundExplosion>
+    <label>dazzle</label>
+    <!-- Its own worker: the game stuns people only for its own damage types, never for a mod's causeStun. -->
+    <workerClass>ManaOdyssey.DamageWorker_StunningInjury</workerClass>
+    <externalViolence>true</externalViolence>
+    <deathMessage>{0} has been dazzled to death.</deathMessage>
+    <hediff>Burn</hediff>
+    <armorCategory>Heat</armorCategory>
+    <makesBlood>false</makesBlood>
+    <causeStun>true</causeStun>
+    <constantStunDurationTicks>60</constantStunDurationTicks>
+    <defaultDamage>6</defaultDamage>
+  </DamageDef>
+
+  <!-- Thunderhead: what its storm clouds drop on whoever stands under them. A little burn, half a second stunned. -->
+  <DamageDef>
+    <defName>MO_Static</defName>
+    <soundExplosion>Explosion_EMP</soundExplosion>
+    <label>static</label>
+    <!-- Its own worker: the game stuns people only for its own damage types, never for a mod's causeStun. -->
+    <workerClass>ManaOdyssey.DamageWorker_StunningInjury</workerClass>
+    <externalViolence>true</externalViolence>
+    <deathMessage>{0} has been struck down by lightning.</deathMessage>
+    <hediff>Burn</hediff>
+    <armorCategory>Heat</armorCategory>
+    <makesBlood>false</makesBlood>
+    <causeStun>true</causeStun>
+    <constantStunDurationTicks>30</constantStunDurationTicks>
+    <defaultDamage>2</defaultDamage>
+  </DamageDef>
+
+  <!-- Black Ice: falling on ice nobody saw. No harm, a second and a half on the ground. -->
+  <DamageDef ParentName="StunBase">
+    <defName>MO_Slip</defName>
+    <soundExplosion>Explosion_Stun</soundExplosion>
+    <label>slip</label>
+    <workerClass>DamageWorker_Stun</workerClass>
+    <externalViolence>true</externalViolence>
+    <deathMessage>{0} has slipped to death.</deathMessage>
+    <causeStun>true</causeStun>
+    <constantStunDurationTicks>90</constantStunDurationTicks>
+    <defaultDamage>1</defaultDamage>
+  </DamageDef>
+
+  <!-- ═══ Hediffs laid by blows ════════════════════════════════════════════════════════════════════════════════ -->
+
+  <HediffDef>
+    <defName>MO_FrozenFire_Chilled</defName>
+    <label>chilled</label>
+    <description>The cold of Frozen Fire is in this person's limbs: they move and work more slowly. It deepens with every blow, three times at most, and thaws a few seconds after the last.</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(0.62, 0.86, 1)</defaultLabelColor>
+    <isBad>true</isBad>
+    <initialSeverity>0.34</initialSeverity>
+    <maxSeverity>1.02</maxSeverity>
+    <comps>
+      <li Class="HediffCompProperties_Disappears">
+        <disappearsAfterTicks>360</disappearsAfterTicks>
+        <showRemainingTime>true</showRemainingTime>
+      </li>
+    </comps>
+    <stages>
+      <li>
+        <label>chilled</label>
+        <statFactors><MoveSpeed>0.85</MoveSpeed><WorkSpeedGlobal>0.85</WorkSpeedGlobal></statFactors>
+      </li>
+      <li>
+        <minSeverity>0.6</minSeverity>
+        <label>numb</label>
+        <statFactors><MoveSpeed>0.72</MoveSpeed><WorkSpeedGlobal>0.72</WorkSpeedGlobal></statFactors>
+      </li>
+      <li>
+        <minSeverity>0.95</minSeverity>
+        <label>frozen stiff</label>
+        <statFactors><MoveSpeed>0.61</MoveSpeed><WorkSpeedGlobal>0.61</WorkSpeedGlobal></statFactors>
+      </li>
+    </stages>
+  </HediffDef>
+
+  <HediffDef>
+    <defName>MO_Amaterasu_Burning</defName>
+    <label>Amaterasu</label>
+    <description>Black flames that do not go out. They burn this person every second until they die, or until the eye that lit them is closed: water, rain and the game's own ways of putting out fire do nothing to them, and neither does Dispel.</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(0.91, 0.21, 0.12)</defaultLabelColor>
+    <isBad>true</isBad>
+    <initialSeverity>1</initialSeverity>
+    <maxSeverity>1</maxSeverity>
+    <comps>
+      <li Class="ManaOdyssey.HediffCompProperties_EndlessBurn">
+        <damage>2</damage>
+      </li>
+    </comps>
+  </HediffDef>
+
+  <HediffDef>
+    <defName>MO_Ghostfire_Dread</defName>
+    <label>dread</label>
+    <description>Ghostfire has touched what this person is, not what they are made of. They may break and run in terror at any moment; every blow keeps the dread on them ten seconds more.</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(0.55, 0.95, 0.75)</defaultLabelColor>
+    <isBad>true</isBad>
+    <initialSeverity>0.25</initialSeverity>
+    <maxSeverity>1</maxSeverity>
+    <comps>
+      <li Class="HediffCompProperties_Disappears">
+        <disappearsAfterTicks>600</disappearsAfterTicks>
+        <showRemainingTime>true</showRemainingTime>
+      </li>
+      <!-- About once in four seconds while it lasts. One comp only: the game refuses two of one class on a hediff, so
+           the dread cannot grow sharper as it stacks (that would need a comp of our own). -->
+      <li Class="HediffCompProperties_CauseMentalState">
+        <humanMentalState>PanicFlee</humanMentalState>
+        <animalMentalState>PanicFlee</animalMentalState>
+        <mtbDaysToCauseMentalState>0.004</mtbDaysToCauseMentalState>
+        <minSeverity>0.2</minSeverity>
+        <removeOnTriggered>true</removeOnTriggered>
+        <endMentalStateOnCure>false</endMentalStateOnCure>
+      </li>
+    </comps>
+  </HediffDef>
+
+  <HediffDef>
+    <defName>MO_Rust_Joints</defName>
+    <label>rusted joints</label>
+    <description>Rust has got into this person's joints: they move and handle things more stiffly with every blow, five times at most. It wears off twenty seconds after the last.</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(0.86, 0.5, 0.3)</defaultLabelColor>
+    <isBad>true</isBad>
+    <initialSeverity>0.2</initialSeverity>
+    <maxSeverity>1</maxSeverity>
+    <comps>
+      <li Class="HediffCompProperties_Disappears">
+        <disappearsAfterTicks>1200</disappearsAfterTicks>
+        <showRemainingTime>true</showRemainingTime>
+      </li>
+    </comps>
+    <stages>
+      <li><label>stiff</label><capMods><li><capacity>Manipulation</capacity><offset>-0.1</offset></li><li><capacity>Moving</capacity><offset>-0.1</offset></li></capMods></li>
+      <li><minSeverity>0.39</minSeverity><label>stiff</label><capMods><li><capacity>Manipulation</capacity><offset>-0.2</offset></li><li><capacity>Moving</capacity><offset>-0.2</offset></li></capMods></li>
+      <li><minSeverity>0.59</minSeverity><label>seizing</label><capMods><li><capacity>Manipulation</capacity><offset>-0.3</offset></li><li><capacity>Moving</capacity><offset>-0.3</offset></li></capMods></li>
+      <li><minSeverity>0.79</minSeverity><label>seizing</label><capMods><li><capacity>Manipulation</capacity><offset>-0.4</offset></li><li><capacity>Moving</capacity><offset>-0.4</offset></li></capMods></li>
+      <li><minSeverity>0.99</minSeverity><label>seized</label><capMods><li><capacity>Manipulation</capacity><offset>-0.5</offset></li><li><capacity>Moving</capacity><offset>-0.5</offset></li></capMods></li>
+    </stages>
+  </HediffDef>
+
+  <HediffDef>
+    <defName>MO_Vacuum_Breathless</defName>
+    <label>breathless</label>
+    <description>The air was pulled out of this person's lungs. They are fighting for breath for a few seconds.</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(0.62, 0.7, 0.8)</defaultLabelColor>
+    <isBad>true</isBad>
+    <initialSeverity>1</initialSeverity>
+    <maxSeverity>1</maxSeverity>
+    <comps>
+      <li Class="HediffCompProperties_Disappears">
+        <disappearsAfterTicks>360</disappearsAfterTicks>
+        <showRemainingTime>true</showRemainingTime>
+      </li>
+    </comps>
+    <stages>
+      <li><capMods><li><capacity>Breathing</capacity><offset>-0.5</offset></li><li><capacity>Consciousness</capacity><offset>-0.15</offset></li></capMods></li>
+    </stages>
+  </HediffDef>
+
+  <HediffDef>
+    <defName>MO_Necrotic_Rot</defName>
+    <label>necrotic rot</label>
+    <description>Dark that rots has got into this person's wounds: they bleed twice as fast and heal five times more slowly, for a day.</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(0.5, 0.85, 0.3)</defaultLabelColor>
+    <isBad>true</isBad>
+    <initialSeverity>1</initialSeverity>
+    <maxSeverity>1</maxSeverity>
+    <comps>
+      <li Class="HediffCompProperties_Disappears">
+        <disappearsAfterTicks>60000</disappearsAfterTicks>
+        <showRemainingTime>true</showRemainingTime>
+      </li>
+    </comps>
+    <stages>
+      <li>
+        <totalBleedFactor>2</totalBleedFactor>
+        <statFactors><InjuryHealingFactor>0.2</InjuryHealingFactor></statFactors>
+      </li>
+    </stages>
+  </HediffDef>
+
+  <!-- Pestilence's twist: whatever its spells harm catches the plague (the rules' onHit), a weaker Contagion that
+       jumps on to an enemy of the mage near them. The picture is Pestilence's own copy of Death's contagion. -->
+  <HediffDef>
+    <defName>MO_Pestilence_Plague</defName>
+    <label>plague</label>
+    <description>A death that spreads like a sickness: it eats at them, and jumps to whoever stands near.</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(0.85, 0.82, 0.25)</defaultLabelColor>
+    <isBad>true</isBad>
+    <comps>
+      <li Class="HediffCompProperties_Disappears">
+        <disappearsAfterTicks>720</disappearsAfterTicks>
+        <showRemainingTime>true</showRemainingTime>
+      </li>
+      <li Class="ManaOdyssey.HediffCompProperties_Spread">
+        <damage>2</damage>
+        <interval>2</interval>
+        <jump>3</jump>
+        <jumpEvery>5</jumpEvery>
+      </li>
+      <li Class="ManaOdyssey.HediffCompProperties_SpellFx">
+        <fx>MO_Pestilence_Contagion</fx>
+      </li>
+    </comps>
+  </HediffDef>
+
+  <!-- ═══ Hediffs of zones and holds (their parents' spells are looks only today: ready for when they are cast) ═══ -->
+
+  <HediffDef>
+    <defName>MO_HadalWater_Drowning</defName>
+    <label>drowning</label>
+    <description>Held under water from the deepest sea: this person can hardly breathe.</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(0.3, 0.75, 0.75)</defaultLabelColor>
+    <isBad>true</isBad>
+    <comps>
+      <li Class="HediffCompProperties_Disappears"><disappearsAfterTicks>90</disappearsAfterTicks></li>
+    </comps>
+    <stages>
+      <li><capMods><li><capacity>Breathing</capacity><offset>-0.5</offset></li></capMods></li>
+    </stages>
+  </HediffDef>
+
+  <HediffDef>
+    <defName>MO_HolyWater_Hallowed</defName>
+    <label>hallowed</label>
+    <description>Standing in blessed water: this person's wounds close three times as fast.</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(0.95, 0.9, 0.7)</defaultLabelColor>
+    <isBad>false</isBad>
+    <comps>
+      <li Class="HediffCompProperties_Disappears"><disappearsAfterTicks>90</disappearsAfterTicks></li>
+    </comps>
+    <stages>
+      <li><statFactors><InjuryHealingFactor>3</InjuryHealingFactor></statFactors></li>
+    </stages>
+  </HediffDef>
+
+  <HediffDef>
+    <defName>MO_Smog_Choking</defName>
+    <label>choking smog</label>
+    <description>Inside a cloud of smog: this person can hardly see or breathe.</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(0.6, 0.57, 0.5)</defaultLabelColor>
+    <isBad>true</isBad>
+    <comps>
+      <li Class="HediffCompProperties_Disappears"><disappearsAfterTicks>90</disappearsAfterTicks></li>
+    </comps>
+    <stages>
+      <li><capMods><li><capacity>Sight</capacity><offset>-0.5</offset></li><li><capacity>Breathing</capacity><offset>-0.3</offset></li></capMods></li>
+    </stages>
+  </HediffDef>
+
+  <HediffDef>
+    <defName>MO_Starcloud_Drift</defName>
+    <label>starcloud drift</label>
+    <description>Wading through the cloud a constellation left on the ground: this person moves slowly.</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(0.95, 0.6, 0.9)</defaultLabelColor>
+    <isBad>true</isBad>
+    <comps>
+      <li Class="HediffCompProperties_Disappears"><disappearsAfterTicks>90</disappearsAfterTicks></li>
+    </comps>
+    <stages>
+      <li><capMods><li><capacity>Moving</capacity><offset>-0.4</offset></li></capMods></li>
+    </stages>
+  </HediffDef>
+
+  <HediffDef>
+    <defName>MO_Mycelium_Drowsy</defName>
+    <label>drowsy</label>
+    <description>Spores in the air of a mycelium's hold: this person is slow and dull.</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(0.85, 0.78, 0.7)</defaultLabelColor>
+    <isBad>true</isBad>
+    <comps>
+      <li Class="HediffCompProperties_Disappears"><disappearsAfterTicks>600</disappearsAfterTicks></li>
+    </comps>
+    <stages>
+      <li><capMods><li><capacity>Moving</capacity><offset>-0.3</offset></li><li><capacity>Consciousness</capacity><offset>-0.1</offset></li></capMods></li>
+    </stages>
+  </HediffDef>
+
+  <HediffDef>
+    <defName>MO_DawnCloud_Mending</defName>
+    <label>dawn mending</label>
+    <description>Morning light from a dawn cloud: this person's wounds close four times as fast for half a minute.</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(1, 0.8, 0.65)</defaultLabelColor>
+    <isBad>false</isBad>
+    <comps>
+      <li Class="HediffCompProperties_Disappears">
+        <disappearsAfterTicks>1800</disappearsAfterTicks>
+        <showRemainingTime>true</showRemainingTime>
+      </li>
+    </comps>
+    <stages>
+      <li><statFactors><InjuryHealingFactor>4</InjuryHealingFactor></statFactors></li>
+    </stages>
+  </HediffDef>
+
+  <!-- === Hediffs of a variant's own pieces ======================================================================== -->
+
+  <!-- Penumbra's stillness: on a Penumbra mage who has not cast for a while (its rules' "stillness", in seconds),
+       taken off at their next cast (CompManaCore). -->
+  <HediffDef>
+    <defName>MO_Penumbra_Unseen</defName>
+    <label>in half-shadow</label>
+    <description>This mage has not cast for a while, and the half-shadow has closed round them: their enemies do not see them. Their next spell gives them away.</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(0.62, 0.62, 0.75)</defaultLabelColor>
+    <isBad>false</isBad>
+    <comps>
+      <li Class="HediffCompProperties_Invisibility">
+        <recoverFromDisruptedTicks>300</recoverFromDisruptedTicks>   <!-- hurt or hurting with a spell, seen for 5 s (Reactions.Struck) -->
+        <visibleToPlayer>true</visibleToPlayer>
+      </li>
+      <li Class="HediffCompProperties_DisappearsOnDeath" />   <!-- an unseen corpse breaks the colonist bar -->
+    </comps>
+  </HediffDef>
+
+  <!-- Black Flash: after a blow that lands as a Black Flash, the mage's next spell within five seconds costs no mana. -->
+  <HediffDef>
+    <defName>MO_BlackFlash_Afterglow</defName>
+    <label>black flash afterglow</label>
+    <description>A Black Flash has just landed: for a few seconds this mage is in the zone, and their next spell costs no mana.</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(0.85, 0.06, 0.16)</defaultLabelColor>
+    <isBad>false</isBad>
+    <comps>
+      <li Class="HediffCompProperties_Disappears">
+        <disappearsAfterTicks>300</disappearsAfterTicks>
+        <showRemainingTime>true</showRemainingTime>
+      </li>
+    </comps>
+  </HediffDef>
+
+  <!-- ═══ The divergents built on 2026-11-24 (the release tests found seven whose twist did nothing) ═════════════ -->
+
+  <!-- ZODIAC: its stars and figures BLESS the caster's side standing in them (SpellFigure.Bless, the rule set bless),
+       half a minute, longer with potency. One gift for all, and five figures with their own (Patches/Variants.xml). -->
+  <HediffDef>
+    <defName>MO_Zodiac_Blessed</defName>
+    <label>star-blessed</label>
+    <description>A sign of the zodiac shone over this person: for a while they shoot and strike a little truer, walk faster and are harder to wound.</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(1, 0.82, 0.42)</defaultLabelColor>
+    <isBad>false</isBad>
+    <comps>
+      <li Class="HediffCompProperties_Disappears"><disappearsAfterTicks>1800</disappearsAfterTicks><showRemainingTime>true</showRemainingTime></li>
+    </comps>
+    <stages>
+      <li><statOffsets><ShootingAccuracyPawn>2</ShootingAccuracyPawn><MeleeHitChance>2</MeleeHitChance><MoveSpeed>0.3</MoveSpeed><ArmorRating_Sharp>0.1</ArmorRating_Sharp><ArmorRating_Blunt>0.1</ArmorRating_Blunt></statOffsets></li>
+    </stages>
+  </HediffDef>
+
+  <HediffDef>
+    <defName>MO_Zodiac_Aries</defName>
+    <label>under Aries</label>
+    <description>The ram ran over this person: for a while they move much faster.</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(1, 0.82, 0.42)</defaultLabelColor>
+    <isBad>false</isBad>
+    <comps>
+      <li Class="HediffCompProperties_Disappears"><disappearsAfterTicks>1800</disappearsAfterTicks><showRemainingTime>true</showRemainingTime></li>
+    </comps>
+    <stages>
+      <li><statOffsets><MoveSpeed>1</MoveSpeed></statOffsets></li>
+    </stages>
+  </HediffDef>
+
+  <HediffDef>
+    <defName>MO_Zodiac_Scorpio</defName>
+    <label>under Scorpio</label>
+    <description>The scorpion curled round this person: for a while they strike harder and truer in close combat.</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(1, 0.82, 0.42)</defaultLabelColor>
+    <isBad>false</isBad>
+    <comps>
+      <li Class="HediffCompProperties_Disappears"><disappearsAfterTicks>1800</disappearsAfterTicks><showRemainingTime>true</showRemainingTime></li>
+    </comps>
+    <stages>
+      <li><statOffsets><MeleeHitChance>3</MeleeHitChance></statOffsets><statFactors><MeleeDamageFactor>1.3</MeleeDamageFactor></statFactors></li>
+    </stages>
+  </HediffDef>
+
+  <HediffDef>
+    <defName>MO_Zodiac_Taurus</defName>
+    <label>under Taurus</label>
+    <description>The seven sisters on the bull's shoulder shone over this person: for a while they are in better spirits, and harder to break.</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(1, 0.82, 0.42)</defaultLabelColor>
+    <isBad>false</isBad>
+    <comps>
+      <li Class="HediffCompProperties_Disappears"><disappearsAfterTicks>1800</disappearsAfterTicks><showRemainingTime>true</showRemainingTime></li>
+    </comps>
+    <stages>
+      <li><statOffsets><MentalBreakThreshold>-0.08</MentalBreakThreshold></statOffsets></li>
+    </stages>
+  </HediffDef>
+
+  <HediffDef>
+    <defName>MO_Zodiac_Sagittarius</defName>
+    <label>under Sagittarius</label>
+    <description>The archer stood over this person: for a while they aim faster and shoot truer.</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(1, 0.82, 0.42)</defaultLabelColor>
+    <isBad>false</isBad>
+    <comps>
+      <li Class="HediffCompProperties_Disappears"><disappearsAfterTicks>1800</disappearsAfterTicks><showRemainingTime>true</showRemainingTime></li>
+    </comps>
+    <stages>
+      <li><statOffsets><ShootingAccuracyPawn>5</ShootingAccuracyPawn></statOffsets><statFactors><AimingDelayFactor>0.8</AimingDelayFactor></statFactors></li>
+    </stages>
+  </HediffDef>
+
+  <HediffDef>
+    <defName>MO_Zodiac_Capricorn</defName>
+    <label>under Capricorn</label>
+    <description>The sea-goat wound over this person: for a while a skin of starlight turns blades, blows and fire.</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(1, 0.82, 0.42)</defaultLabelColor>
+    <isBad>false</isBad>
+    <comps>
+      <li Class="HediffCompProperties_Disappears"><disappearsAfterTicks>1800</disappearsAfterTicks><showRemainingTime>true</showRemainingTime></li>
+    </comps>
+    <stages>
+      <li><statOffsets><ArmorRating_Sharp>0.3</ArmorRating_Sharp><ArmorRating_Blunt>0.3</ArmorRating_Blunt><ArmorRating_Heat>0.3</ArmorRating_Heat></statOffsets></li>
+    </stages>
+  </HediffDef>
+
+  <ThoughtDef>
+    <defName>MO_Zodiac_UnderTaurus</defName>
+    <workerClass>ThoughtWorker_Hediff</workerClass>
+    <hediff>MO_Zodiac_Taurus</hediff>
+    <validWhileDespawned>true</validWhileDespawned>
+    <stages>
+      <li>
+        <label>under the bull's stars</label>
+        <description>Seven gold stars shone over me. Everything seems lighter.</description>
+        <baseMoodEffect>10</baseMoodEffect>
+      </li>
+    </stages>
+  </ThoughtDef>
+
+  <!-- VERDIGRIS cannot stop time: what its parent stops, it slows almost to a stop (SpellEffect_StopAll.slow, and the
+       hediff of Seized Frame and Mire of Hours). They can still be struck, and still strike, late. -->
+  <HediffDef>
+    <defName>MO_Verdigris_Seized</defName>
+    <label>seized in time</label>
+    <description>This person's time has slowed almost to a stop: they crawl, and everything they do comes very late. It wears off by itself.</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(0.54, 0.82, 0.66)</defaultLabelColor>
+    <isBad>true</isBad>
+    <comps>
+      <li Class="HediffCompProperties_Disappears"><disappearsAfterTicks>300</disappearsAfterTicks><showRemainingTime>true</showRemainingTime></li>
+    </comps>
+    <stages>
+      <li>
+        <statFactors>
+          <MoveSpeed>0.12</MoveSpeed>
+          <WorkSpeedGlobal>0.15</WorkSpeedGlobal>
+          <AimingDelayFactor>4</AimingDelayFactor>
+          <RangedCooldownFactor>4</RangedCooldownFactor>
+          <MeleeCooldownFactor>4</MeleeCooldownFactor>
+        </statFactors>
+      </li>
+    </stages>
+  </HediffDef>
+
+  <!-- MYCELIUM's sleep: Wood's Slumber, but it breaks at the first blow (the Wake comp). Laid a little at a time by
+       Spore Bloom's caps, whole by the Great Mycelium. -->
+  <HediffDef>
+    <defName>MO_Mycelium_Spored</defName>
+    <label>breathing spores</label>
+    <description>Glowing spores are in this person's lungs. They grow slow and heavy, and then they sleep: not a mark on them. They wake as soon as they are hurt, or a few seconds after they are out of it.</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(0.5, 1, 0.94)</defaultLabelColor>
+    <isBad>true</isBad>
+    <initialSeverity>0.1</initialSeverity>
+    <maxSeverity>1</maxSeverity>
+    <comps>
+      <li Class="HediffCompProperties_SeverityPerDay"><severityPerDay>-75</severityPerDay></li>
+      <li Class="ManaOdyssey.HediffCompProperties_Wake" />
+    </comps>
+    <stages>
+      <li>
+        <label>drowsy</label>
+        <statFactors><MoveSpeed>0.85</MoveSpeed><AimingDelayFactor>1.2</AimingDelayFactor></statFactors>
+      </li>
+      <li>
+        <minSeverity>0.25</minSeverity>
+        <label>heavy</label>
+        <statFactors><MoveSpeed>0.55</MoveSpeed><AimingDelayFactor>1.6</AimingDelayFactor></statFactors>
+        <capMods><li><capacity>Manipulation</capacity><offset>-0.2</offset></li></capMods>
+      </li>
+      <li>
+        <minSeverity>0.6</minSeverity>
+        <label>asleep</label>
+        <statFactors><MoveSpeed>0</MoveSpeed></statFactors>
+        <capMods><li><capacity>Consciousness</capacity><setMax>0.1</setMax></li></capMods>
+      </li>
+    </stages>
+  </HediffDef>
+
+</Defs>

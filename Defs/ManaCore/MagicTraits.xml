@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Magic traits, shown in the Mana tab. PLACEHOLDER set and numbers (a proposal). -->
+<Defs>
+  <ManaOdyssey.Core.MagicTraitDef>
+    <defName>MO_Trait_ManaProdigy</defName>
+    <label>mana prodigy</label>
+    <description>Mana answers this one before they call it. Mana sensitivity +0.35.</description>
+    <commonality>0.35</commonality>
+    <sensitivityOffset>0.35</sensitivityOffset>
+    <conflicts><li>MO_Trait_ManaDeaf</li></conflicts>
+  </ManaOdyssey.Core.MagicTraitDef>
+  <ManaOdyssey.Core.MagicTraitDef>
+    <defName>MO_Trait_DeepWell</defName>
+    <label>deep well</label>
+    <description>Their core holds far more than it should. Maximum mana +35%.</description>
+    <commonality>1.0</commonality>
+    <maxManaFactor>1.35</maxManaFactor>
+    <conflicts><li>MO_Trait_ShallowWell</li></conflicts>
+  </ManaOdyssey.Core.MagicTraitDef>
+  <ManaOdyssey.Core.MagicTraitDef>
+    <defName>MO_Trait_SwiftFlow</defName>
+    <label>swift flow</label>
+    <description>Spent mana comes back quickly. Mana recovery +40%.</description>
+    <commonality>1.0</commonality>
+    <regenFactor>1.4</regenFactor>
+    <conflicts><li>MO_Trait_SluggishFlow</li></conflicts>
+  </ManaOdyssey.Core.MagicTraitDef>
+  <ManaOdyssey.Core.MagicTraitDef>
+    <defName>MO_Trait_StillMind</defName>
+    <label>still mind</label>
+    <description>Sinks into meditation easily. Core refinement +40%.</description>
+    <commonality>0.8</commonality>
+    <meditationFactor>1.4</meditationFactor>
+    <conflicts><li>MO_Trait_RestlessCore</li></conflicts>
+  </ManaOdyssey.Core.MagicTraitDef>
+  <ManaOdyssey.Core.MagicTraitDef>
+    <defName>MO_Trait_ManaDeaf</defName>
+    <label>dim core</label>
+    <description>Feels mana as through a wall. Mana sensitivity -0.25.</description>
+    <commonality>0.6</commonality>
+    <negative>true</negative>
+    <sensitivityOffset>-0.25</sensitivityOffset>
+  </ManaOdyssey.Core.MagicTraitDef>
+  <ManaOdyssey.Core.MagicTraitDef>
+    <defName>MO_Trait_ShallowWell</defName>
+    <label>shallow well</label>
+    <description>Their core fills quickly and holds little. Maximum mana -25%.</description>
+    <commonality>0.8</commonality>
+    <negative>true</negative>
+    <maxManaFactor>0.75</maxManaFactor>
+  </ManaOdyssey.Core.MagicTraitDef>
+  <ManaOdyssey.Core.MagicTraitDef>
+    <defName>MO_Trait_SluggishFlow</defName>
+    <label>sluggish flow</label>
+    <description>Spent mana is slow to come back. Mana recovery -30%.</description>
+    <commonality>0.8</commonality>
+    <negative>true</negative>
+    <regenFactor>0.7</regenFactor>
+  </ManaOdyssey.Core.MagicTraitDef>
+  <ManaOdyssey.Core.MagicTraitDef>
+    <defName>MO_Trait_RestlessCore</defName>
+    <label>restless core</label>
+    <description>Cannot keep still long enough to refine. Core refinement -35%.</description>
+    <commonality>0.8</commonality>
+    <negative>true</negative>
+    <meditationFactor>0.65</meditationFactor>
+  </ManaOdyssey.Core.MagicTraitDef>
+</Defs>

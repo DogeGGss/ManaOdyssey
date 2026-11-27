@@ -1,0 +1,498 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Lightning, Dynamo path: lightning for the colony.
+
+    Novice   Charge           MO_Lightning_Charge (held)
+    Novice   Jolt             MO_Lightning_Jolt (on an ally)
+    Adept    Arc Lamp         MO_Lightning_ArcLamp (held)
+    Expert   Arc Weld         MO_Lightning_ArcWeld (held)
+    Saint    Lightning Rod    MO_Lightning_LightningRod (struck at 1.2 s)
+
+  Sizes are for potency 1 at spell level 1. The game plays an effect larger
+  through its scale (potency, and 20% per spell level); <perLevel> on an
+  emitter throws that much more per level, and a layer with <fromLevel> only
+  exists from that level up.
+
+  Every Lightning spell has a body made for it (VfxForge/elements/lightning.mjs
+  and lightning_works.mjs), drawn as bolts: straight pieces that kink at sharp
+  joints, a white core, a lilac body, a violet sheath. A bolt never moves: its
+  frames are new bolts, and the effects cut between them and strobe their
+  light with hold keys, which is how lightning strikes again down the same
+  channel. What lightning leaves is a burn (Lightning_Scar, a Lichtenberg
+  figure) and sparks. Nothing here draws the edge of a zone or marks a
+  target, and nothing is dithered.
+
+  Reading a layer:
+    <mode>   Lit  = alpha, darkened by night        (burns, dust, stone)
+             Post = alpha, always full bright       (the bolts; the default)
+             Add  = additive light                  (glows, flashes, a burn's glow)
+             The game draws every Lit layer, then every Post, then every Add.
+    <plane>  Ground is under pawns and buildings, Overhead (default) above.
+    tracks   "time:value ease, time:value". The ease shapes the segment that
+             LEAVES its key; "hold" keeps a value until the next key, which
+             is how a frame track cuts from one bolt to another.
+
+  First written by AManaOdyssey-Dev/VfxForge/tools/scaffold_lightning.py, then
+  edited by hand. This file is the source of truth, not the script.
+-->
+<Defs>
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+       Charge: lightning poured into a battery (or anything that holds power) for as
+       long as it is held (Lightning_Charge): bolts from all round into one point,
+       points of light drawn in with them. 0.4 to 1.6 loops.
+       ══════════════════════════════════════════════════════════════════════ -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Lightning_Charge</defName>
+    <label>charge</label>
+    <duration>2.4</duration>
+    <loop>0.4~1.6</loop>
+    <layers>
+      <li>
+        <name>light on the ground</name>
+        <element>Glow_Soft</element>
+        <mode>Add</mode>
+        <plane>Ground</plane>
+        <time>0~2.2</time>
+        <scale>0:1.04 outExpo, 0.1:2.6, 2.2:3.12</scale>
+        <opacity>0:0.8 outQuad, 2.2:0</opacity>
+        <color>#b49bff</color>
+      </li>
+      <li>
+        <name>charge</name>
+        <element>Lightning_Charge</element>
+        <time>0.05~1.9</time>
+        <scale>0.05:1.6 outExpo, 0.35:1, 1.6:1 inQuad, 1.85:0.3</scale>
+        <opacity>0.05:0, 0.12:1, 1.6:1, 1.9:0</opacity>
+        <glow>0.8</glow>
+        <frame>loop(18)</frame>
+      </li>
+      <li>
+        <name>drawn in</name>
+        <element>Lightning_Mote</element>
+        <mode>Add</mode>
+        <emitter>
+          <rate>24</rate>
+          <perLevel>0.25</perLevel>
+          <emitTime>0.1~1.6</emitTime>
+          <shape>ring(1.6)</shape>
+          <radial>true</radial>
+          <angle>175~185</angle>
+          <speed>2~3</speed>
+          <life>0.5~0.7</life>
+          <size>0.12~0.24</size>
+          <opacityOverLife>0:0, 0.2:1, 0.85:1, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>full</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>0.3~1.9</time>
+        <scale>0.3:0.4, 0.95:0.7 inOutSine, 1.6:0.4 outExpo, 1.75:1.2</scale>
+        <opacity>0.3:0.6, 1.6:0.7, 1.9:0</opacity>
+        <color>#efe9ff</color>
+      </li>
+      <li>
+        <name>ambient</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <scale>0:0.8 outQuad, 0.4:2.2, 1.6:2.2 outQuad, 2.2:1.8</scale>
+        <opacity>0:0, 0.3:0.26, 1.6:0.26 outQuad, 2.2:0</opacity>
+        <color>#7b5cff</color>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+       Jolt: one shock across an ally's chest, to start a stopped heart or wake the
+       downed (Lightning_Jolt): the two hands light, the bolt jumps between them.
+       Then the heart answers: two beats of light, lub-dub. Follows the pawn.
+       ══════════════════════════════════════════════════════════════════════ -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Lightning_Jolt</defName>
+    <label>jolt</label>
+    <duration>1.8</duration>
+    <layers>
+      <li>
+        <name>shock</name>
+        <element>Lightning_Jolt</element>
+        <time>0~0.6</time>
+        <upright>true</upright>
+        <glow>0.9</glow>
+        <frame>fit</frame>
+      </li>
+      <li>
+        <name>the jump</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>0.14~0.26</time>
+        <position>(0,0.12)</position>
+        <scale>0.14:0.45 outExpo, 0.212:1.8</scale>
+        <opacity>0.14:1 outQuad, 0.26:0</opacity>
+        <color>#efe9ff</color>
+      </li>
+      <li>
+        <name>sparks off the chest</name>
+        <element>Lightning_Spark</element>
+        <upright>true</upright>
+        <position>(0,0.12)</position>
+        <emitter>
+          <burst>8</burst>
+          <emitTime>0.14~0.16</emitTime>
+          <shape>box(0.8,0.1)</shape>
+          <angle>-70~70</angle>
+          <speed>1.5~3.5</speed>
+          <accel>(0,-9)</accel>
+          <life>0.25~0.45</life>
+          <size>0.2~0.35</size>
+          <align>true</align>
+          <opacityOverLife>0:1, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>lub</name>
+        <element>Glow_Soft</element>
+        <mode>Add</mode>
+        <time>0.62~1.0</time>
+        <position>(0,0.12)</position>
+        <scale>0.62:0.3 outExpo, 0.72:0.9, 1.0:1.1</scale>
+        <opacity>0.62:0.6 outQuad, 1.0:0</opacity>
+        <color>#ffd9e6</color>
+      </li>
+      <li>
+        <name>dub</name>
+        <element>Glow_Soft</element>
+        <mode>Add</mode>
+        <time>0.84~1.3</time>
+        <position>(0,0.12)</position>
+        <scale>0.84:0.3 outExpo, 0.94:1.1, 1.3:1.3</scale>
+        <opacity>0.84:0.7 outQuad, 1.3:0</opacity>
+        <color>#ffd9e6</color>
+      </li>
+      <li>
+        <name>ambient</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <position>(0,0.4)</position>
+        <scale>0:0.5 outExpo, 0.14:1.8, 0.6:1.6, 1.4:1.4</scale>
+        <opacity>0:0, 0.14:0.4 outQuad, 0.6:0.12, 0.72:0.16, 1.4:0</opacity>
+        <color>#7b5cff</color>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+       Arc Lamp: a star of plasma hung in the air that lights a room for as long as
+       the spell is laid (Lightning_Lamp): filaments reaching out from it to a glass
+       that is not drawn. 0.6 to 2.6 loops.
+       ══════════════════════════════════════════════════════════════════════ -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Lightning_ArcLamp</defName>
+    <label>arc lamp</label>
+    <duration>3.2</duration>
+    <loop>0.6~2.6</loop>
+    <layers>
+      <li>
+        <name>light on the floor</name>
+        <element>Glow_Soft</element>
+        <mode>Add</mode>
+        <plane>Ground</plane>
+        <scale>0:0.5 outExpo, 0.5:3.6, 2.6:3.6 outQuad, 3:2</scale>
+        <opacity>0:0, 0.4:0.4, 2.6:0.4 outQuad, 3:0</opacity>
+        <color>#e6e0ff</color>
+      </li>
+      <li>
+        <name>striking</name>
+        <element>Lightning_Arc</element>
+        <position>(0,0.9)</position>
+        <glow>0.6</glow>
+        <emitter>
+          <rate>30</rate>
+          <perLevel>0</perLevel>
+          <emitTime>0~0.4</emitTime>
+          <shape>circle(0.3)</shape>
+          <life>0.05~0.11</life>
+          <size>0.25~0.45</size>
+          <rotation>0~360</rotation>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>lamp</name>
+        <element>Lightning_Lamp</element>
+        <time>0.1~3</time>
+        <upright>true</upright>
+        <position>0:(0,0.85), 1.6:(0,0.95) inOutSine, 2.6:(0,0.85)</position>
+        <scale>0.1:0.2 overshoot, 0.5:1, 2.6:1 inQuad, 2.95:0.2</scale>
+        <opacity>0.1:0, 0.15:1, 2.8:1, 3:0</opacity>
+        <glow>0.55</glow>
+        <frame>loop(12)</frame>
+      </li>
+      <li>
+        <name>hum</name>
+        <element>Lightning_Mote</element>
+        <mode>Add</mode>
+        <upright>true</upright>
+        <position>(0,0.9)</position>
+        <emitter>
+          <rate>4</rate>
+          <emitTime>0.5~2.6</emitTime>
+          <shape>circle(0.5)</shape>
+          <speed>0.1~0.3</speed>
+          <life>0.5~0.9</life>
+          <size>0.08~0.16</size>
+          <opacityOverLife>0:0, 0.3:1, 0.5:0.3, 0.7:1, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>ambient</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <position>(0,0.6)</position>
+        <scale>0:1 outExpo, 0.5:4.5, 2.6:4.5 outQuad, 3.2:3.5</scale>
+        <opacity>0:0, 0.4:0.22, 2.6:0.22 outQuad, 3.2:0</opacity>
+        <color>#c9b8ff</color>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+       Arc Weld: a welding arc held to something broken, mending it (Lightning_Weld):
+       a white star that never holds still, and sparks that fall, bounce and lie
+       glowing for a moment. 0.3 to 1.8 loops.
+       ══════════════════════════════════════════════════════════════════════ -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Lightning_ArcWeld</defName>
+    <label>arc weld</label>
+    <duration>2.4</duration>
+    <loop>0.3~1.8</loop>
+    <layers>
+      <li>
+        <name>glare</name>
+        <element>Glow_Soft</element>
+        <mode>Add</mode>
+        <time>0~2.1</time>
+        <scale>0:0.5, 0.3:1.6, 0.36:1.3, 0.42:1.7, 0.5:1.4, 0.6:1.6, 0.7:1.3, 0.85:1.7, 1:1.5, 1.2:1.7, 1.4:1.3, 1.6:1.6, 1.8:1.5 outQuad, 2.1:0.4</scale>
+        <opacity>0:0, 0.2:0.28, 1.8:0.28 outQuad, 2.1:0</opacity>
+        <color>#e6e0ff</color>
+      </li>
+      <li>
+        <name>arc</name>
+        <element>Lightning_Weld</element>
+        <time>0.05~2.0</time>
+        <scale>0.05:0.3 overshoot, 0.2:1, 1.8:1 inQuad, 2:0.2</scale>
+        <opacity>0.05:0, 0.08:1, 1.85:1, 2:0</opacity>
+        <glow>0.6</glow>
+        <frame>loop(30)</frame>
+      </li>
+      <li>
+        <name>sparks</name>
+        <element>Lightning_Spark</element>
+        <upright>true</upright>
+        <emitter>
+          <rate>50</rate>
+          <perLevel>0.25</perLevel>
+          <emitTime>0.1~1.85</emitTime>
+          <shape>circle(0.05)</shape>
+          <angle>-80~80</angle>
+          <speed>2~5</speed>
+          <accel>(0,-14)</accel>
+          <land>true</land>
+          <life>0.5~0.9</life>
+          <size>0.2~0.35</size>
+          <align>true</align>
+          <opacityOverLife>0:1, 0.8:1, 1:0</opacityOverLife>
+          <colorOverLife>0:#ffffff, 0.3:#c9b8ff, 1:#5333c9</colorOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>light on the ground</name>
+        <element>Glow_Soft</element>
+        <mode>Add</mode>
+        <plane>Ground</plane>
+        <position>(0,-0.3)</position>
+        <scale>0:0.4, 0.3:1.6, 1.8:1.6 outQuad, 2.1:0.5</scale>
+        <opacity>0:0, 0.2:0.3, 1.8:0.3 outQuad, 2.1:0</opacity>
+        <color>#b49bff</color>
+      </li>
+      <li>
+        <name>ambient</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <scale>0:0.6 outExpo, 0.3:2.4, 1.8:2.4 outQuad, 2.4:1.8</scale>
+        <opacity>0:0, 0.2:0.2, 1.8:0.2 outQuad, 2.4:0</opacity>
+        <color>#c9b8ff</color>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+       Lightning Rod: a rod of forged light rises out of the ground (Lightning_Rod),
+       lightning strikes it at 1.2 s and it holds the charge: while it stands, it is
+       what the storm hits. Its foot is burnt into the ground.
+       ══════════════════════════════════════════════════════════════════════ -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Lightning_LightningRod</defName>
+    <label>lightning rod</label>
+    <duration>5</duration>
+    <shake>1.2:0.1:0.25</shake>
+    <layers>
+      <li>
+        <name>where it rises</name>
+        <element>Lightning_Arc</element>
+        <plane>Ground</plane>
+        <glow>0.6</glow>
+        <emitter>
+          <rate>30</rate>
+          <perLevel>0.25</perLevel>
+          <emitTime>0~0.4</emitTime>
+          <shape>circle(0.4)</shape>
+          <life>0.05~0.11</life>
+          <size>0.3~0.5</size>
+          <rotation>0~360</rotation>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>rod</name>
+        <element>Lightning_Rod</element>
+        <time>0~4.6</time>
+        <upright>true</upright>
+        <scale>0:(1,0) outBack, 0.4:(1,1), 4.2:(1,1) inQuad, 4.6:(0.6,0)</scale>
+        <glow>0:0.4, 1.2:0.4, 1.22:1.6 outQuad, 2.2:0.9, 4.2:0.9 outQuad, 4.6:0</glow>
+        <frame>loop(12)</frame>
+      </li>
+      <li>
+        <name>strike leader</name>
+        <element>Lightning_Leader</element>
+        <time>1.08~1.21</time>
+        <upright>true</upright>
+        <position>(0,2.7)</position>
+        <scale>(0.765,0.85)</scale>
+        <opacity>0.85</opacity>
+        <glow>0.5</glow>
+        <frame>fit</frame>
+      </li>
+      <li>
+        <name>strike</name>
+        <element>Lightning_Bolt</element>
+        <time>1.2~1.62</time>
+        <upright>true</upright>
+        <position>(0,2.7)</position>
+        <scale>(0.85,0.85)</scale>
+        <opacity>1.2:1 hold, 1.26:0 hold, 1.28:1 hold, 1.31:0.35 hold, 1.33:1 hold, 1.5:1 outQuad, 1.62:0</opacity>
+        <glow>1.2:1 hold, 1.26:0 hold, 1.28:1 hold, 1.5:0.6 outQuad, 1.62:0</glow>
+        <frame>1.2:0.062 hold, 1.24:0.188 hold, 1.28:0.312 hold, 1.33:0.062 hold, 1.37:0.812 hold, 1.44:0.188 hold, 1.52:0.938</frame>
+      </li>
+      <li>
+        <name>where it is struck</name>
+        <element>Lightning_Burst</element>
+        <time>1.2~1.65</time>
+        <position>(0,2.7)</position>
+        <scale>0.8</scale>
+        <rotation>0</rotation>
+        <glow>0.8</glow>
+      </li>
+      <li>
+        <name>struck sparks</name>
+        <element>Lightning_Spark</element>
+        <upright>true</upright>
+        <position>(0,2.7)</position>
+        <emitter>
+          <burst>14</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>1.2~1.22</emitTime>
+          <shape>circle(0.1)</shape>
+          <angle>-70~70</angle>
+          <speed>2~6</speed>
+          <accel>(0,-12)</accel>
+          <life>0.3~0.65</life>
+          <size>0.3~0.6</size>
+          <align>true</align>
+          <stretch>0.06</stretch>
+          <opacityOverLife>0:1, 0.7:1, 1:0</opacityOverLife>
+          <colorOverLife>0:#ffffff, 0.5:#c9b8ff, 1:#7b5cff</colorOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>burn</name>
+        <element>Lightning_Scar</element>
+        <mode>Lit</mode>
+        <plane>Ground</plane>
+        <time>1.2~4.6</time>
+        <scale>0.6</scale>
+        <rotation>80</rotation>
+        <opacity>1.2:0.85, 3.8:0.85 outQuad, 4.6:0</opacity>
+        <color>#1a1320</color>
+        <frame>1.2:0 outExpo, 1.4:0.999</frame>
+      </li>
+      <li>
+        <name>burn glowing</name>
+        <element>Lightning_Scar</element>
+        <mode>Add</mode>
+        <plane>Ground</plane>
+        <time>1.2~2.1</time>
+        <scale>0.6</scale>
+        <rotation>80</rotation>
+        <opacity>1.2:1, 1.35:0.9 outQuad, 2.1:0</opacity>
+        <color>#a585ff</color>
+        <frame>1.2:0 outExpo, 1.4:0.999</frame>
+      </li>
+      <li>
+        <name>charge running to ground</name>
+        <element>Lightning_Arc</element>
+        <plane>Ground</plane>
+        <glow>0.6</glow>
+        <emitter>
+          <rate>12</rate>
+          <perLevel>0.25</perLevel>
+          <emitTime>1.25~4.2</emitTime>
+          <shape>circle(0.6)</shape>
+          <life>0.05~0.11</life>
+          <size>0.3~0.6</size>
+          <rotation>0~360</rotation>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>charge in the air</name>
+        <element>Lightning_Mote</element>
+        <mode>Add</mode>
+        <upright>true</upright>
+        <emitter>
+          <rate>8</rate>
+          <perLevel>0.25</perLevel>
+          <emitTime>1.3~4.2</emitTime>
+          <shape>circle(0.4)</shape>
+          <angle>-15~15</angle>
+          <speed>0.2~0.7</speed>
+          <accel>(0,1.2)</accel>
+          <life>0.6~1.1</life>
+          <size>0.1~0.24</size>
+          <opacityOverLife>0:0, 0.2:1, 0.4:0.2, 0.6:1, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>flash</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>1.2~1.36</time>
+        <position>(0,2.7)</position>
+        <scale>1.2:0.75 outExpo, 1.296:3</scale>
+        <opacity>1.2:1 outQuad, 1.36:0</opacity>
+        <color>#efe9ff</color>
+      </li>
+      <li>
+        <name>ambient</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <position>(0,1.2)</position>
+        <scale>0:0.8 outQuad, 1.2:2 outExpo, 1.35:4, 4.2:3 outQuad, 5:2</scale>
+        <opacity>0:0, 1.1:0.15, 1.2:0.75 outQuad, 2:0.28, 4.2:0.28 outQuad, 5:0</opacity>
+        <color>#7b5cff</color>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+</Defs>

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Metal's Mechanist path (2026-11-15): its words. Code: ManaCast/MechMagic.cs. -->
+<LanguageData>
+
+  <MO_Path_Mechanist>Mechanist</MO_Path_Mechanist>
+  <MO_PathNote_Mechanist>Mechanist: magic for mechs (Biotech)</MO_PathNote_Mechanist>
+
+  <MO_Mech_Kept>{MECH} is now {MAGE}'s, for good.</MO_Mech_Kept>
+  <MO_Mech_Overseen>{MECH} is bound to a mechanitor and cannot be seized.</MO_Mech_Overseen>
+  <MO_MachineGod_Rises>{PAWN} calls on the machine god: {N} mech(s) serve them until dawn.</MO_MachineGod_Rises>
+  <MO_Mech_StatPart>Mechanist passives</MO_Mech_StatPart>
+
+</LanguageData>

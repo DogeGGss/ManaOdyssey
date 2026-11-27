@@ -1,0 +1,418 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  MANA CAST, Cloud: what the Cloud spells leave on people and in the world (the spell integration, 2026-10-24).
+  Those laid by a spell last the time the spell says (SpellEffect_Hediff sets it); those laid by ground (a zone) are
+  kept up for as long as their bearer stands in it and go about three seconds after they leave (their Disappears
+  timer is 180 ticks so that a zone ticking every two seconds, Thunderhead's, does not let them blink). Every number
+  is a placeholder, and the design is MINE, unreviewed, not seen in game.
+
+  Cloud's role is HEALING (with Water): slow mending, rest, carrying the wounded. It hurts like a sack of wet sand
+  (Blunt, little armour penetration) and blinds; it never burns or cuts.
+
+    MO_Cloud_Fogged      Fog Breath and Fog Bank, on whoever stands in the fog: they see badly.
+    MO_Cloud_Lost        Whiteout, on whoever stands in the sea of cloud: they see almost nothing and wander slowly.
+    MO_Cloud_Shrouded    Shroud, on an enemy: a cloud over their head, they see almost nothing and breathe badly.
+    MO_Cloud_Shaded      Shade, on the allies under the cloud: cool, and their wounds slowly close.
+    MO_Cloud_Rained      Squall, on the allies in its rain: their wounds close and bleeding is tended.
+    MO_Cloud_Bedded      Cloud Bed, on whoever lies on (or stands at) the bed: they rest and mend faster.
+    MO_Cloud_CloudStep   Cloud Step, on an ally: a cloud carries them (the game's own flight, as raw mana's Levitate).
+    MO_Cloud_Aloft       Skywalk, on the caster while they are up as cloud: not drawn, not seen, untouchable, idle.
+  And four things:
+    MO_Cloud_FogPost     one cell of a Fog Bank: no one sees through it (to the game it is something as tall as a
+                         wall that can be walked through: a full-height edifice that is Standable).
+    MO_Cloud_Bed         Cloud Bed: a real bed, for one sleeper, gone when the spell's time is up.
+    MO_Cloud_Sunshaft    Sunshaft: the sun on one patch of ground (a sun lamp's light, with no lamp).
+    MO_Cloud_Nephele     the spirit of cloud (Nephele): a healer, it parks Shades over the wounded.
+-->
+<Defs>
+
+  <!-- ═══ What the ground does ════════════════════════════════════════════════════════════════════════════════════ -->
+
+  <HediffDef>
+    <defName>MO_Cloud_Fogged</defName>
+    <label>in the fog</label>
+    <description>Inside fog a mage has called: this person can hardly see past a few steps. It clears a few seconds after they leave it.</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(0.8, 0.85, 1)</defaultLabelColor>
+    <isBad>true</isBad>
+    <initialSeverity>1</initialSeverity>
+    <maxSeverity>1</maxSeverity>
+    <comps>
+      <li Class="HediffCompProperties_Disappears">
+        <disappearsAfterTicks>180</disappearsAfterTicks>
+        <showRemainingTime>true</showRemainingTime>
+      </li>
+    </comps>
+    <stages>
+      <li>
+        <capMods>
+          <li>
+            <capacity>Sight</capacity>
+            <offset>-0.4</offset>
+          </li>
+        </capMods>
+      </li>
+    </stages>
+  </HediffDef>
+
+  <!-- Whiteout. Sight held to a fifth: a shot at anyone further than a few cells hardly ever lands. -->
+  <HediffDef>
+    <defName>MO_Cloud_Lost</defName>
+    <label>lost in cloud</label>
+    <description>Inside a sea of cloud a mage has laid on the ground. This person sees almost nothing beyond arm's length and gropes their way through it. It clears a few seconds after they leave it.</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(0.8, 0.85, 1)</defaultLabelColor>
+    <isBad>true</isBad>
+    <initialSeverity>1</initialSeverity>
+    <maxSeverity>1</maxSeverity>
+    <comps>
+      <li Class="HediffCompProperties_Disappears">
+        <disappearsAfterTicks>180</disappearsAfterTicks>
+        <showRemainingTime>true</showRemainingTime>
+      </li>
+    </comps>
+    <stages>
+      <li>
+        <capMods>
+          <li>
+            <capacity>Sight</capacity>
+            <setMax>0.2</setMax>
+          </li>
+        </capMods>
+        <statFactors>
+          <MoveSpeed>0.75</MoveSpeed>
+        </statFactors>
+      </li>
+    </stages>
+  </HediffDef>
+
+  <!-- Shade. Cool (comfortable four degrees hotter) and mending: a quarter of a point of their wounds a second. Laid
+       on everyone under the cloud who is not an enemy, but never on the mage who parked it there (a zone never lays
+       its hediff on its caster). -->
+  <HediffDef>
+    <defName>MO_Cloud_Shaded</defName>
+    <label>in the shade</label>
+    <description>Under a cloud a mage has parked overhead. It is cool here and out of the sun, and while this person stays their wounds slowly close.</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(0.8, 0.85, 1)</defaultLabelColor>
+    <isBad>false</isBad>
+    <initialSeverity>1</initialSeverity>
+    <maxSeverity>1</maxSeverity>
+    <comps>
+      <li Class="HediffCompProperties_Disappears">
+        <disappearsAfterTicks>180</disappearsAfterTicks>
+        <showRemainingTime>true</showRemainingTime>
+      </li>
+      <li Class="ManaOdyssey.HediffCompProperties_Regen">
+        <amount>0.25</amount>
+        <interval>1</interval>
+      </li>
+    </comps>
+    <stages>
+      <li>
+        <statOffsets>
+          <ComfyTemperatureMax>4</ComfyTemperatureMax>
+        </statOffsets>
+      </li>
+    </stages>
+  </HediffDef>
+
+  <!-- Squall's rain, on the allies under it: a point of their wounds a second, bleeding tended as it comes, and wet
+       through, they do not burn well. -->
+  <HediffDef>
+    <defName>MO_Cloud_Rained</defName>
+    <label>in a mending rain</label>
+    <description>Under the rain of a squall a mage holds overhead. While this person stays in it their wounds close and their bleeding is stanched, and, wet through, they hardly burn.</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(0.8, 0.85, 1)</defaultLabelColor>
+    <isBad>false</isBad>
+    <initialSeverity>1</initialSeverity>
+    <maxSeverity>1</maxSeverity>
+    <comps>
+      <li Class="HediffCompProperties_Disappears">
+        <disappearsAfterTicks>180</disappearsAfterTicks>
+        <showRemainingTime>true</showRemainingTime>
+      </li>
+      <li Class="ManaOdyssey.HediffCompProperties_Regen">
+        <amount>1</amount>
+        <interval>1</interval>
+        <tend>true</tend>
+      </li>
+    </comps>
+    <stages>
+      <li>
+        <statFactors>
+          <Flammability>0.3</Flammability>
+        </statFactors>
+      </li>
+    </stages>
+  </HediffDef>
+
+  <!-- Cloud Bed. The bed itself (MO_Cloud_Bed) is a real bed that heals as a hospital bed does; this is the cloud's
+       own help on top of it, laid by a small zone over the bed: they rest a fifth faster and mend a tenth of a point
+       a second. Whoever only stands on it gets the mending too. -->
+  <HediffDef>
+    <defName>MO_Cloud_Bedded</defName>
+    <label>on a cloud bed</label>
+    <description>Lying on a bed of cloud. This person rests faster than in an ordinary bed, and their wounds close while they lie there.</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(0.8, 0.85, 1)</defaultLabelColor>
+    <isBad>false</isBad>
+    <initialSeverity>1</initialSeverity>
+    <maxSeverity>1</maxSeverity>
+    <comps>
+      <li Class="HediffCompProperties_Disappears">
+        <disappearsAfterTicks>180</disappearsAfterTicks>
+        <showRemainingTime>true</showRemainingTime>
+      </li>
+      <li Class="ManaOdyssey.HediffCompProperties_Regen">
+        <amount>0.1</amount>
+        <interval>1</interval>
+      </li>
+    </comps>
+    <stages>
+      <li>
+        <statFactors>
+          <RestRateMultiplier>1.2</RestRateMultiplier>
+        </statFactors>
+      </li>
+    </stages>
+  </HediffDef>
+
+  <!-- ═══ What a spell lays on someone ═══════════════════════════════════════════════════════════════════════════ -->
+
+  <!-- Shroud. Sight held to 0.15 (a shooter that cannot see hits almost nothing) and breathing hampered. The cloud on
+       their head is its SpellFx; it follows them, so they can still walk out of the fight. -->
+  <HediffDef>
+    <defName>MO_Cloud_Shrouded</defName>
+    <label>shrouded</label>
+    <description>A cloud has closed over this person's head. Until it lifts they see almost nothing, and breathe badly through it.</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(0.8, 0.85, 1)</defaultLabelColor>
+    <isBad>true</isBad>
+    <comps>
+      <li Class="HediffCompProperties_Disappears">
+        <disappearsAfterTicks>900</disappearsAfterTicks>
+        <showRemainingTime>true</showRemainingTime>
+      </li>
+      <li Class="ManaOdyssey.HediffCompProperties_SpellFx">
+        <fx>MO_Cloud_Shroud</fx>
+      </li>
+    </comps>
+    <stages>
+      <li>
+        <capMods>
+          <li>
+            <capacity>Sight</capacity>
+            <setMax>0.15</setMax>
+          </li>
+          <li>
+            <capacity>Breathing</capacity>
+            <offset>-0.25</offset>
+          </li>
+        </capMods>
+      </li>
+    </stages>
+  </HediffDef>
+
+  <!-- Cloud Step: the game's own flight, as raw mana's Levitate (HediffComp_Levitate keeps them up; they fly over
+       water, mud and whatever is low, at about 1.7 times their walking pace with the MoveSpeed factor below). The
+       small cloud under their feet is its SpellFx. -->
+  <HediffDef>
+    <defName>MO_Cloud_CloudStep</defName>
+    <label>cloud step</label>
+    <description>A small cloud has come under this person's feet and carries them. Until it lets them down they fly: faster than they walk, and over water, mud and whatever is low.</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(1, 0.82, 0.75)</defaultLabelColor>
+    <isBad>false</isBad>
+    <comps>
+      <li Class="HediffCompProperties_Disappears">
+        <disappearsAfterTicks>2400</disappearsAfterTicks>
+        <showRemainingTime>true</showRemainingTime>
+      </li>
+      <li Class="ManaOdyssey.HediffCompProperties_SpellFx">
+        <fx>MO_Cloud_CloudStep</fx>
+      </li>
+      <li Class="ManaOdyssey.HediffCompProperties_Levitate" />
+    </comps>
+    <stages>
+      <li>
+        <statFactors>
+          <MoveSpeed>0.6</MoveSpeed>
+        </statFactors>
+      </li>
+    </stages>
+  </HediffDef>
+
+  <!-- Skywalk, on the caster while they are a small cloud overhead (from the let-go to the landing, about three
+       seconds): a ward with no limit takes every blow and keeps them from acting (immobile), and the game's own
+       invisibility, not visible to the player either, hides the pawn so that only the cloud of the spell shows. -->
+  <HediffDef>
+    <defName>MO_Cloud_Aloft</defName>
+    <label>aloft as cloud</label>
+    <description>This mage has gone up as a small cloud. For the moment it lasts nothing can see or touch them, and they can do nothing but come down where they meant to.</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(0.8, 0.85, 1)</defaultLabelColor>
+    <isBad>false</isBad>
+    <comps>
+      <li Class="HediffCompProperties_Disappears">
+        <disappearsAfterTicks>186</disappearsAfterTicks>
+        <showRemainingTime>true</showRemainingTime>
+      </li>
+      <li Class="ManaOdyssey.HediffCompProperties_Ward">
+        <immobile>true</immobile>
+      </li>
+      <li Class="HediffCompProperties_Invisibility">
+        <recoverFromDisruptedTicks>300</recoverFromDisruptedTicks>   <!-- hurt or hurting with a spell, seen for 5 s (Reactions.Struck) -->
+        <visibleToPlayer>false</visibleToPlayer>
+        <fadeDurationTicks>6</fadeDurationTicks>
+      </li>
+      <li Class="HediffCompProperties_DisappearsOnDeath" />   <!-- an unseen corpse breaks the colonist bar -->
+    </comps>
+  </HediffDef>
+
+  <!-- ═══ Things ══════════════════════════════════════════════════════════════════════════════════════════════════ -->
+
+  <!-- One cell of a Fog Bank (SpellEffect_Wall puts one on every free cell of the line drawn, and takes them away when
+       the spell's time is up). To the game it is as tall as a wall (fillPercent 1: nothing sees over it, so nobody,
+       friend or foe, can aim through the bank, and a turret loses what is behind it), but it is Standable: it is
+       walked through as if it were not there. It is no wall otherwise: it holds no roof, makes no room, cannot be
+       selected, hurt, claimed or taken down, and is not drawn (the spell's own fog shows where it is). A shot fired
+       across it from the side is stopped by it, as by anything as tall as a wall. -->
+  <ThingDef>
+    <defName>MO_Cloud_FogPost</defName>
+    <label>fog bank</label>
+    <description>One stretch of a wall of cloud a mage has raised. It can be walked through, but nothing can be seen through it. It lifts when its time is up.</description>
+    <thingClass>Building</thingClass>
+    <category>Building</category>
+    <tickerType>Never</tickerType>
+    <drawerType>None</drawerType>
+    <altitudeLayer>Building</altitudeLayer>
+    <selectable>false</selectable>
+    <useHitPoints>false</useHitPoints>
+    <passability>Standable</passability>
+    <fillPercent>1</fillPercent>
+    <rotatable>false</rotatable>
+    <statBases>
+      <Flammability>0</Flammability>
+    </statBases>
+    <building>
+      <isInert>true</isInert>
+      <neverBuildable>true</neverBuildable>
+      <deconstructible>false</deconstructible>
+      <claimable>false</claimable>
+      <repairable>false</repairable>
+      <expandHomeArea>false</expandHomeArea>
+      <artificialForMeditationPurposes>false</artificialForMeditationPurposes>
+      <ai_chillDestination>false</ai_chillDestination>
+    </building>
+  </ThingDef>
+
+  <!-- Cloud Bed: a real bed (the game's Building_Bed), one cell, for one person, set down by SpellEffect_Wall (so it
+       belongs to the caster's side, and is taken away when the spell's time is up). Drawn as a sleeping spot's
+       marking under the spell's cloud. Better rest than a bed (comfort of a fine bed, rest effectiveness 1), and it
+       heals nearly as a hospital bed does (bed_healPerDay 8: the game's beds 4, its best 10). It does not make a
+       bedroom: whoever sleeps in it outdoors still sleeps outdoors. -->
+  <ThingDef>
+    <defName>MO_Cloud_Bed</defName>
+    <label>cloud bed</label>
+    <description>A bed of cloud a mage has made, for one sleeper. It is soft, and whoever sleeps in it rests well and heals faster. It drifts apart when its time is up.</description>
+    <thingClass>Building_Bed</thingClass>
+    <category>Building</category>
+    <tickerType>Normal</tickerType>
+    <altitudeLayer>FloorEmplacement</altitudeLayer>
+    <selectable>true</selectable>
+    <useHitPoints>false</useHitPoints>
+    <passability>Standable</passability>
+    <size>(1,1)</size>
+    <rotatable>false</rotatable>
+    <scatterableOnMapGen>false</scatterableOnMapGen>
+    <drawGUIOverlay>true</drawGUIOverlay>
+    <graphicData>
+      <texPath>Things/Building/Misc/AnimalBed/AnimalSleepSpot</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <color>(205, 215, 255)</color>
+    </graphicData>
+    <statBases>
+      <Comfort>0.75</Comfort>
+      <BedRestEffectiveness>1</BedRestEffectiveness>
+      <ImmunityGainSpeedFactor>1.07</ImmunityGainSpeedFactor>
+      <MedicalTendQualityOffset>0.05</MedicalTendQualityOffset>
+      <SurgerySuccessChanceFactor>1</SurgerySuccessChanceFactor>
+      <Flammability>0</Flammability>
+    </statBases>
+    <building>
+      <bed_humanlike>true</bed_humanlike>
+      <bed_showSleeperBody>true</bed_showSleeperBody>
+      <bed_healPerDay>8</bed_healPerDay>
+      <neverBuildable>true</neverBuildable>
+      <claimable>false</claimable>
+      <repairable>false</repairable>
+      <expandHomeArea>false</expandHomeArea>
+      <ai_chillDestination>false</ai_chillDestination>
+      <artificialForMeditationPurposes>false</artificialForMeditationPurposes>
+      <wakeDormantPawnsOnConstruction>false</wakeDormantPawnsOnConstruction>
+      <buildingTags>
+        <li>Bed</li>
+      </buildingTags>
+    </building>
+    <comps>
+      <li Class="CompProperties_AssignableToPawn">
+        <drawAssignmentOverlay>false</drawAssignmentOverlay>
+        <compClass>CompAssignableToPawn_Bed</compClass>
+      </li>
+    </comps>
+  </ThingDef>
+
+  <!-- Sunshaft: the sun on one patch of ground, whatever the hour or the weather. The light is a sun lamp's (the game's
+       own glower, overlit at its middle), so plants under it grow as at noon and it counts as lit. No lamp, no power,
+       no heat; not drawn (the spell's own picture shows the gap in the cloud). -->
+  <ThingDef ParentName="EtherealThingBase">
+    <defName>MO_Cloud_Sunshaft</defName>
+    <label>sunshaft</label>
+    <thingClass>ManaOdyssey.SpellThing</thingClass>
+    <tickerType>Normal</tickerType>
+    <comps>
+      <li Class="CompProperties_Glower">
+        <glowRadius>5</glowRadius>
+        <overlightRadius>3</overlightRadius>
+        <glowColor>(370,370,370,0)</glowColor>
+      </li>
+    </comps>
+  </ThingDef>
+
+  <!-- Nephele: the spirit of cloud, a HEALER (its spell's <allies>). What it throws (Shade: it parks a mending cloud
+       over a hurt ally), how far it senses and how often are in the spell that calls it. Built as the Undine is
+       (ManaCast_Water.xml): to the game it is a building, as a turret is, so that its summoner's enemies attack it and
+       can destroy it; MaxHitPoints is what it takes. Destroyed, it leaves nothing. No graphic: what shows is its
+       effect. -->
+  <ThingDef>
+    <defName>MO_Cloud_Nephele</defName>
+    <label>nephele</label>
+    <description>A spirit of cloud, called by a mage. It parks small clouds over whoever is hurt around it, and under them their wounds close, until its time is up or it is destroyed.</description>
+    <thingClass>ManaOdyssey.Spirit</thingClass>
+    <category>Building</category>
+    <tickerType>Normal</tickerType>
+    <drawerType>None</drawerType>
+    <altitudeLayer>Building</altitudeLayer>
+    <selectable>true</selectable>
+    <useHitPoints>true</useHitPoints>
+    <passability>Standable</passability>
+    <rotatable>false</rotatable>
+    <statBases>
+      <MaxHitPoints>110</MaxHitPoints>
+      <Flammability>0</Flammability>
+    </statBases>
+    <building>
+      <isEdifice>false</isEdifice>
+      <neverBuildable>true</neverBuildable>
+      <deconstructible>false</deconstructible>
+      <claimable>false</claimable>
+      <repairable>false</repairable>
+      <expandHomeArea>false</expandHomeArea>
+      <artificialForMeditationPurposes>false</artificialForMeditationPurposes>
+      <ai_chillDestination>false</ai_chillDestination>
+    </building>
+  </ThingDef>
+
+</Defs>

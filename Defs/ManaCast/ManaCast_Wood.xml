@@ -1,0 +1,457 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  MANA CAST, Wood: what the Wood spells leave on people and in the world (the spell integration, 2026-10-25).
+  Every number is a first placeholder, and the design is MINE, unreviewed, not seen in game.
+
+  Wood's role is SUPPORT and BUILD (with Metal): living timber that holds, shelters, mends and grows. Its mark is the
+  ROOT: MoveSpeed x0, never the Moving capacity (the game downs a pawn under 0.15 of it): whoever is rooted cannot
+  take a step but can still shoot and strike. Its weakness is fire: what it raises is wood, and burns
+  (Flammability 1; the tree-mage three times a person's).
+
+  What the spells leave on people (SpellEffect_Hediff sets the time of those it lays; an onHit hediff keeps its own):
+    MO_Wood_Rooted      Root Snare, on an enemy: roots round their feet, for as long as the spell says (their picture).
+    MO_Wood_Tangled     Seed Pod (and the Dryad's seed pods), on whoever its stakes burst round: rooted two and a half seconds.
+    MO_Wood_Entangled   World Tree, on whoever its roots come up through: rooted eleven seconds (four of them knocked down).
+    MO_Wood_Maw         Maneater, on the one in its jaws: cannot step, aims badly, fights with half a hand.
+    MO_Wood_Slumber     Slumber Bloom, on whoever breathes the pollen: drowsy, heavy, then ASLEEP (downed, unhurt).
+    MO_Wood_Regrowing   Regrowth, on an ally: they go on mending for ten seconds.
+    MO_Wood_HeartForm   Heart of the Forest, on the caster: a great tree.
+  and one mood: MO_Wood_UnderTheWorldTree.
+
+  What they leave in the world:
+    MO_Wood_TimberWall  Timber Wall: one cell of the palisade. A real wall of living timber; the spell takes it away
+                        when its time is up.
+    MO_Wood_LodgeWall   Living Lodge: one cell of the house's walls. Stays, like any building.
+    MO_Wood_LodgeDoor   Living Lodge: its door.
+    MO_Wood_Briar       Thornbloom: the open bloom, a thorny knot nobody can walk through, for a few seconds.
+    MO_Wood_Dryad       Dryad: the wood spirit, a rooter. A Spirit, as the Salamander is.
+-->
+<Defs>
+
+  <!-- ═══ What a spell lays on someone ═══════════════════════════════════════════════════════════════════════════ -->
+
+  <!-- Root Snare: the roots hold their feet (MoveSpeed x0; never Moving, which downs). Their hands are free. Its
+       SpellFx is the roots themselves, shut round their feet while it lasts and sinking back when it ends. -->
+  <HediffDef>
+    <defName>MO_Wood_Rooted</defName>
+    <label>rooted</label>
+    <description>Roots have broken the ground round this person's feet and wound up their legs. They cannot take a step until the roots let go, but their hands are free.</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(0.6, 0.78, 0.38)</defaultLabelColor>
+    <isBad>true</isBad>
+    <comps>
+      <li Class="HediffCompProperties_Disappears">
+        <disappearsAfterTicks>480</disappearsAfterTicks>
+        <showRemainingTime>true</showRemainingTime>
+      </li>
+      <li Class="ManaOdyssey.HediffCompProperties_SpellFx">
+        <fx>MO_Wood_RootSnare</fx>
+      </li>
+    </comps>
+    <stages>
+      <li>
+        <statFactors>
+          <MoveSpeed>0</MoveSpeed>
+        </statFactors>
+      </li>
+    </stages>
+  </HediffDef>
+
+  <!-- Seed Pod: laid by the burst on everyone it reaches (a SpellOnHit; a second burst on the same person starts the time
+       again). Short: it is a grenade that holds people for the next shot. -->
+  <HediffDef>
+    <defName>MO_Wood_Tangled</defName>
+    <label>tangled in roots</label>
+    <description>Stakes burst out of a seed pod and roots came up with them, round this person's feet. They cannot take a step for a moment, but their hands are free.</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(0.6, 0.78, 0.38)</defaultLabelColor>
+    <isBad>true</isBad>
+    <initialSeverity>1</initialSeverity>
+    <maxSeverity>1</maxSeverity>
+    <comps>
+      <li Class="HediffCompProperties_Disappears">
+        <disappearsAfterTicks>150</disappearsAfterTicks>
+        <showRemainingTime>true</showRemainingTime>
+      </li>
+      <li Class="ManaOdyssey.HediffCompProperties_SpellFx">
+        <fx>MO_Wood_RootSnare</fx>
+      </li>
+    </comps>
+    <stages>
+      <li>
+        <statFactors>
+          <MoveSpeed>0</MoveSpeed>
+        </statFactors>
+      </li>
+    </stages>
+  </HediffDef>
+
+  <!-- World Tree: the same, for longer. Laid after the roots have knocked them down, so that they get up rooted. -->
+  <HediffDef>
+    <defName>MO_Wood_Entangled</defName>
+    <label>entangled in roots</label>
+    <description>The roots of a tree the size of a hill came up through the ground under this person. They cannot take a step until the roots let go, but their hands are free.</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(0.6, 0.78, 0.38)</defaultLabelColor>
+    <isBad>true</isBad>
+    <initialSeverity>1</initialSeverity>
+    <maxSeverity>1</maxSeverity>
+    <comps>
+      <li Class="HediffCompProperties_Disappears">
+        <disappearsAfterTicks>660</disappearsAfterTicks>
+        <showRemainingTime>true</showRemainingTime>
+      </li>
+      <li Class="ManaOdyssey.HediffCompProperties_SpellFx">
+        <fx>MO_Wood_RootSnare</fx>
+      </li>
+    </comps>
+    <stages>
+      <li>
+        <statFactors>
+          <MoveSpeed>0</MoveSpeed>
+        </statFactors>
+      </li>
+    </stages>
+  </HediffDef>
+
+  <!-- Maneater: in the jaws. Held where they are (MoveSpeed x0), slow to aim, and the hand that is not crushed is half
+       a hand. The spell lays it for a little longer than it can be held; the jaws' picture is the spell's own. -->
+  <HediffDef>
+    <defName>MO_Wood_Maw</defName>
+    <label>in the maw</label>
+    <description>Caught in the jaws of a great flytrap. This person cannot take a step, aims badly and fights with half a hand, until the jaws open.</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(0.6, 0.78, 0.38)</defaultLabelColor>
+    <isBad>true</isBad>
+    <comps>
+      <li Class="HediffCompProperties_Disappears">
+        <disappearsAfterTicks>420</disappearsAfterTicks>
+        <showRemainingTime>true</showRemainingTime>
+      </li>
+    </comps>
+    <stages>
+      <li>
+        <statFactors>
+          <MoveSpeed>0</MoveSpeed>
+          <AimingDelayFactor>2</AimingDelayFactor>
+        </statFactors>
+        <capMods>
+          <li>
+            <capacity>Manipulation</capacity>
+            <offset>-0.3</offset>
+          </li>
+        </capMods>
+      </li>
+    </stages>
+  </HediffDef>
+
+  <!-- Slumber Bloom. Laid by the zone, +0.2 a second while its bearer stands in the pollen, worn down 0.075 a second
+       (-75 a day): about five seconds to be asleep (0.6), full at 1 after eight, and asleep for about five seconds
+       after the pollen thins. It is the SLEEP of this affinity: the stage "asleep" caps Consciousness (a sleep is meant
+       to down, as Lullaby Palm's is; never Moving). Machines are not touched (a zone lays its hediffs on flesh only). -->
+  <HediffDef>
+    <defName>MO_Wood_Slumber</defName>
+    <label>drowsy with pollen</label>
+    <description>Pollen of a great lilac flower is in this person's lungs. They grow slow and heavy, and then they sleep: not a mark on them. They wake a few seconds after they are out of it.</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(0.72, 0.62, 0.9)</defaultLabelColor>
+    <isBad>true</isBad>
+    <initialSeverity>0.1</initialSeverity>
+    <maxSeverity>1</maxSeverity>
+    <comps>
+      <li Class="HediffCompProperties_SeverityPerDay">
+        <severityPerDay>-75</severityPerDay>
+      </li>
+    </comps>
+    <stages>
+      <li>
+        <label>drowsy</label>
+        <statFactors>
+          <MoveSpeed>0.85</MoveSpeed>
+          <AimingDelayFactor>1.2</AimingDelayFactor>
+        </statFactors>
+      </li>
+      <li>
+        <minSeverity>0.25</minSeverity>
+        <label>heavy</label>
+        <statFactors>
+          <MoveSpeed>0.55</MoveSpeed>
+          <AimingDelayFactor>1.6</AimingDelayFactor>
+        </statFactors>
+        <capMods>
+          <li>
+            <capacity>Manipulation</capacity>
+            <offset>-0.2</offset>
+          </li>
+        </capMods>
+      </li>
+      <li>
+        <minSeverity>0.6</minSeverity>
+        <label>asleep</label>
+        <statFactors>
+          <MoveSpeed>0</MoveSpeed>
+        </statFactors>
+        <capMods>
+          <li>
+            <capacity>Consciousness</capacity>
+            <setMax>0.1</setMax>
+          </li>
+        </capMods>
+      </li>
+    </stages>
+  </HediffDef>
+
+  <!-- Regrowth: ten seconds of mending after the vines close. A point and a fifth a second, bleeding tended as it
+       comes (the spell's own Heal does the first part at once). -->
+  <HediffDef>
+    <defName>MO_Wood_Regrowing</defName>
+    <label>regrowing</label>
+    <description>Vines have wound round this person and their wounds are closing as fast as a plant grows. Bleeding stops as it starts.</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(0.5, 0.85, 0.4)</defaultLabelColor>
+    <isBad>false</isBad>
+    <comps>
+      <li Class="HediffCompProperties_Disappears">
+        <disappearsAfterTicks>600</disappearsAfterTicks>
+        <showRemainingTime>true</showRemainingTime>
+      </li>
+      <li Class="ManaOdyssey.HediffCompProperties_Regen">
+        <amount>1.2</amount>
+        <interval>1</interval>
+        <tend>true</tend>
+      </li>
+    </comps>
+  </HediffDef>
+
+  <!-- Heart of the Forest: the mage is a great tree. Rooted to the spot, bark that turns most blows and bullets
+       (not fire: a tree burns three times as readily as a person), and an aura: everyone of theirs within five cells
+       mends a point and a half a second, the mage too, with their bleeding tended. The spell's roof, the canopy, is
+       laid for as long. The picture of the tree is its SpellFx. (The spell also shuts the mage's magic, with
+       MO_Mana_Silenced: "cannot cast anything else".) -->
+  <HediffDef>
+    <defName>MO_Wood_HeartForm</defName>
+    <label>heart of the forest</label>
+    <description>This mage is a great old tree. They cannot move, bark turns most blows and bullets, and everyone of theirs within five cells mends steadily. But a tree burns: fire is far more dangerous to them than to anyone else.</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(0.5, 0.85, 0.4)</defaultLabelColor>
+    <isBad>false</isBad>
+    <comps>
+      <li Class="HediffCompProperties_Disappears">
+        <disappearsAfterTicks>720</disappearsAfterTicks>
+        <showRemainingTime>true</showRemainingTime>
+      </li>
+      <li Class="ManaOdyssey.HediffCompProperties_SpellFx">
+        <fx>MO_Wood_HeartOfForest</fx>
+      </li>
+      <li Class="ManaOdyssey.HediffCompProperties_Regen">
+        <amount>1.5</amount>
+        <interval>1</interval>
+        <radius>5</radius>
+        <tend>true</tend>
+      </li>
+    </comps>
+    <stages>
+      <li>
+        <statOffsets>
+          <ArmorRating_Sharp>0.6</ArmorRating_Sharp>
+          <ArmorRating_Blunt>0.6</ArmorRating_Blunt>
+        </statOffsets>
+        <statFactors>
+          <MoveSpeed>0</MoveSpeed>
+          <Flammability>3</Flammability>
+        </statFactors>
+      </li>
+    </stages>
+  </HediffDef>
+
+  <!-- ═══ A mood ═════════════════════════════════════════════════════════════════════════════════════════════════ -->
+
+  <!-- World Tree: given by the spell to every colonist within sixteen cells of the tree. A day and a half. -->
+  <ThoughtDef>
+    <defName>MO_Wood_UnderTheWorldTree</defName>
+    <durationDays>1.5</durationDays>
+    <stackLimit>1</stackLimit>
+    <stages>
+      <li>
+        <label>under the world tree</label>
+        <description>A tree the size of a hill stands over the colony, and its leaves are alive in the wind. It is hard to stay low.</description>
+        <baseMoodEffect>8</baseMoodEffect>
+      </li>
+    </stages>
+  </ThoughtDef>
+
+  <!-- ═══ Things ══════════════════════════════════════════════════════════════════════════════════════════════════ -->
+
+  <!-- Living timber. A real wall: feet, sight, shots and wind stop at it, it holds a roof, it links to the walls beside it
+       and is drawn as planks (the game's own wall atlas, the colour of wood). It is a plain building: no cost, so
+       nothing comes back from it, and it burns (Flammability 1: a fire arrow brings it down). Its two kinds differ
+       in how long they stand: the Timber Wall's go when the spell's time is up (SpellEffect_Wall's duration), the
+       Lodge's stay. -->
+  <ThingDef ParentName="BuildingBase" Name="MO_Wood_LivingWallBase" Abstract="True">
+    <thingClass>Building</thingClass>
+    <category>Building</category>
+    <selectable>true</selectable>
+    <drawerType>MapMeshOnly</drawerType>
+    <altitudeLayer>Building</altitudeLayer>
+    <soundImpactDefault>BulletImpact_Wood</soundImpactDefault>
+    <graphicData>
+      <texPath>Things/Building/Linked/Wall/Wall_Atlas_Planks</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <linkType>CornerFiller</linkType>
+      <linkFlags>
+        <li>Wall</li>
+        <li>Rock</li>
+      </linkFlags>
+      <color>(133,97,67)</color>
+    </graphicData>
+    <passability>Impassable</passability>
+    <fillPercent>1</fillPercent>
+    <blockWind>true</blockWind>
+    <blockLight>true</blockLight>
+    <holdsRoof>true</holdsRoof>
+    <coversFloor>true</coversFloor>
+    <castEdgeShadows>true</castEdgeShadows>
+    <staticSunShadowHeight>1.0</staticSunShadowHeight>
+    <canOverlapZones>false</canOverlapZones>
+    <neverMultiSelect>true</neverMultiSelect>
+    <rotatable>false</rotatable>
+    <useHitPoints>true</useHitPoints>
+    <leaveResourcesWhenKilled>false</leaveResourcesWhenKilled>
+    <statBases>
+      <Flammability>1</Flammability>
+    </statBases>
+    <building>
+      <isInert>true</isInert>
+      <claimable>false</claimable>
+      <expandHomeArea>false</expandHomeArea>
+      <ai_chillDestination>false</ai_chillDestination>
+      <artificialForMeditationPurposes>false</artificialForMeditationPurposes>
+    </building>
+  </ThingDef>
+
+  <ThingDef ParentName="MO_Wood_LivingWallBase">
+    <defName>MO_Wood_TimberWall</defName>
+    <label>living timber wall</label>
+    <description>A palisade of living timber a Wood mage called out of the ground. It stops feet, sight and shots like any wall, and it can be broken down, or burned: it is wood. When its time is up it sinks back into the ground, and no wood is to be had from it.</description>
+    <statBases>
+      <MaxHitPoints>220</MaxHitPoints>
+    </statBases>
+    <building>
+      <deconstructible>false</deconstructible>
+      <repairable>false</repairable>
+    </building>
+  </ThingDef>
+
+  <ThingDef ParentName="MO_Wood_LivingWallBase">
+    <defName>MO_Wood_LodgeWall</defName>
+    <label>living wood wall</label>
+    <description>A wall of the house a Wood mage grew out of the ground. It holds up the roof, and it burns like any wooden wall. It can be taken down (nothing comes back from it).</description>
+    <statBases>
+      <MaxHitPoints>260</MaxHitPoints>
+    </statBases>
+  </ThingDef>
+
+  <!-- The door of the Lodge: the game's own door building (Building_Door), plain timber, no cost, hand-opened. -->
+  <ThingDef ParentName="BuildingBase">
+    <defName>MO_Wood_LodgeDoor</defName>
+    <label>living wood door</label>
+    <description>The door of a house a Wood mage grew out of the ground: a door of living timber. It opens by hand, and it burns.</description>
+    <thingClass>Building_Door</thingClass>
+    <category>Building</category>
+    <altitudeLayer>DoorMoveable</altitudeLayer>
+    <fillPercent>1</fillPercent>
+    <useHitPoints>true</useHitPoints>
+    <statBases>
+      <MaxHitPoints>180</MaxHitPoints>
+      <Flammability>1</Flammability>
+    </statBases>
+    <leaveResourcesWhenKilled>false</leaveResourcesWhenKilled>
+    <selectable>true</selectable>
+    <tickerType>Normal</tickerType>
+    <rotatable>false</rotatable>
+    <soundImpactDefault>BulletImpact_Wood</soundImpactDefault>
+    <blockWind>true</blockWind>
+    <holdsRoof>true</holdsRoof>
+    <staticSunShadowHeight>1.0</staticSunShadowHeight>
+    <blockLight>true</blockLight>
+    <drawerType>RealtimeOnly</drawerType>
+    <graphicData>
+      <texPath>Things/Building/Door/DoorSimple_Mover</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <color>(133,97,67)</color>
+      <damageData>
+        <enabled>false</enabled>
+      </damageData>
+    </graphicData>
+    <building>
+      <isInert>true</isInert>
+      <canPlaceOverWall>true</canPlaceOverWall>
+      <soundDoorOpenPowered>Door_OpenPowered</soundDoorOpenPowered>
+      <soundDoorClosePowered>Door_ClosePowered</soundDoorClosePowered>
+      <soundDoorOpenManual>Door_OpenManual</soundDoorOpenManual>
+      <soundDoorCloseManual>Door_CloseManual</soundDoorCloseManual>
+      <claimable>false</claimable>
+      <expandHomeArea>false</expandHomeArea>
+      <ai_chillDestination>false</ai_chillDestination>
+      <artificialForMeditationPurposes>false</artificialForMeditationPurposes>
+    </building>
+    <replaceTags>
+      <li>Door</li>
+    </replaceTags>
+  </ThingDef>
+
+  <!-- Thornbloom's open bloom: the one of these nobody can walk through, for a few seconds. That is all it is (as
+       MO_ManaSeal): its picture is the spell's own. -->
+  <ThingDef ParentName="EtherealThingBase">
+    <defName>MO_Wood_Briar</defName>
+    <label>thornbloom</label>
+    <thingClass>ManaOdyssey.SpellThing</thingClass>
+    <tickerType>Normal</tickerType>
+    <passability>Impassable</passability>
+  </ThingDef>
+
+  <!-- The Dryad: the wood spirit, a ROOTER. What it throws (Seed Pod), how far it senses and how often are in the
+       spell that calls it. Built as the Salamander and the Undine are: to the game it is a building, as a turret is,
+       so that its summoner's enemies attack it and can destroy it; broken it leaves nothing. It is carved wood:
+       fire and heat hurt it twice as much. No graphic: what shows is its effect. It is walked through, and gives no
+       cover. -->
+  <ThingDef>
+    <defName>MO_Wood_Dryad</defName>
+    <label>dryad</label>
+    <description>A spirit of carved wood, called by a mage. It roots whoever comes near it: at every enemy it can see it throws a seed pod, and where the stakes burst the roots come up and hold them. It stays until its time is up or it is destroyed. Fire and heat hurt it the most.</description>
+    <thingClass>ManaOdyssey.Spirit</thingClass>
+    <category>Building</category>
+    <tickerType>Normal</tickerType>
+    <drawerType>None</drawerType>
+    <altitudeLayer>Building</altitudeLayer>
+    <selectable>true</selectable>
+    <useHitPoints>true</useHitPoints>
+    <passability>Standable</passability>
+    <rotatable>false</rotatable>
+    <statBases>
+      <MaxHitPoints>140</MaxHitPoints>
+      <Flammability>0</Flammability>
+    </statBases>
+    <damageMultipliers>
+      <li>
+        <damageDef>Flame</damageDef>
+        <multiplier>2</multiplier>
+      </li>
+      <li>
+        <damageDef>Burn</damageDef>
+        <multiplier>2</multiplier>
+      </li>
+    </damageMultipliers>
+    <building>
+      <isEdifice>false</isEdifice>
+      <neverBuildable>true</neverBuildable>
+      <deconstructible>false</deconstructible>
+      <claimable>false</claimable>
+      <repairable>false</repairable>
+      <expandHomeArea>false</expandHomeArea>
+      <artificialForMeditationPurposes>false</artificialForMeditationPurposes>
+      <ai_chillDestination>false</ai_chillDestination>
+    </building>
+  </ThingDef>
+
+</Defs>

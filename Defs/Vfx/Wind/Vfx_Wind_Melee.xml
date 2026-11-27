@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Wind, close combat. The mage is in reach of what they strike.
+
+    Novice  Gale Palm   MO_Wind_GalePalm (at the caster, aimed: the palm lands 0.12 s into it)
+
+  It does not wound, it throws. Its body is Wind_Palm (elements/wind_melee.mjs):
+  the print of an open hand in pressed air, and the air it pushed running on
+  along the way the target goes. No dither, and nothing fades: ribbons narrow.
+-->
+<Defs>
+
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Wind_GalePalm</defName>
+    <label>gale palm</label>
+    <duration>0.95</duration>
+    <shake>0.12:0.1:0.1</shake>
+    <layers>
+      <li>
+        <name>palm</name>
+        <element>Wind_Palm</element>
+        <time>0~0.9</time>
+        <frame>0:0, 0.07:0.18, 0.12:0.30, 0.36:0.58, 0.9:0.999</frame>
+        <glow>0:0.5, 0.12:1.1, 0.4:0.8 outQuad, 0.9:0</glow>
+      </li>
+      <li>
+        <name>blow ring</name>
+        <element>Ring_Shock</element>
+        <mode>Add</mode>
+        <time>0.12~0.42</time>
+        <color>#d6fff0</color>
+        <position>(0,1.5)</position>
+        <scale>0.95</scale>
+        <opacity>0.8</opacity>
+      </li>
+      <li>
+        <name>carried on</name>
+        <element>Wind_Mote</element>
+        <mode>Add</mode>
+        <position>(0,1.5)</position>
+        <emitter>
+          <burst>22</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>0.12~0.14</emitTime>
+          <shape>circle(0.45)</shape>
+          <angle>-16~16</angle>
+          <speed>7~17</speed>
+          <drag>3.5</drag>
+          <life>0.25~0.5</life>
+          <size>0.2~0.45</size>
+          <align>true</align>
+          <stretch>0.1</stretch>
+          <opacityOverLife>0:1, 0.7:1, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>leaves</name>
+        <element>Wind_Leaf</element>
+        <position>(0,1.6)</position>
+        <emitter>
+          <burst>5</burst>
+          <emitTime>0.12~0.16</emitTime>
+          <shape>circle(0.5)</shape>
+          <angle>-30~30</angle>
+          <speed>4~9</speed>
+          <drag>2.5</drag>
+          <life>0.5~0.8</life>
+          <size>0.25~0.4</size>
+          <rotation>0~360</rotation>
+          <sizeOverLife>0:1, 0.7:1, 1:0</sizeOverLife>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>blow flash</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>0.12~0.22</time>
+        <color>#eafff7</color>
+        <position>(0,1.5)</position>
+        <scale>0.12:0.6 outExpo, 0.18:2.4</scale>
+        <opacity>0.12:0.6 outQuad, 0.22:0</opacity>
+      </li>
+      <li>
+        <name>ambient</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <color>#35c9a2</color>
+        <position>(0,1.4)</position>
+        <scale>0:0.5 outExpo, 0.12:1 outExpo, 0.2:1.9, 0.95:2.1</scale>
+        <opacity>0:0, 0.1:0.2, 0.12:0.45 outQuad, 0.95:0</opacity>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+</Defs>

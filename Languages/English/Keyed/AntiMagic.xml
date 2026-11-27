@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ANTI-MAGIC (2026-11-14): the affinity's words. Code: ManaCast/AntiMagic.cs. -->
+<LanguageData>
+
+  <!-- Its call is its name alone: "Anti-Magic: Tear!", never "Anti-Magic Magic:" (the user). -->
+  <MO_Speech_CallAntiMagic>{AFFINITY}:</MO_Speech_CallAntiMagic>
+
+  <MO_Grimoire_Role_AntiMagic>counter</MO_Grimoire_Role_AntiMagic>
+  <MO_Grimoire_Line_AntiMagic>it casts nothing that stays: it tears magic apart with bare hands, sends spells back, and silences mages</MO_Grimoire_Line_AntiMagic>
+
+  <MO_Path_Rend>Rend</MO_Path_Rend>
+  <MO_Path_Reversal>Reversal</MO_Path_Reversal>
+  <MO_Path_Nullity>Nullity</MO_Path_Nullity>
+  <MO_Path_Hollow>Hollow</MO_Path_Hollow>
+  <MO_PathNote_Rend>Rend: magic torn by hand</MO_PathNote_Rend>
+  <MO_PathNote_Reversal>Reversal: spells broken, sent back, eaten</MO_PathNote_Reversal>
+  <MO_PathNote_Nullity>Nullity: where magic does not hold</MO_PathNote_Nullity>
+  <MO_PathNote_Hollow>Hollow: a body magic cannot touch</MO_PathNote_Hollow>
+
+</LanguageData>

@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  MANA CAST: what the casting system itself needs, whatever the affinity.
+
+  The job a pawn does to cast a spell, and the two kinds of Thing a spell can
+  leave on the map. None of them has a graphic: what shows is the spell's own
+  effect, which they play for as long as they last.
+
+  How a given spell is cast and what it does is in that spell's <cast> block
+  (Defs/Spells/<Affinity>/Spells_<Affinity>.xml).
+-->
+<Defs>
+
+  <JobDef>
+    <defName>MO_ManaCast</defName>
+    <driverClass>ManaOdyssey.JobDriver_ManaCast</driverClass>
+    <reportString>casting a spell.</reportString>
+    <casualInterruptible>false</casualInterruptible>
+    <suspendable>false</suspendable>
+    <allowOpportunisticPrefix>false</allowOpportunisticPrefix>
+    <!-- A hit does not make the caster think again (which drops the cast for a shot back): a stun still ends it. -->
+    <checkOverrideOnDamage>Never</checkOverrideOnDamage>
+  </JobDef>
+
+  <!-- Spellfire and its like: ground a spell has taken for a time (SpellEffect_Zone). One Thing for all its cells. -->
+  <ThingDef ParentName="EtherealThingBase">
+    <defName>MO_SpellZone</defName>
+    <label>spellfire</label>
+    <thingClass>ManaOdyssey.SpellZone</thingClass>
+    <tickerType>Normal</tickerType>
+  </ThingDef>
+
+  <!-- Kindling: what the game's fire burns where a spell lit ground that has nothing to burn (ManaCastUtility.LightFire). -->
+  <!-- Never seen: the fire on it is. Its flammability is how fast that fire grows, kept low so it stays a small fire. -->
+  <!-- It has hit points only because the game calls a flammable thing without them a Def error; they are far more -->
+  <!-- than a fire can take off in its time (at most 7.5 every 2.5 s), so it is its timer that ends it, not the fire. -->
+  <ThingDef ParentName="EtherealThingBase">
+    <defName>MO_Kindling</defName>
+    <label>kindling</label>
+    <thingClass>ManaOdyssey.Kindling</thingClass>
+    <tickerType>Normal</tickerType>
+    <useHitPoints>true</useHitPoints>
+    <statBases>
+      <MaxHitPoints>1000</MaxHitPoints>
+      <Flammability>0.5</Flammability>
+    </statBases>
+  </ThingDef>
+
+  <!-- What carries a caster who leaps or dashes: the game's own pawn flyer (it holds the pawn while they travel -->
+  <!-- and puts them down drafted as they were), of a class that tells the spell when they land. -->
+
+  <!-- A leap: up and over, in an arc. -->
+  <ThingDef ParentName="PawnFlyerBase">
+    <defName>MO_SpellLeap</defName>
+    <label>leaping</label>
+    <thingClass>ManaOdyssey.SpellFlyer</thingClass>
+    <pawnFlyer>
+      <flightDurationMin>0.45</flightDurationMin>
+      <flightSpeed>16</flightSpeed>
+      <heightFactor>2.6</heightFactor>
+    </pawnFlyer>
+  </ThingDef>
+
+  <!-- A dash: along the ground, fast. Its worker keeps them on the ground, their shadow under their feet. -->
+  <ThingDef ParentName="PawnFlyerBase">
+    <defName>MO_SpellDash</defName>
+    <label>dashing</label>
+    <thingClass>ManaOdyssey.SpellFlyer</thingClass>
+    <pawnFlyer>
+      <flightDurationMin>0.12</flightDurationMin>
+      <flightSpeed>34</flightSpeed>
+      <heightFactor>0</heightFactor>
+      <workerClass>ManaOdyssey.DashFlyerWorker</workerClass>
+    </pawnFlyer>
+  </ThingDef>
+
+  <!-- A shove: someone thrown back along the ground by a blow (SpellEffect_Knockback). Not their own doing. -->
+  <ThingDef ParentName="PawnFlyerBase">
+    <defName>MO_SpellShove</defName>
+    <label>thrown back</label>
+    <thingClass>ManaOdyssey.SpellFlyer</thingClass>
+    <pawnFlyer>
+      <flightDurationMin>0.1</flightDurationMin>
+      <flightSpeed>26</flightSpeed>
+      <heightFactor>0</heightFactor>
+      <workerClass>ManaOdyssey.DashFlyerWorker</workerClass>
+    </pawnFlyer>
+  </ThingDef>
+
+  <!--
+    Fighting for another side (SpellEffect_Control): the caster's for a while, then back to their own. The comp keeps
+    the faction they came from and when they go back, so a save in between is safe. A spell may lay its own hediff
+    with the same comp instead (its own label and look).
+  -->
+  <HediffDef>
+    <defName>MO_SpellControlled</defName>
+    <!-- One of the colony's under it keeps their faction and is in the mental state MO_Marionette below. -->
+    <label>under a spell's control</label>
+    <description>A spell has bent this person's will. Until it wears off they fight for whoever cast it.</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(0.75, 0.55, 1)</defaultLabelColor>
+    <isBad>true</isBad>
+    <comps>
+      <li Class="ManaOdyssey.HediffCompProperties_Controlled" />
+    </comps>
+  </HediffDef>
+
+  <!-- One of the colony's under a spell's control (Marionette): they turn on whoever is near and stay the colony's, as -->
+  <!-- leaving a faction and coming back resets a colonist's work priorities. Berserk without its letter or its catharsis; -->
+  <!-- the spell's hediff ends it (HediffComp_Controlled). -->
+  <MentalStateDef ParentName="BaseMentalState">
+    <defName>MO_Marionette</defName>
+    <stateClass>MentalState_Berserk</stateClass>
+    <label>a spell's puppet</label>
+    <category>Aggro</category>
+    <blockInteractionInitiationExcept><li>Insult</li></blockInteractionInitiationExcept>
+    <blockInteractionRecipientExcept><li>Insult</li></blockInteractionRecipientExcept>
+    <blockRandomInteraction>true</blockRandomInteraction>
+    <blockNormalThoughts>true</blockNormalThoughts>
+    <nameColor>(0.75, 0.55, 1)</nameColor>
+    <minTicksBeforeRecovery>600000</minTicksBeforeRecovery>
+    <maxTicksBeforeRecovery>600000</maxTicksBeforeRecovery>
+    <recoveryMtbDays>100</recoveryMtbDays>
+    <baseInspectLine>Under a spell's control</baseInspectLine>
+    <stateEffecter>Berserk</stateEffecter>
+  </MentalStateDef>
+
+</Defs>

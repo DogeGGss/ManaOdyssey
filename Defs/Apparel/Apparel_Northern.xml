@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+  <!-- THE NORTHERN BATTLE MAGE'S COAT (2026-11-02). The user's design: a northern battle mage's armour with fur, a wolf's head on
+       the back, no gold, no sleeves or legs on the asset. Its sheet was generated through Codex (the skill codex-image) and cut
+       by AManaOdyssey-Dev/Apparel/make_demo_apparel.py. Not made from a stuff, so it stays white. Made at a tailoring bench since 2026-11-12, and worn by
+       strangers who are mages of a low core stage. Every number is a placeholder of mine, between the warden's tunic
+       and the general's aegis, with a fur coat's warmth. -->
+
+  <ThingDef ParentName="ApparelBase">
+    <defName>MO_Apparel_NorthernBattlemageCoat</defName>
+    <label>northern battle mage's coat</label>
+    <description>A pale coat under a mantle of dark fur, the pelt of a great wolf with its head lying on the wearer's back. Worn by the battle mages of the north, it keeps out the cold and turns aside a blade, and a mage in it casts faster, hits harder and recovers mana sooner.</description>
+    <tradeability>Sellable</tradeability>
+    <smeltable>false</smeltable>
+    <graphicData>
+      <texPath>Things/Pawn/Humanlike/Apparel/MO_NorthernBattlemageCoat/MO_NorthernBattlemageCoat</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+    <!-- made with wolf leather and mana crystals since 2026-11-12 (make_magic_apparel.py's plan; the numbers are mine) -->
+    <costList>
+      <Leather_Wolf>70</Leather_Wolf>
+      <MO_ManaCrystal>3</MO_ManaCrystal>
+    </costList>
+    <recipeMaker>
+      <researchPrerequisite>MO_ManaWeaving</researchPrerequisite>
+      <workSpeedStat>GeneralLaborSpeed</workSpeedStat>
+      <workSkill>Crafting</workSkill>
+      <effectWorking>Tailor</effectWorking>
+      <soundWorking>Recipe_Tailor</soundWorking>
+      <recipeUsers>
+        <li>ElectricTailoringBench</li>
+        <li>HandTailoringBench</li>
+      </recipeUsers>
+      <unfinishedThingDef>UnfinishedApparel</unfinishedThingDef>
+      <useIngredientsForColor>false</useIngredientsForColor>
+      <skillRequirements>
+        <Crafting>7</Crafting>
+      </skillRequirements>
+    </recipeMaker>
+    <statBases>
+      <WorkToMake>16000</WorkToMake>
+      <MaxHitPoints>220</MaxHitPoints>
+      <MarketValue>900</MarketValue>
+      <Mass>3.5</Mass>
+      <Flammability>0.8</Flammability>
+      <ArmorRating_Sharp>0.45</ArmorRating_Sharp>
+      <ArmorRating_Blunt>0.18</ArmorRating_Blunt>
+      <ArmorRating_Heat>0.25</ArmorRating_Heat>
+      <Insulation_Cold>40</Insulation_Cold>
+      <Insulation_Heat>-5</Insulation_Heat>
+      <EquipDelay>4</EquipDelay>
+    </statBases>
+    <equippedStatOffsets>
+      <MO_MagicDamage>0.10</MO_MagicDamage>
+      <MO_CastSpeed>0.10</MO_CastSpeed>
+      <MO_ManaReserve>50</MO_ManaReserve>
+      <MO_ManaRegen>0.12</MO_ManaRegen>
+    </equippedStatOffsets>
+    <thingCategories>
+      <li>ApparelArmor</li>
+    </thingCategories>
+    <apparel>
+      <!-- replaces the pawn's body: the art is drawn as it is, and nothing under it shows (Patches/HideBody.xml) -->
+      <renderSkipFlags>
+        <li>Body</li>
+      </renderSkipFlags>
+      <parentTagDef>Root</parentTagDef>
+      <bodyPartGroups>
+        <li>Torso</li>
+        <li>Shoulders</li>
+        <li>Arms</li>
+      </bodyPartGroups>
+      <wornGraphicPath>Things/Pawn/Humanlike/Apparel/MO_NorthernBattlemageCoat/MO_NorthernBattlemageCoat</wornGraphicPath>
+      <layers>
+        <li>Shell</li>
+      </layers>
+      <tags>
+        <li>NorthernBattlemage</li>
+      </tags>
+      <canBeDesiredForIdeo>false</canBeDesiredForIdeo>
+      <canBeGeneratedToSatisfyWarmth>false</canBeGeneratedToSatisfyWarmth>
+      <canBeGeneratedToSatisfyToxicEnvironmentResistance>false</canBeGeneratedToSatisfyToxicEnvironmentResistance>
+    </apparel>
+    <modExtensions>
+      <li Class="ManaOdyssey.Crafting.MageDress">
+        <stages>0~10</stages>
+      </li>
+    </modExtensions>
+  </ThingDef>
+
+</Defs>

@@ -1,0 +1,608 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Cloud, Stratus path: cloud that holds ground.
+
+    Novice   Fog Breath  MO_Cloud_FogBreath (held, aimed)
+    Adept    Shroud      MO_Cloud_Shroud (held, on a person)
+    Expert   Fog Bank    MO_Cloud_FogBank (one length; the spell plays a row)
+    Saint    Whiteout    MO_Cloud_Whiteout (held)
+    King     Squall      MO_Cloud_Squall (held)
+
+  Sizes are for potency 1 at spell level 1. The game plays an effect larger
+  through its scale (potency, and 20% per spell level); <perLevel> on an
+  emitter throws that much more per level, and a layer with <fromLevel> only
+  exists from that level up.
+
+  Every Cloud spell has a body made for it (VfxForge/elements/cloud.mjs and
+  cloud_works.mjs): a heap of puffs lit as a solid, in six tones with every
+  boundary a stipple, a lining of warm light on its lit edge. A cloud that
+  is HELD is one flipbook in three acts: frames 0 to 0.333 form it puff by
+  puff with a band of light crossing it, 0.333 to 0.666 are one seamless
+  cycle of its billowing (the effect's own loop), 0.666 to 0.999 break it
+  up into stipple. Nothing in Cloud fades in or out. What is overhead is
+  drawn up the screen from the spot it is over. Nothing here draws the edge
+  of a zone or marks a target.
+
+  Reading a layer:
+    <mode>   Lit  = alpha, darkened by night        (shadows, dust, stones, hail lying)
+             Post = alpha, always full bright       (the clouds; the default)
+             Add  = additive light                  (glows, shafts of sun, the light sweeps)
+             The game draws every Lit layer, then every Post, then every Add.
+    <plane>  Ground is under pawns and buildings, Overhead (default) above.
+    tracks   "time:value ease, time:value". The ease shapes the segment that
+             LEAVES its key. Times are seconds on the effect's own timeline.
+
+  First written by AManaOdyssey-Dev/VfxForge/tools/scaffold_cloud.py, then
+  edited by hand. This file is the source of truth, not the script.
+-->
+<Defs>
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+       Fog Breath: fog poured out of the caster's hands, for as long as it is held.
+       Aimed (forward is +y); 0.15 to 0.65 loops. One body (Cloud_Fog): puffs leave
+       the mouth of the cone, swell as they go, and are lost at its far end.
+       ══════════════════════════════════════════════════════════════════════ -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Cloud_FogBreath</defName>
+    <label>fog breath</label>
+    <duration>1.5</duration>
+    <loop>0.15~0.65</loop>
+    <layers>
+      <li>
+        <name>cone light</name>
+        <element>Glow_Soft</element>
+        <mode>Add</mode>
+        <position>(0,2.2)</position>
+        <scale>0:(0.5,0.6) outExpo, 0.15:(1.9,4.2), 0.65:(1.9,4.2) outQuad, 0.95:(1.4,3)</scale>
+        <opacity>0:0, 0.1:0.08, 0.65:0.08 outQuad, 0.95:0</opacity>
+        <color>#bcd0ff</color>
+      </li>
+      <li>
+        <name>fog</name>
+        <element>Cloud_Fog</element>
+        <time>0~0.98</time>
+        <position>(0,0.3)</position>
+        <scale>0:(0.3,0.12) overshoot, 0.15:(1,1) inOutSine, 0.4:(1.06,1.03) inOutSine, 0.65:(1,1) inQuad, 0.95:(1.2,0.3)</scale>
+        <frame>loop(24)</frame>
+      </li>
+      <li>
+        <name>carried puffs</name>
+        <element>Cloud_Puff</element>
+        <position>(0,0.6)</position>
+        <emitter>
+          <rate>18</rate>
+          <perLevel>0.25</perLevel>
+          <emitTime>0.08~0.68</emitTime>
+          <shape>circle(0.3)</shape>
+          <angle>-17~17</angle>
+          <speed>5~9</speed>
+          <drag>1.6</drag>
+          <life>0.5~0.8</life>
+          <size>0.35~0.7</size>
+          <sizeOverLife>0:0.3 outBack, 0.3:1, 1:0</sizeOverLife>
+          <rotation>0~360</rotation>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>ambient</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <position>(0,1.8)</position>
+        <scale>0:1 outExpo, 0.15:2.6, 0.65:2.6 outQuad, 1.0:2</scale>
+        <opacity>0:0, 0.1:0.1, 0.65:0.1 outQuad, 1.0:0</opacity>
+        <color>#bcd0ff</color>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+       Shroud: a cloud closes over someone's head and shoulders (Cloud_Shroud, in
+       three acts): wisps come in from all round, it forms with a glint of light
+       across it, sits on them for as long as the spell holds (0.7 to 1.5 loops),
+       and breaks up. Follows the pawn.
+       ══════════════════════════════════════════════════════════════════════ -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Cloud_Shroud</defName>
+    <label>shroud</label>
+    <duration>3</duration>
+    <loop>0.7~1.5</loop>
+    <layers>
+      <li>
+        <name>cloud coming in</name>
+        <element>Cloud_Puff</element>
+        <position>(0,0.45)</position>
+        <emitter>
+          <rate>18</rate>
+          <emitTime>0~0.5</emitTime>
+          <shape>ring(1.5)</shape>
+          <radial>true</radial>
+          <angle>168~192</angle>
+          <speed>3~4.5</speed>
+          <life>0.4~0.5</life>
+          <size>0.3~0.6</size>
+          <sizeOverLife>0:0.2 outBack, 0.3:1, 1:0.3</sizeOverLife>
+          <rotation>0~360</rotation>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>shroud</name>
+        <element>Cloud_Shroud</element>
+        <time>0~2.7</time>
+        <upright>true</upright>
+        <position>(0,0.45)</position>
+        <scale>1.1</scale>
+        <glow>0.5</glow>
+        <frame>0:0, 0.7:0.3334, 1.5:0.6666, 2.7:0.999</frame>
+      </li>
+      <li>
+        <name>closing</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>0.5~0.64</time>
+        <position>(0,0.5)</position>
+        <scale>0.5:0.35 outExpo, 0.584:1.4</scale>
+        <opacity>0.5:1 outQuad, 0.64:0</opacity>
+        <color>#fff8e0</color>
+      </li>
+      <li>
+        <name>ambient</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <position>(0,0.4)</position>
+        <scale>0:1 outQuad, 0.6:2.2, 1.5:2.2 outQuad, 2.4:1.8</scale>
+        <opacity>0:0, 0.5:0.12, 1.5:0.12 outQuad, 2.4:0</opacity>
+        <color>#bcd0ff</color>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+       Fog Bank: one length of a wall of cloud as tall as two men (Cloud_Bank, in
+       three acts). The spell plays a row of nine across the caster's aim, a
+       twentieth of a second apart, so the wall goes up from one end to the other
+       with the light crossing it. 0.7 to 1.5 loops while it stands.
+       ══════════════════════════════════════════════════════════════════════ -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Cloud_FogBank</defName>
+    <label>fog bank</label>
+    <duration>2.7</duration>
+    <loop>0.7~1.5</loop>
+    <layers>
+      <li>
+        <name>shadow</name>
+        <element>Shadow_Blob</element>
+        <mode>Lit</mode>
+        <plane>Ground</plane>
+        <time>0~2.3</time>
+        <position>(0,-0.35)</position>
+        <scale>0:0.64 outQuad, 0.7:1.6</scale>
+        <opacity>0:0, 0.6:0.3, 1.7:0.3 outQuad, 2.3:0</opacity>
+      </li>
+      <li>
+        <name>bank</name>
+        <element>Cloud_Bank</element>
+        <time>0~2.5</time>
+        <upright>true</upright>
+        <scale>1.15</scale>
+        <glow>0.06</glow>
+        <frame>0:0, 0.7:0.3334, 1.5:0.6666, 2.5:0.999</frame>
+      </li>
+      <li>
+        <name>ambient</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <scale>0:0.6 outExpo, 0.5:2.4, 1.5:2.4 outQuad, 2.2:2</scale>
+        <opacity>0:0, 0.4:0.03, 1.5:0.03 outQuad, 2.2:0</opacity>
+        <color>#bcd0ff</color>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+       Whiteout: a sea of cloud lies down over ten cells of ground, heap by heap
+       (Cloud_Sea, in three acts), and whoever is in it is under it. Bands of light
+       cross it while it forms. No edge is drawn: the cloud is the zone. 1.4 to
+       3.0 loops; on release it breaks up.
+       ══════════════════════════════════════════════════════════════════════ -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Cloud_Whiteout</defName>
+    <label>whiteout</label>
+    <duration>4.8</duration>
+    <loop>1.4~3.0</loop>
+    <layers>
+      <li>
+        <name>shadow</name>
+        <element>Shadow_Blob</element>
+        <mode>Lit</mode>
+        <plane>Ground</plane>
+        <time>0~4.4</time>
+        <position>(0,-0.3)</position>
+        <scale>0:4 outQuad, 0.7:10</scale>
+        <opacity>0:0, 0.6:0.3, 3.8:0.3 outQuad, 4.4:0</opacity>
+      </li>
+      <li>
+        <name>sea 1</name>
+        <element>Cloud_Sea</element>
+        <time>0~4.6</time>
+        <fromLevel>1</fromLevel>
+        <position>(0,0)</position>
+        <scale>(1.6,1.376)</scale>
+        <rotation>-20</rotation>
+        <glow>0.06</glow>
+        <frame>0:0, 1.4:0.3334, 3:0.6666, 4.6:0.999</frame>
+      </li>
+      <li>
+        <name>sea 2</name>
+        <element>Cloud_Sea</element>
+        <time>0.1~4.6</time>
+        <fromLevel>1</fromLevel>
+        <position>(0.776,2.898)</position>
+        <scale>(1.35,1.256)</scale>
+        <rotation>-18</rotation>
+        <glow>0.06</glow>
+        <frame>0.1:0, 1.4:0.3334, 3:0.6666, 4.6:0.999</frame>
+      </li>
+      <li>
+        <name>sea 3</name>
+        <element>Cloud_Sea</element>
+        <time>0.17~4.6</time>
+        <fromLevel>1</fromLevel>
+        <position>(2.898,0.776)</position>
+        <scale>(1.45,1.45)</scale>
+        <rotation>-16</rotation>
+        <glow>0.06</glow>
+        <frame>0.17:0, 1.4:0.3334, 3:0.6666, 4.6:0.999</frame>
+      </li>
+      <li>
+        <name>sea 4</name>
+        <element>Cloud_Sea</element>
+        <time>0.24~4.6</time>
+        <fromLevel>1</fromLevel>
+        <position>(2.121,-2.121)</position>
+        <scale>(1.55,1.333)</scale>
+        <rotation>-14</rotation>
+        <glow>0.06</glow>
+        <frame>0.24:0, 1.4:0.3334, 3:0.6666, 4.6:0.999</frame>
+      </li>
+      <li>
+        <name>sea 5</name>
+        <element>Cloud_Sea</element>
+        <time>0.31~4.6</time>
+        <fromLevel>1</fromLevel>
+        <position>(-0.776,-2.898)</position>
+        <scale>(1.35,1.256)</scale>
+        <rotation>-12</rotation>
+        <glow>0.06</glow>
+        <frame>0.31:0, 1.4:0.3334, 3:0.6666, 4.6:0.999</frame>
+      </li>
+      <li>
+        <name>sea 6</name>
+        <element>Cloud_Sea</element>
+        <time>0.38~4.6</time>
+        <fromLevel>3</fromLevel>
+        <position>(-2.898,-0.776)</position>
+        <scale>(1.45,1.45)</scale>
+        <rotation>-10</rotation>
+        <glow>0.06</glow>
+        <frame>0.38:0, 1.4:0.3334, 3:0.6666, 4.6:0.999</frame>
+      </li>
+      <li>
+        <name>sea 7</name>
+        <element>Cloud_Sea</element>
+        <time>0.45~4.6</time>
+        <fromLevel>3</fromLevel>
+        <position>(-2.121,2.121)</position>
+        <scale>(1.55,1.333)</scale>
+        <rotation>-8</rotation>
+        <glow>0.06</glow>
+        <frame>0.45:0, 1.4:0.3334, 3:0.6666, 4.6:0.999</frame>
+      </li>
+      <li>
+        <name>motes of sunlight</name>
+        <element>Cloud_Mote</element>
+        <mode>Add</mode>
+        <upright>true</upright>
+        <position>(0,0.6)</position>
+        <emitter>
+          <rate>14</rate>
+          <perLevel>0.25</perLevel>
+          <emitTime>1.2~3.1</emitTime>
+          <shape>circle(4.5)</shape>
+          <angle>-30~30</angle>
+          <speed>0.2~0.8</speed>
+          <accel>(0,0.5)</accel>
+          <life>0.7~1.2</life>
+          <size>0.1~0.24</size>
+          <opacityOverLife>0:0, 0.3:1, 0.5:0.3, 0.7:1, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>ambient</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <scale>0:2 outQuad, 1.4:7, 3:7 outQuad, 4.4:8</scale>
+        <opacity>0:0, 1.4:0.12, 3:0.12 outQuad, 4.4:0</opacity>
+        <color>#bcd0ff</color>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+       Squall: a deck of heavy cloud closes over ten cells of ground, and for as
+       long as the caster holds it (1.6 to 3.2 loops) columns of it come down at
+       one spot after another, each striking in a ring of rolling cloud. Cloud and
+       dust race over the ground under it.
+       
+       The three layers "columns", "where they strike" and "strike light" share one
+       set of dice, so that every ring and every flash is born under its own
+       column, 0.36 s after it (a column strikes 0.3 of the way through its 1.2 s).
+       That is what their <seed>s are for: a layer's dice are its place in the list
+       times 7919 plus its seed, so 15838, 7919 and 0 on three layers IN A ROW come
+       out the same. Keep the three together, in this order, with the same <rate>,
+       <perLevel> and <shape>.
+       ══════════════════════════════════════════════════════════════════════ -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Cloud_Squall</defName>
+    <label>squall</label>
+    <duration>6.2</duration>
+    <loop>1.6~3.2</loop>
+    <shake>0.9:0.06:0.5, 1.6:0.05:1.6</shake>
+    <layers>
+      <li>
+        <name>dusk</name>
+        <element>Shadow_Blob</element>
+        <mode>Lit</mode>
+        <scale>0:8 outExpo, 0.8:16</scale>
+        <opacity>0:0, 0.8:0.55, 3.2:0.55 outQuad, 4.2:0</opacity>
+      </li>
+      <li>
+        <name>shadow</name>
+        <element>Shadow_Blob</element>
+        <mode>Lit</mode>
+        <plane>Ground</plane>
+        <time>0~4.4</time>
+        <position>(0,-0.3)</position>
+        <scale>0:4.4 outQuad, 0.7:11</scale>
+        <opacity>0:0, 0.6:0.45, 3.8:0.45 outQuad, 4.4:0</opacity>
+      </li>
+      <li>
+        <name>racing dust</name>
+        <element>Earth_Dust</element>
+        <mode>Lit</mode>
+        <plane>Ground</plane>
+        <emitter>
+          <rate>20</rate>
+          <emitTime>0.6~3.3</emitTime>
+          <shape>circle(4.6)</shape>
+          <radial>true</radial>
+          <angle>-100~-70</angle>
+          <speed>3~6</speed>
+          <life>0.7~1.1</life>
+          <size>1.0~1.8</size>
+          <rotation>0~360</rotation>
+          <opacityOverLife>0:0, 0.3:0.5, 0.7:0.4, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>columns</name>
+        <element>Cloud_Column</element>
+        <upright>true</upright>
+        <seed>15838</seed>
+        <emitter>
+          <rate>2.6</rate>
+          <perLevel>0.25</perLevel>
+          <emitTime>0.9~3.2</emitTime>
+          <shape>circle(4)</shape>
+          <life>1.2</life>
+          <size>0.7~0.85</size>
+          <frame>fit</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>where they strike</name>
+        <element>Cloud_Ring</element>
+        <plane>Ground</plane>
+        <seed>7919</seed>
+        <position>(0,-0.3)</position>
+        <emitter>
+          <rate>2.6</rate>
+          <perLevel>0.25</perLevel>
+          <emitTime>1.26~3.56</emitTime>
+          <shape>circle(4)</shape>
+          <life>0.75</life>
+          <size>0.6~0.72</size>
+          <rotation>0~360</rotation>
+          <frame>fit</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>strike light</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <position>(0,-0.3)</position>
+        <color>#fff8e0</color>
+        <emitter>
+          <rate>2.6</rate>
+          <perLevel>0.25</perLevel>
+          <emitTime>1.26~3.56</emitTime>
+          <shape>circle(4)</shape>
+          <life>0.2</life>
+          <size>2.4~3</size>
+          <sizeOverLife>0:0.3 outExpo, 0.6:1</sizeOverLife>
+          <opacityOverLife>0:1 outQuad, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>deck 1</name>
+        <element>Cloud_Deck</element>
+        <time>0.05~4.6</time>
+        <position>(0,6.6)</position>
+        <scale>(1.55,1.178)</scale>
+        <rotation>-20</rotation>
+        <frame>0.05:0, 0.9:0.3334, 1.6:0.6666, 1.601:0.3334, 3.2:0.6666, 4.6:0.999</frame>
+      </li>
+      <li>
+        <name>deck 2</name>
+        <element>Cloud_Deck</element>
+        <time>0.15~4.6</time>
+        <position>(-3.5,6)</position>
+        <scale>(1.4,1.064)</scale>
+        <rotation>-10</rotation>
+        <frame>0.15:0, 0.9:0.3334, 1.6:0.6666, 1.601:0.3334, 3.2:0.6666, 4.6:0.999</frame>
+      </li>
+      <li>
+        <name>deck 3</name>
+        <element>Cloud_Deck</element>
+        <time>0.25~4.6</time>
+        <position>(3.6,6.2)</position>
+        <scale>(1.4,1.064)</scale>
+        <rotation>0</rotation>
+        <frame>0.25:0, 0.9:0.3334, 1.6:0.6666, 1.601:0.3334, 3.2:0.6666, 4.6:0.999</frame>
+      </li>
+      <li>
+        <name>deck 4</name>
+        <element>Cloud_Deck</element>
+        <time>0.35~4.6</time>
+        <position>(-1.8,8.3)</position>
+        <scale>(1.4,1.064)</scale>
+        <rotation>10</rotation>
+        <frame>0.35:0, 0.9:0.3334, 1.6:0.6666, 1.601:0.3334, 3.2:0.6666, 4.6:0.999</frame>
+      </li>
+      <li>
+        <name>deck 5</name>
+        <element>Cloud_Deck</element>
+        <time>0.45~4.6</time>
+        <position>(2,8.1)</position>
+        <scale>(1.35,1.026)</scale>
+        <rotation>20</rotation>
+        <frame>0.45:0, 0.9:0.3334, 1.6:0.6666, 1.601:0.3334, 3.2:0.6666, 4.6:0.999</frame>
+      </li>
+      <li>
+        <name>deck 6</name>
+        <element>Cloud_Deck</element>
+        <time>0.55~4.6</time>
+        <position>(-6,7.4)</position>
+        <scale>(1.25,0.95)</scale>
+        <rotation>-11</rotation>
+        <frame>0.55:0, 0.9:0.3334, 1.6:0.6666, 1.601:0.3334, 3.2:0.6666, 4.6:0.999</frame>
+      </li>
+      <li>
+        <name>deck 7</name>
+        <element>Cloud_Deck</element>
+        <time>0.65~4.6</time>
+        <position>(6.1,7.6)</position>
+        <scale>(1.25,0.95)</scale>
+        <rotation>-1</rotation>
+        <frame>0.65:0, 0.9:0.3334, 1.6:0.6666, 1.601:0.3334, 3.2:0.6666, 4.6:0.999</frame>
+      </li>
+      <li>
+        <name>racing puffs</name>
+        <element>Cloud_Puff</element>
+        <emitter>
+          <rate>30</rate>
+          <perLevel>0.25</perLevel>
+          <emitTime>0.8~3.3</emitTime>
+          <shape>circle(4.6)</shape>
+          <radial>true</radial>
+          <angle>-100~-75</angle>
+          <speed>5~9</speed>
+          <life>0.5~0.8</life>
+          <size>0.4~0.9</size>
+          <sizeOverLife>0:0.3 outBack, 0.3:1, 1:0</sizeOverLife>
+          <rotation>0~360</rotation>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>flash</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>0.9~1.12</time>
+        <scale>0.9:1.25 outExpo, 1.032:5</scale>
+        <opacity>0.9:1 outQuad, 1.12:0</opacity>
+        <color>#fff8e0</color>
+      </li>
+      <li>
+        <name>glint rays</name>
+        <element>Impact_Rays</element>
+        <mode>Add</mode>
+        <time>1.26~1.44</time>
+        <scale>1.26:1.4 outExpo, 1.413:4</scale>
+        <rotation>25</rotation>
+        <opacity>1.26:1, 1.341:1 outQuad, 1.44:0</opacity>
+        <color>#fff8e0</color>
+        <frame>hold(1)</frame>
+      </li>
+      <li>
+        <name>frame ink</name>
+        <mode>Ink</mode>
+        <time>1.26~1.42</time>
+        <color>1.26:#101633 hold, 1.32:#ffffff hold, 1.37:#101633</color>
+      </li>
+      <li>
+        <name>frame paper</name>
+        <mode>Paper</mode>
+        <time>1.26~1.42</time>
+        <color>1.26:#ffffff hold, 1.32:#101633 hold, 1.37:#a9c4ff</color>
+      </li>
+      <li>
+        <name>frame tone</name>
+        <element>Ink_Halftone</element>
+        <mode>Over</mode>
+        <time>1.26~1.42</time>
+        <rotation>20</rotation>
+        <color>1.26:#101633 hold, 1.32:#ffffff hold, 1.37:#101633</color>
+        <scale>1.26:2.42 outExpo, 1.42:3.3</scale>
+      </li>
+      <li>
+        <name>frame lines</name>
+        <element>Ink_Wedge</element>
+        <mode>Over</mode>
+        <color>1.26:#101633 hold, 1.32:#ffffff hold, 1.37:#101633</color>
+        <emitter>
+          <burst>44</burst>
+          <emitTime>1.26~1.265</emitTime>
+          <shape>ring(15)</shape>
+          <radial>true</radial>
+          <angle>177~183</angle>
+          <speed>1~3</speed>
+          <life>0.16~0.16</life>
+          <size>0.178~0.427</size>
+          <align>true</align>
+          <stretch>1.422</stretch>
+        </emitter>
+      </li>
+      <li>
+        <name>frame burst</name>
+        <element>Ink_Wedge</element>
+        <mode>Over</mode>
+        <color>1.26:#101633 hold, 1.32:#ffffff hold, 1.37:#101633</color>
+        <emitter>
+          <burst>30</burst>
+          <emitTime>1.26~1.265</emitTime>
+          <shape>ring(0.12)</shape>
+          <radial>true</radial>
+          <angle>-4~4</angle>
+          <speed>1~5</speed>
+          <drag>3</drag>
+          <life>0.16~0.16</life>
+          <size>0.237~0.593</size>
+          <align>true</align>
+          <stretch>0.356</stretch>
+        </emitter>
+      </li>
+
+      <li>
+        <name>ambient</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <scale>0:2 outExpo, 0.8:8, 3.2:8 outQuad, 4.4:6</scale>
+        <opacity>0:0.3 outQuad, 0.8:0.18, 3.2:0.18 outQuad, 4.4:0</opacity>
+        <color>#bcd0ff</color>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+</Defs>

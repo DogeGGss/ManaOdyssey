@@ -1,0 +1,833 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Star spells: how each one is put together out of effects. Same format as
+  Defs/Spells/Fire/Spells_Fire.xml, where every field of a step is explained.
+  The game casts a spell from this file and the Forge studio stages the same file.
+
+  Star is the fourth SPECIAL affinity (2026-10-20): the night sky made a
+  weapon. Settled with the user before it was built: its role is AREA DAMAGE;
+  its areas are SHAPES, the named constellations (each an area of its own
+  shape) and the constellations the PLAYER draws (stars set on the ground or on
+  people, joined later: the Starmark path); its spells are much stronger under
+  the night sky (the user: "the buff must be strong"); its two God spells are
+  Supernova and The Last Constellation. Explosion's King spell, which was also
+  called Supernova, is Ground Zero now. Everything else (the tree, the names,
+  the tiers, every number) is MY proposal. Every spell here has a <cast> block
+  since 2026-10-25 (see MANA CAST at the end of this comment).
+
+  THE NIGHT (proposed, not built): a Star spell's potency would be multiplied
+  by its starlight, which comes from the sky over the CASTER: x2 under an open
+  night sky (power x2, areas x1.41), falling to x1 in full daylight, and x0.6
+  under a roof whatever the hour (the stars cannot be seen). Starry Night makes
+  it night over the map for half a day.
+
+  THE CONSTELLATIONS ARE BIG (2026-10-22, the user: "The constellations AOE
+  spells are supposed to be really big, thats what makes it interesting as
+  it's a precise AOE spell"): a constellation strikes only under its stars
+  and along its lines, so its figure must be wide enough to put stars on
+  several people and a line through a rank. Orion's Belt 9 cells, Cygnus 12,
+  Scorpius 13, the Pleiades 10, the Hunter 22, Draco 33 (sizes MINE), with
+  ranges of 20 to 30 so that the figure stays in front of the caster. Their
+  six effects are WRITTEN by tools/compose_constellations.py, one layer a
+  star, a line and a stroke of the figure: change that script, not their XML.
+
+  REACH (2026-10-22: the pass made for Fire and raw mana on 2026-10-15, after
+  the user's "they need more reach", carried over; the bands are Fire's, see
+  the head of Spells_Fire.xml). <range> is the reach at spell level 1; it
+  grows with the level and the potency as the spell's sizes do. By what a
+  spell is for (MY numbers, not reviewed):
+  The Constellation path keeps the ranges set on 2026-10-22 for its figures
+  (Orion's Belt 20 to Draco 30), and Star Palm is struck by hand.
+    the Stellar path (area       Stardust 20, Nebula 22, Protostar 24, Red Giant
+    damage, Star's role)         26, Pulsar 28, Binary Star 30, Supernova 34
+    stars set by the mage        Starmark 20, Star Brand 20, Connect the Stars
+                                 24; The Last Constellation stays at 20: it has
+                                 no range, its <range> only places the studio's
+                                 target and the dev tab's ring
+    movement                     Starwalk 18 (its effect has <reach> 20)
+    the colony, summons          Guiding Star 16, Asteria 14
+
+  WHERE A SPELL'S CIRCLE IS (the rule of raw mana's and Fire's, see the heads of
+  Spells_Mana.xml and Spells_Fire.xml; which spell goes where is MY sorting):
+
+    UNDER THE CASTER   Star Palm (struck by hand); Read the Stars, Starry Night
+                       (on themselves, and the sky over them); Connect the
+                       Stars and The Last Constellation (the mage joins stars
+                       that are elsewhere; the circle is where they stand).
+    IN FRONT           Stardust (thrown). Fire's numbers: <scale> 0.75,
+                       <ahead> 0.8.
+    AT THE TARGET      every other spell: a star's life and the named
+                       constellations are made where they are aimed; Starmark,
+                       Guiding Star and Asteria are set on a spot; Star Brand
+                       is cast ON someone (with <follow>).
+    NO CIRCLE          Starwalk (it happens at once, as Lightstep does).
+
+  MANA CAST (2026-10-25, the spell integration; every number MINE and unreviewed, not seen in game). Every spell of this file
+  has a <cast> block. What the edits to the steps are: ids and marks (the moment of a picture's strike), and for the Pleiades an
+  <aim> on its step; Connect the Stars and The Last Constellation are <target> Self now (they are aimed at nothing). What each
+  cast does, in a few lines, is above its block; the hediffs and things are in Defs/ManaCast/ManaCast_Star.xml.
+  Star's role is AREA DAMAGE, and precise: the named constellations and the Starmark figure are FIGURES (SpellEffect_Pattern,
+  SpellEffect_Connect): stars burst and lines cut where the picture shows them, enemies only, never a friend, the caster or a
+  wall. The few spells that burn everyone standing in them (Red Giant's heat, Pulsar's disc) say so. Cooldowns: Novice 1.5-6,
+  Adept 3-30, Expert 8-14, Saint 20-90, King 40-300, Emperor 70-90, God 600. Marks (Starmark, Star Brand) are one set of
+  seven for a day; Connect the Stars joins them and Starwalk goes to the one nearest the spot aimed at.
+-->
+<Defs>
+
+  <!-- ══ Stellar ══ -->
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Star_Stardust</defName>
+    <label>stardust</label>
+    <description>A pinch of stardust thrown at the target. It scatters where it lands, and little stars burst round the spot. The first spell of the Stellar path.</description>
+    <affinity>Star</affinity>
+    <path>Stellar</path>
+    <tier>Novice</tier>
+    <target>Pawn</target>
+    <range>20</range>
+    <steps>
+      <li><fx>MO_Star_Cast_Novice</fx><id>cast</id><stand>true</stand><ahead>0.8</ahead><scale>0.75</scale></li>
+      <li><fx>MO_Star_Stardust</fx><id>dust</id><ahead>0.8</ahead><after>cast</after><to>Target</to><flight>0.36</flight></li>
+      <li><fx>MO_Star_Stardust_Hit</fx><after>dust</after><at>Target</at></li>
+    </steps>
+    <!-- Aimed at a SPOT and lobbed over everything: with the cast and the flight, a moving target has to be led. Where the -->
+    <!-- pinch lands five little stars burst one after another within half a cell of the spot (the picture's own five), each -->
+    <!-- reaching nine tenths of a cell: a figure of five points, so it strikes enemies only, never a friend or the caster. -->
+    <!-- Standing on the spot takes all five (15 burn), a cell off about two. -->
+    <cast>
+      <aim>Point</aim>
+      <cooldown>2</cooldown>
+      <flights>
+        <li><step>dust</step><speed>26</speed><arc>true</arc></li>
+      </flights>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Pattern">
+          <on>dust</on>
+          <points><li>(-0.5, 0.25)</li><li>(0.42, 0.38)</li><li>(0.05, -0.4)</li><li>(-0.32, -0.2)</li><li>(0.55, -0.15)</li></points>
+          <radius>0.9</radius><damage>3</damage><damageDef>Burn</damageDef>
+        </li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Star_Nebula</defName>
+    <label>nebula</label>
+    <description>A cloud of glowing gas spreads over the area; stars kindle in it and burst wherever they are, for as long as it is held.</description>
+    <affinity>Star</affinity>
+    <path>Stellar</path>
+    <tier>Adept</tier>
+    <target>Cell</target>
+    <range>22</range>
+    <steps>
+      <li><fx>MO_Star_Cast_Adept</fx><id>cast</id><at>Target</at></li>
+      <li><fx>MO_Star_Nebula</fx><after>cast</after><at>Target</at><hold>2.4</hold></li>
+    </steps>
+    <!-- Aimed at a spot and HELD, up to six seconds. For as long as it is held, a star kindles somewhere in the cloud every -->
+    <!-- 0.4 s and bursts (a figure of one point, 11 burn, a cell and a third wide), six in ten on an enemy standing in the -->
+    <!-- cloud when there is one. Enemies only: it never hurts a friend. The cloud is three cells deep each way. -->
+    <cast>
+      <aim>Point</aim>
+      <cooldown>14</cooldown>
+      <channel>6</channel>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Barrage">
+          <bound>true</bound>
+          <radius>3</radius>
+          <interval>0.4</interval>
+          <seek>0.6</seek>
+          <effects>
+            <li Class="ManaOdyssey.SpellEffect_Pattern"><points><li>(0, 0)</li></points><radius>1.3</radius><damage>11</damage><damageDef>Burn</damageDef></li>
+          </effects>
+        </li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Star_Protostar</defName>
+    <label>protostar</label>
+    <description>Light is drawn in to a point over the target and catches: a young star, which flares and throws its first light over the ground.</description>
+    <affinity>Star</affinity>
+    <path>Stellar</path>
+    <tier>Expert</tier>
+    <target>Pawn</target>
+    <range>24</range>
+    <steps>
+      <li><fx>MO_Star_Cast_Expert</fx><id>cast</id><at>Target</at></li>
+      <li><fx>MO_Star_Protostar</fx><id>star</id><mark>1.2</mark><after>cast</after><at>Target</at><scale>1.3</scale></li>
+    </steps>
+    <!-- Aimed at a spot. The star catches 1.2 s after the circle lets go (that is the step's moment): a burst three cells -->
+    <!-- wide that strikes enemies only (42 burn, a flicker of a stun), and its first light is thrown over the ground: every -->
+    <!-- enemy within eight cells is dazzled for four seconds (half sight, slower to aim). -->
+    <cast>
+      <aim>Point</aim>
+      <cooldown>14</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Pattern"><on>star</on><points><li>(0, 0)</li></points><radius>3</radius><damage>42</damage><damageDef>Burn</damageDef><stun>0.5</stun></li>
+        <li Class="ManaOdyssey.SpellEffect_Zone"><on>star</on><radius>8</radius><duration>1</duration><interval>0.5</interval><hediff>MO_Star_Dazzled</hediff><severity>1</severity><enemiesOnly>true</enemiesOnly></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Star_RedGiant</defName>
+    <label>red giant</label>
+    <description>A star swells over the area, red and vast, and burns everything under it; then it falls in on itself to a white dwarf, too bright to look at, and whoever looked is blinded.</description>
+    <affinity>Star</affinity>
+    <path>Stellar</path>
+    <tier>Saint</tier>
+    <target>Pawn</target>
+    <range>26</range>
+    <steps>
+      <li><fx>MO_Star_Cast_Saint</fx><id>cast</id><at>Target</at></li>
+      <li><fx>MO_Star_RedGiant</fx><id>giant</id><mark>2.7</mark><after>cast</after><at>Target</at></li>
+    </steps>
+    <!-- Aimed at a spot. From the moment the circle lets go the giant swells over the area and its ground burns: a zone three -->
+    <!-- cells and a third wide that burns EVERYONE standing in it but the caster (8 burn every half second for 2.2 s), friend -->
+    <!-- or not, as the description says. At 2.7 s the dwarf blazes (the step's moment): a burst three cells and a half wide -->
+    <!-- that strikes enemies only (26 burn), and every enemy within nine cells is blinded for six seconds (they see nothing -->
+    <!-- past arm's length), seen or not through a wall. -->
+    <cast>
+      <aim>Point</aim>
+      <cooldown>30</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Zone"><radius>3.3</radius><duration>2.2</duration><interval>0.5</interval><damage>8</damage><damageDef>Burn</damageDef></li>
+        <li Class="ManaOdyssey.SpellEffect_Pattern"><on>giant</on><points><li>(0, 0)</li></points><radius>3.6</radius><damage>26</damage><damageDef>Burn</damageDef></li>
+        <li Class="ManaOdyssey.SpellEffect_Zone"><on>giant</on><radius>9</radius><duration>1</duration><interval>0.5</interval><hediff>MO_Star_Blinded</hediff><severity>1</severity><enemiesOnly>true</enemiesOnly></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Star_Pulsar</defName>
+    <label>pulsar</label>
+    <description>A dead star spins over the target, and its two beams sweep round it like a lighthouse's for as long as the caster channels it: whatever a beam passes over burns.</description>
+    <affinity>Star</affinity>
+    <path>Stellar</path>
+    <tier>King</tier>
+    <target>Pawn</target>
+    <range>28</range>
+    <steps>
+      <li><fx>MO_Star_Cast_King</fx><id>cast</id><at>Target</at></li>
+      <li><fx>MO_Star_Pulsar</fx><after>cast</after><at>Target</at><hold>3.2</hold></li>
+    </steps>
+    <!-- Aimed at a spot and HELD, up to eight seconds. The two beams sweep a disc nine cells wide round the star; the game -->
+    <!-- has no turning beam, so the disc is a zone that burns whoever stands in it (8 burn every 0.6 s, about what two beams -->
+    <!-- passing each cell give). It burns EVERYONE in it but the caster, friend or not. -->
+    <cast>
+      <aim>Point</aim>
+      <cooldown>45</cooldown>
+      <channel>8</channel>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Zone"><radius>9</radius><bound>true</bound><interval>0.6</interval><damage>8</damage><damageDef>Burn</damageDef></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Star_BinaryStar</defName>
+    <label>binary star</label>
+    <description>Two stars circle each other over the target, closer and faster, and merge: what lies between them is torn apart, and the merger bursts.</description>
+    <affinity>Star</affinity>
+    <path>Stellar</path>
+    <tier>Emperor</tier>
+    <target>Pawn</target>
+    <range>30</range>
+    <steps>
+      <li><fx>MO_Star_Cast_Emperor</fx><id>cast</id><at>Target</at></li>
+      <li><fx>MO_Star_Binary</fx><id>binary</id><mark>2.5</mark><after>cast</after><at>Target</at><scale>1.3</scale></li>
+    </steps>
+    <!-- Aimed at a spot. The two stars merge 2.5 s after the circle lets go (the step's moment): a burst five cells wide -->
+    <!-- that strikes enemies only (130 burn, 1.5 s stunned) and throws them three cells out, a second of stun if a wall -->
+    <!-- stops them short. The picture is drawn 1.3 times larger: the area follows the ring it shows. -->
+    <cast>
+      <aim>Point</aim>
+      <cooldown>90</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Pattern"><on>binary</on><points><li>(0, 0)</li></points><radius>5</radius><damage>130</damage><damageDef>Burn</damageDef><stun>1.5</stun></li>
+        <li Class="ManaOdyssey.SpellEffect_Knockback"><on>binary</on><flyer>MO_SpellShove</flyer><toward>Out</toward><radius>7</radius><distance>3</distance><wallStun>1</wallStun></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Star_Supernova</defName>
+    <label>supernova</label>
+    <description>A star is born over the field, swells, shudders and dies. Its death crosses the field; where it stood a nebula stays, in which small stars go on forming and bursting for a while.</description>
+    <affinity>Star</affinity>
+    <path>Stellar</path>
+    <tier>God</tier>
+    <target>Pawn</target>
+    <range>34</range>
+    <steps>
+      <li><fx>MO_Star_Cast_God</fx><id>cast</id><at>Target</at></li>
+      <li><fx>MO_Star_Supernova</fx><id>nova</id><mark>3.75</mark><after>cast</after><delay>-1.2</delay><at>Target</at></li>
+    </steps>
+    <!-- Aimed at a spot; the caster does not have to see it. The star dies 3.75 s after the circle lets go (the step's moment): -->
+    <!-- a burst eleven cells wide (230 burn, 2 s stunned) with a weaker shock behind it that reaches eighteen (70 burn): one -->
+    <!-- point takes both. Enemies only. Everyone within seven cells is thrown out, three more cells for the shock. Where it stood the -->
+    <!-- nebula stays: for four and a half seconds twelve small stars form and burst within eight cells of it (30 burn each, -->
+    <!-- half of them on an enemy standing there). -->
+    <cast>
+      <aim>Point</aim>
+      <cooldown>600</cooldown>
+      <lineOfSight>false</lineOfSight>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Pattern"><on>nova</on><points><li>(0, 0)</li></points><radius>11</radius><damage>230</damage><damageDef>Burn</damageDef><stun>2</stun></li>
+        <li Class="ManaOdyssey.SpellEffect_Pattern"><on>nova</on><points><li>(0, 0)</li></points><radius>18</radius><damage>70</damage><damageDef>Burn</damageDef></li>
+        <li Class="ManaOdyssey.SpellEffect_Knockback"><on>nova</on><flyer>MO_SpellShove</flyer><toward>Out</toward><radius>18</radius><distance>5</distance><wallStun>1.5</wallStun></li>
+        <li Class="ManaOdyssey.SpellEffect_Barrage">
+          <on>nova</on>
+          <radius>8</radius>
+          <count>12</count>
+          <duration>4.5</duration>
+          <seek>0.5</seek>
+          <effects>
+            <li Class="ManaOdyssey.SpellEffect_Pattern"><points><li>(0, 0)</li></points><radius>1.6</radius><damage>30</damage><damageDef>Burn</damageDef></li>
+          </effects>
+        </li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <!-- ══ Constellation ══ -->
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Star_OrionsBelt</defName>
+    <label>orion's belt</label>
+    <description>Three stars are set in a row across the aim, nine cells end to end, joined by a line, the sword hanging from it in three faint stars. Every star bursts where it stands and the line cuts whoever stands on it: a wide area, struck only under its stars and along its line. The first spell of the Constellation path.</description>
+    <affinity>Star</affinity>
+    <path>Constellation</path>
+    <tier>Novice</tier>
+    <target>Pawn</target>
+    <range>20</range>
+    <steps>
+      <li><fx>MO_Star_Cast_Novice</fx><id>cast</id><at>Target</at></li>
+      <li><fx>MO_Star_OrionsBelt</fx><id>belt</id><mark>1.18</mark><after>cast</after><at>Target</at><aim>true</aim></li>
+    </steps>
+    <!-- Aimed at a SPOT. The figure is the picture's own, star for star and line for line (FIGURES in                          -->
+    <!-- elements/star_constellations.mjs), laid on the ground at the spot and turned so that its +y runs from the caster to    -->
+    <!-- the spot, as the picture is. The area is drawn while aiming. Enemies only: a figure never strikes a friend or its      -->
+    <!-- caster, nor a wall.                                                                                                    -->
+    <!-- At 1.18 s, when the line flashes into a blade, the three stars of the belt burst (a cell wide, 11 burn; the middle one -->
+    <!-- reaches a cell and a half and strikes 6 more), the three faint stars of the sword burst small (4 burn), and the two -->
+    <!-- halves of the line cut a lane 1.2 cells wide (7 burn each): whoever stands where the lines meet takes both. -->
+    <cast>
+      <aim>Point</aim>
+      <cooldown>6</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Pattern">
+          <on>belt</on>
+          <points><li>(-4.5, -0.54)</li><li>(0, 0)</li><li>(4.5, 0.63)</li></points>
+          <lines><li>(0, 1)</li><li>(1, 2)</li></lines>
+          <radius>1</radius><damage>11</damage><damageDef>Burn</damageDef>
+          <lineWidth>1.2</lineWidth><lineDamage>7</lineDamage>
+        </li>
+        <li Class="ManaOdyssey.SpellEffect_Pattern"><on>belt</on><points><li>(0.99, -2.48)</li><li>(1.26, -3.69)</li><li>(1.44, -4.73)</li></points><radius>0.7</radius><damage>4</damage><damageDef>Burn</damageDef></li>
+        <li Class="ManaOdyssey.SpellEffect_Pattern"><on>belt</on><points><li>(0, 0)</li></points><radius>1.5</radius><damage>6</damage><damageDef>Burn</damageDef></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Star_Cygnus</defName>
+    <label>cygnus</label>
+    <description>The swan: a cross of stars twelve cells wide set down over the target, its wings bent up. Both lines of the cross cut and every star bursts, the swan's heart the hardest.</description>
+    <affinity>Star</affinity>
+    <path>Constellation</path>
+    <tier>Adept</tier>
+    <target>Pawn</target>
+    <range>22</range>
+    <steps>
+      <li><fx>MO_Star_Cast_Adept</fx><id>cast</id><at>Target</at></li>
+      <li><fx>MO_Star_Cygnus</fx><id>swan</id><mark>1.42</mark><after>cast</after><at>Target</at><aim>true</aim></li>
+    </steps>
+    <!-- Aimed at a SPOT. The figure is the picture's own, star for star and line for line (FIGURES in                          -->
+    <!-- elements/star_constellations.mjs), laid on the ground at the spot and turned so that its +y runs from the caster to    -->
+    <!-- the spot, as the picture is. The area is drawn while aiming. Enemies only: a figure never strikes a friend or its      -->
+    <!-- caster, nor a wall.                                                                                                    -->
+    <!-- At 1.42 s both lines of the cross flash into blades: the eight stars burst (a cell wide, 14 burn), the swan's heart -->
+    <!-- reaches a cell and four fifths and strikes 10 more, and the seven lines cut a lane 1.3 cells wide (7 burn each). The -->
+    <!-- heart is where four lines meet: whoever stands on it takes them all. -->
+    <cast>
+      <aim>Point</aim>
+      <cooldown>10</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Pattern">
+          <on>swan</on>
+          <points>
+            <li>(0, 5.4)</li><li>(0, 1.73)</li><li>(0, -5.58)</li><li>(-4.68, 2.52)</li><li>(4.61, 1.3)</li>
+            <li>(0.07, -1.8)</li><li>(-6.19, 4.14)</li><li>(6.19, 3.02)</li>
+          </points>
+          <lines><li>(0, 1)</li><li>(1, 5)</li><li>(5, 2)</li><li>(3, 1)</li><li>(1, 4)</li><li>(3, 6)</li><li>(4, 7)</li></lines>
+          <radius>1.05</radius><damage>14</damage><damageDef>Burn</damageDef>
+          <lineWidth>1.3</lineWidth><lineDamage>7</lineDamage>
+        </li>
+        <li Class="ManaOdyssey.SpellEffect_Pattern"><on>swan</on><points><li>(0, 1.73)</li></points><radius>1.8</radius><damage>10</damage><damageDef>Burn</damageDef></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Star_StarPalm</defName>
+    <label>star palm</label>
+    <description>The mage closes with someone and lays a palm on them: a star is printed through them, and its four points burst round them.</description>
+    <affinity>Star</affinity>
+    <path>Constellation</path>
+    <tier>Adept</tier>
+    <target>Pawn</target>
+    <range>1.5</range>
+    <steps>
+      <li><fx>MO_Star_Cast_Adept</fx><id>cast</id></li>
+      <li><fx>MO_Star_Palm</fx><id>palm</id><mark>0.04</mark><after>cast</after><at>Target</at></li>
+    </steps>
+    <!-- Aimed at someone: the caster walks in and strikes. The one hit takes the blow, and the four points of the star -->
+    <!-- burst round them (everyone within two cells but the caster). -->
+    <cast>
+      <aim>Thing</aim>
+      <melee>true</melee>
+      <quick>true</quick>
+      <castTime>0.3</castTime>
+      <cooldown>6</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Strike"><on>palm</on><damage>16</damage><armorPenetration>0.25</armorPenetration></li>
+        <li Class="ManaOdyssey.SpellEffect_Burst"><on>palm</on><radius>1.9</radius><damage>10</damage><damageDef>Bomb</damageDef><spareCaster>true</spareCaster></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Star_Scorpius</defName>
+    <label>scorpius</label>
+    <description>A hook of stars thirteen cells long curls round the target and its stinger strikes: the stinger star hits hardest and leaves them stunned; the rest of the hook cuts.</description>
+    <affinity>Star</affinity>
+    <path>Constellation</path>
+    <tier>Expert</tier>
+    <target>Pawn</target>
+    <range>22</range>
+    <steps>
+      <li><fx>MO_Star_Cast_Expert</fx><id>cast</id><at>Target</at></li>
+      <li><fx>MO_Star_Scorpius</fx><id>scorpion</id><mark>1.56</mark><after>cast</after><at>Target</at><aim>true</aim></li>
+    </steps>
+    <!-- Aimed at a SPOT. The figure is the picture's own, star for star and line for line (FIGURES in                          -->
+    <!-- elements/star_constellations.mjs), laid on the ground at the spot and turned so that its +y runs from the caster to    -->
+    <!-- the spot, as the picture is. The area is drawn while aiming. Enemies only: a figure never strikes a friend or its      -->
+    <!-- caster, nor a wall.                                                                                                    -->
+    <!-- At 1.56 s the stinger strikes first and hardest: the sting, on the spot itself, bursts two cells wide (30 burn more, -->
+    <!-- stunned a second and a half). The thirteen stars of the hook, the sting among them, burst (a cell wide, 18 burn) and its -->
+    <!-- lines cut a lane 1.3 cells wide (9 burn each), from the tail to the claws. -->
+    <cast>
+      <aim>Point</aim>
+      <cooldown>14</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Pattern">
+          <on>scorpion</on>
+          <points>
+            <li>(-6.25, 7.75)</li><li>(-7.5, 6)</li><li>(-6.75, 4)</li><li>(-4.25, 4.75)</li><li>(-3.1, 2.1)</li>
+            <li>(-3, -0.6)</li><li>(-2.25, -3.2)</li><li>(-0.25, -5.1)</li><li>(2.5, -5.35)</li><li>(4.75, -3.85)</li>
+            <li>(5.5, -1.35)</li><li>(4.25, 0.75)</li><li>(0, 0)</li>
+          </points>
+          <lines>
+            <li>(0, 1)</li><li>(1, 2)</li><li>(1, 3)</li><li>(3, 4)</li><li>(4, 5)</li>
+            <li>(5, 6)</li><li>(6, 7)</li><li>(7, 8)</li><li>(8, 9)</li><li>(9, 10)</li>
+            <li>(10, 11)</li><li>(11, 12)</li>
+          </lines>
+          <radius>1.05</radius><damage>18</damage><damageDef>Burn</damageDef>
+          <lineWidth>1.3</lineWidth><lineDamage>9</lineDamage>
+        </li>
+        <li Class="ManaOdyssey.SpellEffect_Pattern"><on>scorpion</on><points><li>(0, 0)</li></points><radius>2.0</radius><damage>30</damage><damageDef>Burn</damageDef><stun>1.5</stun></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Star_Pleiades</defName>
+    <label>pleiades</label>
+    <description>The Seven Sisters: seven stars set round the target in a knot of blue haze ten cells across, which burst one after another: the fewest stars of the path, and its hardest bursts.</description>
+    <affinity>Star</affinity>
+    <path>Constellation</path>
+    <tier>Saint</tier>
+    <target>Pawn</target>
+    <range>24</range>
+    <steps>
+      <li><fx>MO_Star_Cast_Saint</fx><id>cast</id><at>Target</at></li>
+      <li><fx>MO_Star_Pleiades</fx><id>sisters</id><mark>1.49</mark><after>cast</after><at>Target</at><aim>true</aim></li>
+    </steps>
+    <!-- Aimed at a SPOT. The figure is the picture's own, star for star and line for line (FIGURES in                          -->
+    <!-- elements/star_constellations.mjs), laid on the ground at the spot and turned so that its +y runs from the caster to    -->
+    <!-- the spot, as the picture is. The area is drawn while aiming. Enemies only: a figure never strikes a friend or its      -->
+    <!-- caster, nor a wall.                                                                                                    -->
+    <!-- The picture is turned to the aim, as the other constellations are (one <aim> added to its step: the figure turns with the aim -->
+    <!-- and a picture that did not would show stars where nothing strikes). At 1.49 s the seven sisters burst (one and four fifths -->
+    <!-- cells wide, 42 burn: the fewest stars of the path and its hardest bursts), the brightest strikes 16 more, and the -->
+    <!-- six faint lines cut a lane 1.3 cells wide (6 burn each). -->
+    <cast>
+      <aim>Point</aim>
+      <cooldown>24</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Pattern">
+          <on>sisters</on>
+          <points>
+            <li>(0, 0)</li><li>(4.29, -0.39)</li><li>(5.07, 1.04)</li><li>(-3.64, 0.65)</li><li>(-1.95, 2.86)</li>
+            <li>(-1.17, -2.34)</li><li>(-4.03, 4.03)</li>
+          </points>
+          <lines><li>(3, 0)</li><li>(0, 1)</li><li>(1, 2)</li><li>(0, 5)</li><li>(3, 4)</li><li>(4, 6)</li></lines>
+          <radius>1.4</radius><damage>42</damage><damageDef>Burn</damageDef>
+          <lineWidth>1.3</lineWidth><lineDamage>6</lineDamage>
+        </li>
+        <li Class="ManaOdyssey.SpellEffect_Pattern"><on>sisters</on><points><li>(0, 0)</li></points><radius>1.9</radius><damage>16</damage><damageDef>Burn</damageDef></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Star_TheHunter</defName>
+    <label>the hunter</label>
+    <description>All of Orion, twenty-two cells tall, stands over the target, lifts his bow and looses one arrow along the aim: it crosses the whole field, every star of him bursts and every line of him cuts.</description>
+    <affinity>Star</affinity>
+    <path>Constellation</path>
+    <tier>King</tier>
+    <target>Pawn</target>
+    <range>28</range>
+    <steps>
+      <li><fx>MO_Star_Cast_King</fx><id>cast</id><at>Target</at></li>
+      <li><fx>MO_Star_Hunter</fx><id>hunter</id><mark>2.04</mark><after>cast</after><at>Target</at><aim>true</aim></li>
+    </steps>
+    <!-- Aimed at a SPOT. The figure is the picture's own, star for star and line for line (FIGURES in                          -->
+    <!-- elements/star_constellations.mjs), laid on the ground at the spot and turned so that its +y runs from the caster to    -->
+    <!-- the spot, as the picture is. The area is drawn while aiming. Enemies only: a figure never strikes a friend or its      -->
+    <!-- caster, nor a wall.                                                                                                    -->
+    <!-- At 2.04 s he looses: his fifteen stars burst (a cell and a fifth wide, 30 burn; his belt's middle star -->
+    <!-- reaches two cells and a fifth and strikes 30 more), his fifteen lines cut a lane a cell and a half wide (14 burn each), and -->
+    <!-- the arrow leaves his bow and crosses thirty cells along the aim: a lane a cell and a fifth wide, 55 burn to everyone on it, -->
+    <!-- beyond the target as well as at it. -->
+    <cast>
+      <aim>Point</aim>
+      <cooldown>40</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Pattern">
+          <on>hunter</on>
+          <points>
+            <li>(-10.5, 0)</li><li>(-6.9, -4.8)</li><li>(-6, 4.5)</li><li>(0.48, -1.92)</li><li>(0, 0)</li>
+            <li>(-0.48, 1.98)</li><li>(7.5, -3.9)</li><li>(6.9, 5.1)</li><li>(-9.6, 8.7)</li><li>(-6.9, 9.9)</li>
+            <li>(-4.2, 10.32)</li><li>(-1.5, 9.72)</li><li>(-9.6, -7.5)</li><li>(-12.6, -6.9)</li><li>(-14.1, -5.1)</li>
+          </points>
+          <lines>
+            <li>(0, 1)</li><li>(0, 2)</li><li>(1, 3)</li><li>(2, 5)</li><li>(3, 4)</li>
+            <li>(4, 5)</li><li>(3, 6)</li><li>(5, 7)</li><li>(2, 9)</li><li>(8, 9)</li>
+            <li>(9, 10)</li><li>(10, 11)</li><li>(1, 12)</li><li>(12, 13)</li><li>(13, 14)</li>
+          </lines>
+          <radius>1.2</radius><damage>30</damage><damageDef>Burn</damageDef>
+          <lineWidth>1.5</lineWidth><lineDamage>14</lineDamage>
+        </li>
+        <li Class="ManaOdyssey.SpellEffect_Pattern"><on>hunter</on><points><li>(0, 0)</li></points><radius>2.2</radius><damage>30</damage><damageDef>Burn</damageDef></li>
+        <li Class="ManaOdyssey.SpellEffect_Pattern">
+          <on>hunter</on>
+          <points><li>(-5.7, 9.96)</li><li>(-5.7, 39.96)</li></points>
+          <lines><li>(0, 1)</li></lines>
+          <radius>0.5</radius><damage>0</damage><damageDef>Burn</damageDef>
+          <lineWidth>1.2</lineWidth><lineDamage>55</lineDamage>
+        </li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Star_Draco</defName>
+    <label>draco</label>
+    <description>A dragon of stars thirty-three cells long winds across the field along the aim and its head strikes: everything under its body is cut and everything under its stars burns, from its head to its tail.</description>
+    <affinity>Star</affinity>
+    <path>Constellation</path>
+    <tier>Emperor</tier>
+    <target>Pawn</target>
+    <range>30</range>
+    <steps>
+      <li><fx>MO_Star_Cast_Emperor</fx><id>cast</id><at>Target</at></li>
+      <li><fx>MO_Star_Draco</fx><id>dragon</id><mark>2.54</mark><after>cast</after><at>Target</at><aim>true</aim></li>
+    </steps>
+    <!-- Aimed at a SPOT. The figure is the picture's own, star for star and line for line (FIGURES in                          -->
+    <!-- elements/star_constellations.mjs), laid on the ground at the spot and turned so that its +y runs from the caster to    -->
+    <!-- the spot, as the picture is. The area is drawn while aiming. Enemies only: a figure never strikes a friend or its      -->
+    <!-- caster, nor a wall.                                                                                                    -->
+    <!-- The dragon is thirty-three cells long and the spot is the middle of it. At 2.54 s its head strikes: the head burst is two -->
+    <!-- cells and two fifths wide (34 burn and 60 more, stunned a second and a half), and the fifteen stars of its body burst -->
+    <!-- (a cell and a fifth wide, 34 burn) while its fifteen lines cut a lane 1.6 cells wide (18 burn each), from the head to -->
+    <!-- the tail. The ring of lines round the head crosses itself: whoever stands there takes several. -->
+    <cast>
+      <aim>Point</aim>
+      <cooldown>70</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Pattern">
+          <on>dragon</on>
+          <points>
+            <li>(-5.04, -16.8)</li><li>(-1.68, -15.12)</li><li>(2.1, -12.6)</li><li>(5.46, -8.82)</li><li>(4.2, -4.62)</li>
+            <li>(0.84, -2.1)</li><li>(-3.78, -0.42)</li><li>(-6.72, 3.36)</li><li>(-5.46, 7.56)</li><li>(-1.68, 10.08)</li>
+            <li>(2.94, 10.92)</li><li>(4.83, 13.02)</li><li>(7.14, 13.23)</li><li>(7.35, 15.96)</li><li>(4.54, 16.17)</li>
+          </points>
+          <lines>
+            <li>(0, 1)</li><li>(1, 2)</li><li>(2, 3)</li><li>(3, 4)</li><li>(4, 5)</li>
+            <li>(5, 6)</li><li>(6, 7)</li><li>(7, 8)</li><li>(8, 9)</li><li>(9, 10)</li>
+            <li>(10, 11)</li><li>(11, 12)</li><li>(12, 13)</li><li>(13, 14)</li><li>(14, 11)</li>
+          </lines>
+          <radius>1.2</radius><damage>34</damage><damageDef>Burn</damageDef>
+          <lineWidth>1.6</lineWidth><lineDamage>18</lineDamage>
+        </li>
+        <li Class="ManaOdyssey.SpellEffect_Pattern"><on>dragon</on><points><li>(7.35, 15.96)</li></points><radius>2.4</radius><damage>60</damage><damageDef>Burn</damageDef><stun>1.5</stun></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <!-- ══ Starmark ══ -->
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Star_Starmark</defName>
+    <label>starmark</label>
+    <description>Sets a star on the ground where it is aimed. It waits there, faint, until the mage connects the stars. The first spell of the Starmark path.</description>
+    <affinity>Star</affinity>
+    <path>Starmark</path>
+    <tier>Novice</tier>
+    <target>Cell</target>
+    <range>20</range>
+    <steps>
+      <li><fx>MO_Star_Cast_Novice</fx><id>cast</id><at>Target</at></li>
+      <li><fx>MO_Star_Starmark</fx><id>star</id><after>cast</after><at>Target</at><hold>2</hold></li>
+    </steps>
+    <!-- Aimed at a spot in sight: one of the mage's MARKS is set on the ground there and its picture (the glint over the -->
+    <!-- compass rose) stays for as long as it lasts: a day (1000 s), until it is joined by Connect the Stars, or until a -->
+    <!-- mage with seven marks sets an eighth (the oldest goes; one more at potency 1.5, 2.25, 3). It does no harm by itself. -->
+    <cast>
+      <aim>Point</aim>
+      <cooldown>1.5</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Mark"><step>star</step><limit>7</limit><duration>1000</duration></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Star_StarBrand</defName>
+    <label>star brand</label>
+    <description>Sets a star on someone. It stays over them, wherever they go, until the mage connects the stars.</description>
+    <affinity>Star</affinity>
+    <path>Starmark</path>
+    <tier>Adept</tier>
+    <target>Pawn</target>
+    <range>20</range>
+    <steps>
+      <li><fx>MO_Star_Cast_Adept</fx><id>cast</id><at>Target</at><follow>true</follow></li>
+      <li><fx>MO_Star_Brand</fx><id>brand</id><after>cast</after><at>Target</at><follow>true</follow><hold>2</hold></li>
+    </steps>
+    <!-- Cast ON someone in sight (a raider who will run, or an ally to hold a corner of the figure): one of the mage's MARKS -->
+    <!-- rides them, wherever they go, for a day (1000 s), until Connect the Stars joins it, or until it is pushed out by an -->
+    <!-- eighth. If they die it stays where they fell. The same seven as Starmark's: they are one set. It does no harm by itself. -->
+    <cast>
+      <aim>Thing</aim>
+      <cooldown>3</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Mark"><step>brand</step><limit>7</limit><duration>1000</duration></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Star_Starwalk</defName>
+    <label>starwalk</label>
+    <description>The mage steps into space and out of one of their own stars, along a line of starlight.</description>
+    <affinity>Star</affinity>
+    <path>Starmark</path>
+    <tier>Expert</tier>
+    <target>Cell</target>
+    <range>18</range>
+    <steps>
+      <li><fx>MO_Star_Starwalk_Leave</fx><id>leave</id><mark>0.3</mark></li>
+      <li><fx>MO_Star_Starwalk</fx><after>leave</after><to>Target</to><span>true</span></li>
+      <li><fx>MO_Star_Starwalk_Arrive</fx><after>leave</after><delay>0.1</delay><at>Target</at></li>
+    </steps>
+    <!-- Aimed at a spot, in sight or not, within reach: the mage is gone at 0.3 s (the picture's moment) and, a tenth of a -->
+    <!-- second later, is at THEIR OWN MARK nearest the spot aimed at (Starmark's, or a Star Brand's: on a branded person, -->
+    <!-- that is where the person now stands). No mark, no jump, and the mana is spent. The picture's line of starlight still runs to -->
+    <!-- the spot aimed at: aim at the mark. No circle; the cast time is a tenth of a second. -->
+    <cast>
+      <aim>Point</aim>
+      <lineOfSight>false</lineOfSight>
+      <castTime>0.1</castTime>
+      <cooldown>8</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Teleport"><on>leave</on><delay>0.1</delay><toMark>true</toMark></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Star_ConnectTheStars</defName>
+    <label>connect the stars</label>
+    <description>Every star the mage has set, on the ground and on people, is joined to the next in the order they were set: the lines cut, and every star bursts.</description>
+    <affinity>Star</affinity>
+    <path>Starmark</path>
+    <tier>Saint</tier>
+    <target>Self</target>
+    <range>24</range>
+    <steps>
+      <li><fx>MO_Star_Cast_Saint</fx><id>cast</id></li>
+      <li><fx>MO_Star_Connect</fx><id>connect</id><mark>1.9</mark><after>cast</after><at>Target</at></li>
+    </steps>
+    <!-- On the mage alone: no aim. The marks are joined where they are, in the order they were set (Starmark's and Star Brand's), -->
+    <!-- 1.9 s after the circle lets go, when the picture's lines flash into blades: every line cuts a lane a cell and a half wide -->
+    <!-- (28 burn) and every mark bursts (a cell and four fifths wide, 45 burn), enemies only, never a friend nor the caster, no wall. -->
+    <!-- The marks are spent. No marks: nothing happens, and the mana is gone. -->
+    <cast>
+      <aim>Self</aim>
+      <cooldown>20</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Connect"><on>connect</on><damage>28</damage><width>1.5</width><radius>1.8</radius><burstDamage>45</burstDamage><damageDef>Burn</damageDef></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Star_TheLastConstellation</defName>
+    <label>the last constellation</label>
+    <description>Night falls. A star is set over every enemy on the map, wherever they are, and one constellation is drawn through all of them: no range, no line of sight. Then it burns.</description>
+    <affinity>Star</affinity>
+    <path>Starmark</path>
+    <tier>God</tier>
+    <target>Self</target>
+    <range>20</range>
+    <steps>
+      <li><fx>MO_Star_Cast_God</fx><id>cast</id></li>
+      <li><fx>MO_Star_LastConstellation</fx><id>last</id><mark>4.85</mark><after>cast</after><delay>-1.2</delay><at>Target</at></li>
+    </steps>
+    <!-- On the mage alone: no range, no line of sight. PARTIAL: the game cannot yet mark every enemy on the map at once. What it -->
+    <!-- does: night falls (the game's eclipse, an hour); every enemy on the map is held where it stands for 5.2 s, under its star -->
+    <!-- (stunned: the stars are set on the ground where they stand, and the picture's strike is nearly five seconds away); a -->
+    <!-- barrage of 36 strikes over the first 1.8 s picks enemies at random within 54 cells of the mage, wherever they are, and -->
+    <!-- sets one of the mage's marks where each stands (an enemy drawn twice is marked twice; with many enemies, some are not -->
+    <!-- drawn at all); and at 4.85 s the marks are joined in the order they were set, as Connect the Stars does: every line cuts a -->
+    <!-- lane 1.6 cells wide (45 burn) and every mark bursts (two cells and a fifth, 110 burn), enemies only. The mage's own marks -->
+    <!-- are joined into it and spent. -->
+    <cast>
+      <aim>Self</aim>
+      <cooldown>600</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Condition"><condition>Eclipse</condition><hours>1</hours></li>
+        <li Class="ManaOdyssey.SpellEffect_StopAll"><duration>5.2</duration></li>
+        <li Class="ManaOdyssey.SpellEffect_Barrage">
+          <radius>54</radius>
+          <count>36</count>
+          <duration>1.8</duration>
+          <seek>1</seek>
+          <effects>
+            <li Class="ManaOdyssey.SpellEffect_Mark"><limit>60</limit><duration>12</duration></li>
+          </effects>
+        </li>
+        <li Class="ManaOdyssey.SpellEffect_Connect"><on>last</on><damage>45</damage><width>1.6</width><radius>2.2</radius><burstDamage>110</burstDamage><damageDef>Burn</damageDef></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <!-- ══ Firmament ══ -->
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Star_GuidingStar</defName>
+    <label>guiding star</label>
+    <description>A star is hung high over the spot for the night. Caravans that leave under it travel through the night and do not lose their way.</description>
+    <affinity>Star</affinity>
+    <path>Firmament</path>
+    <tier>Novice</tier>
+    <target>Cell</target>
+    <range>16</range>
+    <steps>
+      <li><fx>MO_Star_Cast_Novice</fx><id>cast</id><at>Target</at></li>
+      <li><fx>MO_Star_GuidingStar</fx><after>cast</after><at>Target</at><hold>2</hold></li>
+    </steps>
+    <!-- Aimed at a spot in sight: a star hangs there for the night (330 s, about eight hours of game time) and lights twelve cells -->
+    <!-- round it, outdoors too, with no power or fuel. Two can be kept; the oldest goes when a third is hung. PARTIAL: that caravans -->
+    <!-- leaving under it travel through the night and do not lose their way is not done (the game rests a caravan at night and -->
+    <!-- nothing here can change that); it is a lamp. -->
+    <cast>
+      <aim>Point</aim>
+      <cooldown>5</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Spawn"><thing>MO_Star_Guide</thing><duration>330</duration><limit>2</limit></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Star_ReadTheStars</defName>
+    <label>read the stars</label>
+    <description>The mage reads the sky: the stars show what is coming to the colony, and when.</description>
+    <affinity>Star</affinity>
+    <path>Firmament</path>
+    <tier>Adept</tier>
+    <target>Self</target>
+    <steps>
+      <li><fx>MO_Star_Cast_Adept</fx><id>cast</id></li>
+      <li><fx>MO_Star_ReadTheStars</fx><after>cast</after><hold>2</hold></li>
+    </steps>
+    <!-- On the mage alone. PARTIAL: the game has no way yet to read what the storyteller means to send, or when. What it does: -->
+    <!-- for 25 s every living thing within 55 cells is marked for the player, walls and fog or not (raw mana's Mana Sense): whatever -->
+    <!-- is already coming across the map shows. -->
+    <cast>
+      <aim>Self</aim>
+      <cooldown>30</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Sense"><radius>55</radius><duration>25</duration></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <!-- SUMMON: written by AManaOdyssey-Dev/Summons/make_summons.py -->
+    <!-- defName kept from the spell this summon replaced: saves, the tree and every kit still name it. -->
+    <defName>MO_Spell_Star_Asteria</defName>
+    <label>asteria</label>
+    <description>Calls an asteria to the target spot. A spirit of the night sky: Orion's Belt strikes its summoner's enemies. It follows its summoner and fights at their side for 60 seconds, then goes back into starlight; beaten, it goes at once.</description>
+    <affinity>Star</affinity>
+    <path>Firmament</path>
+    <tier>Saint</tier>
+    <target>Cell</target>
+    <range>14</range>
+    <steps>
+      <li><fx>MO_Star_Cast_Saint</fx><id>cast</id><at>Target</at></li>
+      <li><fx>MO_Star_Asteria_Summon</fx><id>summon</id><mark>1.3</mark><after>cast</after><at>Target</at></li>
+      <li><fx>MO_Star_Spirit</fx><id>spirit</id><after>summon</after><at>Target</at><hold>6</hold></li>
+    </steps>
+    <cast>
+      <aim>Point</aim>
+      <cooldown>90</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Summon"><on>summon</on><step>spirit</step><kind>MO_Summon_Asteria</kind><count>1</count><duration>60</duration><casts>MO_Spell_Star_OrionsBelt</casts><detect>14</detect><interval>4</interval></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Star_StarryNight</defName>
+    <label>starry night</label>
+    <description>The day turns to night over the map, full of stars, for half a day. Under it every Star spell has its full night strength, and enemies see less.</description>
+    <affinity>Star</affinity>
+    <path>Firmament</path>
+    <tier>King</tier>
+    <target>Self</target>
+    <steps>
+      <li><fx>MO_Star_Cast_King</fx><id>cast</id></li>
+      <li><fx>MO_Star_StarryNight</fx><after>cast</after><hold>3</hold></li>
+    </steps>
+    <!-- On the mage alone. PARTIAL: night falls over the whole map for half a day (the game's eclipse: 12 hours; it also darkens the -->
+    <!-- sun's power and the crops with it) under a clear sky (held for 500 s); the mage casts 30% faster and waits 40% less between -->
+    <!-- spells for as long (MO_Star_Starlit). Enemies shoot worse in the dark, as the game has it. NOT done: that every Star spell has -->
+    <!-- its full night strength, which needs a potency rule that reads the sky (see the report); MO_Star_Starlit is the hediff it can read. -->
+    <cast>
+      <aim>Self</aim>
+      <cooldown>300</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Condition"><condition>Eclipse</condition><hours>12</hours></li>
+        <li Class="ManaOdyssey.SpellEffect_Weather"><weather>Clear</weather><duration>500</duration></li>
+        <li Class="ManaOdyssey.SpellEffect_Hediff"><at>Caster</at><hediff>MO_Star_Starlit</hediff><duration>500</duration></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+</Defs>

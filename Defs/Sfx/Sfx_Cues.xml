@@ -1,0 +1,2574 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- WRITTEN by AManaOdyssey-Dev/Sfx/make_sfx.py: which sound each effect plays, and when on its own timeline.
+     "t:Sound" plays at t seconds (after the loop: once it is let go, as its shakes); "loop:Sound" is held while it loops.
+     A divergent's effect plays its parent's. Change the script and run it again, never this file. -->
+<Defs>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_AntiMagic_Absorb</defName>
+    <cues>0:MO_Sfx_Generic_Debuff_M</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_AntiMagic_BeamBreaker</defName>
+    <cues>0:MO_Sfx_AntiMagic_Beamstart_M</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_AntiMagic_BulwarkRing</defName>
+    <cues>0:MO_Sfx_Generic_Debuff_L</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_AntiMagic_Bulwark_Cast</defName>
+    <cues>0:MO_Sfx_AntiMagic_Buff_L</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_AntiMagic_Cast_Adept</defName>
+    <cues>1.01:MO_Sfx_AntiMagic_Release_S, loop:MO_Sfx_AntiMagic_Charge_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_AntiMagic_Cast_Emperor</defName>
+    <cues>0:MO_Sfx_AntiMagic_Circle_L, 4.01:MO_Sfx_AntiMagic_Release_L, loop:MO_Sfx_AntiMagic_Charge_L</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_AntiMagic_Cast_Expert</defName>
+    <cues>0:MO_Sfx_AntiMagic_Circle_M, 1.61:MO_Sfx_AntiMagic_Release_M, loop:MO_Sfx_AntiMagic_Charge_M</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_AntiMagic_Cast_God</defName>
+    <cues>0:MO_Sfx_AntiMagic_Circle_XL, 6.51:MO_Sfx_AntiMagic_Release_XL, loop:MO_Sfx_AntiMagic_Charge_XL</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_AntiMagic_Cast_King</defName>
+    <cues>0:MO_Sfx_AntiMagic_Circle_L, 3.01:MO_Sfx_AntiMagic_Release_L, loop:MO_Sfx_AntiMagic_Charge_L</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_AntiMagic_Cast_Novice</defName>
+    <cues>0.61:MO_Sfx_AntiMagic_Release_S, loop:MO_Sfx_AntiMagic_Charge_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_AntiMagic_Cast_Saint</defName>
+    <cues>0:MO_Sfx_AntiMagic_Circle_M, 2.41:MO_Sfx_AntiMagic_Release_M, loop:MO_Sfx_AntiMagic_Charge_M</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_AntiMagic_CoreSeal</defName>
+    <cues>0:MO_Sfx_Generic_Debuff_L, 0.5:MO_Sfx_Generic_Frame_L</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_AntiMagic_Domain</defName>
+    <cues>0:MO_Sfx_Generic_Debuff_L</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_AntiMagic_GiveBack</defName>
+    <cues>0:MO_Sfx_AntiMagic_Launch_L</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_AntiMagic_GiveBack_Hit</defName>
+    <cues>0:MO_Sfx_Generic_Frame_L, 0:MO_Sfx_AntiMagic_Impact_L</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_AntiMagic_HollowFall</defName>
+    <cues>0:MO_Sfx_Generic_Frame_L, 0:MO_Sfx_AntiMagic_Impact_L</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_AntiMagic_HollowFall_Flight</defName>
+    <cues>0:MO_Sfx_AntiMagic_Launch_L</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_AntiMagic_HollowForm</defName>
+    <cues>0:MO_Sfx_AntiMagic_Buff_M</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_AntiMagic_NullArm</defName>
+    <cues>0:MO_Sfx_AntiMagic_Buff_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_AntiMagic_NullGround</defName>
+    <cues>0:MO_Sfx_Generic_Debuff_M</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_AntiMagic_NullSkin</defName>
+    <cues>0:MO_Sfx_AntiMagic_Buff_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_AntiMagic_Pact</defName>
+    <cues>0:MO_Sfx_AntiMagic_Buff_L</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_AntiMagic_Palm</defName>
+    <cues>0:MO_Sfx_AntiMagic_Swing_S, 0.06:MO_Sfx_AntiMagic_Blow_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_AntiMagic_Parry</defName>
+    <cues>0:MO_Sfx_Generic_Debuff_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_AntiMagic_Rend</defName>
+    <cues>0.08:MO_Sfx_AntiMagic_Impact_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_AntiMagic_Return</defName>
+    <cues>0:MO_Sfx_Generic_Debuff_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_AntiMagic_RiftRun</defName>
+    <cues>0:MO_Sfx_AntiMagic_Move_M</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_AntiMagic_Severance</defName>
+    <cues>0:MO_Sfx_Generic_Debuff_M, 0.3:MO_Sfx_Generic_Frame_M</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_AntiMagic_Shred</defName>
+    <cues>0:MO_Sfx_Generic_Debuff_L</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_AntiMagic_ShredBlow</defName>
+    <cues>0.02:MO_Sfx_AntiMagic_Impact_L</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_AntiMagic_Silence</defName>
+    <cues>0:MO_Sfx_Generic_Debuff_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_AntiMagic_StepIn</defName>
+    <cues>0:MO_Sfx_AntiMagic_Move_M</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_AntiMagic_StepOut</defName>
+    <cues>0:MO_Sfx_AntiMagic_Move_M</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_AntiMagic_Touch</defName>
+    <cues>0:MO_Sfx_Generic_Debuff_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_AntiMagic_Unmade</defName>
+    <cues>0:MO_Sfx_Generic_Debuff_M, 0.1:MO_Sfx_Generic_Frame_M</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_AntiMagic_WorldWithoutMagic</defName>
+    <cues>0:MO_Sfx_Generic_Debuff_XL, 1.6:MO_Sfx_Generic_Frame_XL</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_AntiMagic_ZeroCall</defName>
+    <cues>0:MO_Sfx_AntiMagic_Buff_XL, 1.2:MO_Sfx_Generic_Frame_XL</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Blood_BloodBind</defName>
+    <cues>0:MO_Sfx_Generic_Debuff_M</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Blood_BloodNeedle</defName>
+    <cues>0:MO_Sfx_Blood_Launch_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Blood_BloodNeedle_Hit</defName>
+    <cues>0:MO_Sfx_Generic_Frame_S, 0:MO_Sfx_Blood_Impact_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Blood_BloodOfAges</defName>
+    <cues>5.66:MO_Sfx_Generic_Frame_XL, 5.66:MO_Sfx_Blood_Impact_XL, 1.66:MO_Sfx_Build_B4</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Blood_BloodOfAges_Drink</defName>
+    <cues>0:MO_Sfx_Blood_Impact_XL</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Blood_BloodOfAges_Year</defName>
+    <cues>0:MO_Sfx_Blood_Launch_XL</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Blood_BloodOfAges_Youth</defName>
+    <cues>0:MO_Sfx_Generic_Debuff_XL, 4.7:MO_Sfx_Generic_Frame_XL</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Blood_BloodPact</defName>
+    <cues>0:MO_Sfx_Blood_Heal_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Blood_BloodWhip</defName>
+    <cues>0:MO_Sfx_Blood_Beamstart_S, 0.42:MO_Sfx_Generic_Frame_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Blood_Cast_Adept</defName>
+    <cues>1.01:MO_Sfx_Blood_Release_S, loop:MO_Sfx_Blood_Charge_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Blood_Cast_Emperor</defName>
+    <cues>0:MO_Sfx_Blood_Circle_L, 4.01:MO_Sfx_Blood_Release_L, loop:MO_Sfx_Blood_Charge_L</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Blood_Cast_Expert</defName>
+    <cues>0:MO_Sfx_Blood_Circle_M, 1.61:MO_Sfx_Blood_Release_M, loop:MO_Sfx_Blood_Charge_M</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Blood_Cast_God</defName>
+    <cues>0:MO_Sfx_Blood_Circle_XL, 6.51:MO_Sfx_Blood_Release_XL, loop:MO_Sfx_Blood_Charge_XL</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Blood_Cast_King</defName>
+    <cues>0:MO_Sfx_Blood_Circle_L, 3.01:MO_Sfx_Blood_Release_L, loop:MO_Sfx_Blood_Charge_L</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Blood_Cast_Novice</defName>
+    <cues>0.61:MO_Sfx_Blood_Release_S, loop:MO_Sfx_Blood_Charge_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Blood_Cast_Saint</defName>
+    <cues>0:MO_Sfx_Blood_Circle_M, 2.41:MO_Sfx_Blood_Release_M, loop:MO_Sfx_Blood_Charge_M</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Blood_CrimsonArmor</defName>
+    <cues>0:MO_Sfx_Blood_Buff_M</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Blood_CrimsonHeart</defName>
+    <cues>0:MO_Sfx_Blood_Heal_XL, 5.3:MO_Sfx_Generic_Frame_XL</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Blood_CrimsonScythe</defName>
+    <cues>0.45:MO_Sfx_Blood_Impact_M, 0.55:MO_Sfx_Generic_Frame_M</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Blood_CrimsonSerpent</defName>
+    <cues>0:MO_Sfx_Blood_Beamstart_L, 0.9:MO_Sfx_Generic_Frame_L</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Blood_Exsanguinate</defName>
+    <cues>0:MO_Sfx_Blood_Heal_L</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Blood_Hemoburst</defName>
+    <cues>0.85:MO_Sfx_Generic_Frame_M, 0.85:MO_Sfx_Blood_Impact_M</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Blood_Leech</defName>
+    <cues>0:MO_Sfx_Blood_Beamstart_S, loop:MO_Sfx_Blood_Beam_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Blood_Marionette</defName>
+    <cues>0:MO_Sfx_Generic_Debuff_M</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Blood_OpenVeins</defName>
+    <cues>0:MO_Sfx_Blood_Impact_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Blood_Purge</defName>
+    <cues>0:MO_Sfx_Blood_Heal_M</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Blood_Rend</defName>
+    <cues>0:MO_Sfx_Blood_Swing_S, 0.06:MO_Sfx_Blood_Blow_S, 0.06:MO_Sfx_Generic_Frame_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Blood_Rupture</defName>
+    <cues>0:MO_Sfx_Generic_Frame_L, 0:MO_Sfx_Blood_Impact_L</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Blood_Rupture_Swell</defName>
+    <cues>0:MO_Sfx_Generic_Debuff_L</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Blood_Sanguis_Summon</defName>
+    <cues>1.4:MO_Sfx_Blood_Summon_M</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Blood_Spirit</defName>
+    <cues>0:MO_Sfx_Blood_Summon_M</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Blood_Stanch</defName>
+    <cues>0:MO_Sfx_Blood_Heal_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Blood_ThornGarden</defName>
+    <cues>1:MO_Sfx_Generic_Frame_L, 1:MO_Sfx_Blood_Zonestart_L</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Blood_Transfuse</defName>
+    <cues>0:MO_Sfx_Blood_Beamstart_S, loop:MO_Sfx_Blood_Beam_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Blood_Undying</defName>
+    <cues>0:MO_Sfx_Blood_Buff_L, 3.2:MO_Sfx_Generic_Frame_L</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Blood_Vitalize</defName>
+    <cues>0:MO_Sfx_Blood_Buff_M</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Cloud_Cast_Adept</defName>
+    <cues>1.01:MO_Sfx_Cloud_Release_S, loop:MO_Sfx_Cloud_Charge_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Cloud_Cast_Emperor</defName>
+    <cues>0:MO_Sfx_Cloud_Circle_L, 4.01:MO_Sfx_Cloud_Release_L, loop:MO_Sfx_Cloud_Charge_L</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Cloud_Cast_Expert</defName>
+    <cues>0:MO_Sfx_Cloud_Circle_M, 1.61:MO_Sfx_Cloud_Release_M, loop:MO_Sfx_Cloud_Charge_M</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Cloud_Cast_God</defName>
+    <cues>0:MO_Sfx_Cloud_Circle_XL, 6.51:MO_Sfx_Cloud_Release_XL, loop:MO_Sfx_Cloud_Charge_XL</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Cloud_Cast_King</defName>
+    <cues>0:MO_Sfx_Cloud_Circle_L, 3.01:MO_Sfx_Cloud_Release_L, loop:MO_Sfx_Cloud_Charge_L</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Cloud_Cast_Novice</defName>
+    <cues>0.61:MO_Sfx_Cloud_Release_S, loop:MO_Sfx_Cloud_Charge_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Cloud_Cast_Saint</defName>
+    <cues>0:MO_Sfx_Cloud_Circle_M, 2.41:MO_Sfx_Cloud_Release_M, loop:MO_Sfx_Cloud_Charge_M</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Cloud_CloudBed</defName>
+    <cues>0.7:MO_Sfx_Cloud_Zonestart_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Cloud_CloudFist</defName>
+    <cues>0:MO_Sfx_Cloud_Launch_M</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Cloud_CloudFist_Impact</defName>
+    <cues>0:MO_Sfx_Generic_Frame_M, 0:MO_Sfx_Cloud_Impact_M</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Cloud_CloudLitter</defName>
+    <cues>0:MO_Sfx_Cloud_Heal_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Cloud_CloudRoof</defName>
+    <cues>0:MO_Sfx_Cloud_Zonestart_M</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Cloud_CloudShot</defName>
+    <cues>0:MO_Sfx_Cloud_Launch_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Cloud_CloudShot_Hit</defName>
+    <cues>0:MO_Sfx_Cloud_Impact_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Cloud_CloudStep</defName>
+    <cues>0:MO_Sfx_Cloud_Buff_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Cloud_CloudTitan</defName>
+    <cues>0:MO_Sfx_Cloud_Beamstart_L, 1.27:MO_Sfx_Generic_Frame_L, loop:MO_Sfx_Cloud_Beam_L</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Cloud_Downburst</defName>
+    <cues>1.6:MO_Sfx_Generic_Frame_M, 1.6:MO_Sfx_Cloud_Impact_M, 0.6:MO_Sfx_Build_B1</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Cloud_Hailstorm</defName>
+    <cues>0.9:MO_Sfx_Cloud_Zonestart_L, 0.95:MO_Sfx_Generic_Frame_L</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Cloud_Heavenfall</defName>
+    <cues>5.2:MO_Sfx_Generic_Frame_XL, 5.2:MO_Sfx_Cloud_Zonestart_XL</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Cloud_LullabyPalm</defName>
+    <cues>0:MO_Sfx_Generic_Debuff_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Cloud_Nephele_Summon</defName>
+    <cues>0:MO_Sfx_Generic_Debuff_XL</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Cloud_Shade</defName>
+    <cues>0:MO_Sfx_Cloud_Zonestart_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Cloud_Shroud</defName>
+    <cues>0:MO_Sfx_Generic_Debuff_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Cloud_Skywalk</defName>
+    <cues>3.3:MO_Sfx_Generic_Frame_L, 3.3:MO_Sfx_Cloud_Impact_L, 1.3:MO_Sfx_Build_B2</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Cloud_Spirit</defName>
+    <cues>0:MO_Sfx_Generic_Debuff_M</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Cloud_Sunshaft</defName>
+    <cues>0:MO_Sfx_Cloud_Summon_M</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Cloud_Whiteout</defName>
+    <cues>0:MO_Sfx_Cloud_Zonestart_M, loop:MO_Sfx_Cloud_Zone_M</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Dark_BlackHole</defName>
+    <cues>2.8:MO_Sfx_Generic_Frame_XL, 3.4:MO_Sfx_Generic_Frame_XL, 4.4:MO_Sfx_Generic_Frame_XL, 5.4:MO_Sfx_Generic_Frame_XL, 7.5:MO_Sfx_Generic_Frame_XL, 7.6:MO_Sfx_Dark_Impact_XL, 3.6:MO_Sfx_Build_B4, 7.79:MO_Sfx_Generic_Frame_XL</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Dark_BlackSun</defName>
+    <cues>1.9:MO_Sfx_Generic_Frame_M, 1.9:MO_Sfx_Dark_Impact_M, 0.9:MO_Sfx_Build_B1</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Dark_BlackVortex</defName>
+    <cues>0:MO_Sfx_Dark_Beamstart_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Dark_Cast_Adept</defName>
+    <cues>1.01:MO_Sfx_Dark_Release_S, loop:MO_Sfx_Dark_Charge_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Dark_Cast_Emperor</defName>
+    <cues>0:MO_Sfx_Dark_Circle_L, 4.01:MO_Sfx_Dark_Release_L, loop:MO_Sfx_Dark_Charge_L</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Dark_Cast_Expert</defName>
+    <cues>0:MO_Sfx_Dark_Circle_M, 1.61:MO_Sfx_Dark_Release_M, loop:MO_Sfx_Dark_Charge_M</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Dark_Cast_God</defName>
+    <cues>0:MO_Sfx_Dark_Circle_XL, 6.51:MO_Sfx_Dark_Release_XL, loop:MO_Sfx_Dark_Charge_XL</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Dark_Cast_King</defName>
+    <cues>0:MO_Sfx_Dark_Circle_L, 3.01:MO_Sfx_Dark_Release_L, loop:MO_Sfx_Dark_Charge_L</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Dark_Cast_Novice</defName>
+    <cues>0.61:MO_Sfx_Dark_Release_S, loop:MO_Sfx_Dark_Charge_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Dark_Cast_Saint</defName>
+    <cues>0:MO_Sfx_Dark_Circle_M, 2.41:MO_Sfx_Dark_Release_M, loop:MO_Sfx_Dark_Charge_M</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Dark_DarkEmber</defName>
+    <cues>0:MO_Sfx_Dark_Launch_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Dark_DarkEmber_Hit</defName>
+    <cues>0.22:MO_Sfx_Generic_Frame_S, 0.22:MO_Sfx_Dark_Impact_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Dark_Devour</defName>
+    <cues>1.95:MO_Sfx_Dark_Impact_S, 0.95:MO_Sfx_Build_B1</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Dark_Eclipse</defName>
+    <cues>1.6:MO_Sfx_Generic_Frame_L, 1.6:MO_Sfx_Dark_Zonestart_L</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Dark_EventHorizon</defName>
+    <cues>1.3:MO_Sfx_Generic_Frame_L, 1.3:MO_Sfx_Dark_Zonestart_L, loop:MO_Sfx_Dark_Zone_L</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Dark_GravityWell</defName>
+    <cues>1.9:MO_Sfx_Generic_Frame_M, 1.9:MO_Sfx_Dark_Impact_M, 0.9:MO_Sfx_Build_B1</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Dark_HeavyGround</defName>
+    <cues>0.9:MO_Sfx_Generic_Frame_M, 0.9:MO_Sfx_Dark_Zonestart_M, loop:MO_Sfx_Dark_Zone_M</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Dark_Hoard</defName>
+    <cues>0.8:MO_Sfx_Dark_Zonestart_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Dark_Hollowing</defName>
+    <cues>0.85:MO_Sfx_Dark_Impact_XL, 3.04:MO_Sfx_Generic_Frame_XL</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Dark_Hollowing_Core</defName>
+    <cues>0:MO_Sfx_Dark_Launch_XL</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Dark_Hollowing_Maw</defName>
+    <cues>0:MO_Sfx_Generic_Debuff_XL, 2.85:MO_Sfx_Generic_Frame_XL</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Dark_Hollowing_Tether</defName>
+    <cues>0:MO_Sfx_Dark_Beamstart_XL</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Dark_Hollowing_Uproot</defName>
+    <cues>0:MO_Sfx_Generic_Debuff_XL</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Dark_Liberation</defName>
+    <cues>1.2:MO_Sfx_Generic_Frame_L, 1.2:MO_Sfx_Dark_Zonestart_L</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Dark_Nightcloak</defName>
+    <cues>0:MO_Sfx_Dark_Buff_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Dark_Nyx_Summon</defName>
+    <cues>0:MO_Sfx_Generic_Debuff_XL</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Dark_Oblivion</defName>
+    <cues>0:MO_Sfx_Dark_Buff_M</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Dark_ShadowBind</defName>
+    <cues>0:MO_Sfx_Generic_Debuff_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Dark_ShadowClaw</defName>
+    <cues>0:MO_Sfx_Dark_Swing_S, 0.14:MO_Sfx_Dark_Blow_S, 0.14:MO_Sfx_Generic_Frame_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Dark_Shadowstep</defName>
+    <cues>0:MO_Sfx_Dark_Beamstart_L</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Dark_Shadowstep_Arrive</defName>
+    <cues>0.45:MO_Sfx_Generic_Frame_L</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Dark_Spirit</defName>
+    <cues>0:MO_Sfx_Generic_Debuff_M</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Death_Ankhseram</defName>
+    <cues>0:MO_Sfx_Generic_Debuff_XL, 1:MO_Sfx_Generic_Frame_XL</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Death_Arise</defName>
+    <cues>0:MO_Sfx_Generic_Debuff_M</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Death_BlackWave</defName>
+    <cues>0:MO_Sfx_Death_Launch_L</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Death_BlackWave_Crash</defName>
+    <cues>0:MO_Sfx_Death_Impact_L</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Death_BoneArmor</defName>
+    <cues>0:MO_Sfx_Death_Buff_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Death_Cast_Adept</defName>
+    <cues>1.01:MO_Sfx_Death_Release_S, loop:MO_Sfx_Death_Charge_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Death_Cast_Emperor</defName>
+    <cues>0:MO_Sfx_Death_Circle_L, 4.01:MO_Sfx_Death_Release_L, loop:MO_Sfx_Death_Charge_L</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Death_Cast_Expert</defName>
+    <cues>0:MO_Sfx_Death_Circle_M, 1.61:MO_Sfx_Death_Release_M, loop:MO_Sfx_Death_Charge_M</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Death_Cast_God</defName>
+    <cues>0:MO_Sfx_Death_Circle_XL, 6.51:MO_Sfx_Death_Release_XL, loop:MO_Sfx_Death_Charge_XL</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Death_Cast_King</defName>
+    <cues>0:MO_Sfx_Death_Circle_L, 3.01:MO_Sfx_Death_Release_L, loop:MO_Sfx_Death_Charge_L</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Death_Cast_Novice</defName>
+    <cues>0.61:MO_Sfx_Death_Release_S, loop:MO_Sfx_Death_Charge_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Death_Cast_Saint</defName>
+    <cues>0:MO_Sfx_Death_Circle_M, 2.41:MO_Sfx_Death_Release_M, loop:MO_Sfx_Death_Charge_M</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Death_Contagion</defName>
+    <cues>0:MO_Sfx_Generic_Debuff_M</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Death_DeadGround</defName>
+    <cues>0:MO_Sfx_Death_Zonestart_S, loop:MO_Sfx_Death_Zone_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Death_DeathsDoor</defName>
+    <cues>0:MO_Sfx_Death_Buff_M</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Death_Domain</defName>
+    <cues>0:MO_Sfx_Death_Zonestart_L, loop:MO_Sfx_Death_Zone_L</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Death_Dread</defName>
+    <cues>0.2:MO_Sfx_Death_Impact_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Death_Exchange</defName>
+    <cues>0:MO_Sfx_Death_Move_L, 0.35:MO_Sfx_Death_Land_L</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Death_GraveGrasp</defName>
+    <cues>0.35:MO_Sfx_Death_Impact_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Death_GrimHarvest</defName>
+    <cues>0.25:MO_Sfx_Generic_Frame_L, 0.25:MO_Sfx_Death_Impact_L</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Death_Harvest</defName>
+    <cues>0:MO_Sfx_Generic_Debuff_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Death_Legion</defName>
+    <cues>0:MO_Sfx_Generic_Debuff_XL, 1.6:MO_Sfx_Generic_Frame_XL</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Death_LichForm</defName>
+    <cues>0:MO_Sfx_Death_Buff_M</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Death_Numb</defName>
+    <cues>0:MO_Sfx_Death_Buff_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Death_Orb</defName>
+    <cues>0:MO_Sfx_Death_Launch_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Death_Orb_Hit</defName>
+    <cues>0:MO_Sfx_Death_Impact_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Death_Phylactery</defName>
+    <cues>0:MO_Sfx_Death_Buff_L</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Death_Pulse</defName>
+    <cues>0.15:MO_Sfx_Death_Impact_M</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Death_Reap</defName>
+    <cues>0:MO_Sfx_Death_Swing_M, 0.1:MO_Sfx_Death_Blow_M</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Death_ReaperForm</defName>
+    <cues>0:MO_Sfx_Death_Buff_L</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Death_Requiem</defName>
+    <cues>0:MO_Sfx_Generic_Debuff_L</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Death_Rise</defName>
+    <cues>0:MO_Sfx_Generic_Debuff_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Death_Scythe</defName>
+    <cues>0.12:MO_Sfx_Death_Impact_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Death_Sentence</defName>
+    <cues>0:MO_Sfx_Generic_Debuff_M</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Death_SoulBurst</defName>
+    <cues>0:MO_Sfx_Generic_Debuff_L, 0.7:MO_Sfx_Generic_Frame_L</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Death_SoulCage</defName>
+    <cues>0:MO_Sfx_Generic_Debuff_M</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Death_Thanatos</defName>
+    <cues>0:MO_Sfx_Death_Summon_M</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Death_Thanatos_Summon</defName>
+    <cues>0.55:MO_Sfx_Death_Summon_M</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Death_Touch</defName>
+    <cues>0:MO_Sfx_Death_Swing_S, 0.08:MO_Sfx_Death_Blow_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Earth_Boulder</defName>
+    <cues>0:MO_Sfx_Earth_Launch_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Earth_Boulder_Impact</defName>
+    <cues>0:MO_Sfx_Generic_Frame_S, 0:MO_Sfx_Earth_Impact_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Earth_Cast_Adept</defName>
+    <cues>1.01:MO_Sfx_Earth_Release_S, loop:MO_Sfx_Earth_Charge_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Earth_Cast_Emperor</defName>
+    <cues>0:MO_Sfx_Earth_Circle_L, 4.01:MO_Sfx_Earth_Release_L, loop:MO_Sfx_Earth_Charge_L</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Earth_Cast_Expert</defName>
+    <cues>0:MO_Sfx_Earth_Circle_M, 1.61:MO_Sfx_Earth_Release_M, loop:MO_Sfx_Earth_Charge_M</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Earth_Cast_God</defName>
+    <cues>0:MO_Sfx_Earth_Circle_XL, 6.51:MO_Sfx_Earth_Release_XL, loop:MO_Sfx_Earth_Charge_XL</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Earth_Cast_King</defName>
+    <cues>0:MO_Sfx_Earth_Circle_L, 3.01:MO_Sfx_Earth_Release_L, loop:MO_Sfx_Earth_Charge_L</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Earth_Cast_Novice</defName>
+    <cues>0.61:MO_Sfx_Earth_Release_S, loop:MO_Sfx_Earth_Charge_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Earth_Cast_Saint</defName>
+    <cues>0:MO_Sfx_Earth_Circle_M, 2.41:MO_Sfx_Earth_Release_M, loop:MO_Sfx_Earth_Charge_M</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Earth_Earthquake</defName>
+    <cues>0:MO_Sfx_Earth_Zonestart_L, 0.7:MO_Sfx_Generic_Frame_L, loop:MO_Sfx_Earth_Zone_L</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Earth_Excavate</defName>
+    <cues>0.36:MO_Sfx_Earth_Impact_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Earth_FertileGround</defName>
+    <cues>1.9:MO_Sfx_Earth_Zonestart_M</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Earth_Golem_Summon</defName>
+    <cues>0:MO_Sfx_Generic_Debuff_XL</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Earth_MendStone</defName>
+    <cues>0:MO_Sfx_Earth_Heal_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Earth_Quagmire</defName>
+    <cues>0:MO_Sfx_Earth_Zonestart_S, loop:MO_Sfx_Earth_Zone_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Earth_Sandstorm</defName>
+    <cues>0:MO_Sfx_Earth_Zonestart_M, loop:MO_Sfx_Earth_Zone_M</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Earth_Spirit</defName>
+    <cues>0:MO_Sfx_Generic_Debuff_M</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Earth_StoneBullet</defName>
+    <cues>0:MO_Sfx_Earth_Launch_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Earth_StoneBullet_Hit</defName>
+    <cues>0:MO_Sfx_Earth_Impact_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Earth_StoneFangs</defName>
+    <cues>0:MO_Sfx_Earth_Launch_M</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Earth_StoneFangs_Burst</defName>
+    <cues>0:MO_Sfx_Earth_Impact_M</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Earth_StoneForm</defName>
+    <cues>3.4:MO_Sfx_Generic_Frame_L, 3.4:MO_Sfx_Earth_Impact_L, 1.4:MO_Sfx_Build_B2</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Earth_StoneGauntlet</defName>
+    <cues>0:MO_Sfx_Earth_Swing_S, 0.3:MO_Sfx_Earth_Blow_S, 0.3:MO_Sfx_Generic_Frame_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Earth_StoneShelter</defName>
+    <cues>1.6:MO_Sfx_Earth_Zonestart_M</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Earth_StoneSpire</defName>
+    <cues>1.5:MO_Sfx_Generic_Frame_M, 1.5:MO_Sfx_Earth_Impact_M, 0.5:MO_Sfx_Build_B1</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Earth_StoneWall</defName>
+    <cues>0:MO_Sfx_Earth_Zonestart_M</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Earth_Stoneskin</defName>
+    <cues>0:MO_Sfx_Earth_Buff_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Earth_Till</defName>
+    <cues>0:MO_Sfx_Generic_Debuff_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Earth_Worldbreaker</defName>
+    <cues>5.2:MO_Sfx_Generic_Frame_XL, 5.2:MO_Sfx_Earth_Zonestart_XL</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Explosion_BlastBead</defName>
+    <cues>0:MO_Sfx_Explosion_Launch_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Explosion_BlastBead_Hit</defName>
+    <cues>0:MO_Sfx_Generic_Frame_S, 0:MO_Sfx_Explosion_Impact_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Explosion_BlastKnuckle</defName>
+    <cues>0:MO_Sfx_Explosion_Swing_S, 0.05:MO_Sfx_Explosion_Blow_S, 0.05:MO_Sfx_Generic_Frame_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Explosion_BlastMine</defName>
+    <cues>0:MO_Sfx_Explosion_Summon_S, 1.3:MO_Sfx_Generic_Frame_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Explosion_BlastStep</defName>
+    <cues>0:MO_Sfx_Explosion_Move_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Explosion_BlastStep_Land</defName>
+    <cues>0:MO_Sfx_Generic_Frame_S, 0:MO_Sfx_Explosion_Move_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Explosion_BlastWisp_Summon</defName>
+    <cues>1.3:MO_Sfx_Explosion_Summon_M</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Explosion_Bombardment</defName>
+    <cues>1.2:MO_Sfx_Explosion_Impact_L, 0.2:MO_Sfx_Build_B1</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Explosion_Breach</defName>
+    <cues>0:MO_Sfx_Generic_Frame_M, 0:MO_Sfx_Explosion_Impact_M</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Explosion_Cast_Adept</defName>
+    <cues>1.01:MO_Sfx_Explosion_Release_S, loop:MO_Sfx_Explosion_Charge_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Explosion_Cast_Emperor</defName>
+    <cues>0:MO_Sfx_Explosion_Circle_L, 4.01:MO_Sfx_Explosion_Release_L, loop:MO_Sfx_Explosion_Charge_L</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Explosion_Cast_Expert</defName>
+    <cues>0:MO_Sfx_Explosion_Circle_M, 1.61:MO_Sfx_Explosion_Release_M, loop:MO_Sfx_Explosion_Charge_M</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Explosion_Cast_God</defName>
+    <cues>0:MO_Sfx_Explosion_Circle_XL, 6.51:MO_Sfx_Explosion_Release_XL, loop:MO_Sfx_Explosion_Charge_XL</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Explosion_Cast_King</defName>
+    <cues>0:MO_Sfx_Explosion_Circle_L, 3.01:MO_Sfx_Explosion_Release_L, loop:MO_Sfx_Explosion_Charge_L</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Explosion_Cast_Novice</defName>
+    <cues>0.61:MO_Sfx_Explosion_Release_S, loop:MO_Sfx_Explosion_Charge_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Explosion_Cast_Saint</defName>
+    <cues>0:MO_Sfx_Explosion_Circle_M, 2.41:MO_Sfx_Explosion_Release_M, loop:MO_Sfx_Explosion_Charge_M</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Explosion_Cataclysm</defName>
+    <cues>3.6:MO_Sfx_Generic_Frame_XL, 3.6:MO_Sfx_Explosion_Impact_XL, 1.6:MO_Sfx_Build_B2</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Explosion_ChainBlast</defName>
+    <cues>0:MO_Sfx_Explosion_Beamstart_S, 0.75:MO_Sfx_Generic_Frame_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Explosion_ChainReaction</defName>
+    <cues>0:MO_Sfx_Generic_Frame_L, 0:MO_Sfx_Explosion_Impact_L</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Explosion_ClusterStar</defName>
+    <cues>0:MO_Sfx_Explosion_Launch_M</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Explosion_ClusterStar_Burst</defName>
+    <cues>0.5:MO_Sfx_Explosion_Impact_M, 0.75:MO_Sfx_Generic_Frame_M</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Explosion_Demolition</defName>
+    <cues>0.5:MO_Sfx_Explosion_Impact_M</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Explosion_DetonationCord</defName>
+    <cues>0.5:MO_Sfx_Explosion_Impact_M</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Explosion_Firework</defName>
+    <cues>0:MO_Sfx_Generic_Debuff_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Explosion_GroundZero</defName>
+    <cues>0.9:MO_Sfx_Generic_Frame_L, 0.9:MO_Sfx_Explosion_Impact_L</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Explosion_IgnitionMist</defName>
+    <cues>2.52:MO_Sfx_Generic_Frame_M, 2.55:MO_Sfx_Explosion_Impact_M, 0.55:MO_Sfx_Build_B2</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Explosion_Implosion</defName>
+    <cues>1:MO_Sfx_Generic_Frame_M, 1:MO_Sfx_Explosion_Impact_M</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Explosion_ManaBomb</defName>
+    <cues>2.7:MO_Sfx_Generic_Frame_L, 2.7:MO_Sfx_Explosion_Impact_L, 0.7:MO_Sfx_Build_B2</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Explosion_QuarryCharge</defName>
+    <cues>0.3:MO_Sfx_Explosion_Impact_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Explosion_Spirit</defName>
+    <cues>0:MO_Sfx_Explosion_Summon_M</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Explosion_StickyCharge</defName>
+    <cues>1.45:MO_Sfx_Generic_Frame_S, 3.45:MO_Sfx_Explosion_Impact_S, 1.45:MO_Sfx_Build_B2</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Fire_BlazingDash</defName>
+    <cues>0:MO_Sfx_Fire_Move_L</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Fire_BurningBrand</defName>
+    <cues>0:MO_Sfx_Fire_Buff_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Fire_Cast_Adept</defName>
+    <cues>1.01:MO_Sfx_Fire_Release_S, loop:MO_Sfx_Fire_Charge_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Fire_Cast_Emperor</defName>
+    <cues>0:MO_Sfx_Fire_Circle_L, 4.01:MO_Sfx_Fire_Release_L, loop:MO_Sfx_Fire_Charge_L</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Fire_Cast_Expert</defName>
+    <cues>0:MO_Sfx_Fire_Circle_M, 1.61:MO_Sfx_Fire_Release_M, loop:MO_Sfx_Fire_Charge_M</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Fire_Cast_God</defName>
+    <cues>0:MO_Sfx_Fire_Circle_XL, 6.51:MO_Sfx_Fire_Release_XL, loop:MO_Sfx_Fire_Charge_XL</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Fire_Cast_King</defName>
+    <cues>0:MO_Sfx_Fire_Circle_L, 3.01:MO_Sfx_Fire_Release_L, loop:MO_Sfx_Fire_Charge_L</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Fire_Cast_Novice</defName>
+    <cues>0.61:MO_Sfx_Fire_Release_S, loop:MO_Sfx_Fire_Charge_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Fire_Cast_Saint</defName>
+    <cues>0:MO_Sfx_Fire_Circle_M, 2.41:MO_Sfx_Fire_Release_M, loop:MO_Sfx_Fire_Charge_M</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Fire_Cauterize</defName>
+    <cues>0:MO_Sfx_Fire_Heal_M</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Fire_CinderMine</defName>
+    <cues>0:MO_Sfx_Fire_Summon_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Fire_CrescentWave</defName>
+    <cues>0:MO_Sfx_Fire_Launch_M</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Fire_CrescentWave_Cut</defName>
+    <cues>0:MO_Sfx_Fire_Impact_M</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Fire_EmberBolt</defName>
+    <cues>0:MO_Sfx_Fire_Launch_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Fire_EmberBolt_Hit</defName>
+    <cues>0:MO_Sfx_Fire_Impact_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Fire_EmberFist</defName>
+    <cues>0:MO_Sfx_Fire_Swing_S, 0.09:MO_Sfx_Fire_Blow_S, 0.09:MO_Sfx_Generic_Frame_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Fire_FallenSun</defName>
+    <cues>4.8:MO_Sfx_Generic_Frame_XL, 4.8:MO_Sfx_Fire_Impact_XL, 0.8:MO_Sfx_Build_B4, 5.06:MO_Sfx_Generic_Frame_XL</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Fire_FallingStar_Flight</defName>
+    <cues>0:MO_Sfx_Fire_Launch_L</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Fire_FallingStar_Land</defName>
+    <cues>0:MO_Sfx_Fire_Impact_L</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Fire_Fireball</defName>
+    <cues>0:MO_Sfx_Fire_Launch_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Fire_Firestorm</defName>
+    <cues>0:MO_Sfx_Generic_Frame_L, 0:MO_Sfx_Fire_Zonestart_L, loop:MO_Sfx_Fire_Zone_L</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Fire_FlameCloak</defName>
+    <cues>0:MO_Sfx_Fire_Buff_M</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Fire_FlameLance</defName>
+    <cues>0:MO_Sfx_Fire_Beamstart_M</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Fire_FlamePillar</defName>
+    <cues>1.5:MO_Sfx_Generic_Frame_M, 1.5:MO_Sfx_Fire_Impact_M, 0.5:MO_Sfx_Build_B1</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Fire_FlameSlash</defName>
+    <cues>0:MO_Sfx_Fire_Swing_S, 0.12:MO_Sfx_Fire_Blow_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Fire_FlameSpray</defName>
+    <cues>0:MO_Sfx_Fire_Beamstart_S, loop:MO_Sfx_Fire_Beam_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Fire_Hearthlight</defName>
+    <cues>0:MO_Sfx_Fire_Summon_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Fire_HeatHaze</defName>
+    <cues>0:MO_Sfx_Fire_Zonestart_M, loop:MO_Sfx_Fire_Zone_M</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Fire_HundredEmbers</defName>
+    <cues>0:MO_Sfx_Fire_Blow_M, 0:MO_Sfx_Fire_Swing_M</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Fire_Impact</defName>
+    <cues>0:MO_Sfx_Generic_Frame_M, 0:MO_Sfx_Fire_Impact_M</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Fire_InnerFurnace</defName>
+    <cues>0:MO_Sfx_Fire_Buff_M</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Fire_Kindle</defName>
+    <cues>0:MO_Sfx_Fire_Impact_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Fire_Meteor</defName>
+    <cues>1.8:MO_Sfx_Fire_Impact_L, 0.8:MO_Sfx_Build_B1</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Fire_Meteor_Impact</defName>
+    <cues>0:MO_Sfx_Generic_Frame_L</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Fire_PhoenixRebirth</defName>
+    <cues>0:MO_Sfx_Generic_Frame_L, 1.7:MO_Sfx_Generic_Frame_L</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Fire_PhoenixWard</defName>
+    <cues>0:MO_Sfx_Fire_Buff_L</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Fire_PurifyingFlame</defName>
+    <cues>0:MO_Sfx_Generic_Debuff_M</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Fire_Rallied</defName>
+    <cues>0:MO_Sfx_Fire_Buff_M</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Fire_RallyStandard</defName>
+    <cues>0:MO_Sfx_Fire_Buff_M</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Fire_RisingSun</defName>
+    <cues>0:MO_Sfx_Fire_Swing_S, 0.1:MO_Sfx_Fire_Blow_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Fire_Salamander_Summon</defName>
+    <cues>0.5:MO_Sfx_Fire_Summon_M</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Fire_SearingThrust</defName>
+    <cues>0:MO_Sfx_Fire_Swing_M, 0.12:MO_Sfx_Fire_Blow_M</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Fire_Snuff</defName>
+    <cues>0:MO_Sfx_Generic_Debuff_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Fire_Spirit</defName>
+    <cues>0:MO_Sfx_Fire_Summon_M</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Fire_SunLance</defName>
+    <cues>0:MO_Sfx_Fire_Beamstart_L, 0.35:MO_Sfx_Generic_Frame_L, loop:MO_Sfx_Fire_Beam_L</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Fire_WallOfFire</defName>
+    <cues>0:MO_Sfx_Fire_Zonestart_M, loop:MO_Sfx_Fire_Zone_M</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Fire_WhirlOfFlame</defName>
+    <cues>0:MO_Sfx_Fire_Swing_M, 0.18:MO_Sfx_Fire_Blow_M</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Ice_AbsoluteZero</defName>
+    <cues>3.6:MO_Sfx_Generic_Frame_XL, 6:MO_Sfx_Generic_Frame_XL, 6:MO_Sfx_Ice_Zonestart_XL</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Ice_Blizzard</defName>
+    <cues>0.6:MO_Sfx_Ice_Zonestart_L, loop:MO_Sfx_Ice_Zone_L</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Ice_Cast_Adept</defName>
+    <cues>1.01:MO_Sfx_Ice_Release_S, loop:MO_Sfx_Ice_Charge_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Ice_Cast_Emperor</defName>
+    <cues>0:MO_Sfx_Ice_Circle_L, 4.01:MO_Sfx_Ice_Release_L, loop:MO_Sfx_Ice_Charge_L</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Ice_Cast_Expert</defName>
+    <cues>0:MO_Sfx_Ice_Circle_M, 1.61:MO_Sfx_Ice_Release_M, loop:MO_Sfx_Ice_Charge_M</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Ice_Cast_God</defName>
+    <cues>0:MO_Sfx_Ice_Circle_XL, 6.51:MO_Sfx_Ice_Release_XL, loop:MO_Sfx_Ice_Charge_XL</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Ice_Cast_King</defName>
+    <cues>0:MO_Sfx_Ice_Circle_L, 3.01:MO_Sfx_Ice_Release_L, loop:MO_Sfx_Ice_Charge_L</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Ice_Cast_Novice</defName>
+    <cues>0.61:MO_Sfx_Ice_Release_S, loop:MO_Sfx_Ice_Charge_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Ice_Cast_Saint</defName>
+    <cues>0:MO_Sfx_Ice_Circle_M, 2.41:MO_Sfx_Ice_Release_M, loop:MO_Sfx_Ice_Charge_M</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Ice_Chione_Summon</defName>
+    <cues>0:MO_Sfx_Generic_Debuff_XL</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Ice_FrostBind</defName>
+    <cues>0:MO_Sfx_Generic_Debuff_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Ice_FrostBridge</defName>
+    <cues>1:MO_Sfx_Ice_Zonestart_M</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Ice_FrozenGrasp</defName>
+    <cues>0:MO_Sfx_Ice_Swing_S, 0.06:MO_Sfx_Ice_Blow_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Ice_GlacierRush</defName>
+    <cues>0:MO_Sfx_Ice_Beamstart_L, 0.76:MO_Sfx_Generic_Frame_L</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Ice_Glissade</defName>
+    <cues>0:MO_Sfx_Ice_Launch_L</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Ice_Glissade_Arrive</defName>
+    <cues>0:MO_Sfx_Generic_Frame_L, 0:MO_Sfx_Ice_Impact_L</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Ice_IceArmor</defName>
+    <cues>0:MO_Sfx_Ice_Buff_M</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Ice_IceBlock</defName>
+    <cues>0.6:MO_Sfx_Ice_Zonestart_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Ice_IceMirror</defName>
+    <cues>0:MO_Sfx_Ice_Buff_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Ice_IcePrison</defName>
+    <cues>0:MO_Sfx_Generic_Debuff_M, 0.07:MO_Sfx_Generic_Frame_M</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Ice_IceShard</defName>
+    <cues>0:MO_Sfx_Ice_Launch_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Ice_IceShard_Hit</defName>
+    <cues>0:MO_Sfx_Ice_Impact_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Ice_IceSheet</defName>
+    <cues>0:MO_Sfx_Ice_Zonestart_S, loop:MO_Sfx_Ice_Zone_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Ice_IceWall</defName>
+    <cues>0:MO_Sfx_Ice_Zonestart_M</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Ice_Icefall</defName>
+    <cues>1.5:MO_Sfx_Generic_Frame_M, 1.5:MO_Sfx_Ice_Impact_M, 0.5:MO_Sfx_Build_B1</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Ice_Preserve</defName>
+    <cues>0:MO_Sfx_Generic_Debuff_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Ice_Spirit</defName>
+    <cues>0:MO_Sfx_Generic_Debuff_M</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Ice_Stasis</defName>
+    <cues>0:MO_Sfx_Generic_Debuff_M</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Light_Advent</defName>
+    <cues>0:MO_Sfx_Light_Heal_XL, 3.2:MO_Sfx_Generic_Frame_XL</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Light_Aegis</defName>
+    <cues>0:MO_Sfx_Light_Zonestart_M, loop:MO_Sfx_Light_Zone_M</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Light_ArrowsOfDawn</defName>
+    <cues>0.7:MO_Sfx_Light_Impact_M, 0.72:MO_Sfx_Generic_Frame_M</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Light_BindingLight</defName>
+    <cues>0:MO_Sfx_Generic_Debuff_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Light_Blessing</defName>
+    <cues>0:MO_Sfx_Light_Buff_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Light_Cast_Adept</defName>
+    <cues>1.01:MO_Sfx_Light_Release_S, loop:MO_Sfx_Light_Charge_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Light_Cast_Emperor</defName>
+    <cues>0:MO_Sfx_Light_Circle_L, 4.01:MO_Sfx_Light_Release_L, loop:MO_Sfx_Light_Charge_L</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Light_Cast_Expert</defName>
+    <cues>0:MO_Sfx_Light_Circle_M, 1.61:MO_Sfx_Light_Release_M, loop:MO_Sfx_Light_Charge_M</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Light_Cast_God</defName>
+    <cues>0:MO_Sfx_Light_Circle_XL, 6.51:MO_Sfx_Light_Release_XL, loop:MO_Sfx_Light_Charge_XL</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Light_Cast_King</defName>
+    <cues>0:MO_Sfx_Light_Circle_L, 3.01:MO_Sfx_Light_Release_L, loop:MO_Sfx_Light_Charge_L</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Light_Cast_Novice</defName>
+    <cues>0.61:MO_Sfx_Light_Release_S, loop:MO_Sfx_Light_Charge_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Light_Cast_Saint</defName>
+    <cues>0:MO_Sfx_Light_Circle_M, 2.41:MO_Sfx_Light_Release_M, loop:MO_Sfx_Light_Charge_M</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Light_Consecrate</defName>
+    <cues>1.2:MO_Sfx_Light_Zonestart_M</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Light_Dazzle</defName>
+    <cues>0:MO_Sfx_Generic_Debuff_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Light_Hemera_Summon</defName>
+    <cues>1.3:MO_Sfx_Light_Summon_M</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Light_Judgment</defName>
+    <cues>0.45:MO_Sfx_Generic_Frame_M, 0.45:MO_Sfx_Light_Impact_M</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Light_Lantern</defName>
+    <cues>0:MO_Sfx_Light_Summon_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Light_LightRay</defName>
+    <cues>0:MO_Sfx_Light_Beamstart_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Light_Lightstep</defName>
+    <cues>0:MO_Sfx_Light_Beamstart_L</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Light_Lightstep_Arrive</defName>
+    <cues>0:MO_Sfx_Generic_Frame_L</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Light_Lightstep_Leave</defName>
+    <cues>0:MO_Sfx_Light_Move_L, 0.1:MO_Sfx_Light_Land_L</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Light_Mend</defName>
+    <cues>0:MO_Sfx_Light_Heal_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Light_PrismaticCage</defName>
+    <cues>1.2:MO_Sfx_Generic_Frame_L, 1.2:MO_Sfx_Light_Zonestart_L, loop:MO_Sfx_Light_Zone_L</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Light_RadiantBlade</defName>
+    <cues>0:MO_Sfx_Light_Swing_S, 0.07:MO_Sfx_Light_Blow_S, 0.07:MO_Sfx_Generic_Frame_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Light_RadiantLance</defName>
+    <cues>0:MO_Sfx_Light_Launch_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Light_RadiantLance_Hit</defName>
+    <cues>0:MO_Sfx_Generic_Frame_S, 0:MO_Sfx_Light_Impact_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Light_Resurrection</defName>
+    <cues>0:MO_Sfx_Light_Heal_M</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Light_Sanctuary</defName>
+    <cues>1.2:MO_Sfx_Light_Zonestart_M, loop:MO_Sfx_Light_Zone_M</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Light_SecondDawn</defName>
+    <cues>0:MO_Sfx_Light_Heal_XL, 3.6:MO_Sfx_Generic_Frame_XL</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Light_Spirit</defName>
+    <cues>0:MO_Sfx_Light_Summon_M</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Light_Sunburst</defName>
+    <cues>1.8:MO_Sfx_Generic_Frame_L, 1.8:MO_Sfx_Light_Zonestart_L</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Light_SwordOfHeaven</defName>
+    <cues>1.5:MO_Sfx_Generic_Frame_L, 1.5:MO_Sfx_Light_Impact_L, 0.5:MO_Sfx_Build_B1</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Light_WingsOfLight</defName>
+    <cues>0:MO_Sfx_Light_Buff_M</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Lightning_ArcSpray</defName>
+    <cues>0:MO_Sfx_Lightning_Beamstart_S, loop:MO_Sfx_Lightning_Beam_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Lightning_ArcWeld</defName>
+    <cues>0:MO_Sfx_Lightning_Impact_M</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Lightning_BallLightning</defName>
+    <cues>4:MO_Sfx_Lightning_Impact_M, 2:MO_Sfx_Build_B2</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Lightning_Cast_Adept</defName>
+    <cues>1.01:MO_Sfx_Lightning_Release_S, loop:MO_Sfx_Lightning_Charge_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Lightning_Cast_Emperor</defName>
+    <cues>0:MO_Sfx_Lightning_Circle_L, 4.01:MO_Sfx_Lightning_Release_L, loop:MO_Sfx_Lightning_Charge_L</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Lightning_Cast_Expert</defName>
+    <cues>0:MO_Sfx_Lightning_Circle_M, 1.61:MO_Sfx_Lightning_Release_M, loop:MO_Sfx_Lightning_Charge_M</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Lightning_Cast_God</defName>
+    <cues>0:MO_Sfx_Lightning_Circle_XL, 6.51:MO_Sfx_Lightning_Release_XL, loop:MO_Sfx_Lightning_Charge_XL</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Lightning_Cast_King</defName>
+    <cues>0:MO_Sfx_Lightning_Circle_L, 3.01:MO_Sfx_Lightning_Release_L, loop:MO_Sfx_Lightning_Charge_L</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Lightning_Cast_Novice</defName>
+    <cues>0.61:MO_Sfx_Lightning_Release_S, loop:MO_Sfx_Lightning_Charge_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Lightning_Cast_Saint</defName>
+    <cues>0:MO_Sfx_Lightning_Circle_M, 2.41:MO_Sfx_Lightning_Release_M, loop:MO_Sfx_Lightning_Charge_M</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Lightning_ChainLightning</defName>
+    <cues>0:MO_Sfx_Lightning_Beamstart_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Lightning_ChainLightning_Jump</defName>
+    <cues>0:MO_Sfx_Generic_Frame_S, 0:MO_Sfx_Lightning_Impact_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Lightning_Charge</defName>
+    <cues>0:MO_Sfx_Lightning_Impact_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Lightning_FlashStep</defName>
+    <cues>0:MO_Sfx_Lightning_Beamstart_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Lightning_FlashStep_Arrive</defName>
+    <cues>0:MO_Sfx_Generic_Frame_S, 0:MO_Sfx_Lightning_Move_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Lightning_FlashStrike</defName>
+    <cues>0:MO_Sfx_Lightning_Beamstart_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Lightning_FlashStrike_Cut</defName>
+    <cues>0:MO_Sfx_Lightning_Move_S, 0.05:MO_Sfx_Generic_Frame_S, 0.05:MO_Sfx_Lightning_Land_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Lightning_Jolt</defName>
+    <cues>0:MO_Sfx_Lightning_Heal_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Lightning_Judgement</defName>
+    <cues>4.6:MO_Sfx_Generic_Frame_XL, 4.6:MO_Sfx_Lightning_Zonestart_XL</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Lightning_LightningRod</defName>
+    <cues>1.2:MO_Sfx_Lightning_Summon_M</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Lightning_LightningSpear</defName>
+    <cues>0:MO_Sfx_Lightning_Launch_M</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Lightning_LightningSpear_Hit</defName>
+    <cues>0.3:MO_Sfx_Generic_Frame_M, 0.3:MO_Sfx_Lightning_Impact_M</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Lightning_Raiju_Summon</defName>
+    <cues>1.4:MO_Sfx_Lightning_Summon_M</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Lightning_SparkBolt</defName>
+    <cues>0:MO_Sfx_Lightning_Launch_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Lightning_SparkBolt_Hit</defName>
+    <cues>0:MO_Sfx_Lightning_Impact_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Lightning_Spirit</defName>
+    <cues>0:MO_Sfx_Lightning_Summon_M</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Lightning_StaticSnare</defName>
+    <cues>0:MO_Sfx_Generic_Debuff_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Lightning_StormAscension_Down</defName>
+    <cues>0:MO_Sfx_Lightning_Move_L, 0.14:MO_Sfx_Generic_Frame_L, 0.14:MO_Sfx_Lightning_Land_L</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Lightning_StormAscension_Up</defName>
+    <cues>0:MO_Sfx_Generic_Debuff_L</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Lightning_ThunderDragon</defName>
+    <cues>1.7:MO_Sfx_Generic_Frame_L, 1.7:MO_Sfx_Lightning_Zonestart_L</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Lightning_ThunderMantle</defName>
+    <cues>0:MO_Sfx_Lightning_Buff_M</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Lightning_Thunderbolt</defName>
+    <cues>0.42:MO_Sfx_Generic_Frame_M, 0.42:MO_Sfx_Lightning_Impact_M</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Lightning_Thunderclap</defName>
+    <cues>0.9:MO_Sfx_Generic_Frame_L, 0.9:MO_Sfx_Lightning_Impact_L</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Lightning_Thunderstorm</defName>
+    <cues>0.9:MO_Sfx_Lightning_Impact_L</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Mana_Armor</defName>
+    <cues>0:MO_Sfx_Mana_Buff_M</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Mana_Arms</defName>
+    <cues>0:MO_Sfx_Mana_Buff_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Mana_Bind</defName>
+    <cues>0:MO_Sfx_Generic_Debuff_M</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Mana_Blade</defName>
+    <cues>0.2:MO_Sfx_Mana_Summon_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Mana_Blink</defName>
+    <cues>0:MO_Sfx_Mana_Move_M</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Mana_Blink_Arrive</defName>
+    <cues>0:MO_Sfx_Mana_Move_M</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Mana_Body</defName>
+    <cues>0:MO_Sfx_Mana_Buff_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Mana_Bolt</defName>
+    <cues>0:MO_Sfx_Mana_Launch_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Mana_Bolt_Hit</defName>
+    <cues>0:MO_Sfx_Mana_Impact_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Mana_Burst</defName>
+    <cues>0.34:MO_Sfx_Generic_Frame_L, 0.34:MO_Sfx_Mana_Impact_L</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Mana_Cast_Adept</defName>
+    <cues>1.01:MO_Sfx_Mana_Release_S, loop:MO_Sfx_Mana_Charge_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Mana_Cast_Emperor</defName>
+    <cues>0:MO_Sfx_Mana_Circle_L, 4.01:MO_Sfx_Mana_Release_L, loop:MO_Sfx_Mana_Charge_L</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Mana_Cast_Expert</defName>
+    <cues>0:MO_Sfx_Mana_Circle_M, 1.61:MO_Sfx_Mana_Release_M, loop:MO_Sfx_Mana_Charge_M</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Mana_Cast_God</defName>
+    <cues>0:MO_Sfx_Mana_Circle_XL, 6.51:MO_Sfx_Mana_Release_XL, loop:MO_Sfx_Mana_Charge_XL</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Mana_Cast_King</defName>
+    <cues>0:MO_Sfx_Mana_Circle_L, 3.01:MO_Sfx_Mana_Release_L, loop:MO_Sfx_Mana_Charge_L</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Mana_Cast_Novice</defName>
+    <cues>0.61:MO_Sfx_Mana_Release_S, loop:MO_Sfx_Mana_Charge_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Mana_Cast_Saint</defName>
+    <cues>0:MO_Sfx_Mana_Circle_M, 2.41:MO_Sfx_Mana_Release_M, loop:MO_Sfx_Mana_Charge_M</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Mana_Counterspell</defName>
+    <cues>0:MO_Sfx_Generic_Debuff_L, 0.17:MO_Sfx_Generic_Frame_L</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Mana_Dispel</defName>
+    <cues>0:MO_Sfx_Generic_Debuff_M</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Mana_Dome</defName>
+    <cues>0.88:MO_Sfx_Mana_Zonestart_M, loop:MO_Sfx_Mana_Zone_M</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Mana_Drain</defName>
+    <cues>0:MO_Sfx_Mana_Beamstart_M, loop:MO_Sfx_Mana_Beam_M</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Mana_Drain_Gem</defName>
+    <cues>0:MO_Sfx_Mana_Launch_M</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Mana_Drain_Land</defName>
+    <cues>0:MO_Sfx_Mana_Impact_M</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Mana_Drain_Seize</defName>
+    <cues>0:MO_Sfx_Generic_Debuff_M</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Mana_Drain_Take</defName>
+    <cues>0:MO_Sfx_Generic_Debuff_M</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Mana_Empower</defName>
+    <cues>0:MO_Sfx_Mana_Buff_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Mana_FarSight</defName>
+    <cues>0:MO_Sfx_Generic_Debuff_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Mana_ForceLance</defName>
+    <cues>0.1:MO_Sfx_Mana_Impact_M</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Mana_ForcePush</defName>
+    <cues>0.22:MO_Sfx_Mana_Impact_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Mana_Gate</defName>
+    <cues>0:MO_Sfx_Generic_Debuff_L, 0:MO_Sfx_Mana_Move_L</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Mana_Hurl</defName>
+    <cues>0.62:MO_Sfx_Mana_Impact_M</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Mana_Invisibility</defName>
+    <cues>0:MO_Sfx_Mana_Buff_M</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Mana_Jump_Flight</defName>
+    <cues>0:MO_Sfx_Mana_Launch_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Mana_Jump_Land</defName>
+    <cues>0:MO_Sfx_Mana_Impact_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Mana_Legs</defName>
+    <cues>0:MO_Sfx_Mana_Buff_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Mana_Levitate</defName>
+    <cues>0:MO_Sfx_Mana_Buff_M</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Mana_MageHand</defName>
+    <cues>0:MO_Sfx_Generic_Debuff_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Mana_Missile</defName>
+    <cues>0:MO_Sfx_Mana_Launch_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Mana_Missile_Hit</defName>
+    <cues>0:MO_Sfx_Mana_Impact_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Mana_Recall</defName>
+    <cues>0:MO_Sfx_Mana_Move_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Mana_Seal</defName>
+    <cues>0:MO_Sfx_Generic_Debuff_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Mana_Sense</defName>
+    <cues>0:MO_Sfx_Generic_Debuff_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Mana_Servant</defName>
+    <cues>0:MO_Sfx_Mana_Summon_M</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Mana_Shield</defName>
+    <cues>0:MO_Sfx_Mana_Buff_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Mana_Swap</defName>
+    <cues>0:MO_Sfx_Mana_Beamstart_M</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Mana_Teleport</defName>
+    <cues>0:MO_Sfx_Mana_Move_M</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Mana_Teleport_Arrive</defName>
+    <cues>0:MO_Sfx_Mana_Move_M</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Mana_Transfer</defName>
+    <cues>0:MO_Sfx_Mana_Beamstart_S, loop:MO_Sfx_Mana_Beam_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Mana_Transfer_Gem</defName>
+    <cues>0:MO_Sfx_Mana_Launch_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Mana_Transfer_Give</defName>
+    <cues>0:MO_Sfx_Generic_Debuff_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Mana_Transfer_Land</defName>
+    <cues>0:MO_Sfx_Mana_Impact_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Mana_Transfer_Take</defName>
+    <cues>0:MO_Sfx_Generic_Debuff_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Mana_Unbound</defName>
+    <cues>0:MO_Sfx_Mana_Buff_XL, 0.45:MO_Sfx_Generic_Frame_XL</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Metal_Aegis</defName>
+    <cues>0:MO_Sfx_Metal_Buff_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Metal_BladeRain</defName>
+    <cues>1.28:MO_Sfx_Generic_Frame_L, 1.28:MO_Sfx_Metal_Impact_L, 0.28:MO_Sfx_Build_B1</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Metal_Cast_Adept</defName>
+    <cues>1.01:MO_Sfx_Metal_Release_S, loop:MO_Sfx_Metal_Charge_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Metal_Cast_Emperor</defName>
+    <cues>0:MO_Sfx_Metal_Circle_L, 4.01:MO_Sfx_Metal_Release_L, loop:MO_Sfx_Metal_Charge_L</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Metal_Cast_Expert</defName>
+    <cues>0:MO_Sfx_Metal_Circle_M, 1.61:MO_Sfx_Metal_Release_M, loop:MO_Sfx_Metal_Charge_M</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Metal_Cast_God</defName>
+    <cues>0:MO_Sfx_Metal_Circle_XL, 6.51:MO_Sfx_Metal_Release_XL, loop:MO_Sfx_Metal_Charge_XL</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Metal_Cast_King</defName>
+    <cues>0:MO_Sfx_Metal_Circle_L, 3.01:MO_Sfx_Metal_Release_L, loop:MO_Sfx_Metal_Charge_L</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Metal_Cast_Novice</defName>
+    <cues>0.61:MO_Sfx_Metal_Release_S, loop:MO_Sfx_Metal_Charge_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Metal_Cast_Saint</defName>
+    <cues>0:MO_Sfx_Metal_Circle_M, 2.41:MO_Sfx_Metal_Release_M, loop:MO_Sfx_Metal_Charge_M</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Metal_ConjureBlade</defName>
+    <cues>1.2:MO_Sfx_Metal_Summon_M</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Metal_Disarm</defName>
+    <cues>0:MO_Sfx_Metal_Impact_M</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Metal_FieldWeld</defName>
+    <cues>0:MO_Sfx_Metal_Heal_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Metal_HammerBlow</defName>
+    <cues>0:MO_Sfx_Metal_Swing_S, 0.3:MO_Sfx_Metal_Blow_S, 0.3:MO_Sfx_Generic_Frame_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Metal_IronShell</defName>
+    <cues>0:MO_Sfx_Metal_Buff_M</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Metal_IronSkin</defName>
+    <cues>0:MO_Sfx_Metal_Buff_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Metal_Juggernaut</defName>
+    <cues>0:MO_Sfx_Metal_Buff_L</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Metal_Jumpstart</defName>
+    <cues>0:MO_Sfx_Metal_Heal_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Metal_MachineGod</defName>
+    <cues>2:MO_Sfx_Generic_Frame_XL, 2:MO_Sfx_Metal_Summon_XL</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Metal_MagnetPull</defName>
+    <cues>0:MO_Sfx_Metal_Beamstart_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Metal_MagneticPulse</defName>
+    <cues>0.25:MO_Sfx_Metal_Impact_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Metal_Mercury_Summon</defName>
+    <cues>0:MO_Sfx_Generic_Debuff_XL</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Metal_Overclock</defName>
+    <cues>0:MO_Sfx_Metal_Buff_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Metal_Override</defName>
+    <cues>0:MO_Sfx_Generic_Debuff_M</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Metal_Reforge</defName>
+    <cues>1.5:MO_Sfx_Generic_Frame_L, 1.5:MO_Sfx_Metal_Summon_L</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Metal_Reinforce</defName>
+    <cues>0:MO_Sfx_Generic_Debuff_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Metal_Sawblade</defName>
+    <cues>0:MO_Sfx_Metal_Beamstart_M</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Metal_ScrapHarvest</defName>
+    <cues>0:MO_Sfx_Generic_Debuff_M</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Metal_Scrapborn</defName>
+    <cues>1.4:MO_Sfx_Generic_Frame_L, 1.4:MO_Sfx_Metal_Summon_L</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Metal_Smelt</defName>
+    <cues>0:MO_Sfx_Generic_Debuff_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Metal_Spirit</defName>
+    <cues>0:MO_Sfx_Generic_Debuff_M</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Metal_SteelDart</defName>
+    <cues>0:MO_Sfx_Metal_Launch_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Metal_SteelDart_Hit</defName>
+    <cues>0:MO_Sfx_Metal_Impact_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Metal_SwordOfHeaven</defName>
+    <cues>3:MO_Sfx_Generic_Frame_XL, 3:MO_Sfx_Metal_Impact_XL, 1:MO_Sfx_Build_B2</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Reaction_Bloom</defName>
+    <cues>0:MO_Sfx_Reaction_Bloom</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Reaction_Conduct</defName>
+    <cues>0:MO_Sfx_Reaction_Conduct</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Reaction_Crystallize_Cold</defName>
+    <cues>0:MO_Sfx_Reaction_Crystallize</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Reaction_Crystallize_Heat</defName>
+    <cues>0:MO_Sfx_Reaction_Crystallize</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Reaction_Crystallize_Shock</defName>
+    <cues>0:MO_Sfx_Reaction_Crystallize</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Reaction_Crystallize_Wet</defName>
+    <cues>0:MO_Sfx_Reaction_Crystallize</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Reaction_Echo</defName>
+    <cues>0:MO_Sfx_Reaction_Echo</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Reaction_Eclipse</defName>
+    <cues>0:MO_Sfx_Reaction_Eclipse</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Reaction_Freeze</defName>
+    <cues>0:MO_Sfx_Reaction_Freeze</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Reaction_Melt</defName>
+    <cues>0:MO_Sfx_Reaction_Melt</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Reaction_Overload</defName>
+    <cues>0:MO_Sfx_Reaction_Overload</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Reaction_Resonance</defName>
+    <cues>0:MO_Sfx_Reaction_Resonance</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Reaction_Superconduct</defName>
+    <cues>0:MO_Sfx_Reaction_Superconduct</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Reaction_Swirl_Cold</defName>
+    <cues>0:MO_Sfx_Reaction_Swirl</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Reaction_Swirl_Heat</defName>
+    <cues>0:MO_Sfx_Reaction_Swirl</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Reaction_Swirl_Shock</defName>
+    <cues>0:MO_Sfx_Reaction_Swirl</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Reaction_Swirl_Wet</defName>
+    <cues>0:MO_Sfx_Reaction_Swirl</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Reaction_Vaporize</defName>
+    <cues>0:MO_Sfx_Reaction_Vaporize</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Reaction_Wildfire</defName>
+    <cues>0:MO_Sfx_Reaction_Wildfire</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Star_Asteria_Summon</defName>
+    <cues>1.1:MO_Sfx_Generic_Frame_M, 1.3:MO_Sfx_Star_Summon_M</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Star_Binary</defName>
+    <cues>2.5:MO_Sfx_Generic_Frame_L, 2.5:MO_Sfx_Star_Impact_L, 0.5:MO_Sfx_Build_B2</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Star_Brand</defName>
+    <cues>0:MO_Sfx_Generic_Debuff_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Star_Cast_Adept</defName>
+    <cues>1.01:MO_Sfx_Star_Release_S, loop:MO_Sfx_Star_Charge_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Star_Cast_Emperor</defName>
+    <cues>0:MO_Sfx_Star_Circle_L, 4.01:MO_Sfx_Star_Release_L, loop:MO_Sfx_Star_Charge_L</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Star_Cast_Expert</defName>
+    <cues>0:MO_Sfx_Star_Circle_M, 1.61:MO_Sfx_Star_Release_M, loop:MO_Sfx_Star_Charge_M</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Star_Cast_God</defName>
+    <cues>0:MO_Sfx_Star_Circle_XL, 6.51:MO_Sfx_Star_Release_XL, loop:MO_Sfx_Star_Charge_XL</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Star_Cast_King</defName>
+    <cues>0:MO_Sfx_Star_Circle_L, 3.01:MO_Sfx_Star_Release_L, loop:MO_Sfx_Star_Charge_L</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Star_Cast_Novice</defName>
+    <cues>0.61:MO_Sfx_Star_Release_S, loop:MO_Sfx_Star_Charge_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Star_Cast_Saint</defName>
+    <cues>0:MO_Sfx_Star_Circle_M, 2.41:MO_Sfx_Star_Release_M, loop:MO_Sfx_Star_Charge_M</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Star_Connect</defName>
+    <cues>0:MO_Sfx_Generic_Debuff_M, 1.9:MO_Sfx_Generic_Frame_M</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Star_Cygnus</defName>
+    <cues>1.42:MO_Sfx_Generic_Frame_S, 1.42:MO_Sfx_Star_Impact_S, 0.42:MO_Sfx_Build_B1</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Star_Draco</defName>
+    <cues>2.54:MO_Sfx_Generic_Frame_L, 2.54:MO_Sfx_Star_Impact_L, 0.54:MO_Sfx_Build_B2</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Star_GuidingStar</defName>
+    <cues>0:MO_Sfx_Star_Summon_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Star_Hunter</defName>
+    <cues>2.04:MO_Sfx_Generic_Frame_L, 2.04:MO_Sfx_Star_Impact_L, 1.04:MO_Sfx_Build_B1</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Star_LastConstellation</defName>
+    <cues>0:MO_Sfx_Generic_Debuff_XL, 4.67:MO_Sfx_Generic_Frame_XL, 5.01:MO_Sfx_Generic_Frame_XL</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Star_Nebula</defName>
+    <cues>0:MO_Sfx_Star_Impact_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Star_OrionsBelt</defName>
+    <cues>1.178:MO_Sfx_Generic_Frame_S, 1.18:MO_Sfx_Star_Impact_S, 0.18:MO_Sfx_Build_B1</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Star_Palm</defName>
+    <cues>0:MO_Sfx_Star_Swing_S, 0.04:MO_Sfx_Star_Blow_S, 0.04:MO_Sfx_Generic_Frame_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Star_Pleiades</defName>
+    <cues>1.488:MO_Sfx_Generic_Frame_M, 1.49:MO_Sfx_Star_Impact_M, 0.49:MO_Sfx_Build_B1</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Star_Protostar</defName>
+    <cues>1.2:MO_Sfx_Generic_Frame_M, 1.2:MO_Sfx_Star_Zonestart_M</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Star_Pulsar</defName>
+    <cues>0:MO_Sfx_Star_Zonestart_L, loop:MO_Sfx_Star_Zone_L</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Star_ReadTheStars</defName>
+    <cues>0:MO_Sfx_Generic_Debuff_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Star_RedGiant</defName>
+    <cues>2.7:MO_Sfx_Generic_Frame_M, 2.7:MO_Sfx_Star_Zonestart_M</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Star_Scorpius</defName>
+    <cues>1.56:MO_Sfx_Star_Impact_M, 0.56:MO_Sfx_Build_B1, 1.562:MO_Sfx_Generic_Frame_M</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Star_Spirit</defName>
+    <cues>0:MO_Sfx_Star_Summon_M</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Star_Stardust</defName>
+    <cues>0:MO_Sfx_Star_Launch_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Star_Stardust_Hit</defName>
+    <cues>0:MO_Sfx_Generic_Frame_S, 0:MO_Sfx_Star_Impact_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Star_Starmark</defName>
+    <cues>0:MO_Sfx_Generic_Debuff_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Star_StarryNight</defName>
+    <cues>0:MO_Sfx_Star_Zonestart_L, loop:MO_Sfx_Star_Zone_L</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Star_Starwalk</defName>
+    <cues>0:MO_Sfx_Star_Beamstart_M</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Star_Starwalk_Leave</defName>
+    <cues>0:MO_Sfx_Star_Move_M, 0.3:MO_Sfx_Star_Land_M</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Star_Supernova</defName>
+    <cues>3.6:MO_Sfx_Generic_Frame_XL, 3.75:MO_Sfx_Star_Impact_XL, 1.75:MO_Sfx_Build_B2, 3.91:MO_Sfx_Generic_Frame_XL</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Time_Accelerando</defName>
+    <cues>2.95:MO_Sfx_Generic_Frame_L, 2.95:MO_Sfx_Time_Zonestart_L, loop:MO_Sfx_Time_Zone_L</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Time_Afterimage</defName>
+    <cues>0:MO_Sfx_Time_Buff_L, 0.98:MO_Sfx_Generic_Frame_L</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Time_Age</defName>
+    <cues>2.1:MO_Sfx_Generic_Frame_M, 2.1:MO_Sfx_Time_Impact_M, 0.1:MO_Sfx_Build_B2</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Time_BorrowedSkill</defName>
+    <cues>0:MO_Sfx_Time_Buff_M</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Time_Cast_Adept</defName>
+    <cues>1.01:MO_Sfx_Time_Release_S, loop:MO_Sfx_Time_Charge_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Time_Cast_Emperor</defName>
+    <cues>0:MO_Sfx_Time_Circle_L, 4.01:MO_Sfx_Time_Release_L, loop:MO_Sfx_Time_Charge_L</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Time_Cast_Expert</defName>
+    <cues>0:MO_Sfx_Time_Circle_M, 1.61:MO_Sfx_Time_Release_M, loop:MO_Sfx_Time_Charge_M</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Time_Cast_God</defName>
+    <cues>0:MO_Sfx_Time_Circle_XL, 6.51:MO_Sfx_Time_Release_XL, loop:MO_Sfx_Time_Charge_XL</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Time_Cast_King</defName>
+    <cues>0:MO_Sfx_Time_Circle_L, 3.01:MO_Sfx_Time_Release_L, loop:MO_Sfx_Time_Charge_L</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Time_Cast_Novice</defName>
+    <cues>0.61:MO_Sfx_Time_Release_S, loop:MO_Sfx_Time_Charge_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Time_Cast_Saint</defName>
+    <cues>0:MO_Sfx_Time_Circle_M, 2.41:MO_Sfx_Time_Release_M, loop:MO_Sfx_Time_Charge_M</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Time_ChronoBreak</defName>
+    <cues>2.33:MO_Sfx_Generic_Frame_M, 2.33:MO_Sfx_Time_Impact_M, 0.33:MO_Sfx_Build_B2</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Time_DustOfAges</defName>
+    <cues>3.38:MO_Sfx_Generic_Frame_L, 7.3:MO_Sfx_Generic_Frame_L, 7.3:MO_Sfx_Time_Impact_L, 3.3:MO_Sfx_Build_B4</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Time_Echo</defName>
+    <cues>0:MO_Sfx_Time_Buff_M</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Time_FastForward</defName>
+    <cues>1.02:MO_Sfx_Generic_Frame_M, 1.02:MO_Sfx_Time_Impact_M, 2.22:MO_Sfx_Generic_Frame_M</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Time_FreezeFrame</defName>
+    <cues>0:MO_Sfx_Generic_Debuff_M, 0.26:MO_Sfx_Generic_Frame_M</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Time_FutureSelf</defName>
+    <cues>0:MO_Sfx_Time_Buff_L, 3:MO_Sfx_Generic_Frame_L</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Time_Kairos_Summon</defName>
+    <cues>2.2:MO_Sfx_Time_Summon_M</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Time_LeapOfYears</defName>
+    <cues>2.9:MO_Sfx_Generic_Frame_L, 2.9:MO_Sfx_Time_Impact_L, 0.9:MO_Sfx_Build_B2</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Time_Moment</defName>
+    <cues>0:MO_Sfx_Generic_Debuff_M</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Time_Overclock</defName>
+    <cues>0:MO_Sfx_Time_Buff_M</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Time_Quicken</defName>
+    <cues>0:MO_Sfx_Time_Buff_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Time_QuickenedMind</defName>
+    <cues>0:MO_Sfx_Time_Buff_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Time_Rejuvenate</defName>
+    <cues>1.3:MO_Sfx_Generic_Frame_L, 1.3:MO_Sfx_Time_Impact_L, 0.3:MO_Sfx_Build_B1</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Time_Return</defName>
+    <cues>0:MO_Sfx_Generic_Debuff_L, 3.35:MO_Sfx_Generic_Frame_L</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Time_Rewind</defName>
+    <cues>0:MO_Sfx_Time_Heal_XL, 8.8:MO_Sfx_Generic_Frame_XL</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Time_RewindStep</defName>
+    <cues>0:MO_Sfx_Generic_Debuff_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Time_Ripen</defName>
+    <cues>2:MO_Sfx_Time_Summon_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Time_SecondChance</defName>
+    <cues>0:MO_Sfx_Time_Buff_M</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Time_SecondChance_Trigger</defName>
+    <cues>0.4:MO_Sfx_Generic_Frame_M</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Time_SecondHand</defName>
+    <cues>0:MO_Sfx_Time_Launch_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Time_SecondHand_Echo</defName>
+    <cues>0.3:MO_Sfx_Time_Impact_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Time_SecondHand_Hit</defName>
+    <cues>0:MO_Sfx_Time_Impact_S, 0.11:MO_Sfx_Generic_Frame_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Time_Slow</defName>
+    <cues>0:MO_Sfx_Generic_Debuff_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Time_Spirit</defName>
+    <cues>0:MO_Sfx_Time_Summon_M</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Time_StasisField</defName>
+    <cues>2.55:MO_Sfx_Generic_Frame_L, 2.55:MO_Sfx_Time_Zonestart_L, 5.38:MO_Sfx_Generic_Frame_L, loop:MO_Sfx_Time_Zone_L</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Time_StoppedSecond</defName>
+    <cues>0:MO_Sfx_Time_Swing_S, 0.03:MO_Sfx_Generic_Frame_S, 0.48:MO_Sfx_Time_Blow_S, 0.48:MO_Sfx_Generic_Frame_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Time_ThousandMoments</defName>
+    <cues>0.62:MO_Sfx_Generic_Frame_L, 3.38:MO_Sfx_Generic_Frame_L, 3.38:MO_Sfx_Time_Impact_L, 1.38:MO_Sfx_Build_B2</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Time_TimeBomb</defName>
+    <cues>0:MO_Sfx_Generic_Debuff_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Time_TimeBomb_Burst</defName>
+    <cues>0:MO_Sfx_Generic_Frame_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Time_TimeSteal</defName>
+    <cues>0:MO_Sfx_Time_Beamstart_S, loop:MO_Sfx_Time_Beam_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Time_TimeSteal_Bank</defName>
+    <cues>0:MO_Sfx_Time_Impact_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Time_TimeSteal_Catch</defName>
+    <cues>0:MO_Sfx_Time_Impact_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Time_TimeSteal_Hook</defName>
+    <cues>0:MO_Sfx_Time_Launch_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Time_TimeSteal_Year</defName>
+    <cues>0:MO_Sfx_Time_Launch_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Time_TimeStop</defName>
+    <cues>3.55:MO_Sfx_Generic_Frame_XL, 3.55:MO_Sfx_Time_Impact_XL, 1.55:MO_Sfx_Build_B2, 5.95:MO_Sfx_Generic_Frame_XL</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Time_Undo</defName>
+    <cues>0:MO_Sfx_Time_Heal_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Time_Wither</defName>
+    <cues>1.55:MO_Sfx_Time_Impact_S, 0.55:MO_Sfx_Build_B1</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Water_AquaSphere</defName>
+    <cues>0:MO_Sfx_Water_Launch_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Water_AquaVeil</defName>
+    <cues>0:MO_Sfx_Water_Buff_M</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Water_Cast_Adept</defName>
+    <cues>1.01:MO_Sfx_Water_Release_S, loop:MO_Sfx_Water_Charge_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Water_Cast_Emperor</defName>
+    <cues>0:MO_Sfx_Water_Circle_L, 4.01:MO_Sfx_Water_Release_L, loop:MO_Sfx_Water_Charge_L</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Water_Cast_Expert</defName>
+    <cues>0:MO_Sfx_Water_Circle_M, 1.61:MO_Sfx_Water_Release_M, loop:MO_Sfx_Water_Charge_M</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Water_Cast_God</defName>
+    <cues>0:MO_Sfx_Water_Circle_XL, 6.51:MO_Sfx_Water_Release_XL, loop:MO_Sfx_Water_Charge_XL</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Water_Cast_King</defName>
+    <cues>0:MO_Sfx_Water_Circle_L, 3.01:MO_Sfx_Water_Release_L, loop:MO_Sfx_Water_Charge_L</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Water_Cast_Novice</defName>
+    <cues>0.61:MO_Sfx_Water_Release_S, loop:MO_Sfx_Water_Charge_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Water_Cast_Saint</defName>
+    <cues>0:MO_Sfx_Water_Circle_M, 2.41:MO_Sfx_Water_Release_M, loop:MO_Sfx_Water_Charge_M</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Water_Cleanse</defName>
+    <cues>0:MO_Sfx_Water_Heal_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Water_Douse</defName>
+    <cues>0.28:MO_Sfx_Water_Zonestart_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Water_FlowingPalm</defName>
+    <cues>0:MO_Sfx_Water_Swing_S, 0.1:MO_Sfx_Water_Blow_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Water_Geyser</defName>
+    <cues>1.5:MO_Sfx_Generic_Frame_M, 1.5:MO_Sfx_Water_Zonestart_M</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Water_HydroLance</defName>
+    <cues>0:MO_Sfx_Water_Beamstart_M</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Water_LiquidForm</defName>
+    <cues>0:MO_Sfx_Water_Heal_L, 1.9:MO_Sfx_Generic_Frame_L</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Water_MendingWater</defName>
+    <cues>0:MO_Sfx_Water_Heal_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Water_MistVeil</defName>
+    <cues>0:MO_Sfx_Water_Zonestart_M, loop:MO_Sfx_Water_Zone_M</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Water_RainCall</defName>
+    <cues>0.8:MO_Sfx_Water_Summon_M</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Water_Spirit</defName>
+    <cues>0:MO_Sfx_Generic_Debuff_M</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Water_Splash</defName>
+    <cues>0:MO_Sfx_Generic_Frame_M, 0:MO_Sfx_Water_Impact_M</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Water_TidalWave</defName>
+    <cues>0:MO_Sfx_Water_Launch_L</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Water_TidalWave_Crash</defName>
+    <cues>0:MO_Sfx_Generic_Frame_L, 0:MO_Sfx_Water_Impact_L</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Water_Tsunami</defName>
+    <cues>4.6:MO_Sfx_Generic_Frame_XL, 4.6:MO_Sfx_Water_Zonestart_XL</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Water_Undine_Summon</defName>
+    <cues>0:MO_Sfx_Generic_Debuff_XL</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Water_WaterBolt</defName>
+    <cues>0:MO_Sfx_Water_Launch_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Water_WaterBolt_Hit</defName>
+    <cues>0:MO_Sfx_Water_Impact_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Water_WaterPrison</defName>
+    <cues>0:MO_Sfx_Generic_Debuff_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Wind_AirBurst</defName>
+    <cues>0:MO_Sfx_Generic_Frame_M, 0:MO_Sfx_Wind_Impact_M</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Wind_AirShot</defName>
+    <cues>0:MO_Sfx_Wind_Launch_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Wind_Cast_Adept</defName>
+    <cues>1.01:MO_Sfx_Wind_Release_S, loop:MO_Sfx_Wind_Charge_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Wind_Cast_Emperor</defName>
+    <cues>0:MO_Sfx_Wind_Circle_L, 4.01:MO_Sfx_Wind_Release_L, loop:MO_Sfx_Wind_Charge_L</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Wind_Cast_Expert</defName>
+    <cues>0:MO_Sfx_Wind_Circle_M, 1.61:MO_Sfx_Wind_Release_M, loop:MO_Sfx_Wind_Charge_M</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Wind_Cast_God</defName>
+    <cues>0:MO_Sfx_Wind_Circle_XL, 6.51:MO_Sfx_Wind_Release_XL, loop:MO_Sfx_Wind_Charge_XL</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Wind_Cast_King</defName>
+    <cues>0:MO_Sfx_Wind_Circle_L, 3.01:MO_Sfx_Wind_Release_L, loop:MO_Sfx_Wind_Charge_L</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Wind_Cast_Novice</defName>
+    <cues>0.61:MO_Sfx_Wind_Release_S, loop:MO_Sfx_Wind_Charge_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Wind_Cast_Saint</defName>
+    <cues>0:MO_Sfx_Wind_Circle_M, 2.41:MO_Sfx_Wind_Release_M, loop:MO_Sfx_Wind_Charge_M</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Wind_ClearSkies</defName>
+    <cues>1.4:MO_Sfx_Wind_Zonestart_M</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Wind_FreshAir</defName>
+    <cues>0:MO_Sfx_Generic_Debuff_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Wind_GaleLance</defName>
+    <cues>0:MO_Sfx_Wind_Beamstart_M</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Wind_GaleMantle</defName>
+    <cues>0:MO_Sfx_Wind_Buff_M</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Wind_GalePalm</defName>
+    <cues>0:MO_Sfx_Wind_Swing_S, 0.12:MO_Sfx_Wind_Blow_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Wind_Gust</defName>
+    <cues>0:MO_Sfx_Wind_Beamstart_S, loop:MO_Sfx_Wind_Beam_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Wind_Headwind</defName>
+    <cues>0:MO_Sfx_Wind_Zonestart_M, loop:MO_Sfx_Wind_Zone_M</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Wind_Hurricane</defName>
+    <cues>5.6:MO_Sfx_Generic_Frame_XL, 5.6:MO_Sfx_Wind_Zonestart_XL</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Wind_OneWithWind</defName>
+    <cues>3.2:MO_Sfx_Generic_Frame_L, 3.2:MO_Sfx_Wind_Impact_L, 1.2:MO_Sfx_Build_B2</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Wind_SoothingBreeze</defName>
+    <cues>0:MO_Sfx_Wind_Summon_M</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Wind_Spirit</defName>
+    <cues>0:MO_Sfx_Wind_Summon_M</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Wind_Sylph_Summon</defName>
+    <cues>1.4:MO_Sfx_Wind_Summon_M</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Wind_Tailwind</defName>
+    <cues>0:MO_Sfx_Wind_Buff_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Wind_Tempest</defName>
+    <cues>0:MO_Sfx_Wind_Zonestart_L, 0.7:MO_Sfx_Generic_Frame_L, loop:MO_Sfx_Wind_Zone_L</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Wind_ThousandCuts</defName>
+    <cues>2.3:MO_Sfx_Wind_Impact_L, 0.3:MO_Sfx_Build_B2, 2.36:MO_Sfx_Generic_Frame_L</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Wind_Tornado</defName>
+    <cues>0:MO_Sfx_Wind_Beamstart_L, 0.45:MO_Sfx_Generic_Frame_L, loop:MO_Sfx_Wind_Beam_L</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Wind_TurnTheVanes</defName>
+    <cues>0:MO_Sfx_Generic_Debuff_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Wind_Updraft</defName>
+    <cues>1.2:MO_Sfx_Generic_Frame_M, 1.2:MO_Sfx_Wind_Impact_M, 0.2:MO_Sfx_Build_B1</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Wind_WhirlSnare</defName>
+    <cues>0:MO_Sfx_Generic_Debuff_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Wind_WindBlade</defName>
+    <cues>0:MO_Sfx_Wind_Launch_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Wind_WindBlade_Hit</defName>
+    <cues>0:MO_Sfx_Wind_Impact_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Wind_WindWall</defName>
+    <cues>0:MO_Sfx_Wind_Zonestart_M, loop:MO_Sfx_Wind_Zone_M</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Wind_WindsHand</defName>
+    <cues>0:MO_Sfx_Generic_Debuff_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Wood_Cast_Adept</defName>
+    <cues>1.01:MO_Sfx_Wood_Release_S, loop:MO_Sfx_Wood_Charge_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Wood_Cast_Emperor</defName>
+    <cues>0:MO_Sfx_Wood_Circle_L, 4.01:MO_Sfx_Wood_Release_L, loop:MO_Sfx_Wood_Charge_L</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Wood_Cast_Expert</defName>
+    <cues>0:MO_Sfx_Wood_Circle_M, 1.61:MO_Sfx_Wood_Release_M, loop:MO_Sfx_Wood_Charge_M</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Wood_Cast_God</defName>
+    <cues>0:MO_Sfx_Wood_Circle_XL, 6.51:MO_Sfx_Wood_Release_XL, loop:MO_Sfx_Wood_Charge_XL</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Wood_Cast_King</defName>
+    <cues>0:MO_Sfx_Wood_Circle_L, 3.01:MO_Sfx_Wood_Release_L, loop:MO_Sfx_Wood_Charge_L</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Wood_Cast_Novice</defName>
+    <cues>0.61:MO_Sfx_Wood_Release_S, loop:MO_Sfx_Wood_Charge_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Wood_Cast_Saint</defName>
+    <cues>0:MO_Sfx_Wood_Circle_M, 2.41:MO_Sfx_Wood_Release_M, loop:MO_Sfx_Wood_Charge_M</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Wood_DeepForest</defName>
+    <cues>0.6:MO_Sfx_Generic_Frame_L, 0.6:MO_Sfx_Wood_Summon_L</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Wood_Dryad_Summon</defName>
+    <cues>0:MO_Sfx_Generic_Debuff_XL</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Wood_HealingSap</defName>
+    <cues>0:MO_Sfx_Wood_Heal_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Wood_HeartOfForest</defName>
+    <cues>0:MO_Sfx_Wood_Buff_L</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Wood_LivingLodge</defName>
+    <cues>3:MO_Sfx_Wood_Zonestart_M</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Wood_RaiseGrove</defName>
+    <cues>2:MO_Sfx_Wood_Summon_M</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Wood_Regrowth</defName>
+    <cues>0:MO_Sfx_Wood_Heal_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Wood_RootFist</defName>
+    <cues>0:MO_Sfx_Wood_Swing_S, 0.14:MO_Sfx_Wood_Blow_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Wood_RootSnare</defName>
+    <cues>0:MO_Sfx_Generic_Debuff_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Wood_SlumberBloom</defName>
+    <cues>0.8:MO_Sfx_Wood_Zonestart_M</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Wood_Spirit</defName>
+    <cues>0:MO_Sfx_Generic_Debuff_M</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Wood_Thornbloom</defName>
+    <cues>1.028:MO_Sfx_Generic_Frame_M, 1.03:MO_Sfx_Wood_Summon_M</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Wood_TimberHarvest</defName>
+    <cues>1:MO_Sfx_Wood_Summon_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Wood_TimberWall</defName>
+    <cues>0.4:MO_Sfx_Wood_Zonestart_M</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Wood_WoodStake</defName>
+    <cues>0:MO_Sfx_Wood_Launch_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Wood_WoodStake_Hit</defName>
+    <cues>0:MO_Sfx_Wood_Impact_S</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+  <ManaOdyssey.Vfx.VfxSoundDef>
+    <defName>MO_Wood_WorldTree</defName>
+    <cues>0:MO_Sfx_Wood_Summon_XL, 1.2:MO_Sfx_Generic_Frame_XL</cues>
+  </ManaOdyssey.Vfx.VfxSoundDef>
+</Defs>

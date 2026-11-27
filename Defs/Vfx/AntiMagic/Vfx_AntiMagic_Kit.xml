@@ -1,0 +1,328 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Anti-Magic: the basic effects its spells are made of (2026-11-14, pass 2, unreviewed). Black with chalk-white cuts,
+  what it breaks comes apart in grey; its light is the cuts': the chalk carries a deep white glow, a sheen runs along
+  the lips, a white flash marks the moment a thing is torn, and a soft darkness bleeds round every hole (Shadow_Blob,
+  Lit: light being eaten). Its dust falls. The hole has no ambient light: any added light over its black greys it. Bodies in AManaOdyssey-Dev/VfxForge/elements/antimagic.mjs.
+  Pass 1 drew everything Lit with no glow: "we lack postfx" (the user).
+
+    MO_AntiMagic_Unmake   where a spell is unmade: a hole snaps open and shuts, grey shards, chalk dust
+    MO_AntiMagic_Tear     a bare hand's tear across someone
+    MO_AntiMagic_Sweep    a hand swept in front of the mage, tearing an arc (aimed: +Y toward the target)
+    MO_AntiMagic_Hole     a round hole of nothing on the ground, held while the spell lasts
+    MO_AntiMagic_Aura     what an Anti-Magic buff keeps on someone: cuts opening and shutting round them, dust falling
+-->
+<Defs>
+
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_AntiMagic_Unmake</defName>
+    <label>anti-magic: unmake</label>
+    <duration>1.3</duration>
+    <layers>
+      <li>
+        <name>darkness</name>
+        <element>Shadow_Blob</element>
+        <mode>Lit</mode>
+        <time>0~1</time>
+        <scale>0:0.5 outExpo, 0.15:1.7, 1:1.3</scale>
+        <opacity>0:0, 0.05:0.75, 0.4:0.55 inQuad, 1:0</opacity>
+      </li>
+      <li>
+        <name>hole</name>
+        <element>AntiMagic_Null</element>
+        <time>0~1.1</time>
+        <scale>0.9</scale>
+        <glow>0:1, 0.3:0.9, 1.1:0.2</glow>
+      </li>
+      <li>
+        <name>flash</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>0~0.28</time>
+        <color>#ffffff</color>
+        <scale>0:0.3 outExpo, 0.28:1.7</scale>
+        <opacity>0:1 outQuad, 0.28:0</opacity>
+      </li>
+      <li>
+        <name>shards</name>
+        <element>AntiMagic_Shard</element>
+        <upright>true</upright>
+        <glow>0.9</glow>
+        <emitter>
+          <burst>12</burst>
+          <emitTime>0~0.05</emitTime>
+          <shape>circle(0.25)</shape>
+          <angle>0~360</angle>
+          <speed>1.4~3.2</speed>
+          <drag>2.2</drag>
+          <accel>(0,-3.5)</accel>
+          <life>0.55~1.0</life>
+          <size>0.4~0.8</size>
+          <rotation>0~360</rotation>
+          <spin>-360~360</spin>
+          <frame>random</frame>
+          <opacityOverLife>0:1, 0.75:1, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>dust</name>
+        <element>AntiMagic_Ember</element>
+        <upright>true</upright>
+        <glow>0.8</glow>
+        <emitter>
+          <burst>16</burst>
+          <emitTime>0.02~0.1</emitTime>
+          <shape>circle(0.5)</shape>
+          <angle>0~360</angle>
+          <speed>0.2~0.7</speed>
+          <drag>1.2</drag>
+          <accel>(0,-1.2)</accel>
+          <life>0.6~1.2</life>
+          <size>0.25~0.5</size>
+          <opacityOverLife>0:1, 0.7:0.8, 1:0</opacityOverLife>
+          <colorOverLife>0:#ffffff, 1:#9a96b4</colorOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>ambient</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <color>#c9c6d8</color>
+        <scale>0:1 outExpo, 0.2:2.6, 1.3:3</scale>
+        <opacity>0:0, 0.05:0.35 outQuad, 1.3:0</opacity>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_AntiMagic_Tear</defName>
+    <label>anti-magic: tear</label>
+    <duration>1.1</duration>
+    <layers>
+      <li>
+        <name>darkness</name>
+        <element>Shadow_Blob</element>
+        <mode>Lit</mode>
+        <time>0~0.95</time>
+        <scale>0:0.4 outExpo, 0.12:1.2, 0.95:1</scale>
+        <opacity>0:0, 0.06:0.55, 0.5:0.45 inQuad, 0.95:0</opacity>
+      </li>
+      <li>
+        <name>tear</name>
+        <element>AntiMagic_Tear</element>
+        <time>0~1.0</time>
+        <rotation>28</rotation>
+        <scale>0.6</scale>
+        <glow>0:1, 0.5:0.85, 1:0.3</glow>
+      </li>
+      <li>
+        <name>flash</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>0.02~0.22</time>
+        <color>#ffffff</color>
+        <scale>0.02:0.25 outExpo, 0.22:1.1</scale>
+        <opacity>0.02:0.9 outQuad, 0.22:0</opacity>
+      </li>
+      <li>
+        <name>dust</name>
+        <element>AntiMagic_Ember</element>
+        <upright>true</upright>
+        <glow>0.8</glow>
+        <emitter>
+          <burst>8</burst>
+          <rate>14</rate>
+          <emitTime>0.04~0.5</emitTime>
+          <shape>circle(0.35)</shape>
+          <angle>-60~60</angle>
+          <speed>0.1~0.4</speed>
+          <drag>1</drag>
+          <accel>(0,-1.4)</accel>
+          <life>0.5~0.9</life>
+          <size>0.2~0.4</size>
+          <opacityOverLife>0:1, 0.7:0.8, 1:0</opacityOverLife>
+          <colorOverLife>0:#ffffff, 1:#9a96b4</colorOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>ambient</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <color>#c9c6d8</color>
+        <scale>0:0.8 outExpo, 0.15:2, 1.1:2.2</scale>
+        <opacity>0:0, 0.04:0.28 outQuad, 1.1:0</opacity>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_AntiMagic_Sweep</defName>
+    <label>anti-magic: sweep</label>
+    <duration>1.1</duration>
+    <layers>
+      <li>
+        <name>arc</name>
+        <element>AntiMagic_TearArc</element>
+        <time>0~1.0</time>
+        <glow>0:1, 0.5:0.85, 1:0.3</glow>
+      </li>
+      <li>
+        <name>flash</name>
+        <element>Glow_Soft</element>
+        <mode>Add</mode>
+        <time>0.04~0.3</time>
+        <position>(0,1.1)</position>
+        <color>#ffffff</color>
+        <scale>0.04:0.6 outExpo, 0.3:2</scale>
+        <opacity>0.04:0.6 outQuad, 0.3:0</opacity>
+      </li>
+      <li>
+        <name>shards</name>
+        <element>AntiMagic_Shard</element>
+        <upright>true</upright>
+        <position>(0,1.2)</position>
+        <glow>0.9</glow>
+        <emitter>
+          <burst>6</burst>
+          <emitTime>0.05~0.15</emitTime>
+          <shape>circle(0.6)</shape>
+          <angle>-50~50</angle>
+          <speed>0.8~2</speed>
+          <drag>2</drag>
+          <accel>(0,-3.5)</accel>
+          <life>0.5~0.8</life>
+          <size>0.35~0.6</size>
+          <rotation>0~360</rotation>
+          <spin>-360~360</spin>
+          <frame>random</frame>
+          <opacityOverLife>0:1, 0.75:1, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>ambient</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <position>(0,0.8)</position>
+        <color>#c9c6d8</color>
+        <scale>0:1 outExpo, 0.15:2.4, 1.1:2.6</scale>
+        <opacity>0:0, 0.05:0.28 outQuad, 1.1:0</opacity>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_AntiMagic_Hole</defName>
+    <label>anti-magic: hole</label>
+    <duration>3</duration>
+    <loop>0.8~1.8</loop>
+    <layers>
+      <li>
+        <name>darkness</name>
+        <element>Shadow_Blob</element>
+        <mode>Lit</mode>
+        <plane>Ground</plane>
+        <scale>0:0.6 outExpo, 0.8:3.4, 1.8:3.4, 3:2</scale>
+        <opacity>0:0, 0.5:0.75, 2.2:0.75 inQuad, 3:0</opacity>
+      </li>
+      <li>
+        <name>hole</name>
+        <element>AntiMagic_Hole</element>
+        <plane>Ground</plane>
+        <frame>0:0, 0.8:0.3334, 1.8:0.6666, 3:0.999</frame>
+        <glow>0:0.4, 0.35:1, 1.8:0.9, 3:0</glow>
+      </li>
+      <li>
+        <name>flash</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <plane>Ground</plane>
+        <time>0.05~0.4</time>
+        <color>#ffffff</color>
+        <scale>0.05:0.6 outExpo, 0.4:3</scale>
+        <opacity>0.05:0.7 outQuad, 0.4:0</opacity>
+      </li>
+      <li>
+        <name>dust</name>
+        <element>AntiMagic_Ember</element>
+        <upright>true</upright>
+        <glow>0.8</glow>
+        <emitter>
+          <rate>10</rate>
+          <emitTime>0.3~2.2</emitTime>
+          <shape>ring(1.1)</shape>
+          <angle>-40~40</angle>
+          <speed>0.1~0.3</speed>
+          <drag>1</drag>
+          <accel>(0,-1)</accel>
+          <life>0.6~1.1</life>
+          <size>0.2~0.4</size>
+          <opacityOverLife>0:1, 0.7:0.8, 1:0</opacityOverLife>
+          <colorOverLife>0:#ffffff, 1:#9a96b4</colorOverLife>
+        </emitter>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_AntiMagic_Aura</defName>
+    <label>anti-magic: aura</label>
+    <duration>2.6</duration>
+    <loop>0.6~1.93</loop>
+    <layers>
+      <li>
+        <name>black ground</name>
+        <element>Shadow_Blob</element>
+        <mode>Lit</mode>
+        <plane>Ground</plane>
+        <position>(0,-0.35)</position>
+        <scale>0:0.4 outCubic, 0.4:1</scale>
+        <opacity>0:0, 0.24:0.55, 2:0.55 inQuad, 2.6:0</opacity>
+      </li>
+      <li>
+        <name>aura</name>
+        <element>AntiMagic_Aura</element>
+        <upright>true</upright>
+        <scale>0:0.5 overshoot, 0.35:1, 2:1 inQuad, 2.6:0.7</scale>
+        <opacity>0:0, 0.12:1, 2:1 outQuad, 2.6:0</opacity>
+        <glow>0:0, 0.2:1, 2:0.9, 2.6:0</glow>
+        <frame>loop(12)</frame>
+      </li>
+      <li>
+        <name>light on them</name>
+        <element>Glow_Soft</element>
+        <mode>Add</mode>
+        <upright>true</upright>
+        <color>#dcd9ea</color>
+        <scale>0:0.6 outExpo, 0.35:1.4</scale>
+        <opacity>0:0, 0.2:0.16, 2:0.16 outQuad, 2.6:0</opacity>
+      </li>
+      <li>
+        <name>dust</name>
+        <element>AntiMagic_Ember</element>
+        <upright>true</upright>
+        <glow>0.8</glow>
+        <emitter>
+          <rate>9</rate>
+          <emitTime>0.1~2.1</emitTime>
+          <shape>circle(0.6)</shape>
+          <angle>-30~30</angle>
+          <speed>0~0.15</speed>
+          <accel>(0,-0.8)</accel>
+          <life>0.7~1.2</life>
+          <size>0.18~0.32</size>
+          <opacityOverLife>0:0, 0.15:1, 0.75:0.8, 1:0</opacityOverLife>
+          <colorOverLife>0:#ffffff, 1:#9a96b4</colorOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>ambient</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <color>#c9c6d8</color>
+        <scale>0:0.8 outExpo, 0.4:2.2</scale>
+        <opacity>0:0, 0.3:0.2, 2:0.2 outQuad, 2.6:0</opacity>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+</Defs>

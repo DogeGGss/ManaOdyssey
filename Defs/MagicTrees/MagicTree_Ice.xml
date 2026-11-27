@@ -1,0 +1,172 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+  <!-- The ICE affinity tree, AUTHORED (first written by AManaOdyssey-Dev/UI/gen_tree_ice.py). A node opens when
+       it is linked to a learned node BELOW it; the two lowest (Ice Shard, Ice Sheet) are linked to the core.
+       x, y in pixels of the tree (y down, the core at 0, 336). Every number of every passive is a
+       PLACEHOLDER. Design notes: the head of gen_tree_ice.py. -->
+
+  <ManaOdyssey.MagicTreeDef>
+    <defName>MO_Tree_Ice</defName>
+    <affinity>Ice</affinity>
+    <tierHeight>560</tierHeight>
+    <core>0,336</core>
+    <nav>
+      <li>Rime</li>
+      <li>Glacier</li>
+      <li>Floe</li>
+      <li>Frost</li>
+    </nav>
+    <nodes>
+      <li><id>shard</id><spell>MO_Spell_Ice_IceShard</spell><pos>-240,-98</pos></li>
+      <li><id>sheet</id><spell>MO_Spell_Ice_IceSheet</spell><pos>240,-98</pos></li>
+      <li><id>chill</id><spell>MO_Spell_Ice_Chill</spell><pos>0,-322</pos></li>
+      <li><id>preserve</id><spell>MO_Spell_Ice_Preserve</spell><pos>-405,-378</pos></li>
+      <li><id>iceblock</id><spell>MO_Spell_Ice_IceBlock</spell><pos>-570,-742</pos></li>
+      <li><id>mirror</id><spell>MO_Spell_Ice_IceMirror</spell><pos>-285,-700</pos></li>
+      <li><id>lance</id><spell>MO_Spell_Ice_FrostLance</spell><pos>0,-756</pos></li>
+      <li><id>bind</id><spell>MO_Spell_Ice_FrostBind</spell><pos>285,-700</pos></li>
+      <li><id>grasp</id><spell>MO_Spell_Ice_FrozenGrasp</spell><pos>570,-742</pos></li>
+      <li><id>bridge</id><spell>MO_Spell_Ice_FrostBridge</spell><pos>-810,-1316</pos></li>
+      <li><id>armor</id><spell>MO_Spell_Ice_IceArmor</spell><pos>-360,-1288</pos></li>
+      <li><id>spike</id><spell>MO_Spell_Ice_GlacialSpike</spell><pos>0,-1302</pos></li>
+      <li><id>icewall</id><spell>MO_Spell_Ice_IceWall</spell><pos>360,-1288</pos></li>
+      <li><id>stasis</id><spell>MO_Spell_Ice_Stasis</spell><pos>-780,-1862</pos></li>
+      <li><id>chione</id><spell>MO_Spell_Ice_Chione</spell><pos>-390,-1848</pos></li>
+      <li><id>icefall</id><spell>MO_Spell_Ice_Icefall</spell><pos>0,-1848</pos></li>
+      <li><id>prison</id><spell>MO_Spell_Ice_IcePrison</spell><pos>390,-1848</pos></li>
+      <li><id>glissade</id><spell>MO_Spell_Ice_Glissade</spell><pos>-390,-2408</pos></li>
+      <li><id>blizzard</id><spell>MO_Spell_Ice_Blizzard</spell><pos>0,-2380</pos></li>
+      <li><id>permafrost</id><spell>MO_Spell_Ice_Permafrost</spell><pos>390,-2408</pos></li>
+      <li><id>glacierrush</id><spell>MO_Spell_Ice_GlacierRush</spell><pos>0,-2968</pos></li>
+      <li><id>absolutezero</id><spell>MO_Spell_Ice_AbsoluteZero</spell><pos>0,-3486</pos></li>
+      <li><id>hoarfrost</id><passive>Notable</passive><label>hoarfrost</label><path>Rime</path><pos>420,-336</pos><effects><li><stat>Stun</stat><value>10</value></li></effects></li>
+      <li><id>clearice</id><passive>Notable</passive><label>clear ice</label><path>Floe</path><pos>-420,-1008</pos><effects><li><stat>Ward</stat><value>15</value></li><li><stat>Duration</stat><value>10</value><path>Floe</path></li></effects></li>
+      <li><id>brittle</id><passive>Notable</passive><label>brittle</label><path>Glacier</path><pos>0,-1036</pos><effects><li><stat>Potency</stat><value>10</value><path>Glacier</path></li></effects></li>
+      <li><id>numbingcold</id><passive>Notable</passive><label>numbing cold</label><path>Rime</path><pos>420,-1008</pos><effects><li><stat>Duration</stat><value>15</value><path>Rime</path></li><li><stat>Stun</stat><value>10</value></li></effects></li>
+      <li><id>blackice</id><passive>Notable</passive><label>black ice</label><path>Rime</path><pos>810,-1344</pos><effects><li><stat>Area</stat><value>12</value><path>Rime</path></li><li><stat>Cooldown</stat><value>-10</value><path>Rime</path></li></effects></li>
+      <li><id>coldstorage</id><passive>Notable</passive><label>cold storage</label><path>Frost</path><pos>-600,-1568</pos><effects><li><stat>Duration</stat><value>20</value><path>Frost</path></li><li><stat>Cost</stat><value>-15</value><path>Frost</path></li></effects></li>
+      <li><id>shatterpoint</id><passive>Notable</passive><label>shatterpoint</label><path>Glacier</path><pos>0,-1582</pos><effects><li><stat>Potency</stat><value>12</value><path>Glacier</path></li><li><stat>Area</stat><value>8</value><path>Glacier</path></li></effects></li>
+      <li><id>wintersgrip</id><passive>Notable</passive><label>winter's grip</label><path>Rime</path><pos>585,-1568</pos><effects><li><stat>Stun</stat><value>20</value></li><li><stat>Duration</stat><value>10</value><path>Rime</path></li></effects></li>
+      <li><id>frozenwastes</id><passive>Notable</passive><label>frozen wastes</label><path>Glacier</path><pos>-195,-2660</pos><effects><li><stat>Area</stat><value>15</value></li><li><stat>HeldCost</stat><value>-15</value></li></effects></li>
+      <li><id>endlesswinter</id><passive>Notable</passive><label>endless winter</label><path>Rime</path><pos>195,-2674</pos><effects><li><stat>Duration</stat><value>15</value></li><li><stat>Stun</stat><value>10</value></li></effects></li>
+      <li><id>stillair</id><passive>Notable</passive><label>still air</label><path>Floe</path><pos>-135,-3192</pos><effects><li><stat>CastTime</stat><value>-10</value></li><li><stat>Ward</stat><value>10</value></li></effects></li>
+      <li><id>zeropoint</id><passive>Notable</passive><label>zero point</label><path>Glacier</path><pos>135,-3192</pos><effects><li><stat>Potency</stat><value>10</value></li><li><stat>MaxMana</stat><value>10</value></li></effects></li>
+      <li><id>deepfreeze</id><passive>Keystone</passive><label>deep freeze</label><path>Floe</path><pos>-585,-2100</pos><effects><li><stat>Stun</stat><value>40</value></li><li><stat>CastTime</stat><value>30</value></li></effects></li>
+      <li><id>shatter</id><passive>Keystone</passive><label>shatter</label><path>Glacier</path><pos>-195,-2114</pos><effects><li><stat>Potency</stat><value>35</value><path>Glacier</path></li><li><stat>Duration</stat><value>-30</value></li></effects></li>
+      <li><id>absolutehold</id><passive>Keystone</passive><label>absolute hold</label><path>Rime</path><pos>195,-2114</pos><effects><li><stat>Duration</stat><value>40</value><path>Rime</path></li><li><stat>Cooldown</stat><value>40</value></li></effects></li>
+      <li><id>p_preserve_iceblock_1</id><passive>Small</passive><path>Frost</path><pos>-505,-598</pos><effects><li><stat>Duration</stat><value>10</value><path>Frost</path></li></effects></li>
+      <li><id>p_preserve_mirror_1</id><passive>Small</passive><path>Floe</path><pos>-324,-595</pos><effects><li><stat>Ward</stat><value>8</value></li></effects></li>
+      <li><id>p_chill_mirror_1</id><passive>Small</passive><path>Floe</path><pos>-103,-458</pos><effects><li><stat>Duration</stat><value>8</value><path>Floe</path></li></effects></li>
+      <li><id>p_chill_lance_1</id><passive>Small</passive><path>Glacier</path><pos>0,-600</pos><effects><li><stat>Potency</stat><value>4</value><path>Glacier</path></li></effects></li>
+      <li><id>p_hoarfrost_bind_1</id><passive>Small</passive><path>Rime</path><pos>371,-467</pos><effects><li><stat>Stun</stat><value>8</value></li></effects></li>
+      <li><id>p_chill_bind_1</id><passive>Small</passive><path>Rime</path><pos>103,-458</pos><effects><li><stat>Duration</stat><value>8</value><path>Rime</path></li></effects></li>
+      <li><id>p_hoarfrost_grasp_1</id><passive>Small</passive><path>Rime</path><pos>516,-596</pos><effects><li><stat>Area</stat><value>5</value><path>Rime</path></li></effects></li>
+      <li><id>p_clearice_bridge_1</id><passive>Small</passive><path>Frost</path><pos>-615,-1162</pos><effects><li><stat>Cost</stat><value>-8</value><path>Frost</path></li></effects></li>
+      <li><id>p_clearice_armor_1</id><passive>Small</passive><path>Floe</path><pos>-388,-1158</pos><effects><li><stat>Cooldown</stat><value>-6</value><path>Floe</path></li></effects></li>
+      <li><id>p_brittle_spike_1</id><passive>Small</passive><path>Glacier</path><pos>0,-1169</pos><effects><li><stat>Area</stat><value>5</value><path>Glacier</path></li></effects></li>
+      <li><id>p_numbingcold_icewall_1</id><passive>Small</passive><path>Rime</path><pos>388,-1158</pos><effects><li><stat>Stun</stat><value>8</value></li></effects></li>
+      <li><id>p_grasp_blackice_1</id><passive>Small</passive><path>Rime</path><pos>650,-943</pos><effects><li><stat>Duration</stat><value>8</value><path>Rime</path></li></effects></li>
+      <li><id>p_grasp_blackice_2</id><passive>Small</passive><path>Rime</path><pos>738,-1164</pos><effects><li><stat>Area</stat><value>5</value><path>Rime</path></li></effects></li>
+      <li><id>p_bridge_coldstorage_1</id><passive>Small</passive><path>Frost</path><pos>-705,-1442</pos><effects><li><stat>Regen</stat><value>5</value></li></effects></li>
+      <li><id>p_blackice_wintersgrip_1</id><passive>Small</passive><path>Rime</path><pos>698,-1456</pos><effects><li><stat>Stun</stat><value>8</value></li></effects></li>
+      <li><id>p_coldstorage_stasis_1</id><passive>Small</passive><path>Frost</path><pos>-696,-1725</pos><effects><li><stat>Duration</stat><value>10</value><path>Frost</path></li></effects></li>
+      <li><id>p_coldstorage_chione_1</id><passive>Small</passive><path>Floe</path><pos>-488,-1718</pos><effects><li><stat>Ward</stat><value>8</value></li></effects></li>
+      <li><id>p_armor_chione_1</id><passive>Small</passive><path>Floe</path><pos>-370,-1475</pos><effects><li><stat>Duration</stat><value>8</value><path>Floe</path></li></effects></li>
+      <li><id>p_armor_chione_2</id><passive>Small</passive><path>Floe</path><pos>-383,-1720</pos><effects><li><stat>Cooldown</stat><value>-6</value><path>Floe</path></li></effects></li>
+      <li><id>p_wintersgrip_prison_1</id><passive>Small</passive><path>Rime</path><pos>481,-1718</pos><effects><li><stat>Duration</stat><value>8</value><path>Rime</path></li></effects></li>
+      <li><id>p_shatterpoint_prison_1</id><passive>Small</passive><path>Glacier</path><pos>209,-1724</pos><effects><li><stat>Range</stat><value>6</value><path>Glacier</path></li></effects></li>
+      <li><id>p_chione_glissade_1</id><passive>Small</passive><path>Floe</path><pos>-390,-2128</pos><effects><li><stat>Ward</stat><value>8</value></li></effects></li>
+      <li><id>p_icefall_blizzard_1</id><passive>Small</passive><path>Glacier</path><pos>0,-2114</pos><effects><li><stat>Potency</stat><value>4</value><path>Glacier</path></li></effects></li>
+      <li><id>p_prison_permafrost_1</id><passive>Small</passive><path>Rime</path><pos>390,-2128</pos><effects><li><stat>Area</stat><value>5</value><path>Rime</path></li></effects></li>
+      <li><id>p_glissade_frozenwastes_1</id><passive>Small</passive><path>Floe</path><pos>-292,-2534</pos><effects><li><stat>Duration</stat><value>8</value><path>Floe</path></li></effects></li>
+      <li><id>p_permafrost_endlesswinter_1</id><passive>Small</passive><path>Rime</path><pos>292,-2541</pos><effects><li><stat>Stun</stat><value>8</value></li></effects></li>
+      <li><id>wyrm</id><spell>MO_Spell_Ice_FrostWyrm</spell><pos>480,-2968</pos></li>
+      <li><id>winterwolf</id><spell>MO_Spell_Ice_WinterWolf</spell><pos>480,-3486</pos></li>
+    </nodes>
+    <links>
+      <li>core shard</li>
+      <li>core sheet</li>
+      <li>shard chill</li>
+      <li>sheet chill</li>
+      <li>shard preserve</li>
+      <li>sheet hoarfrost</li>
+      <li>preserve p_preserve_iceblock_1</li>
+      <li>p_preserve_iceblock_1 iceblock</li>
+      <li>preserve p_preserve_mirror_1</li>
+      <li>p_preserve_mirror_1 mirror</li>
+      <li>chill p_chill_mirror_1</li>
+      <li>p_chill_mirror_1 mirror</li>
+      <li>chill p_chill_lance_1</li>
+      <li>p_chill_lance_1 lance</li>
+      <li>hoarfrost p_hoarfrost_bind_1</li>
+      <li>p_hoarfrost_bind_1 bind</li>
+      <li>chill p_chill_bind_1</li>
+      <li>p_chill_bind_1 bind</li>
+      <li>hoarfrost p_hoarfrost_grasp_1</li>
+      <li>p_hoarfrost_grasp_1 grasp</li>
+      <li>iceblock clearice</li>
+      <li>mirror clearice</li>
+      <li>lance brittle</li>
+      <li>bind numbingcold</li>
+      <li>grasp numbingcold</li>
+      <li>clearice p_clearice_bridge_1</li>
+      <li>p_clearice_bridge_1 bridge</li>
+      <li>clearice p_clearice_armor_1</li>
+      <li>p_clearice_armor_1 armor</li>
+      <li>brittle p_brittle_spike_1</li>
+      <li>p_brittle_spike_1 spike</li>
+      <li>numbingcold p_numbingcold_icewall_1</li>
+      <li>p_numbingcold_icewall_1 icewall</li>
+      <li>grasp p_grasp_blackice_1</li>
+      <li>p_grasp_blackice_1 p_grasp_blackice_2</li>
+      <li>p_grasp_blackice_2 blackice</li>
+      <li>bridge p_bridge_coldstorage_1</li>
+      <li>p_bridge_coldstorage_1 coldstorage</li>
+      <li>armor coldstorage</li>
+      <li>spike shatterpoint</li>
+      <li>icewall wintersgrip</li>
+      <li>blackice p_blackice_wintersgrip_1</li>
+      <li>p_blackice_wintersgrip_1 wintersgrip</li>
+      <li>coldstorage p_coldstorage_stasis_1</li>
+      <li>p_coldstorage_stasis_1 stasis</li>
+      <li>coldstorage p_coldstorage_chione_1</li>
+      <li>p_coldstorage_chione_1 chione</li>
+      <li>armor p_armor_chione_1</li>
+      <li>p_armor_chione_1 p_armor_chione_2</li>
+      <li>p_armor_chione_2 chione</li>
+      <li>shatterpoint icefall</li>
+      <li>wintersgrip p_wintersgrip_prison_1</li>
+      <li>p_wintersgrip_prison_1 prison</li>
+      <li>shatterpoint p_shatterpoint_prison_1</li>
+      <li>p_shatterpoint_prison_1 prison</li>
+      <li>stasis deepfreeze</li>
+      <li>chione deepfreeze</li>
+      <li>chione shatter</li>
+      <li>icefall shatter</li>
+      <li>icefall absolutehold</li>
+      <li>prison absolutehold</li>
+      <li>chione p_chione_glissade_1</li>
+      <li>p_chione_glissade_1 glissade</li>
+      <li>icefall p_icefall_blizzard_1</li>
+      <li>p_icefall_blizzard_1 blizzard</li>
+      <li>prison p_prison_permafrost_1</li>
+      <li>p_prison_permafrost_1 permafrost</li>
+      <li>glissade p_glissade_frozenwastes_1</li>
+      <li>p_glissade_frozenwastes_1 frozenwastes</li>
+      <li>blizzard frozenwastes</li>
+      <li>blizzard endlesswinter</li>
+      <li>permafrost p_permafrost_endlesswinter_1</li>
+      <li>p_permafrost_endlesswinter_1 endlesswinter</li>
+      <li>frozenwastes glacierrush</li>
+      <li>endlesswinter glacierrush</li>
+      <li>glacierrush stillair</li>
+      <li>glacierrush zeropoint</li>
+      <li>stillair absolutezero</li>
+      <li>zeropoint absolutezero</li>
+      <li>permafrost wyrm</li>
+      <li>wyrm winterwolf</li>
+    </links>
+  </ManaOdyssey.MagicTreeDef>
+
+</Defs>

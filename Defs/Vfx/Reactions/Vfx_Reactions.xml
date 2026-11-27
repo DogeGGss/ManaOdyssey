@@ -1,0 +1,490 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  REACTIONS: what happens where two affinities meet in a spell of one's own (the Spellforge, studio/spellforge.html;
+  nothing of it is in the game yet). 2026-11-06, the user: "make proper effects for swirl, echo and melt". Their bodies
+  are AManaOdyssey-Dev/VfxForge/elements/reactions.mjs; every one is seen from above and played where they meet.
+
+  MO_Reaction_Melt            heat meets cold: ice shot out round the spot, gripped by a white-hot core, run to water;
+                              the steam it gives billows out over everything and hangs, breaking up from its edges.
+  MO_Reaction_Swirl_<Nature>  air meets an element: wind wound in to an eye, carrying the element in, then flung out in
+                              a ring four cells across. The element is the same white body tinted by the effect, so there
+                              is one for each element the wind can carry: Heat, Cold, Wet, Shock.
+  MO_Reaction_Echo            time meets anything: a clock of light drawn on over the spot, its second hand ticks back
+                              (the second given again), the second echoes out in rings; a second later, when what
+                              followed happens again, the echo again.
+  The other ten, the same day (the user: "make proper effects for the other reactions too"); their bodies are
+  elements/reactions_storm.mjs, reactions_water.mjs, reactions_earth.mjs and reactions_sky.mjs:
+  MO_Reaction_Vaporize        a dome of water boils off in an instant; a blast of white steam that hangs and blinds.
+  MO_Reaction_Conduct         water spread over three cells, bolts racing over it from the middle to its rim.
+  MO_Reaction_Overload        an orb of fire in a skin of plasma swells, crackles and blows: fireballs, bolts, smoke.
+  MO_Reaction_Superconduct    a ring of frost with a current racing round it, quicker each lap; it locks and shatters.
+  MO_Reaction_Freeze          a splash stopped mid-air as the cold runs in from its tips; a slab of ice closes over it.
+  MO_Reaction_Crystallize_<Nature>  at the CASTER: crystals fly in and a ring of six panes closes round the mage, the
+                              colour of what crystallized (Heat, Cold, Wet, Shock): the same white bodies, tinted.
+  MO_Reaction_Wildfire        vines race out over the ground, leafing, and fire runs out along them, leaving char.
+  MO_Reaction_Bloom           clumps of leaves round the spot, each with a pod that swells and bursts into petals.
+  MO_Reaction_Eclipse         a sun over the target, a black fire sliding over it, a beat of totality, then a ring of
+                              dark flame bursting out.
+  MO_Reaction_Resonance       six gems of raw mana humming in a hexagram, a flash, standing waves going out.
+-->
+<Defs>
+
+  <!-- ── MELT ──────────────────────────────────────────────────────────────── -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Reaction_Melt</defName>
+    <label>melt</label>
+    <duration>2.3</duration>
+    <shake>0.08:0.05</shake>
+    <layers>
+      <li>
+        <name>heat flash</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>0~0.38</time>
+        <scale>0:0.5 outExpo, 0.16:1.7</scale>
+        <opacity>0:1 outQuad, 0.38:0</opacity>
+        <color>#ffb36a</color>
+      </li>
+      <li>
+        <name>warm light on the ground</name>
+        <element>Glow_Soft</element>
+        <mode>Add</mode>
+        <plane>Ground</plane>
+        <time>0~1.2</time>
+        <scale>2.6</scale>
+        <opacity>0:0, 0.08:0.42, 0.5:0.22, 1.2:0</opacity>
+        <color>#ff9a4a</color>
+      </li>
+      <li>
+        <name>cold light</name>
+        <element>Glow_Soft</element>
+        <mode>Add</mode>
+        <plane>Ground</plane>
+        <time>0.25~2.1</time>
+        <scale>3.2</scale>
+        <opacity>0.25:0, 0.6:0.24, 2.1:0</opacity>
+        <color>#8fdcff</color>
+      </li>
+      <li>
+        <name>the ice, melting</name>
+        <element>Reaction_MeltShards</element>
+        <mode>Post</mode>
+        <plane>Ground</plane>
+        <time>0~1.35</time>
+        <glow>0.35</glow>
+        <frame>fit</frame>
+      </li>
+      <li>
+        <name>drops thrown off</name>
+        <element>Water_Drop</element>
+        <mode>Post</mode>
+        <time>0.3~1.2</time>
+        <emitter>
+          <burst>16</burst>
+          <emitTime>0.32~0.34</emitTime>
+          <shape>circle(0.35)</shape>
+          <radial>true</radial>
+          <angle>-25~25</angle>
+          <speed>1.4~2.6</speed>
+          <drag>2.5</drag>
+          <life>0.4~0.75</life>
+          <size>0.22~0.4</size>
+          <opacityOverLife>0:1, 0.7:0.85, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>steam</name>
+        <element>Reaction_MeltSteam</element>
+        <mode>Post</mode>
+        <time>0.42~2.3</time>
+        <glow>0.3</glow>
+        <frame>fit</frame>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+  <!-- ── SWIRL, one for each element the wind carries ────────────────────────── -->
+
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Reaction_Swirl_Heat</defName>
+    <label>swirl</label>
+    <duration>1.7</duration>
+    <shake>0.7:0.04</shake>
+    <layers>
+      <li><name>the wind's light</name><element>Glow_Soft</element><mode>Add</mode><plane>Ground</plane><time>0~1.6</time><scale>0:2, 0.8:3.8</scale><opacity>0:0, 0.12:0.22, 1:0.14, 1.6:0</opacity><color>#7af0c8</color></li>
+      <li><name>its colour</name><element>Glow_Soft</element><mode>Add</mode><plane>Ground</plane><time>0.1~1.5</time><scale>0.1:1.2, 0.9:4.2</scale><opacity>0.1:0, 0.35:0.34, 0.9:0.22, 1.5:0</opacity><color>#ff7a2a</color></li>
+      <li><name>the vortex</name><element>Reaction_SwirlVortex</element><mode>Post</mode><plane>Ground</plane><time>0~1.55</time><glow>0.45</glow><frame>fit</frame></li>
+      <li><name>what it carries</name><element>Reaction_SwirlCarry</element><mode>Post</mode><plane>Ground</plane><time>0~1.55</time><color>#ff8a3a</color><glow>0.7</glow><glowColor>#ff6a1a</glowColor><frame>fit</frame></li>
+      <li><name>what it carries, alight</name><element>Reaction_SwirlCarry</element><mode>Add</mode><plane>Ground</plane><time>0~1.55</time><color>#ffc070</color><opacity>0.4</opacity><frame>fit</frame></li>
+      <li><name>sparks flung</name><element>Wind_Mote</element><mode>Add</mode><time>0.7~1.55</time><color>#ffb060</color>
+        <emitter><burst>18</burst><emitTime>0.74~0.76</emitTime><shape>ring(0.8)</shape><radial>true</radial><angle>-20~20</angle><speed>1.6~3.2</speed><drag>2</drag><life>0.4~0.8</life><size>0.18~0.32</size><spin>-360~360</spin><opacityOverLife>0:1, 1:0</opacityOverLife></emitter></li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Reaction_Swirl_Cold</defName>
+    <label>swirl</label>
+    <duration>1.7</duration>
+    <shake>0.7:0.04</shake>
+    <layers>
+      <li><name>the wind's light</name><element>Glow_Soft</element><mode>Add</mode><plane>Ground</plane><time>0~1.6</time><scale>0:2, 0.8:3.8</scale><opacity>0:0, 0.12:0.22, 1:0.14, 1.6:0</opacity><color>#7af0c8</color></li>
+      <li><name>its colour</name><element>Glow_Soft</element><mode>Add</mode><plane>Ground</plane><time>0.1~1.5</time><scale>0.1:1.2, 0.9:4.2</scale><opacity>0.1:0, 0.35:0.3, 0.9:0.2, 1.5:0</opacity><color>#7fd8ff</color></li>
+      <li><name>the vortex</name><element>Reaction_SwirlVortex</element><mode>Post</mode><plane>Ground</plane><time>0~1.55</time><glow>0.45</glow><frame>fit</frame></li>
+      <li><name>what it carries</name><element>Reaction_SwirlCarry</element><mode>Post</mode><plane>Ground</plane><time>0~1.55</time><color>#bdf0ff</color><glow>0.7</glow><glowColor>#4ab8ff</glowColor><frame>fit</frame></li>
+      <li><name>what it carries, alight</name><element>Reaction_SwirlCarry</element><mode>Add</mode><plane>Ground</plane><time>0~1.55</time><color>#d8f7ff</color><opacity>0.3</opacity><frame>fit</frame></li>
+      <li><name>frost flung</name><element>Ice_Frost</element><mode>Post</mode><time>0.7~1.55</time>
+        <emitter><burst>18</burst><emitTime>0.74~0.76</emitTime><shape>ring(0.8)</shape><radial>true</radial><angle>-20~20</angle><speed>1.6~3.2</speed><drag>2</drag><life>0.4~0.8</life><size>0.2~0.34</size><spin>-360~360</spin><opacityOverLife>0:1, 1:0</opacityOverLife><frame>random</frame></emitter></li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Reaction_Swirl_Wet</defName>
+    <label>swirl</label>
+    <duration>1.7</duration>
+    <shake>0.7:0.04</shake>
+    <layers>
+      <li><name>the wind's light</name><element>Glow_Soft</element><mode>Add</mode><plane>Ground</plane><time>0~1.6</time><scale>0:2, 0.8:3.8</scale><opacity>0:0, 0.12:0.22, 1:0.14, 1.6:0</opacity><color>#7af0c8</color></li>
+      <li><name>its colour</name><element>Glow_Soft</element><mode>Add</mode><plane>Ground</plane><time>0.1~1.5</time><scale>0.1:1.2, 0.9:4.2</scale><opacity>0.1:0, 0.35:0.3, 0.9:0.2, 1.5:0</opacity><color>#3fa2ff</color></li>
+      <li><name>the vortex</name><element>Reaction_SwirlVortex</element><mode>Post</mode><plane>Ground</plane><time>0~1.55</time><glow>0.45</glow><frame>fit</frame></li>
+      <li><name>what it carries</name><element>Reaction_SwirlCarry</element><mode>Post</mode><plane>Ground</plane><time>0~1.55</time><color>#5ab4ff</color><glow>0.6</glow><glowColor>#1f74ff</glowColor><frame>fit</frame></li>
+      <li><name>what it carries, alight</name><element>Reaction_SwirlCarry</element><mode>Add</mode><plane>Ground</plane><time>0~1.55</time><color>#a8dcff</color><opacity>0.28</opacity><frame>fit</frame></li>
+      <li><name>drops flung</name><element>Water_Drop</element><mode>Post</mode><time>0.7~1.55</time>
+        <emitter><burst>18</burst><emitTime>0.74~0.76</emitTime><shape>ring(0.8)</shape><radial>true</radial><angle>-20~20</angle><speed>1.6~3.2</speed><drag>2</drag><life>0.4~0.8</life><size>0.2~0.34</size><opacityOverLife>0:1, 1:0</opacityOverLife></emitter></li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Reaction_Swirl_Shock</defName>
+    <label>swirl</label>
+    <duration>1.7</duration>
+    <shake>0.7:0.04</shake>
+    <layers>
+      <li><name>the wind's light</name><element>Glow_Soft</element><mode>Add</mode><plane>Ground</plane><time>0~1.6</time><scale>0:2, 0.8:3.8</scale><opacity>0:0, 0.12:0.22, 1:0.14, 1.6:0</opacity><color>#7af0c8</color></li>
+      <li><name>its colour</name><element>Glow_Soft</element><mode>Add</mode><plane>Ground</plane><time>0.1~1.5</time><scale>0.1:1.2, 0.9:4.2</scale><opacity>0.1:0, 0.35:0.34, 0.9:0.22, 1.5:0</opacity><color>#a58cff</color></li>
+      <li><name>the vortex</name><element>Reaction_SwirlVortex</element><mode>Post</mode><plane>Ground</plane><time>0~1.55</time><glow>0.45</glow><frame>fit</frame></li>
+      <li><name>what it carries</name><element>Reaction_SwirlCarry</element><mode>Post</mode><plane>Ground</plane><time>0~1.55</time><color>#c9b4ff</color><glow>0.75</glow><glowColor>#8a5cff</glowColor><frame>fit</frame></li>
+      <li><name>what it carries, alight</name><element>Reaction_SwirlCarry</element><mode>Add</mode><plane>Ground</plane><time>0~1.55</time><color>#e4d8ff</color><opacity>0.42</opacity><frame>fit</frame></li>
+      <li><name>sparks flung</name><element>Wind_Mote</element><mode>Add</mode><time>0.7~1.55</time><color>#d6c4ff</color>
+        <emitter><burst>18</burst><emitTime>0.74~0.76</emitTime><shape>ring(0.8)</shape><radial>true</radial><angle>-20~20</angle><speed>1.6~3.2</speed><drag>2</drag><life>0.3~0.6</life><size>0.16~0.3</size><spin>-360~360</spin><opacityOverLife>0:1, 1:0</opacityOverLife></emitter></li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+  <!-- ── ECHO ──────────────────────────────────────────────────────────────── -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Reaction_Echo</defName>
+    <label>echo</label>
+    <duration>2.1</duration>
+    <layers>
+      <li>
+        <name>flash</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>0~0.24</time>
+        <scale>0:0.4 outExpo, 0.12:1.4</scale>
+        <opacity>0:1 outQuad, 0.24:0</opacity>
+        <color>#fff0bd</color>
+      </li>
+      <li>
+        <name>gold light</name>
+        <element>Glow_Soft</element>
+        <mode>Add</mode>
+        <plane>Ground</plane>
+        <time>0~1.9</time>
+        <scale>2.8</scale>
+        <opacity>0:0, 0.1:0.26, 0.5:0.36, 1.2:0.2, 1.9:0</opacity>
+        <color>#ffb238</color>
+      </li>
+      <li>
+        <name>the clock</name>
+        <element>Reaction_EchoDial</element>
+        <mode>Add</mode>
+        <plane>Ground</plane>
+        <time>0~1.15</time>
+        <glow>0.6</glow>
+        <frame>fit</frame>
+      </li>
+      <li>
+        <name>the second, echoing</name>
+        <element>Reaction_EchoWave</element>
+        <mode>Add</mode>
+        <plane>Ground</plane>
+        <time>0.46~1.35</time>
+        <glow>0.55</glow>
+        <frame>fit</frame>
+      </li>
+      <li>
+        <name>numerals let go</name>
+        <element>Time_Numeral</element>
+        <mode>Add</mode>
+        <time>0.46~1.3</time>
+        <emitter>
+          <burst>8</burst>
+          <emitTime>0.47~0.48</emitTime>
+          <shape>ring(0.9)</shape>
+          <radial>true</radial>
+          <angle>-15~15</angle>
+          <speed>0.5~1.1</speed>
+          <drag>1.5</drag>
+          <life>0.5~0.8</life>
+          <size>0.3~0.42</size>
+          <frame>random</frame>
+          <opacityOverLife>0:1, 0.6:0.8, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>motes</name>
+        <element>Time_Mote</element>
+        <mode>Add</mode>
+        <time>0.1~1.3</time>
+        <emitter>
+          <rate>18</rate>
+          <shape>ring(1.1)</shape>
+          <speed>0.05~0.25</speed>
+          <life>0.4~0.7</life>
+          <size>0.18~0.3</size>
+          <opacityOverLife>0:0, 0.3:1, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>the echo, again</name>
+        <element>Reaction_EchoWave</element>
+        <mode>Add</mode>
+        <plane>Ground</plane>
+        <time>1.0~1.9</time>
+        <scale>0.85</scale>
+        <opacity>0.55</opacity>
+        <glow>0.5</glow>
+        <frame>fit</frame>
+      </li>
+      <li>
+        <name>flash, again</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>1.0~1.22</time>
+        <scale>0.9</scale>
+        <opacity>1.0:0.6, 1.22:0</opacity>
+        <color>#fff0bd</color>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+  <!-- ── VAPORIZE ───────────────────────────────────────────────────────────── -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Reaction_Vaporize</defName>
+    <label>vaporize</label>
+    <duration>2.4</duration>
+    <shake>0.06:0.06</shake>
+    <layers>
+      <li><name>heat flash</name><element>Glow_Core</element><mode>Add</mode><time>0~0.32</time><scale>0:0.4 outExpo, 0.12:1.6</scale><opacity>0:1 outQuad, 0.32:0</opacity><color>#ffc890</color></li>
+      <li><name>warm light on the ground</name><element>Glow_Soft</element><mode>Add</mode><plane>Ground</plane><time>0~0.9</time><scale>2.4</scale><opacity>0:0, 0.06:0.4, 0.9:0</opacity><color>#ffb070</color></li>
+      <li><name>the water, boiling off</name><element>Reaction_VaporizeBoil</element><mode>Post</mode><plane>Ground</plane><time>0~0.6</time><scale>1.4</scale><glow>0.3</glow><frame>fit</frame></li>
+      <li><name>bubbles bursting</name><element>Water_Bubble</element><mode>Post</mode><time>0~0.5</time>
+        <emitter><burst>10</burst><emitTime>0.04~0.24</emitTime><shape>circle(0.45)</shape><speed>0.1~0.4</speed><life>0.18~0.34</life><size>0.12~0.24</size><opacityOverLife>0:1, 0.8:0.8, 1:0</opacityOverLife></emitter></li>
+      <li><name>pale light</name><element>Glow_Soft</element><mode>Add</mode><plane>Ground</plane><time>0.15~2.3</time><scale>4.4</scale><opacity>0.15:0, 0.4:0.18, 2.3:0</opacity><color>#e8f2ff</color></li>
+      <li><name>the steam, blinding</name><element>Reaction_VaporizeBlast</element><mode>Post</mode><time>0.1~2.4</time><glow>0.25</glow><frame>fit</frame></li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+  <!-- ── CONDUCT ───────────────────────────────────────────────────────────── -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Reaction_Conduct</defName>
+    <label>conduct</label>
+    <duration>2.2</duration>
+    <shake>0.1:0.05</shake>
+    <layers>
+      <li><name>flash</name><element>Glow_Core</element><mode>Add</mode><time>0~0.3</time><scale>0:0.4 outExpo, 0.1:1.6</scale><opacity>0:1, 0.3:0</opacity><color>#d8ccff</color></li>
+      <li><name>the water spread out</name><element>Reaction_ConductPool</element><mode>Post</mode><plane>Ground</plane><time>0~2.1</time><glow>0.25</glow><frame>fit</frame></li>
+      <li><name>violet light, flickering</name><element>Glow_Soft</element><mode>Add</mode><plane>Ground</plane><time>0~1.9</time><scale>6.4</scale><opacity>0:0, 0.1:0.4, 0.3:0.2, 0.5:0.36, 0.8:0.18, 1.1:0.32, 1.9:0</opacity><color>#9a7bff</color></li>
+      <li><name>bolts racing over it</name><element>Reaction_ConductArcs</element><mode>Post</mode><plane>Ground</plane><time>0.08~1.9</time><glow>0.8</glow><frame>fit</frame></li>
+      <li><name>sparks off the water</name><element>Lightning_Spark</element><mode>Add</mode><time>0.1~1.7</time>
+        <emitter><rate>30</rate><emitTime>0.1~1.6</emitTime><shape>circle(2.6)</shape><speed>0.4~1.2</speed><life>0.12~0.26</life><size>0.16~0.3</size><align>true</align><opacityOverLife>0:1, 1:0</opacityOverLife></emitter></li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+  <!-- ── OVERLOAD ──────────────────────────────────────────────────────────── -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Reaction_Overload</defName>
+    <label>overload</label>
+    <duration>2.0</duration>
+    <shake>0.72:0.14:0.35</shake>
+    <layers>
+      <li><name>the orb</name><element>Reaction_OverloadOrb</element><mode>Post</mode><time>0~1.0</time><scale>1.5</scale><glow>0.8</glow><frame>fit</frame></li>
+      <li><name>its light</name><element>Glow_Soft</element><mode>Add</mode><plane>Ground</plane><time>0~0.78</time><scale>0:1, 0.7:2.4</scale><opacity>0:0.25, 0.7:0.6, 0.78:0</opacity><color>#ff8a5a</color></li>
+      <li><name>crackling</name><element>Lightning_Spark</element><mode>Add</mode><time>0.08~0.74</time>
+        <emitter><rate>26</rate><emitTime>0.1~0.72</emitTime><shape>circle(0.45)</shape><radial>true</radial><speed>0.6~1.4</speed><life>0.1~0.22</life><size>0.14~0.26</size><align>true</align><opacityOverLife>0:1, 1:0</opacityOverLife></emitter></li>
+      <li><name>blast flash</name><element>Glow_Core</element><mode>Add</mode><time>0.72~1.06</time><scale>0.72:0.5 outExpo, 0.82:2.8</scale><opacity>0.72:1, 1.06:0</opacity><color>#ffe0c0</color></li>
+      <li><name>the blast</name><element>Reaction_OverloadBlast</element><mode>Post</mode><time>0.72~2.0</time><glow>0.7</glow><frame>fit</frame></li>
+      <li><name>fire light on the ground</name><element>Glow_Soft</element><mode>Add</mode><plane>Ground</plane><time>0.72~2.0</time><scale>5.6</scale><opacity>0.72:0.55, 2.0:0</opacity><color>#ff6a3a</color></li>
+      <li><name>sparks thrown</name><element>Explosion_Spark</element><mode>Add</mode><time>0.72~1.4</time>
+        <emitter><burst>22</burst><emitTime>0.73~0.75</emitTime><shape>circle(0.3)</shape><radial>true</radial><speed>3~6</speed><drag>2.5</drag><life>0.3~0.6</life><size>0.16~0.3</size><align>true</align><opacityOverLife>0:1, 1:0</opacityOverLife></emitter></li>
+      <li><name>smoke after</name><element>Explosion_Smoke</element><mode>Post</mode><time>0.85~2.0</time>
+        <emitter><burst>8</burst><emitTime>0.88~1.0</emitTime><shape>circle(1.2)</shape><speed>0.3~0.8</speed><life>0.8~1.1</life><size>0.8~1.3</size><opacityOverLife>0:0, 0.2:0.6, 1:0</opacityOverLife></emitter></li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+  <!-- ── SUPERCONDUCT ──────────────────────────────────────────────────────── -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Reaction_Superconduct</defName>
+    <label>superconduct</label>
+    <duration>2.1</duration>
+    <shake>1.42:0.08</shake>
+    <layers>
+      <li><name>cold light</name><element>Glow_Soft</element><mode>Add</mode><plane>Ground</plane><time>0~2.0</time><scale>3.6</scale><opacity>0:0, 0.2:0.24, 1.3:0.36, 2.0:0</opacity><color>#9fe8ff</color></li>
+      <li><name>the ring and its current</name><element>Reaction_SuperconductRing</element><mode>Post</mode><plane>Ground</plane><time>0~1.45</time><glow>0.6</glow><frame>fit</frame></li>
+      <li><name>sparks round it</name><element>Lightning_Spark</element><mode>Add</mode><time>0.2~1.35</time>
+        <emitter><rate>14</rate><emitTime>0.2~1.3</emitTime><shape>ring(1.3)</shape><speed>0.3~0.8</speed><life>0.12~0.24</life><size>0.14~0.24</size><align>true</align><opacityOverLife>0:1, 1:0</opacityOverLife></emitter></li>
+      <li><name>locked</name><element>Glow_Core</element><mode>Add</mode><time>1.28~1.62</time><scale>1.28:0.6, 1.4:2.6</scale><opacity>1.28:0.8, 1.62:0</opacity><color>#e6f6ff</color></li>
+      <li><name>shattering</name><element>Reaction_SuperconductShatter</element><mode>Post</mode><plane>Ground</plane><time>1.4~2.1</time><glow>0.5</glow><frame>fit</frame></li>
+      <li><name>shards of it</name><element>Ice_Shard</element><mode>Post</mode><time>1.4~2.0</time>
+        <emitter><burst>14</burst><emitTime>1.41~1.43</emitTime><shape>ring(1.3)</shape><radial>true</radial><speed>2~4</speed><drag>3</drag><life>0.35~0.6</life><size>0.2~0.34</size><spin>-540~540</spin><opacityOverLife>0:1, 0.7:1, 1:0</opacityOverLife></emitter></li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+  <!-- ── FREEZE ────────────────────────────────────────────────────────────── -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Reaction_Freeze</defName>
+    <label>freeze</label>
+    <duration>2.8</duration>
+    <shake>0.3:0.05</shake>
+    <layers>
+      <li><name>cold flash</name><element>Glow_Core</element><mode>Add</mode><time>0~0.3</time><scale>0:0.4 outExpo, 0.1:1.5</scale><opacity>0:0.9, 0.3:0</opacity><color>#dff6ff</color></li>
+      <li><name>cold light</name><element>Glow_Soft</element><mode>Add</mode><plane>Ground</plane><time>0~2.7</time><scale>3.4</scale><opacity>0:0, 0.15:0.3, 2.0:0.2, 2.7:0</opacity><color>#9fdcff</color></li>
+      <li><name>the splash, stopped</name><element>Reaction_FreezeSplash</element><mode>Post</mode><plane>Ground</plane><time>0~2.6</time><glow>0.3</glow><frame>0:0, 0.28:0.3, 0.5:0.42, 2.2:0.82, 2.6:0.999</frame></li>
+      <li><name>the ice closing over them</name><element>Reaction_FreezeBlock</element><mode>Post</mode><time>0.3~2.6</time><glow>0.35</glow><frame>0.3:0, 0.5:0.25, 1.4:0.68, 2.2:0.78, 2.6:0.999</frame></li>
+      <li><name>frost</name><element>Ice_Frost</element><mode>Post</mode><time>0.3~2.0</time>
+        <emitter><burst>18</burst><emitTime>0.32~0.4</emitTime><shape>circle(1.2)</shape><speed>0.1~0.4</speed><life>0.6~1.2</life><size>0.2~0.36</size><opacityOverLife>0:0, 0.2:0.9, 1:0</opacityOverLife></emitter></li>
+      <li><name>shards at the end</name><element>Ice_Shard</element><mode>Post</mode><time>2.2~2.8</time>
+        <emitter><burst>10</burst><emitTime>2.22~2.26</emitTime><shape>circle(0.6)</shape><radial>true</radial><speed>1.2~2.4</speed><drag>3</drag><life>0.3~0.5</life><size>0.16~0.28</size><spin>-540~540</spin><opacityOverLife>0:1, 1:0</opacityOverLife></emitter></li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+  <!-- ── CRYSTALLIZE, one for each element that can harden ─────────────────── -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Reaction_Crystallize_Heat</defName>
+    <label>crystallize</label>
+    <duration>2.2</duration>
+    <layers>
+      <li><name>its colour</name><element>Glow_Soft</element><mode>Add</mode><plane>Ground</plane><time>0~2.1</time><scale>2.8</scale><opacity>0:0, 0.4:0.3, 1.6:0.22, 2.1:0</opacity><color>#ff7a2a</color></li>
+      <li><name>crystals flying in</name><element>Reaction_CrystallizeShards</element><mode>Post</mode><time>0~0.75</time><color>#ffb060</color><glow>0.5</glow><glowColor>#ff7a2a</glowColor><frame>fit</frame></li>
+      <li><name>the ward</name><element>Reaction_CrystallizeWard</element><mode>Post</mode><plane>Ground</plane><time>0.45~2.2</time><color>#ffb060</color><glow>0.45</glow><glowColor>#ff7a2a</glowColor><frame>fit</frame></li>
+      <li><name>the ward, shining</name><element>Reaction_CrystallizeWard</element><mode>Add</mode><plane>Ground</plane><time>0.45~2.2</time><color>#ffb060</color><opacity>0.22</opacity><frame>fit</frame></li>
+      <li><name>glints</name><element>Light_Spark</element><mode>Add</mode><time>0.5~1.4</time><color>#ffb060</color>
+        <emitter><burst>10</burst><emitTime>0.5~0.7</emitTime><shape>ring(0.8)</shape><speed>0.1~0.3</speed><life>0.3~0.5</life><size>0.16~0.26</size><opacityOverLife>0:1, 1:0</opacityOverLife></emitter></li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Reaction_Crystallize_Cold</defName>
+    <label>crystallize</label>
+    <duration>2.2</duration>
+    <layers>
+      <li><name>its colour</name><element>Glow_Soft</element><mode>Add</mode><plane>Ground</plane><time>0~2.1</time><scale>2.8</scale><opacity>0:0, 0.4:0.3, 1.6:0.22, 2.1:0</opacity><color>#4ab8ff</color></li>
+      <li><name>crystals flying in</name><element>Reaction_CrystallizeShards</element><mode>Post</mode><time>0~0.75</time><color>#bfeeff</color><glow>0.5</glow><glowColor>#4ab8ff</glowColor><frame>fit</frame></li>
+      <li><name>the ward</name><element>Reaction_CrystallizeWard</element><mode>Post</mode><plane>Ground</plane><time>0.45~2.2</time><color>#bfeeff</color><glow>0.45</glow><glowColor>#4ab8ff</glowColor><frame>fit</frame></li>
+      <li><name>the ward, shining</name><element>Reaction_CrystallizeWard</element><mode>Add</mode><plane>Ground</plane><time>0.45~2.2</time><color>#bfeeff</color><opacity>0.22</opacity><frame>fit</frame></li>
+      <li><name>glints</name><element>Light_Spark</element><mode>Add</mode><time>0.5~1.4</time><color>#bfeeff</color>
+        <emitter><burst>10</burst><emitTime>0.5~0.7</emitTime><shape>ring(0.8)</shape><speed>0.1~0.3</speed><life>0.3~0.5</life><size>0.16~0.26</size><opacityOverLife>0:1, 1:0</opacityOverLife></emitter></li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Reaction_Crystallize_Wet</defName>
+    <label>crystallize</label>
+    <duration>2.2</duration>
+    <layers>
+      <li><name>its colour</name><element>Glow_Soft</element><mode>Add</mode><plane>Ground</plane><time>0~2.1</time><scale>2.8</scale><opacity>0:0, 0.4:0.3, 1.6:0.22, 2.1:0</opacity><color>#2a86ff</color></li>
+      <li><name>crystals flying in</name><element>Reaction_CrystallizeShards</element><mode>Post</mode><time>0~0.75</time><color>#6ec0ff</color><glow>0.5</glow><glowColor>#2a86ff</glowColor><frame>fit</frame></li>
+      <li><name>the ward</name><element>Reaction_CrystallizeWard</element><mode>Post</mode><plane>Ground</plane><time>0.45~2.2</time><color>#6ec0ff</color><glow>0.45</glow><glowColor>#2a86ff</glowColor><frame>fit</frame></li>
+      <li><name>the ward, shining</name><element>Reaction_CrystallizeWard</element><mode>Add</mode><plane>Ground</plane><time>0.45~2.2</time><color>#6ec0ff</color><opacity>0.22</opacity><frame>fit</frame></li>
+      <li><name>glints</name><element>Light_Spark</element><mode>Add</mode><time>0.5~1.4</time><color>#6ec0ff</color>
+        <emitter><burst>10</burst><emitTime>0.5~0.7</emitTime><shape>ring(0.8)</shape><speed>0.1~0.3</speed><life>0.3~0.5</life><size>0.16~0.26</size><opacityOverLife>0:1, 1:0</opacityOverLife></emitter></li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Reaction_Crystallize_Shock</defName>
+    <label>crystallize</label>
+    <duration>2.2</duration>
+    <layers>
+      <li><name>its colour</name><element>Glow_Soft</element><mode>Add</mode><plane>Ground</plane><time>0~2.1</time><scale>2.8</scale><opacity>0:0, 0.4:0.3, 1.6:0.22, 2.1:0</opacity><color>#8f5dff</color></li>
+      <li><name>crystals flying in</name><element>Reaction_CrystallizeShards</element><mode>Post</mode><time>0~0.75</time><color>#cdb8ff</color><glow>0.5</glow><glowColor>#8f5dff</glowColor><frame>fit</frame></li>
+      <li><name>the ward</name><element>Reaction_CrystallizeWard</element><mode>Post</mode><plane>Ground</plane><time>0.45~2.2</time><color>#cdb8ff</color><glow>0.45</glow><glowColor>#8f5dff</glowColor><frame>fit</frame></li>
+      <li><name>the ward, shining</name><element>Reaction_CrystallizeWard</element><mode>Add</mode><plane>Ground</plane><time>0.45~2.2</time><color>#cdb8ff</color><opacity>0.22</opacity><frame>fit</frame></li>
+      <li><name>glints</name><element>Light_Spark</element><mode>Add</mode><time>0.5~1.4</time><color>#cdb8ff</color>
+        <emitter><burst>10</burst><emitTime>0.5~0.7</emitTime><shape>ring(0.8)</shape><speed>0.1~0.3</speed><life>0.3~0.5</life><size>0.16~0.26</size><opacityOverLife>0:1, 1:0</opacityOverLife></emitter></li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+  <!-- ── WILDFIRE ──────────────────────────────────────────────────────────── -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Reaction_Wildfire</defName>
+    <label>wildfire</label>
+    <duration>2.6</duration>
+    <shake>0.52:0.05</shake>
+    <layers>
+      <li><name>leaves thrown as it grows</name><element>Wood_Leaf</element><mode>Post</mode><time>0.05~0.9</time>
+        <emitter><burst>8</burst><emitTime>0.08~0.4</emitTime><shape>circle(1.2)</shape><radial>true</radial><speed>0.3~0.8</speed><drag>1.5</drag><life>0.5~0.9</life><size>0.18~0.28</size><spin>-360~360</spin><opacityOverLife>0:1, 0.8:1, 1:0</opacityOverLife></emitter></li>
+      <li><name>the vines and the fire running along them</name><element>Reaction_WildfireCreep</element><mode>Post</mode><plane>Ground</plane><time>0~2.6</time><glow>0.6</glow><frame>fit</frame></li>
+      <li><name>where it caught</name><element>Glow_Core</element><mode>Add</mode><time>0.5~0.85</time><scale>0.5:0.4 outExpo, 0.6:1.6</scale><opacity>0.5:0.9, 0.85:0</opacity><color>#ffc060</color></li>
+      <li><name>fire light</name><element>Glow_Soft</element><mode>Add</mode><plane>Ground</plane><time>0.45~2.3</time><scale>0.45:1.5, 1.6:5</scale><opacity>0.45:0, 0.7:0.45, 1.6:0.3, 2.3:0</opacity><color>#ff7a2a</color></li>
+      <li><name>embers</name><element>Fire_Ember</element><mode>Add</mode><time>0.6~2.4</time>
+        <emitter><rate>30</rate><emitTime>0.6~2.0</emitTime><shape>circle(2)</shape><speed>0.2~0.6</speed><accel>(0,0.5)</accel><life>0.5~1</life><size>0.12~0.22</size><opacityOverLife>0:1, 1:0</opacityOverLife></emitter></li>
+      <li><name>smoke</name><element>Explosion_Smoke</element><mode>Post</mode><time>1.0~2.6</time><color>#3a2a24</color>
+        <emitter><rate>5</rate><emitTime>1.0~2.1</emitTime><shape>circle(1.8)</shape><speed>0.1~0.3</speed><life>1~1.5</life><size>0.7~1.1</size><opacityOverLife>0:0, 0.3:0.4, 1:0</opacityOverLife></emitter></li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+  <!-- ── BLOOM ─────────────────────────────────────────────────────────────── -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Reaction_Bloom</defName>
+    <label>bloom</label>
+    <duration>2.6</duration>
+    <shake>1.46:0.04</shake>
+    <layers>
+      <li><name>green light</name><element>Glow_Soft</element><mode>Add</mode><plane>Ground</plane><time>0~2.4</time><scale>3.8</scale><opacity>0:0, 0.3:0.28, 1.6:0.24, 2.4:0</opacity><color>#9fdc5a</color></li>
+      <li><name>sprouts and their pods</name><element>Reaction_BloomSprouts</element><mode>Post</mode><plane>Ground</plane><time>0~1.6</time><glow>0.25</glow><frame>fit</frame></li>
+      <li><name>the pods burst</name><element>Glow_Core</element><mode>Add</mode><time>1.44~1.75</time><scale>1.44:0.6 outExpo, 1.54:2.6</scale><opacity>1.44:0.8, 1.75:0</opacity><color>#fff0c0</color></li>
+      <li><name>petals and spores</name><element>Reaction_BloomBurst</element><mode>Post</mode><time>1.45~2.6</time><glow>0.35</glow><frame>fit</frame></li>
+      <li><name>leaves thrown</name><element>Wood_Leaf</element><mode>Post</mode><time>1.45~2.4</time>
+        <emitter><burst>14</burst><emitTime>1.46~1.5</emitTime><shape>circle(1.0)</shape><radial>true</radial><speed>1.2~2.4</speed><drag>2</drag><life>0.5~0.9</life><size>0.22~0.34</size><spin>-480~480</spin><opacityOverLife>0:1, 0.8:1, 1:0</opacityOverLife></emitter></li>
+      <li><name>spores hanging</name><element>Wood_Mote</element><mode>Add</mode><time>1.5~2.6</time><color>#e6ff9a</color>
+        <emitter><rate>12</rate><emitTime>1.5~2.3</emitTime><shape>circle(1.4)</shape><speed>0.05~0.25</speed><accel>(0,0.3)</accel><life>0.5~0.9</life><size>0.12~0.2</size><opacityOverLife>0:0, 0.3:1, 1:0</opacityOverLife></emitter></li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+  <!-- ── ECLIPSE ───────────────────────────────────────────────────────────── -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Reaction_Eclipse</defName>
+    <label>eclipse</label>
+    <duration>2.4</duration>
+    <shake>1.68:0.08</shake>
+    <layers>
+      <li><name>gold light, going</name><element>Glow_Soft</element><mode>Add</mode><plane>Ground</plane><time>0~1.1</time><scale>4</scale><opacity>0:0, 0.15:0.35, 0.95:0.08, 1.1:0</opacity><color>#ffb238</color></li>
+      <li><name>the light goes out</name><element>Glow_Soft</element><mode>Post</mode><plane>Ground</plane><time>0.5~2.2</time><scale>5</scale><opacity>0.5:0, 0.97:0.42, 1.66:0.42, 2.2:0</opacity><color>#120a20</color></li>
+      <li><name>the sun</name><element>Reaction_EclipseCorona</element><mode>Post</mode><time>0~2.3</time><glow>0.6</glow><frame>fit</frame></li>
+      <li><name>the dark, over it</name><element>Reaction_EclipseDisc</element><mode>Post</mode><time>0~2.3</time><glow>0.2</glow><frame>fit</frame></li>
+      <li><name>violet light as it bursts</name><element>Glow_Soft</element><mode>Add</mode><plane>Ground</plane><time>1.62~2.3</time><scale>1.62:2, 2.3:5</scale><opacity>1.62:0.4, 2.3:0</opacity><color>#9a4dff</color></li>
+      <li><name>ash thrown</name><element>Dark_Ash</element><mode>Post</mode><time>1.62~2.4</time>
+        <emitter><burst>14</burst><emitTime>1.66~1.7</emitTime><shape>ring(0.8)</shape><radial>true</radial><speed>1~2</speed><drag>1.5</drag><life>0.6~1</life><size>0.18~0.3</size><opacityOverLife>0:1, 1:0</opacityOverLife></emitter></li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+  <!-- ── RESONANCE ─────────────────────────────────────────────────────────── -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Reaction_Resonance</defName>
+    <label>resonance</label>
+    <duration>2.0</duration>
+    <shake>1.2:0.05</shake>
+    <layers>
+      <li><name>blue light</name><element>Glow_Soft</element><mode>Add</mode><plane>Ground</plane><time>0~1.9</time><scale>3.6</scale><opacity>0:0, 0.2:0.28, 1.1:0.34, 1.22:0.6, 1.9:0</opacity><color>#4abaff</color></li>
+      <li><name>the gems and their hexagram</name><element>Reaction_ResonanceGems</element><mode>Post</mode><plane>Ground</plane><time>0~1.8</time><glow>0.7</glow><frame>fit</frame></li>
+      <li><name>humming</name><element>Mana_Mote</element><mode>Add</mode><time>0.3~1.15</time>
+        <emitter><rate>12</rate><emitTime>0.3~1.1</emitTime><shape>ring(1.05)</shape><speed>0.05~0.2</speed><life>0.25~0.45</life><size>0.12~0.2</size><opacityOverLife>0:1, 1:0</opacityOverLife></emitter></li>
+      <li><name>flash</name><element>Glow_Core</element><mode>Add</mode><time>1.12~1.45</time><scale>1.12:0.6, 1.22:2.2</scale><opacity>1.12:1, 1.45:0</opacity><color>#d6f2ff</color></li>
+      <li><name>the waves it gives</name><element>Reaction_ResonanceWaves</element><mode>Post</mode><plane>Ground</plane><time>1.12~2.0</time><glow>0.8</glow><frame>fit</frame></li>
+      <li><name>motes thrown</name><element>Mana_Mote</element><mode>Add</mode><time>1.18~1.9</time>
+        <emitter><burst>12</burst><emitTime>1.19~1.21</emitTime><shape>ring(1.05)</shape><radial>true</radial><speed>1.5~3</speed><drag>2</drag><life>0.4~0.7</life><size>0.18~0.3</size><opacityOverLife>0:1, 1:0</opacityOverLife></emitter></li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+</Defs>

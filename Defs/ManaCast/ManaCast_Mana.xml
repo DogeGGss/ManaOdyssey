@@ -1,0 +1,563 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  What the RAW MANA spells leave on people. Each lasts for the time its spell
+  says (SpellEffect_Hediff sets it), and the ones in stages are set to the
+  spell's level (severityByLevel): stage 1 is level 1. Those with a SpellFx
+  comp keep their picture on whoever has them for as long as they last.
+  Every number is a placeholder.
+
+    MO_Mana_LegReinforcement    Leg Reinforcement: faster on their feet
+    MO_Mana_ArmReinforcement    Arm Reinforcement: stronger in the arm
+    MO_Mana_BodyReinforcement   Body Reinforcement: harder to hurt
+    MO_Mana_Shielded            Mana Shield: what would hurt them is paid in mana (the paying is in
+                                CompManaCast.PostPreApplyDamage, which looks for this hediff by name)
+    MO_Mana_Armored             Mana Armor, on an ally: armour of force
+    MO_Mana_Bound               Bind, on the one it holds: they cannot move from where they stand
+    MO_Mana_Unseen              Invisibility: the game's own invisibility, for a time
+    MO_Mana_BladeHeld           Mana Blade: what keeps the summoned sword (HediffComp_ManaBlade)
+    MO_Mana_Unbound             Mana Unbound: spells cost nothing and do not wait (ManaCastUtility.Waived
+                                looks for it by name); when it ends they are left MO_Mana_Spent
+    MO_Mana_Spent               the price of Mana Unbound: down, for half a minute
+    MO_Mana_Levitating          Levitate: they fly (HediffComp_Levitate keeps them up, with the game's own flight)
+    MO_Mana_Silenced            Counterspell: they can cast nothing (ManaCastUtility.Silenced looks for it by name)
+    MO_Mana_Empowered           Empower: their potency is multiplied (ManaCastUtility.Empowered, by name too)
+
+  And one material, MO_ManaStuff: what a summoned weapon is made of. Nobody can gather, buy or find it.
+  And five things spells leave in the world: MO_ManaAnchor (Recall), MO_ManaGate, MO_ManaDome, MO_ManaSeal,
+  MO_ArcaneServant.
+-->
+<Defs>
+
+  <!-- What the spells leave standing in the world. None of them can be seen but by its spell's picture, selected
+       or hurt; each goes when its time is up. -->
+  <ThingDef ParentName="EtherealThingBase">
+    <defName>MO_ManaAnchor</defName>
+    <label>recall anchor</label>
+    <thingClass>ManaOdyssey.SpellThing</thingClass>
+    <tickerType>Normal</tickerType>
+  </ThingDef>
+  <ThingDef ParentName="EtherealThingBase">
+    <defName>MO_ManaGate</defName>
+    <label>mana gate</label>
+    <thingClass>ManaOdyssey.ManaGate</thingClass>
+    <tickerType>Normal</tickerType>
+  </ThingDef>
+  <ThingDef ParentName="EtherealThingBase">
+    <defName>MO_ManaDome</defName>
+    <label>mana dome</label>
+    <thingClass>ManaOdyssey.ManaDome</thingClass>
+    <tickerType>Normal</tickerType>
+  </ThingDef>
+  <!-- The seal on a door: the one of these nobody can walk through. That is all it is. -->
+  <ThingDef ParentName="EtherealThingBase">
+    <defName>MO_ManaSeal</defName>
+    <label>mana seal</label>
+    <thingClass>ManaOdyssey.SpellThing</thingClass>
+    <tickerType>Normal</tickerType>
+    <passability>Impassable</passability>
+  </ThingDef>
+  <ThingDef ParentName="EtherealThingBase">
+    <defName>MO_ArcaneServant</defName>
+    <label>arcane servant</label>
+    <thingClass>ManaOdyssey.ArcaneServant</thingClass>
+    <tickerType>Normal</tickerType>
+  </ThingDef>
+
+  <!-- MANA, as a material. The Mana Blade is the game's own longsword made of this: "a regular sword but with
+       mana material" (the user, 2026-10-13). It exists only as what a summoned thing is made of: commonality 0
+       (nothing is ever generated out of it), no category (it is in no stockpile or bill list), not traded. -->
+  <ThingDef ParentName="ResourceBase">
+    <defName>MO_ManaStuff</defName>
+    <label>mana</label>
+    <description>Mana held in the shape of a thing. Not a material anyone can gather: what is made of it was summoned by a spell, and is gone when the spell is.</description>
+    <graphicData>
+      <texPath>Things/Item/Resource/Steel</texPath>
+      <graphicClass>Graphic_StackCount</graphicClass>
+      <color>(90,180,255)</color>
+    </graphicData>
+    <soundInteract>Metal_Drop</soundInteract>
+    <soundDrop>Metal_Drop</soundDrop>
+    <useHitPoints>false</useHitPoints>
+    <healthAffectsPrice>false</healthAffectsPrice>
+    <tradeability>None</tradeability>
+    <statBases>
+      <MarketValue>0</MarketValue>
+      <Mass>0.1</Mass>
+      <StuffPower_Armor_Sharp>0.9</StuffPower_Armor_Sharp>
+      <StuffPower_Armor_Blunt>0.45</StuffPower_Armor_Blunt>
+      <StuffPower_Armor_Heat>0.6</StuffPower_Armor_Heat>
+      <StuffPower_Insulation_Cold>3</StuffPower_Insulation_Cold>
+      <StuffPower_Insulation_Heat>0</StuffPower_Insulation_Heat>
+      <SharpDamageMultiplier>1.15</SharpDamageMultiplier>
+      <BluntDamageMultiplier>1</BluntDamageMultiplier>
+    </statBases>
+    <stuffProps>
+      <categories>
+        <li>Metallic</li>
+      </categories>
+      <appearance>Metal</appearance>
+      <commonality>0</commonality>
+      <constructEffect>ConstructMetal</constructEffect>
+      <color>(90,180,255)</color>
+      <stuffAdjective>mana</stuffAdjective>
+      <soundImpactBullet>BulletImpact_Metal</soundImpactBullet>
+      <soundMeleeHitSharp>MeleeHit_Metal_Sharp</soundMeleeHitSharp>
+      <soundMeleeHitBlunt>MeleeHit_Metal_Blunt</soundMeleeHitBlunt>
+      <soundImpactMelee>Pawn_Melee_Punch_HitBuilding_Metal</soundImpactMelee>
+      <statFactors>
+        <MaxHitPoints>1</MaxHitPoints>
+        <Mass>0.3</Mass>
+        <MeleeWeapon_CooldownMultiplier>0.9</MeleeWeapon_CooldownMultiplier>
+      </statFactors>
+    </stuffProps>
+  </ThingDef>
+
+  <HediffDef>
+    <defName>MO_Mana_LegReinforcement</defName>
+    <label>leg reinforcement</label>
+    <description>Mana has been drawn down into this person's legs. Until it passes they run faster than a body should.</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(0.45, 0.75, 1)</defaultLabelColor>
+    <isBad>false</isBad>
+    <initialSeverity>1</initialSeverity>
+    <maxSeverity>5</maxSeverity>
+    <comps>
+      <li Class="HediffCompProperties_Disappears">
+        <disappearsAfterTicks>2400</disappearsAfterTicks>
+        <showRemainingTime>true</showRemainingTime>
+      </li>
+      <li Class="ManaOdyssey.HediffCompProperties_SpellFx">
+        <fx>MO_Mana_Legs</fx>
+      </li>
+    </comps>
+    <stages>
+      <li>
+        <minSeverity>1</minSeverity>
+        <statOffsets>
+          <MoveSpeed>0.7</MoveSpeed>
+        </statOffsets>
+      </li>
+      <li>
+        <minSeverity>2</minSeverity>
+        <statOffsets>
+          <MoveSpeed>0.9</MoveSpeed>
+        </statOffsets>
+      </li>
+      <li>
+        <minSeverity>3</minSeverity>
+        <statOffsets>
+          <MoveSpeed>1.1</MoveSpeed>
+        </statOffsets>
+      </li>
+      <li>
+        <minSeverity>4</minSeverity>
+        <statOffsets>
+          <MoveSpeed>1.3</MoveSpeed>
+        </statOffsets>
+      </li>
+      <li>
+        <minSeverity>5</minSeverity>
+        <statOffsets>
+          <MoveSpeed>1.5</MoveSpeed>
+        </statOffsets>
+      </li>
+    </stages>
+  </HediffDef>
+
+  <HediffDef>
+    <defName>MO_Mana_ArmReinforcement</defName>
+    <label>arm reinforcement</label>
+    <description>Mana has been drawn into this person's arms. Until it passes they strike harder and carry more.</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(0.45, 0.75, 1)</defaultLabelColor>
+    <isBad>false</isBad>
+    <initialSeverity>1</initialSeverity>
+    <maxSeverity>5</maxSeverity>
+    <comps>
+      <li Class="HediffCompProperties_Disappears">
+        <disappearsAfterTicks>2400</disappearsAfterTicks>
+        <showRemainingTime>true</showRemainingTime>
+      </li>
+      <li Class="ManaOdyssey.HediffCompProperties_SpellFx">
+        <fx>MO_Mana_Arms</fx>
+      </li>
+    </comps>
+    <stages>
+      <li>
+        <minSeverity>1</minSeverity>
+        <statOffsets>
+          <CarryingCapacity>15</CarryingCapacity>
+        </statOffsets>
+        <statFactors>
+          <MeleeDamageFactor>1.25</MeleeDamageFactor>
+        </statFactors>
+      </li>
+      <li>
+        <minSeverity>2</minSeverity>
+        <statOffsets>
+          <CarryingCapacity>25</CarryingCapacity>
+        </statOffsets>
+        <statFactors>
+          <MeleeDamageFactor>1.35</MeleeDamageFactor>
+        </statFactors>
+      </li>
+      <li>
+        <minSeverity>3</minSeverity>
+        <statOffsets>
+          <CarryingCapacity>35</CarryingCapacity>
+        </statOffsets>
+        <statFactors>
+          <MeleeDamageFactor>1.45</MeleeDamageFactor>
+        </statFactors>
+      </li>
+      <li>
+        <minSeverity>4</minSeverity>
+        <statOffsets>
+          <CarryingCapacity>45</CarryingCapacity>
+        </statOffsets>
+        <statFactors>
+          <MeleeDamageFactor>1.55</MeleeDamageFactor>
+        </statFactors>
+      </li>
+      <li>
+        <minSeverity>5</minSeverity>
+        <statOffsets>
+          <CarryingCapacity>55</CarryingCapacity>
+        </statOffsets>
+        <statFactors>
+          <MeleeDamageFactor>1.65</MeleeDamageFactor>
+        </statFactors>
+      </li>
+    </stages>
+  </HediffDef>
+
+  <HediffDef>
+    <defName>MO_Mana_BodyReinforcement</defName>
+    <label>body reinforcement</label>
+    <description>Mana runs through the whole of this person's body and hardens it. Until it passes, blows and cuts turn aside more often, what gets through does less, and pain is dulled.</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(0.45, 0.75, 1)</defaultLabelColor>
+    <isBad>false</isBad>
+    <initialSeverity>1</initialSeverity>
+    <maxSeverity>5</maxSeverity>
+    <comps>
+      <li Class="HediffCompProperties_Disappears">
+        <disappearsAfterTicks>2400</disappearsAfterTicks>
+        <showRemainingTime>true</showRemainingTime>
+      </li>
+      <li Class="ManaOdyssey.HediffCompProperties_SpellFx">
+        <fx>MO_Mana_Body</fx>
+      </li>
+    </comps>
+    <stages>
+      <li>
+        <minSeverity>1</minSeverity>
+        <painFactor>0.9</painFactor>
+        <statOffsets>
+          <ArmorRating_Sharp>0.1</ArmorRating_Sharp>
+          <ArmorRating_Blunt>0.1</ArmorRating_Blunt>
+        </statOffsets>
+        <statFactors>
+          <IncomingDamageFactor>0.9</IncomingDamageFactor>
+        </statFactors>
+      </li>
+      <li>
+        <minSeverity>2</minSeverity>
+        <painFactor>0.85</painFactor>
+        <statOffsets>
+          <ArmorRating_Sharp>0.15</ArmorRating_Sharp>
+          <ArmorRating_Blunt>0.15</ArmorRating_Blunt>
+        </statOffsets>
+        <statFactors>
+          <IncomingDamageFactor>0.85</IncomingDamageFactor>
+        </statFactors>
+      </li>
+      <li>
+        <minSeverity>3</minSeverity>
+        <painFactor>0.8</painFactor>
+        <statOffsets>
+          <ArmorRating_Sharp>0.2</ArmorRating_Sharp>
+          <ArmorRating_Blunt>0.2</ArmorRating_Blunt>
+        </statOffsets>
+        <statFactors>
+          <IncomingDamageFactor>0.8</IncomingDamageFactor>
+        </statFactors>
+      </li>
+      <li>
+        <minSeverity>4</minSeverity>
+        <painFactor>0.75</painFactor>
+        <statOffsets>
+          <ArmorRating_Sharp>0.25</ArmorRating_Sharp>
+          <ArmorRating_Blunt>0.25</ArmorRating_Blunt>
+        </statOffsets>
+        <statFactors>
+          <IncomingDamageFactor>0.75</IncomingDamageFactor>
+        </statFactors>
+      </li>
+      <li>
+        <minSeverity>5</minSeverity>
+        <painFactor>0.7</painFactor>
+        <statOffsets>
+          <ArmorRating_Sharp>0.3</ArmorRating_Sharp>
+          <ArmorRating_Blunt>0.3</ArmorRating_Blunt>
+        </statOffsets>
+        <statFactors>
+          <IncomingDamageFactor>0.7</IncomingDamageFactor>
+        </statFactors>
+      </li>
+    </stages>
+  </HediffDef>
+
+  <HediffDef>
+    <defName>MO_Mana_Shielded</defName>
+    <label>mana shield</label>
+    <description>A gem of mana stands round this person. What would hurt them is paid for out of their mana instead, for as long as they have any: a hit they cannot pay for in full breaks it.</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(0.45, 0.75, 1)</defaultLabelColor>
+    <isBad>false</isBad>
+    <comps>
+      <li Class="HediffCompProperties_Disappears">
+        <disappearsAfterTicks>3600</disappearsAfterTicks>
+        <showRemainingTime>true</showRemainingTime>
+      </li>
+      <li Class="ManaOdyssey.HediffCompProperties_SpellFx">
+        <fx>MO_Mana_Shield</fx>
+      </li>
+    </comps>
+  </HediffDef>
+
+  <HediffDef>
+    <defName>MO_Mana_Armored</defName>
+    <label>mana armor</label>
+    <description>Plates of force have been set on this person. Until they go, they turn aside blades, blows and heat.</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(0.45, 0.75, 1)</defaultLabelColor>
+    <isBad>false</isBad>
+    <initialSeverity>1</initialSeverity>
+    <maxSeverity>5</maxSeverity>
+    <comps>
+      <li Class="HediffCompProperties_Disappears">
+        <disappearsAfterTicks>2400</disappearsAfterTicks>
+        <showRemainingTime>true</showRemainingTime>
+      </li>
+      <li Class="ManaOdyssey.HediffCompProperties_SpellFx">
+        <fx>MO_Mana_Armor</fx>
+      </li>
+    </comps>
+    <stages>
+      <li>
+        <minSeverity>1</minSeverity>
+        <statOffsets>
+          <ArmorRating_Sharp>0.17</ArmorRating_Sharp>
+          <ArmorRating_Blunt>0.17</ArmorRating_Blunt>
+          <ArmorRating_Heat>0.1</ArmorRating_Heat>
+        </statOffsets>
+      </li>
+      <li>
+        <minSeverity>2</minSeverity>
+        <statOffsets>
+          <ArmorRating_Sharp>0.24</ArmorRating_Sharp>
+          <ArmorRating_Blunt>0.24</ArmorRating_Blunt>
+          <ArmorRating_Heat>0.15</ArmorRating_Heat>
+        </statOffsets>
+      </li>
+      <li>
+        <minSeverity>3</minSeverity>
+        <statOffsets>
+          <ArmorRating_Sharp>0.31</ArmorRating_Sharp>
+          <ArmorRating_Blunt>0.31</ArmorRating_Blunt>
+          <ArmorRating_Heat>0.2</ArmorRating_Heat>
+        </statOffsets>
+      </li>
+      <li>
+        <minSeverity>4</minSeverity>
+        <statOffsets>
+          <ArmorRating_Sharp>0.38</ArmorRating_Sharp>
+          <ArmorRating_Blunt>0.38</ArmorRating_Blunt>
+          <ArmorRating_Heat>0.25</ArmorRating_Heat>
+        </statOffsets>
+      </li>
+      <li>
+        <minSeverity>5</minSeverity>
+        <statOffsets>
+          <ArmorRating_Sharp>0.45</ArmorRating_Sharp>
+          <ArmorRating_Blunt>0.45</ArmorRating_Blunt>
+          <ArmorRating_Heat>0.3</ArmorRating_Heat>
+        </statOffsets>
+      </li>
+    </stages>
+  </HediffDef>
+
+  <HediffDef>
+    <defName>MO_Mana_Bound</defName>
+    <label>bound</label>
+    <description>Four gems of mana hold this one where they stand, a line drawn tight between each and the next. Until they let go, they cannot take a step.</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(0.45, 0.75, 1)</defaultLabelColor>
+    <isBad>true</isBad>
+    <comps>
+      <li Class="HediffCompProperties_Disappears">
+        <disappearsAfterTicks>360</disappearsAfterTicks>
+        <showRemainingTime>true</showRemainingTime>
+      </li>
+      <li Class="ManaOdyssey.HediffCompProperties_SpellFx">
+        <fx>MO_Mana_Bind</fx>
+      </li>
+    </comps>
+    <!-- Held by MoveSpeed x0, not by Moving set to 0: the game DOWNS a pawn whose Moving is under 0.15, and the
+         bound can still strike and shoot. -->
+    <stages>
+      <li>
+        <statFactors>
+          <MoveSpeed>0</MoveSpeed>
+        </statFactors>
+      </li>
+    </stages>
+  </HediffDef>
+
+  <HediffDef>
+    <defName>MO_Mana_Unseen</defName>
+    <label>unseen</label>
+    <description>Mana bends the light round this person. Until it passes, their enemies do not see them.</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(0.45, 0.75, 1)</defaultLabelColor>
+    <isBad>false</isBad>
+    <comps>
+      <li Class="HediffCompProperties_Disappears">
+        <disappearsAfterTicks>1200</disappearsAfterTicks>
+        <showRemainingTime>true</showRemainingTime>
+      </li>
+      <li Class="HediffCompProperties_Invisibility">
+        <recoverFromDisruptedTicks>300</recoverFromDisruptedTicks>   <!-- hurt or hurting with a spell, seen for 5 s (Reactions.Struck) -->
+        <visibleToPlayer>true</visibleToPlayer>
+      </li>
+      <li Class="HediffCompProperties_DisappearsOnDeath" />   <!-- an unseen corpse breaks the colonist bar -->
+    </comps>
+  </HediffDef>
+
+  <HediffDef>
+    <defName>MO_Mana_BladeHeld</defName>
+    <label>mana blade</label>
+    <description>This person holds a sword of mana. It is theirs until its time runs out or it leaves their hand; then it is gone, and what they put away to hold it comes back to them.</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(0.45, 0.75, 1)</defaultLabelColor>
+    <isBad>false</isBad>
+    <comps>
+      <li Class="HediffCompProperties_Disappears">
+        <disappearsAfterTicks>5400</disappearsAfterTicks>
+        <showRemainingTime>true</showRemainingTime>
+      </li>
+      <li Class="ManaOdyssey.HediffCompProperties_ManaBlade" />
+    </comps>
+  </HediffDef>
+
+  <HediffDef>
+    <defName>MO_Mana_Unbound</defName>
+    <label>mana unbound</label>
+    <description>This mage's mana has no bottom. Until it ends, every spell they cast costs nothing and none of them waits. When it ends their mana is empty, and so are they.</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(0.45, 0.75, 1)</defaultLabelColor>
+    <isBad>false</isBad>
+    <comps>
+      <li Class="HediffCompProperties_Disappears">
+        <disappearsAfterTicks>1200</disappearsAfterTicks>
+        <showRemainingTime>true</showRemainingTime>
+      </li>
+      <li Class="ManaOdyssey.HediffCompProperties_SpellFx">
+        <fx>MO_Mana_Unbound</fx>
+      </li>
+      <li Class="ManaOdyssey.HediffCompProperties_ManaUnbound">
+        <after>MO_Mana_Spent</after>
+        <seconds>30</seconds>
+      </li>
+    </comps>
+  </HediffDef>
+
+  <HediffDef>
+    <defName>MO_Mana_Spent</defName>
+    <label>mana spent</label>
+    <description>This mage let their mana run without a bottom, and it has. Until it passes they cannot stand.</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(0.6, 0.65, 0.75)</defaultLabelColor>
+    <isBad>true</isBad>
+    <comps>
+      <li Class="HediffCompProperties_Disappears">
+        <disappearsAfterTicks>1800</disappearsAfterTicks>
+        <showRemainingTime>true</showRemainingTime>
+      </li>
+    </comps>
+    <stages>
+      <li>
+        <capMods>
+          <li>
+            <capacity>Consciousness</capacity>
+            <setMax>0.1</setMax>
+          </li>
+        </capMods>
+      </li>
+    </stages>
+  </HediffDef>
+
+  <HediffDef>
+    <defName>MO_Mana_Levitating</defName>
+    <label>levitating</label>
+    <description>Mana holds this person off the ground. Until it passes they fly: faster than they walk, and over water, mud and whatever is low.</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(0.45, 0.75, 1)</defaultLabelColor>
+    <isBad>false</isBad>
+    <comps>
+      <li Class="HediffCompProperties_Disappears">
+        <disappearsAfterTicks>2700</disappearsAfterTicks>
+        <showRemainingTime>true</showRemainingTime>
+      </li>
+      <li Class="ManaOdyssey.HediffCompProperties_SpellFx">
+        <fx>MO_Mana_Levitate</fx>
+      </li>
+      <li Class="ManaOdyssey.HediffCompProperties_Levitate" />
+    </comps>
+    <!-- The game flies a pawn at 2.8 times its walking speed (that is a bird's). This brings a person's to about 1.7. -->
+    <stages>
+      <li>
+        <statFactors>
+          <MoveSpeed>0.6</MoveSpeed>
+        </statFactors>
+      </li>
+    </stages>
+  </HediffDef>
+
+  <HediffDef>
+    <defName>MO_Mana_Silenced</defName>
+    <label>magic locked</label>
+    <description>A counterspell has shut on this mage. Until it passes they can cast nothing.</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(0.6, 0.65, 0.75)</defaultLabelColor>
+    <isBad>true</isBad>
+    <comps>
+      <li Class="HediffCompProperties_Disappears">
+        <disappearsAfterTicks>720</disappearsAfterTicks>
+        <showRemainingTime>true</showRemainingTime>
+      </li>
+    </comps>
+  </HediffDef>
+
+  <HediffDef>
+    <defName>MO_Mana_Empowered</defName>
+    <label>empowered</label>
+    <description>Another mage's mana runs through this one's. Until it passes, every spell they cast is stronger and wider: 15% more potency for each level of the spell that empowered them, on top of a first 15%.</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(0.45, 0.75, 1)</defaultLabelColor>
+    <isBad>false</isBad>
+    <initialSeverity>1</initialSeverity>
+    <maxSeverity>5</maxSeverity>
+    <comps>
+      <li Class="HediffCompProperties_Disappears">
+        <disappearsAfterTicks>2700</disappearsAfterTicks>
+        <showRemainingTime>true</showRemainingTime>
+      </li>
+      <li Class="ManaOdyssey.HediffCompProperties_SpellFx">
+        <fx>MO_Mana_Empower</fx>
+      </li>
+    </comps>
+  </HediffDef>
+
+</Defs>

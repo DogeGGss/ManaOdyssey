@@ -1,0 +1,1148 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+  <!-- MANA CRAFTING (2026-11-06), WRITTEN by AManaOdyssey-Dev/Crafting/make_mana_crafting.py: change the script and run it
+       again. The user's design: grow manabloom, crystallize it at a mana crucible, a mage attunes a mana crystal into a
+       crystal of their own affinity (WorkGiver_ManaCrucible lets only them work that bill), named staffs take crystals of
+       their own affinity. Every number is mine. -->
+
+  <ThingCategoryDef>
+    <defName>MO_ManaGoods</defName>
+    <label>mana goods</label>
+    <parent>Manufactured</parent>
+  </ThingCategoryDef>
+
+  <ResearchProjectDef>
+    <defName>MO_ManaBotany</defName>
+    <label>mana botany</label>
+    <description>Grow manabloom, the flower mages farm for mana, and work it at a mana crucible into mana crystals. A mage at the crucible can attune a mana crystal to their own affinity. Staffs are made with mana crystals.</description>
+    <baseCost>600</baseCost>
+    <techLevel>Medieval</techLevel>
+    <researchViewX>0.00</researchViewX>
+    <researchViewY>7.00</researchViewY>
+  </ResearchProjectDef>
+
+  <ThingDef ParentName="PlantBase">
+    <defName>MO_Plant_Manabloom</defName>
+    <thingClass>ManaOdyssey.Crafting.Plant_Staged</thingClass>
+    <label>manabloom</label>
+    <description>A flower that drinks mana from the air as other plants drink light. A small crystal grows at the heart of each bloom. It is grown for its harvest, which a mana crucible turns into mana crystals.</description>
+    <statBases>
+      <MaxHitPoints>60</MaxHitPoints>
+      <Nutrition>0.15</Nutrition>
+      <BeautyOutdoors>2</BeautyOutdoors>
+    </statBases>
+    <graphicData>
+      <texPath>Things/Plant/MO_Manabloom</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+    <selectable>true</selectable>
+    <pathCost>14</pathCost>
+    <ingestible />
+    <plant>
+      <immatureGraphicPath>Things/Plant/MO_Manabloom_Stage3</immatureGraphicPath>
+      <growDays>8</growDays>
+      <dieIfLeafless>true</dieIfLeafless>
+      <harvestTag>Standard</harvestTag>
+      <harvestedThingDef>MO_Manabloom</harvestedThingDef>
+      <harvestYield>8</harvestYield>
+      <sowMinSkill>4</sowMinSkill>
+      <sowWork>300</sowWork>
+      <harvestWork>300</harvestWork>
+      <sowTags>
+        <li>Ground</li>
+        <li>Hydroponic</li>
+      </sowTags>
+      <sowResearchPrerequisites>
+        <li>MO_ManaBotany</li>
+      </sowResearchPrerequisites>
+      <topWindExposure>0.1</topWindExposure>
+      <visualSizeRange>0.4~1.0</visualSizeRange>
+      <purpose>Misc</purpose>
+      <wildOrder>2</wildOrder>
+    </plant>
+    <modExtensions>
+      <li Class="ManaOdyssey.Crafting.PlantStages">
+        <stages>
+          <li><from>0</from><texPath>Things/Plant/MO_Manabloom_Stage1</texPath></li>
+          <li><from>0.2</from><texPath>Things/Plant/MO_Manabloom_Stage2</texPath></li>
+          <li><from>0.42</from><texPath>Things/Plant/MO_Manabloom_Stage3</texPath></li>
+        </stages>
+      </li>
+    </modExtensions>
+  </ThingDef>
+
+
+  <ThingDef ParentName="RoughPlantBase">
+    <defName>MO_Manabloom</defName>
+    <label>manabloom</label>
+    <description>Cut manabloom flowers, a small crystal at the heart of each. A mana crucible presses them into mana crystals and brews them into potions.</description>
+    <graphicData>
+      <texPath>Things/Item/Resource/ManaCrafting/MO_Manabloom</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+    <stackLimit>75</stackLimit>
+    <statBases>
+      <MarketValue>3</MarketValue>
+      <Mass>0.03</Mass>
+    </statBases>
+    <thingCategories>
+      <li>PlantMatter</li>
+    </thingCategories>
+  </ThingDef>
+
+  <ThingDef ParentName="ResourceBase">
+    <defName>MO_ManaCrystal</defName>
+    <label>mana crystal</label>
+    <description>Raw mana set hard, crystallized from manabloom at a mana crucible. Staffs are made with it, and a mage can attune it to their own affinity.</description>
+    <graphicData>
+      <texPath>Things/Item/Resource/ManaCrafting/MO_ManaCrystal</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+    <stackLimit>75</stackLimit>
+    <statBases>
+      <MarketValue>25</MarketValue>
+      <Mass>0.1</Mass>
+    </statBases>
+    <thingCategories>
+      <li>MO_ManaGoods</li>
+    </thingCategories>
+    <tradeTags>
+      <li>MO_ManaCrystal</li>
+    </tradeTags>
+  </ThingDef>
+
+  <ThingDef ParentName="ResourceBase">
+    <defName>MO_ManaCrystal_Fire</defName>
+    <label>fire crystal</label>
+    <description>A mana crystal attuned to fire by a fire mage at a mana crucible. Named staffs of fire are made with it.\n\nCrystals of the four elements are the commonest of the attuned: every village with a mage can make them.</description>
+    <graphicData>
+      <texPath>Things/Item/Resource/ManaCrafting/MO_ManaCrystal_Fire</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+    <stackLimit>75</stackLimit>
+    <statBases>
+      <MarketValue>45</MarketValue>
+      <Mass>0.1</Mass>
+    </statBases>
+    <thingCategories>
+      <li>MO_ManaGoods</li>
+    </thingCategories>
+    <tradeTags>
+      <li>MO_AffinityCrystal</li>
+    </tradeTags>
+  </ThingDef>
+
+  <ThingDef ParentName="ResourceBase">
+    <defName>MO_ManaCrystal_Water</defName>
+    <label>water crystal</label>
+    <description>A mana crystal attuned to water by a water mage at a mana crucible. Named staffs of water are made with it.\n\nCrystals of the four elements are the commonest of the attuned: every village with a mage can make them.</description>
+    <graphicData>
+      <texPath>Things/Item/Resource/ManaCrafting/MO_ManaCrystal_Water</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+    <stackLimit>75</stackLimit>
+    <statBases>
+      <MarketValue>45</MarketValue>
+      <Mass>0.1</Mass>
+    </statBases>
+    <thingCategories>
+      <li>MO_ManaGoods</li>
+    </thingCategories>
+    <tradeTags>
+      <li>MO_AffinityCrystal</li>
+    </tradeTags>
+  </ThingDef>
+
+  <ThingDef ParentName="ResourceBase">
+    <defName>MO_ManaCrystal_Earth</defName>
+    <label>earth crystal</label>
+    <description>A mana crystal attuned to earth by an earth mage at a mana crucible. Named staffs of earth are made with it.\n\nCrystals of the four elements are the commonest of the attuned: every village with a mage can make them.</description>
+    <graphicData>
+      <texPath>Things/Item/Resource/ManaCrafting/MO_ManaCrystal_Earth</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+    <stackLimit>75</stackLimit>
+    <statBases>
+      <MarketValue>45</MarketValue>
+      <Mass>0.1</Mass>
+    </statBases>
+    <thingCategories>
+      <li>MO_ManaGoods</li>
+    </thingCategories>
+    <tradeTags>
+      <li>MO_AffinityCrystal</li>
+    </tradeTags>
+  </ThingDef>
+
+  <ThingDef ParentName="ResourceBase">
+    <defName>MO_ManaCrystal_Wind</defName>
+    <label>wind crystal</label>
+    <description>A mana crystal attuned to wind by a wind mage at a mana crucible. Named staffs of wind are made with it.\n\nCrystals of the four elements are the commonest of the attuned: every village with a mage can make them.</description>
+    <graphicData>
+      <texPath>Things/Item/Resource/ManaCrafting/MO_ManaCrystal_Wind</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+    <stackLimit>75</stackLimit>
+    <statBases>
+      <MarketValue>45</MarketValue>
+      <Mass>0.1</Mass>
+    </statBases>
+    <thingCategories>
+      <li>MO_ManaGoods</li>
+    </thingCategories>
+    <tradeTags>
+      <li>MO_AffinityCrystal</li>
+    </tradeTags>
+  </ThingDef>
+
+  <ThingDef ParentName="ResourceBase">
+    <defName>MO_ManaCrystal_Wood</defName>
+    <label>wood crystal</label>
+    <description>A mana crystal attuned to wood by a wood mage at a mana crucible. Named staffs of wood are made with it.\n\nFew mages are born to a secondary affinity, so its crystals are seldom on a trader's shelf.</description>
+    <graphicData>
+      <texPath>Things/Item/Resource/ManaCrafting/MO_ManaCrystal_Wood</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+    <stackLimit>75</stackLimit>
+    <statBases>
+      <MarketValue>70</MarketValue>
+      <Mass>0.1</Mass>
+    </statBases>
+    <thingCategories>
+      <li>MO_ManaGoods</li>
+    </thingCategories>
+    <tradeTags>
+      <li>MO_AffinityCrystal</li>
+    </tradeTags>
+  </ThingDef>
+
+  <ThingDef ParentName="ResourceBase">
+    <defName>MO_ManaCrystal_Lightning</defName>
+    <label>lightning crystal</label>
+    <description>A mana crystal attuned to lightning by a lightning mage at a mana crucible. Named staffs of lightning are made with it.\n\nFew mages are born to a secondary affinity, so its crystals are seldom on a trader's shelf.</description>
+    <graphicData>
+      <texPath>Things/Item/Resource/ManaCrafting/MO_ManaCrystal_Lightning</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+    <stackLimit>75</stackLimit>
+    <statBases>
+      <MarketValue>70</MarketValue>
+      <Mass>0.1</Mass>
+    </statBases>
+    <thingCategories>
+      <li>MO_ManaGoods</li>
+    </thingCategories>
+    <tradeTags>
+      <li>MO_AffinityCrystal</li>
+    </tradeTags>
+  </ThingDef>
+
+  <ThingDef ParentName="ResourceBase">
+    <defName>MO_ManaCrystal_Cloud</defName>
+    <label>cloud crystal</label>
+    <description>A mana crystal attuned to cloud by a cloud mage at a mana crucible. Named staffs of cloud are made with it.\n\nFew mages are born to a secondary affinity, so its crystals are seldom on a trader's shelf.</description>
+    <graphicData>
+      <texPath>Things/Item/Resource/ManaCrafting/MO_ManaCrystal_Cloud</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+    <stackLimit>75</stackLimit>
+    <statBases>
+      <MarketValue>70</MarketValue>
+      <Mass>0.1</Mass>
+    </statBases>
+    <thingCategories>
+      <li>MO_ManaGoods</li>
+    </thingCategories>
+    <tradeTags>
+      <li>MO_AffinityCrystal</li>
+    </tradeTags>
+  </ThingDef>
+
+  <ThingDef ParentName="ResourceBase">
+    <defName>MO_ManaCrystal_Explosion</defName>
+    <label>explosion crystal</label>
+    <description>A mana crystal attuned to explosion by an explosion mage at a mana crucible. Named staffs of explosion are made with it.\n\nFew mages are born to a secondary affinity, so its crystals are seldom on a trader's shelf.</description>
+    <graphicData>
+      <texPath>Things/Item/Resource/ManaCrafting/MO_ManaCrystal_Explosion</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+    <stackLimit>75</stackLimit>
+    <statBases>
+      <MarketValue>70</MarketValue>
+      <Mass>0.1</Mass>
+    </statBases>
+    <thingCategories>
+      <li>MO_ManaGoods</li>
+    </thingCategories>
+    <tradeTags>
+      <li>MO_AffinityCrystal</li>
+    </tradeTags>
+  </ThingDef>
+
+  <ThingDef ParentName="ResourceBase">
+    <defName>MO_ManaCrystal_Metal</defName>
+    <label>metal crystal</label>
+    <description>A mana crystal attuned to metal by a metal mage at a mana crucible. Named staffs of metal are made with it.\n\nFew mages are born to a secondary affinity, so its crystals are seldom on a trader's shelf.</description>
+    <graphicData>
+      <texPath>Things/Item/Resource/ManaCrafting/MO_ManaCrystal_Metal</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+    <stackLimit>75</stackLimit>
+    <statBases>
+      <MarketValue>70</MarketValue>
+      <Mass>0.1</Mass>
+    </statBases>
+    <thingCategories>
+      <li>MO_ManaGoods</li>
+    </thingCategories>
+    <tradeTags>
+      <li>MO_AffinityCrystal</li>
+    </tradeTags>
+  </ThingDef>
+
+  <ThingDef ParentName="ResourceBase">
+    <defName>MO_ManaCrystal_Ice</defName>
+    <label>ice crystal</label>
+    <description>A mana crystal attuned to ice by an ice mage at a mana crucible. Named staffs of ice are made with it.\n\nFew mages are born to a secondary affinity, so its crystals are seldom on a trader's shelf.</description>
+    <graphicData>
+      <texPath>Things/Item/Resource/ManaCrafting/MO_ManaCrystal_Ice</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+    <stackLimit>75</stackLimit>
+    <statBases>
+      <MarketValue>70</MarketValue>
+      <Mass>0.1</Mass>
+    </statBases>
+    <thingCategories>
+      <li>MO_ManaGoods</li>
+    </thingCategories>
+    <tradeTags>
+      <li>MO_AffinityCrystal</li>
+    </tradeTags>
+  </ThingDef>
+
+  <ThingDef ParentName="ResourceBase">
+    <defName>MO_ManaCrystal_Blood</defName>
+    <label>blood crystal</label>
+    <description>A mana crystal attuned to blood by a blood mage at a mana crucible. Named staffs of blood are made with it.\n\nFew mages are born to a secondary affinity, so its crystals are seldom on a trader's shelf.</description>
+    <graphicData>
+      <texPath>Things/Item/Resource/ManaCrafting/MO_ManaCrystal_Blood</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+    <stackLimit>75</stackLimit>
+    <statBases>
+      <MarketValue>70</MarketValue>
+      <Mass>0.1</Mass>
+    </statBases>
+    <thingCategories>
+      <li>MO_ManaGoods</li>
+    </thingCategories>
+    <tradeTags>
+      <li>MO_AffinityCrystal</li>
+    </tradeTags>
+  </ThingDef>
+
+  <ThingDef ParentName="ResourceBase">
+    <defName>MO_ManaCrystal_Light</defName>
+    <label>light crystal</label>
+    <description>A mana crystal attuned to light by a light mage at a mana crucible. Named staffs of light are made with it.\n\nOnly a mage of a primordial affinity can make one, and there are very few of them.</description>
+    <graphicData>
+      <texPath>Things/Item/Resource/ManaCrafting/MO_ManaCrystal_Light</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+    <stackLimit>75</stackLimit>
+    <statBases>
+      <MarketValue>150</MarketValue>
+      <Mass>0.1</Mass>
+    </statBases>
+    <thingCategories>
+      <li>MO_ManaGoods</li>
+    </thingCategories>
+    <tradeTags>
+      <li>MO_AffinityCrystal</li>
+    </tradeTags>
+  </ThingDef>
+
+  <ThingDef ParentName="ResourceBase">
+    <defName>MO_ManaCrystal_Dark</defName>
+    <label>dark crystal</label>
+    <description>A mana crystal attuned to dark by a dark mage at a mana crucible. Named staffs of dark are made with it.\n\nOnly a mage of a primordial affinity can make one, and there are very few of them.</description>
+    <graphicData>
+      <texPath>Things/Item/Resource/ManaCrafting/MO_ManaCrystal_Dark</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+    <stackLimit>75</stackLimit>
+    <statBases>
+      <MarketValue>150</MarketValue>
+      <Mass>0.1</Mass>
+    </statBases>
+    <thingCategories>
+      <li>MO_ManaGoods</li>
+    </thingCategories>
+    <tradeTags>
+      <li>MO_AffinityCrystal</li>
+    </tradeTags>
+  </ThingDef>
+
+  <ThingDef ParentName="ResourceBase">
+    <defName>MO_ManaCrystal_Star</defName>
+    <label>star crystal</label>
+    <description>A mana crystal attuned to star by a star mage at a mana crucible. Named staffs of star are made with it.\n\nOnly a mage of a primordial affinity can make one, and there are very few of them.</description>
+    <graphicData>
+      <texPath>Things/Item/Resource/ManaCrafting/MO_ManaCrystal_Star</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+    <stackLimit>75</stackLimit>
+    <statBases>
+      <MarketValue>150</MarketValue>
+      <Mass>0.1</Mass>
+    </statBases>
+    <thingCategories>
+      <li>MO_ManaGoods</li>
+    </thingCategories>
+    <tradeTags>
+      <li>MO_AffinityCrystal</li>
+    </tradeTags>
+  </ThingDef>
+
+  <ThingDef ParentName="ResourceBase">
+    <defName>MO_ManaCrystal_Time</defName>
+    <label>time crystal</label>
+    <description>A mana crystal attuned to time by a time mage at a mana crucible. Named staffs of time are made with it.\n\nOnly a mage of a primordial affinity can make one, and there are very few of them.</description>
+    <graphicData>
+      <texPath>Things/Item/Resource/ManaCrafting/MO_ManaCrystal_Time</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+    <stackLimit>75</stackLimit>
+    <statBases>
+      <MarketValue>150</MarketValue>
+      <Mass>0.1</Mass>
+    </statBases>
+    <thingCategories>
+      <li>MO_ManaGoods</li>
+    </thingCategories>
+    <tradeTags>
+      <li>MO_AffinityCrystal</li>
+    </tradeTags>
+  </ThingDef>
+
+  <ThingDef ParentName="ResourceBase">
+    <defName>MO_ManaCrystal_Death</defName>
+    <label>death crystal</label>
+    <description>A mana crystal attuned to death by a death mage at a mana crucible. Artefacts of death are reloaded with it.\n\nOnly a mage of a primordial affinity can make one, and there are very few of them.</description>
+    <graphicData>
+      <texPath>Things/Item/Resource/ManaCrafting/MO_ManaCrystal_Death</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+    <stackLimit>75</stackLimit>
+    <statBases>
+      <MarketValue>150</MarketValue>
+      <Mass>0.1</Mass>
+    </statBases>
+    <thingCategories>
+      <li>MO_ManaGoods</li>
+    </thingCategories>
+    <tradeTags>
+      <li>MO_AffinityCrystal</li>
+    </tradeTags>
+  </ThingDef>
+
+  <ThingDef ParentName="ResourceBase">
+    <defName>MO_ManaCrystal_AntiMagic</defName>
+    <label>anti-magic crystal</label>
+    <description>A mana crystal attuned to anti-magic by an anti-magic mage at a mana crucible. Artefacts of anti-magic are reloaded with it.\n\nOnly a mage of a primordial affinity can make one, and there are very few of them.</description>
+    <graphicData>
+      <texPath>Things/Item/Resource/ManaCrafting/MO_ManaCrystal_AntiMagic</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+    <stackLimit>75</stackLimit>
+    <statBases>
+      <MarketValue>150</MarketValue>
+      <Mass>0.1</Mass>
+    </statBases>
+    <thingCategories>
+      <li>MO_ManaGoods</li>
+    </thingCategories>
+    <tradeTags>
+      <li>MO_AffinityCrystal</li>
+    </tradeTags>
+  </ThingDef>
+
+  <ThingDef>
+    <defName>MO_ManaDraught</defName>
+    <label>mana draught</label>
+    <description>Manabloom pressed and steeped into a draught. A mage who drinks it gets back two fifths of their mana reserve at once.</description>
+    <category>Item</category>
+    <thingClass>ThingWithComps</thingClass>
+    <drawerType>MapMeshOnly</drawerType>
+    <useHitPoints>true</useHitPoints>
+    <healthAffectsPrice>false</healthAffectsPrice>
+    <selectable>true</selectable>
+    <stackLimit>10</stackLimit>
+    <alwaysHaulable>true</alwaysHaulable>
+    <pathCost>14</pathCost>
+    <drawGUIOverlay>true</drawGUIOverlay>
+    <resourceReadoutPriority>Last</resourceReadoutPriority>
+    <graphicData>
+      <texPath>Things/Item/Resource/ManaCrafting/MO_ManaDraught</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>0.85</drawSize>
+    </graphicData>
+    <statBases>
+      <MaxHitPoints>50</MaxHitPoints>
+      <DeteriorationRate>2</DeteriorationRate>
+      <Mass>0.3</Mass>
+      <Flammability>0.5</Flammability>
+      <Nutrition>0.05</Nutrition>
+      <MarketValue>30</MarketValue>
+    </statBases>
+    <thingCategories>
+      <li>MO_ManaGoods</li>
+    </thingCategories>
+    <comps>
+      <li Class="CompProperties_Forbiddable" />
+    </comps>
+    <ingestible>
+      <foodType>Fluid</foodType>
+      <preferability>NeverForNutrition</preferability>
+      <canAutoSelectAsFoodForCaravan>false</canAutoSelectAsFoodForCaravan>
+      <nonDrugIngestibleWithoutFoodNeed>true</nonDrugIngestibleWithoutFoodNeed>
+      <ingestSound>Ingest_Drink</ingestSound>
+      <ingestCommandString>Drink {0}</ingestCommandString>
+      <ingestReportString>Drinking {0}.</ingestReportString>
+      <chairSearchRadius>0</chairSearchRadius>
+      <outcomeDoers>
+        <li Class="ManaOdyssey.Crafting.IngestionOutcomeDoer_RestoreMana">
+          <share>0.4</share>
+        </li>
+      </outcomeDoers>
+    </ingestible>
+  </ThingDef>
+
+  <ThingDef ParentName="BenchBase">
+    <defName>MO_ManaCrucible</defName>
+    <label>mana crucible</label>
+    <description>A stone basin of liquid mana on a heavy stand. Manabloom is pressed into it and set into mana crystals, or brewed into potions. A mage working it can attune a mana crystal to their own affinity.</description>
+    <thingClass>Building_WorkTable</thingClass>
+    <graphicData>
+      <texPath>Things/Building/Production/MO_ManaCrucible</texPath>
+      <graphicClass>Graphic_Multi</graphicClass>
+      <shaderType>CutoutComplex</shaderType>
+      <drawSize>(2.3,2.3)</drawSize>
+      <damageData>
+        <cornerTL>Damage/Corner</cornerTL>
+        <cornerTR>Damage/Corner</cornerTR>
+        <cornerBL>Damage/Corner</cornerBL>
+        <cornerBR>Damage/Corner</cornerBR>
+      </damageData>
+    </graphicData>
+    <castEdgeShadows>true</castEdgeShadows>
+    <staticSunShadowHeight>0.20</staticSunShadowHeight>
+    <costStuffCount>75</costStuffCount>
+    <stuffCategories>
+      <li>Stony</li>
+      <li>Metallic</li>
+    </stuffCategories>
+    <costList>
+      <Steel>30</Steel>
+    </costList>
+    <altitudeLayer>Building</altitudeLayer>
+    <fillPercent>0.5</fillPercent>
+    <useHitPoints>True</useHitPoints>
+    <statBases>
+      <WorkToBuild>3000</WorkToBuild>
+      <MaxHitPoints>180</MaxHitPoints>
+      <Flammability>0.5</Flammability>
+    </statBases>
+    <size>(2,2)</size>
+    <designationCategory>Production</designationCategory>
+    <passability>PassThroughOnly</passability>
+    <pathCost>50</pathCost>
+    <hasInteractionCell>True</hasInteractionCell>
+    <interactionCellOffset>(0,0,-1)</interactionCellOffset>
+    <surfaceType>Item</surfaceType>
+    <constructionSkillPrerequisite>4</constructionSkillPrerequisite>
+    <researchPrerequisites>
+      <li>MO_ManaBotany</li>
+    </researchPrerequisites>
+    <inspectorTabs>
+      <li>ITab_Bills</li>
+    </inspectorTabs>
+    <building>
+      <spawnedConceptLearnOpportunity>BillsTab</spawnedConceptLearnOpportunity>
+    </building>
+  </ThingDef>
+
+  <WorkGiverDef>
+    <defName>MO_DoBillsManaCrucible</defName>
+    <label>work at the mana crucible</label>
+    <giverClass>ManaOdyssey.Crafting.WorkGiver_ManaCrucible</giverClass>
+    <workType>Crafting</workType>
+    <priorityInType>60</priorityInType>
+    <fixedBillGiverDefs>
+      <li>MO_ManaCrucible</li>
+    </fixedBillGiverDefs>
+    <verb>work at</verb>
+    <gerund>working at</gerund>
+    <requiredCapacities>
+      <li>Manipulation</li>
+    </requiredCapacities>
+    <prioritizeSustains>true</prioritizeSustains>
+  </WorkGiverDef>
+
+
+  <RecipeDef>
+    <defName>MO_CrystallizeMana</defName>
+    <label>crystallize mana</label>
+    <description>Press manabloom into the crucible and set it into a mana crystal.</description>
+    <jobString>Crystallizing mana.</jobString>
+    <workAmount>800</workAmount>
+    <workSpeedStat>GeneralLaborSpeed</workSpeedStat>
+    <workSkill>Crafting</workSkill>
+    <effectWorking>Cook</effectWorking>
+    <soundWorking>Recipe_Drug</soundWorking>
+    <ingredients>
+      <li>
+        <filter><thingDefs><li>MO_Manabloom</li></thingDefs></filter>
+        <count>10</count>
+      </li>
+    </ingredients>
+    <fixedIngredientFilter><thingDefs><li>MO_Manabloom</li></thingDefs></fixedIngredientFilter>
+    <products>
+      <MO_ManaCrystal>1</MO_ManaCrystal>
+    </products>
+    <recipeUsers>
+      <li>MO_ManaCrucible</li>
+    </recipeUsers>
+    <researchPrerequisite>MO_ManaBotany</researchPrerequisite>
+  </RecipeDef>
+
+  <RecipeDef>
+    <defName>MO_Attune_Fire</defName>
+    <label>attune fire crystal</label>
+    <description>Attune a mana crystal to fire. Only a fire mage can do it (a divergent mage counts as a mage of the affinity it grew from).</description>
+    <jobString>Attuning a fire crystal.</jobString>
+    <workAmount>600</workAmount>
+    <workSpeedStat>GeneralLaborSpeed</workSpeedStat>
+    <workSkill>Intellectual</workSkill>
+    <effectWorking>Cook</effectWorking>
+    <soundWorking>Recipe_Drug</soundWorking>
+    <ingredients>
+      <li>
+        <filter><thingDefs><li>MO_ManaCrystal</li></thingDefs></filter>
+        <count>1</count>
+      </li>
+    </ingredients>
+    <fixedIngredientFilter><thingDefs><li>MO_ManaCrystal</li></thingDefs></fixedIngredientFilter>
+    <products>
+      <MO_ManaCrystal_Fire>1</MO_ManaCrystal_Fire>
+    </products>
+    <recipeUsers>
+      <li>MO_ManaCrucible</li>
+    </recipeUsers>
+    <researchPrerequisite>MO_ManaBotany</researchPrerequisite>
+    <modExtensions>
+      <li Class="ManaOdyssey.Crafting.AttuneExtension">
+        <affinity>Fire</affinity>
+      </li>
+    </modExtensions>
+  </RecipeDef>
+
+  <RecipeDef>
+    <defName>MO_Attune_Water</defName>
+    <label>attune water crystal</label>
+    <description>Attune a mana crystal to water. Only a water mage can do it (a divergent mage counts as a mage of the affinity it grew from).</description>
+    <jobString>Attuning a water crystal.</jobString>
+    <workAmount>600</workAmount>
+    <workSpeedStat>GeneralLaborSpeed</workSpeedStat>
+    <workSkill>Intellectual</workSkill>
+    <effectWorking>Cook</effectWorking>
+    <soundWorking>Recipe_Drug</soundWorking>
+    <ingredients>
+      <li>
+        <filter><thingDefs><li>MO_ManaCrystal</li></thingDefs></filter>
+        <count>1</count>
+      </li>
+    </ingredients>
+    <fixedIngredientFilter><thingDefs><li>MO_ManaCrystal</li></thingDefs></fixedIngredientFilter>
+    <products>
+      <MO_ManaCrystal_Water>1</MO_ManaCrystal_Water>
+    </products>
+    <recipeUsers>
+      <li>MO_ManaCrucible</li>
+    </recipeUsers>
+    <researchPrerequisite>MO_ManaBotany</researchPrerequisite>
+    <modExtensions>
+      <li Class="ManaOdyssey.Crafting.AttuneExtension">
+        <affinity>Water</affinity>
+      </li>
+    </modExtensions>
+  </RecipeDef>
+
+  <RecipeDef>
+    <defName>MO_Attune_Earth</defName>
+    <label>attune earth crystal</label>
+    <description>Attune a mana crystal to earth. Only an earth mage can do it (a divergent mage counts as a mage of the affinity it grew from).</description>
+    <jobString>Attuning an earth crystal.</jobString>
+    <workAmount>600</workAmount>
+    <workSpeedStat>GeneralLaborSpeed</workSpeedStat>
+    <workSkill>Intellectual</workSkill>
+    <effectWorking>Cook</effectWorking>
+    <soundWorking>Recipe_Drug</soundWorking>
+    <ingredients>
+      <li>
+        <filter><thingDefs><li>MO_ManaCrystal</li></thingDefs></filter>
+        <count>1</count>
+      </li>
+    </ingredients>
+    <fixedIngredientFilter><thingDefs><li>MO_ManaCrystal</li></thingDefs></fixedIngredientFilter>
+    <products>
+      <MO_ManaCrystal_Earth>1</MO_ManaCrystal_Earth>
+    </products>
+    <recipeUsers>
+      <li>MO_ManaCrucible</li>
+    </recipeUsers>
+    <researchPrerequisite>MO_ManaBotany</researchPrerequisite>
+    <modExtensions>
+      <li Class="ManaOdyssey.Crafting.AttuneExtension">
+        <affinity>Earth</affinity>
+      </li>
+    </modExtensions>
+  </RecipeDef>
+
+  <RecipeDef>
+    <defName>MO_Attune_Wind</defName>
+    <label>attune wind crystal</label>
+    <description>Attune a mana crystal to wind. Only a wind mage can do it (a divergent mage counts as a mage of the affinity it grew from).</description>
+    <jobString>Attuning a wind crystal.</jobString>
+    <workAmount>600</workAmount>
+    <workSpeedStat>GeneralLaborSpeed</workSpeedStat>
+    <workSkill>Intellectual</workSkill>
+    <effectWorking>Cook</effectWorking>
+    <soundWorking>Recipe_Drug</soundWorking>
+    <ingredients>
+      <li>
+        <filter><thingDefs><li>MO_ManaCrystal</li></thingDefs></filter>
+        <count>1</count>
+      </li>
+    </ingredients>
+    <fixedIngredientFilter><thingDefs><li>MO_ManaCrystal</li></thingDefs></fixedIngredientFilter>
+    <products>
+      <MO_ManaCrystal_Wind>1</MO_ManaCrystal_Wind>
+    </products>
+    <recipeUsers>
+      <li>MO_ManaCrucible</li>
+    </recipeUsers>
+    <researchPrerequisite>MO_ManaBotany</researchPrerequisite>
+    <modExtensions>
+      <li Class="ManaOdyssey.Crafting.AttuneExtension">
+        <affinity>Wind</affinity>
+      </li>
+    </modExtensions>
+  </RecipeDef>
+
+  <RecipeDef>
+    <defName>MO_Attune_Wood</defName>
+    <label>attune wood crystal</label>
+    <description>Attune a mana crystal to wood. Only a wood mage can do it (a divergent mage counts as a mage of the affinity it grew from).</description>
+    <jobString>Attuning a wood crystal.</jobString>
+    <workAmount>600</workAmount>
+    <workSpeedStat>GeneralLaborSpeed</workSpeedStat>
+    <workSkill>Intellectual</workSkill>
+    <effectWorking>Cook</effectWorking>
+    <soundWorking>Recipe_Drug</soundWorking>
+    <ingredients>
+      <li>
+        <filter><thingDefs><li>MO_ManaCrystal</li></thingDefs></filter>
+        <count>1</count>
+      </li>
+    </ingredients>
+    <fixedIngredientFilter><thingDefs><li>MO_ManaCrystal</li></thingDefs></fixedIngredientFilter>
+    <products>
+      <MO_ManaCrystal_Wood>1</MO_ManaCrystal_Wood>
+    </products>
+    <recipeUsers>
+      <li>MO_ManaCrucible</li>
+    </recipeUsers>
+    <researchPrerequisite>MO_ManaBotany</researchPrerequisite>
+    <modExtensions>
+      <li Class="ManaOdyssey.Crafting.AttuneExtension">
+        <affinity>Wood</affinity>
+      </li>
+    </modExtensions>
+  </RecipeDef>
+
+  <RecipeDef>
+    <defName>MO_Attune_Lightning</defName>
+    <label>attune lightning crystal</label>
+    <description>Attune a mana crystal to lightning. Only a lightning mage can do it (a divergent mage counts as a mage of the affinity it grew from).</description>
+    <jobString>Attuning a lightning crystal.</jobString>
+    <workAmount>600</workAmount>
+    <workSpeedStat>GeneralLaborSpeed</workSpeedStat>
+    <workSkill>Intellectual</workSkill>
+    <effectWorking>Cook</effectWorking>
+    <soundWorking>Recipe_Drug</soundWorking>
+    <ingredients>
+      <li>
+        <filter><thingDefs><li>MO_ManaCrystal</li></thingDefs></filter>
+        <count>1</count>
+      </li>
+    </ingredients>
+    <fixedIngredientFilter><thingDefs><li>MO_ManaCrystal</li></thingDefs></fixedIngredientFilter>
+    <products>
+      <MO_ManaCrystal_Lightning>1</MO_ManaCrystal_Lightning>
+    </products>
+    <recipeUsers>
+      <li>MO_ManaCrucible</li>
+    </recipeUsers>
+    <researchPrerequisite>MO_ManaBotany</researchPrerequisite>
+    <modExtensions>
+      <li Class="ManaOdyssey.Crafting.AttuneExtension">
+        <affinity>Lightning</affinity>
+      </li>
+    </modExtensions>
+  </RecipeDef>
+
+  <RecipeDef>
+    <defName>MO_Attune_Cloud</defName>
+    <label>attune cloud crystal</label>
+    <description>Attune a mana crystal to cloud. Only a cloud mage can do it (a divergent mage counts as a mage of the affinity it grew from).</description>
+    <jobString>Attuning a cloud crystal.</jobString>
+    <workAmount>600</workAmount>
+    <workSpeedStat>GeneralLaborSpeed</workSpeedStat>
+    <workSkill>Intellectual</workSkill>
+    <effectWorking>Cook</effectWorking>
+    <soundWorking>Recipe_Drug</soundWorking>
+    <ingredients>
+      <li>
+        <filter><thingDefs><li>MO_ManaCrystal</li></thingDefs></filter>
+        <count>1</count>
+      </li>
+    </ingredients>
+    <fixedIngredientFilter><thingDefs><li>MO_ManaCrystal</li></thingDefs></fixedIngredientFilter>
+    <products>
+      <MO_ManaCrystal_Cloud>1</MO_ManaCrystal_Cloud>
+    </products>
+    <recipeUsers>
+      <li>MO_ManaCrucible</li>
+    </recipeUsers>
+    <researchPrerequisite>MO_ManaBotany</researchPrerequisite>
+    <modExtensions>
+      <li Class="ManaOdyssey.Crafting.AttuneExtension">
+        <affinity>Cloud</affinity>
+      </li>
+    </modExtensions>
+  </RecipeDef>
+
+  <RecipeDef>
+    <defName>MO_Attune_Explosion</defName>
+    <label>attune explosion crystal</label>
+    <description>Attune a mana crystal to explosion. Only an explosion mage can do it (a divergent mage counts as a mage of the affinity it grew from).</description>
+    <jobString>Attuning an explosion crystal.</jobString>
+    <workAmount>600</workAmount>
+    <workSpeedStat>GeneralLaborSpeed</workSpeedStat>
+    <workSkill>Intellectual</workSkill>
+    <effectWorking>Cook</effectWorking>
+    <soundWorking>Recipe_Drug</soundWorking>
+    <ingredients>
+      <li>
+        <filter><thingDefs><li>MO_ManaCrystal</li></thingDefs></filter>
+        <count>1</count>
+      </li>
+    </ingredients>
+    <fixedIngredientFilter><thingDefs><li>MO_ManaCrystal</li></thingDefs></fixedIngredientFilter>
+    <products>
+      <MO_ManaCrystal_Explosion>1</MO_ManaCrystal_Explosion>
+    </products>
+    <recipeUsers>
+      <li>MO_ManaCrucible</li>
+    </recipeUsers>
+    <researchPrerequisite>MO_ManaBotany</researchPrerequisite>
+    <modExtensions>
+      <li Class="ManaOdyssey.Crafting.AttuneExtension">
+        <affinity>Explosion</affinity>
+      </li>
+    </modExtensions>
+  </RecipeDef>
+
+  <RecipeDef>
+    <defName>MO_Attune_Metal</defName>
+    <label>attune metal crystal</label>
+    <description>Attune a mana crystal to metal. Only a metal mage can do it (a divergent mage counts as a mage of the affinity it grew from).</description>
+    <jobString>Attuning a metal crystal.</jobString>
+    <workAmount>600</workAmount>
+    <workSpeedStat>GeneralLaborSpeed</workSpeedStat>
+    <workSkill>Intellectual</workSkill>
+    <effectWorking>Cook</effectWorking>
+    <soundWorking>Recipe_Drug</soundWorking>
+    <ingredients>
+      <li>
+        <filter><thingDefs><li>MO_ManaCrystal</li></thingDefs></filter>
+        <count>1</count>
+      </li>
+    </ingredients>
+    <fixedIngredientFilter><thingDefs><li>MO_ManaCrystal</li></thingDefs></fixedIngredientFilter>
+    <products>
+      <MO_ManaCrystal_Metal>1</MO_ManaCrystal_Metal>
+    </products>
+    <recipeUsers>
+      <li>MO_ManaCrucible</li>
+    </recipeUsers>
+    <researchPrerequisite>MO_ManaBotany</researchPrerequisite>
+    <modExtensions>
+      <li Class="ManaOdyssey.Crafting.AttuneExtension">
+        <affinity>Metal</affinity>
+      </li>
+    </modExtensions>
+  </RecipeDef>
+
+  <RecipeDef>
+    <defName>MO_Attune_Ice</defName>
+    <label>attune ice crystal</label>
+    <description>Attune a mana crystal to ice. Only an ice mage can do it (a divergent mage counts as a mage of the affinity it grew from).</description>
+    <jobString>Attuning an ice crystal.</jobString>
+    <workAmount>600</workAmount>
+    <workSpeedStat>GeneralLaborSpeed</workSpeedStat>
+    <workSkill>Intellectual</workSkill>
+    <effectWorking>Cook</effectWorking>
+    <soundWorking>Recipe_Drug</soundWorking>
+    <ingredients>
+      <li>
+        <filter><thingDefs><li>MO_ManaCrystal</li></thingDefs></filter>
+        <count>1</count>
+      </li>
+    </ingredients>
+    <fixedIngredientFilter><thingDefs><li>MO_ManaCrystal</li></thingDefs></fixedIngredientFilter>
+    <products>
+      <MO_ManaCrystal_Ice>1</MO_ManaCrystal_Ice>
+    </products>
+    <recipeUsers>
+      <li>MO_ManaCrucible</li>
+    </recipeUsers>
+    <researchPrerequisite>MO_ManaBotany</researchPrerequisite>
+    <modExtensions>
+      <li Class="ManaOdyssey.Crafting.AttuneExtension">
+        <affinity>Ice</affinity>
+      </li>
+    </modExtensions>
+  </RecipeDef>
+
+  <RecipeDef>
+    <defName>MO_Attune_Blood</defName>
+    <label>attune blood crystal</label>
+    <description>Attune a mana crystal to blood. Only a blood mage can do it (a divergent mage counts as a mage of the affinity it grew from).</description>
+    <jobString>Attuning a blood crystal.</jobString>
+    <workAmount>600</workAmount>
+    <workSpeedStat>GeneralLaborSpeed</workSpeedStat>
+    <workSkill>Intellectual</workSkill>
+    <effectWorking>Cook</effectWorking>
+    <soundWorking>Recipe_Drug</soundWorking>
+    <ingredients>
+      <li>
+        <filter><thingDefs><li>MO_ManaCrystal</li></thingDefs></filter>
+        <count>1</count>
+      </li>
+    </ingredients>
+    <fixedIngredientFilter><thingDefs><li>MO_ManaCrystal</li></thingDefs></fixedIngredientFilter>
+    <products>
+      <MO_ManaCrystal_Blood>1</MO_ManaCrystal_Blood>
+    </products>
+    <recipeUsers>
+      <li>MO_ManaCrucible</li>
+    </recipeUsers>
+    <researchPrerequisite>MO_ManaBotany</researchPrerequisite>
+    <modExtensions>
+      <li Class="ManaOdyssey.Crafting.AttuneExtension">
+        <affinity>Blood</affinity>
+      </li>
+    </modExtensions>
+  </RecipeDef>
+
+  <RecipeDef>
+    <defName>MO_Attune_Light</defName>
+    <label>attune light crystal</label>
+    <description>Attune a mana crystal to light. Only a light mage can do it (a divergent mage counts as a mage of the affinity it grew from).</description>
+    <jobString>Attuning a light crystal.</jobString>
+    <workAmount>600</workAmount>
+    <workSpeedStat>GeneralLaborSpeed</workSpeedStat>
+    <workSkill>Intellectual</workSkill>
+    <effectWorking>Cook</effectWorking>
+    <soundWorking>Recipe_Drug</soundWorking>
+    <ingredients>
+      <li>
+        <filter><thingDefs><li>MO_ManaCrystal</li></thingDefs></filter>
+        <count>1</count>
+      </li>
+    </ingredients>
+    <fixedIngredientFilter><thingDefs><li>MO_ManaCrystal</li></thingDefs></fixedIngredientFilter>
+    <products>
+      <MO_ManaCrystal_Light>1</MO_ManaCrystal_Light>
+    </products>
+    <recipeUsers>
+      <li>MO_ManaCrucible</li>
+    </recipeUsers>
+    <researchPrerequisite>MO_ManaBotany</researchPrerequisite>
+    <modExtensions>
+      <li Class="ManaOdyssey.Crafting.AttuneExtension">
+        <affinity>Light</affinity>
+      </li>
+    </modExtensions>
+  </RecipeDef>
+
+  <RecipeDef>
+    <defName>MO_Attune_Dark</defName>
+    <label>attune dark crystal</label>
+    <description>Attune a mana crystal to dark. Only a dark mage can do it (a divergent mage counts as a mage of the affinity it grew from).</description>
+    <jobString>Attuning a dark crystal.</jobString>
+    <workAmount>600</workAmount>
+    <workSpeedStat>GeneralLaborSpeed</workSpeedStat>
+    <workSkill>Intellectual</workSkill>
+    <effectWorking>Cook</effectWorking>
+    <soundWorking>Recipe_Drug</soundWorking>
+    <ingredients>
+      <li>
+        <filter><thingDefs><li>MO_ManaCrystal</li></thingDefs></filter>
+        <count>1</count>
+      </li>
+    </ingredients>
+    <fixedIngredientFilter><thingDefs><li>MO_ManaCrystal</li></thingDefs></fixedIngredientFilter>
+    <products>
+      <MO_ManaCrystal_Dark>1</MO_ManaCrystal_Dark>
+    </products>
+    <recipeUsers>
+      <li>MO_ManaCrucible</li>
+    </recipeUsers>
+    <researchPrerequisite>MO_ManaBotany</researchPrerequisite>
+    <modExtensions>
+      <li Class="ManaOdyssey.Crafting.AttuneExtension">
+        <affinity>Dark</affinity>
+      </li>
+    </modExtensions>
+  </RecipeDef>
+
+  <RecipeDef>
+    <defName>MO_Attune_Star</defName>
+    <label>attune star crystal</label>
+    <description>Attune a mana crystal to star. Only a star mage can do it (a divergent mage counts as a mage of the affinity it grew from).</description>
+    <jobString>Attuning a star crystal.</jobString>
+    <workAmount>600</workAmount>
+    <workSpeedStat>GeneralLaborSpeed</workSpeedStat>
+    <workSkill>Intellectual</workSkill>
+    <effectWorking>Cook</effectWorking>
+    <soundWorking>Recipe_Drug</soundWorking>
+    <ingredients>
+      <li>
+        <filter><thingDefs><li>MO_ManaCrystal</li></thingDefs></filter>
+        <count>1</count>
+      </li>
+    </ingredients>
+    <fixedIngredientFilter><thingDefs><li>MO_ManaCrystal</li></thingDefs></fixedIngredientFilter>
+    <products>
+      <MO_ManaCrystal_Star>1</MO_ManaCrystal_Star>
+    </products>
+    <recipeUsers>
+      <li>MO_ManaCrucible</li>
+    </recipeUsers>
+    <researchPrerequisite>MO_ManaBotany</researchPrerequisite>
+    <modExtensions>
+      <li Class="ManaOdyssey.Crafting.AttuneExtension">
+        <affinity>Star</affinity>
+      </li>
+    </modExtensions>
+  </RecipeDef>
+
+  <RecipeDef>
+    <defName>MO_Attune_Time</defName>
+    <label>attune time crystal</label>
+    <description>Attune a mana crystal to time. Only a time mage can do it (a divergent mage counts as a mage of the affinity it grew from).</description>
+    <jobString>Attuning a time crystal.</jobString>
+    <workAmount>600</workAmount>
+    <workSpeedStat>GeneralLaborSpeed</workSpeedStat>
+    <workSkill>Intellectual</workSkill>
+    <effectWorking>Cook</effectWorking>
+    <soundWorking>Recipe_Drug</soundWorking>
+    <ingredients>
+      <li>
+        <filter><thingDefs><li>MO_ManaCrystal</li></thingDefs></filter>
+        <count>1</count>
+      </li>
+    </ingredients>
+    <fixedIngredientFilter><thingDefs><li>MO_ManaCrystal</li></thingDefs></fixedIngredientFilter>
+    <products>
+      <MO_ManaCrystal_Time>1</MO_ManaCrystal_Time>
+    </products>
+    <recipeUsers>
+      <li>MO_ManaCrucible</li>
+    </recipeUsers>
+    <researchPrerequisite>MO_ManaBotany</researchPrerequisite>
+    <modExtensions>
+      <li Class="ManaOdyssey.Crafting.AttuneExtension">
+        <affinity>Time</affinity>
+      </li>
+    </modExtensions>
+  </RecipeDef>
+
+  <RecipeDef>
+    <defName>MO_Attune_Death</defName>
+    <label>attune death crystal</label>
+    <description>Attune a mana crystal to death. Only a death mage can do it (a divergent mage counts as a mage of the affinity it grew from).</description>
+    <jobString>Attuning a death crystal.</jobString>
+    <workAmount>600</workAmount>
+    <workSpeedStat>GeneralLaborSpeed</workSpeedStat>
+    <workSkill>Intellectual</workSkill>
+    <effectWorking>Cook</effectWorking>
+    <soundWorking>Recipe_Drug</soundWorking>
+    <ingredients>
+      <li>
+        <filter><thingDefs><li>MO_ManaCrystal</li></thingDefs></filter>
+        <count>1</count>
+      </li>
+    </ingredients>
+    <fixedIngredientFilter><thingDefs><li>MO_ManaCrystal</li></thingDefs></fixedIngredientFilter>
+    <products>
+      <MO_ManaCrystal_Death>1</MO_ManaCrystal_Death>
+    </products>
+    <recipeUsers>
+      <li>MO_ManaCrucible</li>
+    </recipeUsers>
+    <researchPrerequisite>MO_ManaBotany</researchPrerequisite>
+    <modExtensions>
+      <li Class="ManaOdyssey.Crafting.AttuneExtension">
+        <affinity>Death</affinity>
+      </li>
+    </modExtensions>
+  </RecipeDef>
+
+  <RecipeDef>
+    <defName>MO_Attune_AntiMagic</defName>
+    <label>attune anti-magic crystal</label>
+    <description>Attune a mana crystal to anti-magic. Only an anti-magic mage can do it (a divergent mage counts as a mage of the affinity it grew from).</description>
+    <jobString>Attuning an anti-magic crystal.</jobString>
+    <workAmount>600</workAmount>
+    <workSpeedStat>GeneralLaborSpeed</workSpeedStat>
+    <workSkill>Intellectual</workSkill>
+    <effectWorking>Cook</effectWorking>
+    <soundWorking>Recipe_Drug</soundWorking>
+    <ingredients>
+      <li>
+        <filter><thingDefs><li>MO_ManaCrystal</li></thingDefs></filter>
+        <count>1</count>
+      </li>
+    </ingredients>
+    <fixedIngredientFilter><thingDefs><li>MO_ManaCrystal</li></thingDefs></fixedIngredientFilter>
+    <products>
+      <MO_ManaCrystal_AntiMagic>1</MO_ManaCrystal_AntiMagic>
+    </products>
+    <recipeUsers>
+      <li>MO_ManaCrucible</li>
+    </recipeUsers>
+    <researchPrerequisite>MO_ManaBotany</researchPrerequisite>
+    <modExtensions>
+      <li Class="ManaOdyssey.Crafting.AttuneExtension">
+        <affinity>AntiMagic</affinity>
+      </li>
+    </modExtensions>
+  </RecipeDef>
+
+</Defs>

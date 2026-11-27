@@ -1,0 +1,949 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Time spells: how each one is put together out of effects. Same format as
+  Defs/Spells/Fire/Spells_Fire.xml, where every field of a step is explained.
+  The game casts a spell from this file and the Forge studio stages the same file.
+
+  Time is the fifth SPECIAL affinity (2026-10-22), "one of the most OP": it
+  changes how fast things run, in what order they happen and whether they
+  happened at all. Its role is CONTROL. Settled with the user: Time Stop and
+  Rewind are its God spells; Dust of Ages is an Emperor spell; there are
+  self-improving buffs "to upgrade his skills, his mana core etc but aging him
+  in return" (the Borrowed path; every one shows its price, years leaving the
+  caster); there is ONE single-target time stop (Freeze Frame). The look, the
+  user's: "inspire yourself from the time magic from black clover, make it
+  golden and premium, with good motions designs, dither details". Everything
+  else (the tree, the names, the tiers, every number) is MY proposal. CASTS
+  (2026-10-25, the spell integration; all 32 spells have a <cast>, the numbers
+  are placeholders and none has been seen in game): see SpellIntegration/Time.md
+  and Defs/ManaCast/ManaCast_Time.xml (the hediffs and Kairos). Time is not
+  buildable literally: a stopped person is held and warded, a stopped area is a
+  held zone of that, and a rewind is what the map remembers (thirty seconds of
+  where everyone stood) plus closing recent wounds.
+
+  THE TREE
+    Tempo     Slow (Novice), Quicken (Adept), Stopped Second (Adept, by hand),
+              Freeze Frame (Expert), Kairos (Saint, the clockwork spirit),
+              Accelerando (King), Stasis Field (Emperor), Time Stop (God)
+    Rewind    Undo, Rewind Step, Moment, Second Chance, Return, Rewind (God)
+    Echo      Second Hand, Time Bomb, Echo, Chrono Break, After-image,
+              Thousand Moments (Emperor)
+    Ages      Wither, Ripen, Age, Fast Forward, Rejuvenate, Dust of Ages (Emperor)
+    Borrowed  Quickened Mind, Time Steal, Borrowed Skill, Overclock, Future
+              Self, Leap of Years (Emperor)
+
+  WHERE A SPELL'S CIRCLE IS (the rule of every affinity; the sorting is MINE):
+    UNDER THE CASTER   the spells on themselves (Echo, After-image, Return, the
+                       whole Borrowed path), Time Steal (a drain from the mage,
+                       as raw mana's Mana Drain), Stopped Second (by hand), and
+                       the two God spells (Time Stop, Rewind: the great clock is
+                       centred on the caster).
+    IN FRONT           Second Hand (thrown): <scale> 0.75, <ahead> 0.8.
+    AT THE TARGET      every other spell; with <follow> when cast ON someone
+                       (Slow, Quicken, Freeze Frame, Undo, Rewind Step, Moment,
+                       Second Chance, Time Bomb, Thousand Moments, Wither, Age,
+                       Rejuvenate).
+
+  REACH (the bands of the other affinities, at spell level 1): enemy spells
+  20 to 30 (Slow, Second Hand, Time Bomb, Wither 20; Age, Freeze Frame 22;
+  Chrono Break 24; Thousand Moments, Stasis Field 26; Dust of Ages 30); allies
+  and areas 14 to 22 (Second Chance, Quicken 14; Undo, Moment, Ripen,
+  Rejuvenate, Kairos, Time Steal 16; Rewind Step 18; Accelerando, Fast Forward
+  22); touch 1.5 (Stopped Second); Self for the rest.
+
+  The effects are in Defs/Vfx/Time/ (one file a path, the God spells and the
+  spirit in their own); every one was first written by
+  AManaOdyssey-Dev/VfxForge/tools/scaffold_time_<key>.py. Those scripts no
+  longer write SpellDefs once this file exists: this file is the source of
+  truth for the spells.
+-->
+<Defs>
+
+  <!-- ══ Tempo ══ -->
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Time_Slow</defName>
+    <label>slow</label>
+    <description>The target's time runs slow: a mainspring of light unwinds round their feet a tick at a time, each tick later than the last, and everything they do comes late. The first spell of the Tempo path.</description>
+    <affinity>Time</affinity>
+    <path>Tempo</path>
+    <tier>Novice</tier>
+    <target>Pawn</target>
+    <range>20</range>
+    <steps>
+      <li><fx>MO_Time_Cast_Novice</fx><id>cast</id><at>Target</at><follow>true</follow></li>
+      <li><fx>MO_Time_Slow</fx><id>slow</id><after>cast</after><at>Target</at><follow>true</follow><hold>2.3</hold></li>
+    </steps>
+    <!-- Cast ON an enemy: for eight seconds (longer a level) their time runs slow. They walk at under half speed and aim, shoot, -->
+    <!-- strike and work late (MO_Time_Slowed). The mainspring stays at their feet while it lasts: the hediff plays it. -->
+    <cast>
+      <aim>Thing</aim>
+      <who>Enemies</who>
+      <cooldown>5</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Hediff"><step>slow</step><hediff>MO_Time_Slowed</hediff><duration>8</duration><byLevel>true</byLevel></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Time_Quicken</defName>
+    <label>quicken</label>
+    <description>An ally's time runs fast for a while: a stopwatch races over their head and pours into them, and they move and work quicker until it wears off.</description>
+    <affinity>Time</affinity>
+    <path>Tempo</path>
+    <tier>Adept</tier>
+    <target>Pawn</target>
+    <range>14</range>
+    <steps>
+      <li><fx>MO_Time_Cast_Adept</fx><id>cast</id><at>Target</at><follow>true</follow></li>
+      <li><fx>MO_Time_Quicken</fx><id>quicken</id><after>cast</after><at>Target</at><follow>true</follow><hold>1.9</hold></li>
+    </steps>
+    <!-- Cast ON an ally, or on the caster: for thirty seconds (longer a level) they run, work, aim and strike faster, a third -->
+    <!-- faster at level 1 and three quarters at level 5 (a stage a spell level). The stopwatch's aura stays on them. -->
+    <cast>
+      <aim>Thing</aim>
+      <who>Allies</who>
+      <cooldown>10</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Hediff"><step>quicken</step><hediff>MO_Time_Quickened</hediff><duration>30</duration><byLevel>true</byLevel><severityByLevel>true</severityByLevel></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Time_StoppedSecond</defName>
+    <label>stopped second</label>
+    <description>The mage closes with someone and stops one second around them. Inside it the mage cuts six times; every cut lands at once when time starts again.</description>
+    <affinity>Time</affinity>
+    <path>Tempo</path>
+    <tier>Adept</tier>
+    <target>Pawn</target>
+    <range>1.5</range>
+    <steps>
+      <li><fx>MO_Time_Cast_Adept</fx><id>cast</id></li>
+      <li><fx>MO_Time_StoppedSecond</fx><id>cuts</id><mark>0.48</mark><after>cast</after><at>Target</at></li>
+    </steps>
+    <!-- Aimed at someone: the caster walks in and strikes inside a stopped second. Six cuts, each its own wound, -->
+    <!-- all landing at once when time starts again (the step's mark). Missed if they have stepped out of reach. -->
+    <cast>
+      <aim>Thing</aim>
+      <melee>true</melee>
+      <quick>true</quick>
+      <castTime>0.3</castTime>
+      <cooldown>8</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Strike"><on>cuts</on><damage>5</damage><damageDef>Cut</damageDef><armorPenetration>0.3</armorPenetration></li>
+        <li Class="ManaOdyssey.SpellEffect_Strike"><on>cuts</on><damage>5</damage><damageDef>Cut</damageDef><armorPenetration>0.3</armorPenetration></li>
+        <li Class="ManaOdyssey.SpellEffect_Strike"><on>cuts</on><damage>5</damage><damageDef>Cut</damageDef><armorPenetration>0.3</armorPenetration></li>
+        <li Class="ManaOdyssey.SpellEffect_Strike"><on>cuts</on><damage>5</damage><damageDef>Cut</damageDef><armorPenetration>0.3</armorPenetration></li>
+        <li Class="ManaOdyssey.SpellEffect_Strike"><on>cuts</on><damage>5</damage><damageDef>Cut</damageDef><armorPenetration>0.3</armorPenetration></li>
+        <li Class="ManaOdyssey.SpellEffect_Strike"><on>cuts</on><damage>5</damage><damageDef>Cut</damageDef><armorPenetration>0.3</armorPenetration></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Time_FreezeFrame</defName>
+    <label>freeze frame</label>
+    <description>One enemy is shut in a sphere of stopped time: they cannot move or act, and nothing touches them, until the sphere breaks and their time runs on from where it stopped.</description>
+    <affinity>Time</affinity>
+    <path>Tempo</path>
+    <tier>Expert</tier>
+    <target>Pawn</target>
+    <range>22</range>
+    <steps>
+      <li><fx>MO_Time_Cast_Expert</fx><id>cast</id><at>Target</at><follow>true</follow></li>
+      <li><fx>MO_Time_FreezeFrame</fx><id>freeze</id><after>cast</after><delay>-0.26</delay><at>Target</at><follow>true</follow><hold>1.9</hold></li>
+    </steps>
+    <!-- THE single-target stop. Cast ON an enemy: for five seconds (longer a level) they are shut in the sphere. A ward with no -->
+    <!-- points takes every blow meant for them and holds them still, and nothing about them moves on (no bleeding, hunger, -->
+    <!-- tiredness; no illness gets worse). They are stopped, not hurt. The sphere cracks and bursts when it ends. -->
+    <cast>
+      <aim>Thing</aim>
+      <who>Enemies</who>
+      <cooldown>25</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Hediff"><step>freeze</step><hediff>MO_Time_FrozenInTime</hediff><duration>5</duration><byLevel>true</byLevel></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <!-- SUMMON: written by AManaOdyssey-Dev/Summons/make_summons.py -->
+    <!-- defName kept from the spell this summon replaced: saves, the tree and every kit still name it. -->
+    <defName>MO_Spell_Time_Kairos</defName>
+    <label>kairos</label>
+    <description>Calls a kairos to the target spot. A spirit of time: it lays chrono breaks under its summoner's enemies. It follows its summoner and fights at their side for 60 seconds, then goes back into time; beaten, it goes at once.</description>
+    <affinity>Time</affinity>
+    <path>Tempo</path>
+    <tier>Saint</tier>
+    <target>Cell</target>
+    <range>14</range>
+    <steps>
+      <li><fx>MO_Time_Cast_Saint</fx><id>cast</id><at>Target</at></li>
+      <li><fx>MO_Time_Kairos_Summon</fx><id>summon</id><mark>2.2</mark><after>cast</after><at>Target</at></li>
+      <li><fx>MO_Time_Spirit</fx><id>spirit</id><after>summon</after><at>Target</at><hold>6</hold></li>
+    </steps>
+    <cast>
+      <aim>Point</aim>
+      <cooldown>90</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Summon"><on>summon</on><step>spirit</step><kind>MO_Summon_Kairos</kind><count>1</count><duration>60</duration><casts>MO_Spell_Time_ChronoBreak</casts><detect>14</detect><interval>8</interval></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Time_Accelerando</defName>
+    <label>accelerando</label>
+    <description>A great clock of light spread over an area runs faster and faster: while it is held, allies inside it move and work quicker.</description>
+    <affinity>Time</affinity>
+    <path>Tempo</path>
+    <tier>King</tier>
+    <target>Cell</target>
+    <range>22</range>
+    <steps>
+      <li><fx>MO_Time_Cast_King</fx><id>cast</id><at>Target</at></li>
+      <li><fx>MO_Time_Accelerando</fx><after>cast</after><at>Target</at><hold>1.9</hold></li>
+    </steps>
+    <!-- Aimed at a spot and HELD, up to twenty seconds: every ally inside the clock (nine cells across), the caster too, is -->
+    <!-- hasted (MO_Time_Hasted: half as fast again on the feet, at work, aiming and striking, and their spells come quicker) -->
+    <!-- for as long as they stand in it and a couple of seconds after. Enemies are not touched. Dearer than most held -->
+    <!-- spells, cheaper than its tier would make it (six mana a second). -->
+    <cast>
+      <aim>Point</aim>
+      <cooldown>60</cooldown>
+      <channel>20</channel>
+      <manaHeld>10</manaHeld>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Zone"><radius>4.5</radius><bound>true</bound><interval>0.5</interval><hediff>MO_Time_Hasted</hediff><severity>1</severity><alliesOnly>true</alliesOnly><includeCaster>true</includeCaster></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Time_StasisField</defName>
+    <label>stasis field</label>
+    <description>An armillary dome of light closes over an area, and inside it time stops for everyone and everything: they hang where they are until the dome shatters.</description>
+    <affinity>Time</affinity>
+    <path>Tempo</path>
+    <tier>Emperor</tier>
+    <target>Cell</target>
+    <range>26</range>
+    <steps>
+      <li><fx>MO_Time_Cast_Emperor</fx><id>cast</id><at>Target</at></li>
+      <li><fx>MO_Time_StasisField</fx><after>cast</after><delay>-0.2</delay><at>Target</at><hold>1.9</hold></li>
+    </steps>
+    <!-- Aimed at a spot and HELD, up to twelve seconds: inside the dome (nine cells across) time stops for EVERYONE but the caster, -->
+    <!-- friends too: a ward takes every blow and holds them still, and nothing about them moves on (MO_Time_Stasis, laid every half -->
+    <!-- second), until the caster lets go and the dome shatters. Every hostile shot in the air there is taken out of it and -->
+    <!-- every enemy there, a mechanoid included, is held three seconds (the hediff does not reach what is not flesh). Food and -->
+    <!-- bodies there stop rotting for half a minute. The caster is outside time and may stand anywhere. -->
+    <cast>
+      <aim>Point</aim>
+      <cooldown>120</cooldown>
+      <channel>12</channel>
+      <manaHeld>26</manaHeld>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_StopAll"><radius>4.5</radius><duration>3</duration><projectiles>true</projectiles></li>
+        <li Class="ManaOdyssey.SpellEffect_Preserve"><radius>4.5</radius><duration>30</duration></li>
+        <li Class="ManaOdyssey.SpellEffect_Zone"><radius>4.5</radius><bound>true</bound><interval>0.5</interval><hediff>MO_Time_Stasis</hediff><severity>1</severity></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Time_TimeStop</defName>
+    <label>time stop</label>
+    <description>Time stops over the whole map for everyone but the caster's side, for about ten seconds. A great clock of light is drawn over the field and its hands strike twelve; while it holds, nothing else moves, and when its glass breaks everything goes on from where it was.</description>
+    <affinity>Time</affinity>
+    <path>Tempo</path>
+    <tier>God</tier>
+    <target>Self</target>
+    <steps>
+      <li><fx>MO_Time_Cast_God</fx><id>cast</id></li>
+      <li><fx>MO_Time_TimeStop</fx><id>stop</id><mark>3.55</mark><after>cast</after><delay>-1</delay><hold>7.9</hold></li>
+    </steps>
+    <!-- No aiming. As the clock strikes twelve (3.55 s in, the moment the world freezes) EVERY ENEMY ON THE MAP is held where it -->
+    <!-- stands for ten seconds (the game's stun: they cannot move, act or turn, but can be hit) and every hostile shot in the -->
+    <!-- air is taken out of it; the caster's side, and anyone not hostile, goes on as normal. It costs the caster a year of -->
+    <!-- their life, at once (MY addition: the divergents' texts assume the God spells have a price). -->
+    <cast>
+      <aim>Self</aim>
+      <cooldown>600</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_StopAll"><on>stop</on><duration>10</duration><projectiles>true</projectiles></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+
+  <!-- ══ Rewind ══ -->
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Time_Undo</defName>
+    <label>undo</label>
+    <description>An ally's wounds of the last few seconds close: the blood they lost flies back into them and the last wound is stitched shut with light. The first spell of the Rewind path.</description>
+    <affinity>Time</affinity>
+    <path>Rewind</path>
+    <tier>Novice</tier>
+    <target>Pawn</target>
+    <range>16</range>
+    <steps>
+      <li><fx>MO_Time_Cast_Novice</fx><id>cast</id><at>Target</at><follow>true</follow></li>
+      <li><fx>MO_Time_Undo</fx><id>undo</id><mark>2.0</mark><after>cast</after><at>Target</at><follow>true</follow></li>
+    </steps>
+    <!-- Cast ON an ally, or on the caster: when the suture is sewn (2 s in) their wounds of the last twelve seconds close, twelve points -->
+    <!-- of them, the worst first (more a level), a little of the blood they lost comes back and every bleeding wound is tended. -->
+    <!-- Old wounds and scars are left: it undoes the last few seconds, no more. -->
+    <cast>
+      <aim>Thing</aim>
+      <who>Allies</who>
+      <cooldown>4</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Heal"><on>undo</on><amount>12</amount><maxAge>12</maxAge><tend>true</tend><tendQuality>0.5</tendQuality><bloodLoss>0.15</bloodLoss></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Time_RewindStep</defName>
+    <label>rewind step</label>
+    <description>Anyone, friend or foe, is sent back to where they stood three seconds ago.</description>
+    <affinity>Time</affinity>
+    <path>Rewind</path>
+    <tier>Adept</tier>
+    <target>Pawn</target>
+    <range>18</range>
+    <steps>
+      <li><fx>MO_Time_Cast_Adept</fx><id>cast</id><at>Target</at><follow>true</follow></li>
+      <li><fx>MO_Time_RewindStep</fx><id>rewind</id><mark>1.08</mark><after>cast</after><at>Target</at><follow>true</follow><aim>true</aim></li>
+    </steps>
+    <!-- Cast ON anyone, friend or foe (a swap, a dispel: it is not aimed at a kind). When they are back in the last after-image -->
+    <!-- (1.08 s in) they stand where they stood three seconds ago, a place that can still be stood on, and whoever was going -->
+    <!-- somewhere is no longer on the way. An enemy is set back a few steps; an ally is pulled out of what they ran into. -->
+    <cast>
+      <aim>Thing</aim>
+      <cooldown>10</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Rewind"><on>rewind</on><seconds>3</seconds></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Time_Moment</defName>
+    <label>moment</label>
+    <description>Sets a Moment on an ally: where they stand, their wounds and their mana are kept as a point in time they can be sent back to. A small watch of light stays over their head while they carry it.</description>
+    <affinity>Time</affinity>
+    <path>Rewind</path>
+    <tier>Expert</tier>
+    <target>Pawn</target>
+    <range>16</range>
+    <steps>
+      <li><fx>MO_Time_Cast_Expert</fx><id>cast</id><at>Target</at><follow>true</follow></li>
+      <li><fx>MO_Time_Moment</fx><id>moment</id><after>cast</after><at>Target</at><follow>true</follow><hold>1.5</hold></li>
+    </steps>
+    <!-- Cast ON an ally, or on the caster: for ten minutes the place they stand, the wounds they have and the mana they hold are a -->
+    <!-- Moment (MO_Time_Moment), and a small watch of light stays over their head (the hediff plays it, so the spell does not). -->
+    <!-- Return sends them back to it. Setting one on someone who has one of yours replaces it. -->
+    <cast>
+      <aim>Thing</aim>
+      <who>Allies</who>
+      <cooldown>20</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Owns"><step>moment</step></li>
+        <li Class="ManaOdyssey.SpellEffect_Moment"><hediff>MO_Time_Moment</hediff><duration>600</duration></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Time_SecondChance</defName>
+    <label>second chance</label>
+    <description>A ward on an ally: once, the blow that would down or kill them is undone instead, and the ward breaks.</description>
+    <affinity>Time</affinity>
+    <path>Rewind</path>
+    <tier>Saint</tier>
+    <target>Pawn</target>
+    <range>14</range>
+    <steps>
+      <li><fx>MO_Time_Cast_Saint</fx><id>cast</id><at>Target</at><follow>true</follow></li>
+      <li><fx>MO_Time_SecondChance</fx><id>ward</id><after>cast</after><at>Target</at><follow>true</follow><hold>1.9</hold></li>
+      <li><fx>MO_Time_SecondChance_Trigger</fx><after>ward</after><at>Target</at><follow>true</follow></li>
+    </steps>
+    <!-- Cast ON an ally, or on the caster: for two minutes (longer a level) the next blow that would put them down or kill them -->
+    <!-- is undone and the ward breaks (the dial shatters). It is JUDGED, not known: a blow as big as what is left of the weakest -->
+    <!-- vital part, or any blow once they are below half health. Smaller blows go through. -->
+    <cast>
+      <aim>Thing</aim>
+      <who>Allies</who>
+      <cooldown>60</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Hediff"><step>ward</step><hediff>MO_Time_SecondChance</hediff><duration>120</duration><byLevel>true</byLevel></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Time_Return</defName>
+    <label>return</label>
+    <description>Every ally who carries a Moment goes back to it at once: to where they stood, with the wounds and the mana they had then.</description>
+    <affinity>Time</affinity>
+    <path>Rewind</path>
+    <tier>King</tier>
+    <target>Self</target>
+    <steps>
+      <li><fx>MO_Time_Cast_King</fx><id>cast</id></li>
+      <li><fx>MO_Time_Return</fx><id>return</id><mark>3.35</mark><after>cast</after></li>
+    </steps>
+    <!-- No aiming. As the hands stop dead on twelve (3.35 s in) everyone on the map who carries one of the caster's Moments goes back -->
+    <!-- to it: the place they stood, with every wound taken since closed and the mana they had. Each Moment is spent. With no -->
+    <!-- Moment set it does nothing. -->
+    <cast>
+      <aim>Self</aim>
+      <cooldown>45</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Return"><on>return</on></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Time_Rewind</defName>
+    <label>rewind</label>
+    <description>A great clock spreads over the field round the caster and its hands run backward: the last half minute of the fight is undone for the caster's side. Their fallen stand up where they fell, their wounds close, and each of them is back where they stood half a minute before.</description>
+    <affinity>Time</affinity>
+    <path>Rewind</path>
+    <tier>God</tier>
+    <target>Self</target>
+    <steps>
+      <li><fx>MO_Time_Cast_God</fx><id>cast</id></li>
+      <li><fx>MO_Time_Rewind</fx><id>rewind</id><mark>5.2</mark><after>cast</after><delay>-1.8</delay></li>
+    </steps>
+    <!-- No aiming. As the world starts to run backward (5.2 s in), within twenty-four cells of the caster: every body of one of their -->
+    <!-- side that died in the last thirty seconds stands up where it fell, whole and without resurrection sickness; every wound -->
+    <!-- of the last thirty seconds closes on everyone of their side, the blood comes back and bleeding is tended; and each of them is -->
+    <!-- back where they stood (thirty seconds: as far back as the map remembers). Enemies are untouched. "Their side" -->
+    <!-- is anyone not hostile to the caster: a neutral stranger is brought back too. It costs the caster two years of their life, -->
+    <!-- at once (MY addition). -->
+    <cast>
+      <aim>Self</aim>
+      <cooldown>600</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Resurrect"><on>rewind</on><radius>24</radius><maxAge>30</maxAge><heal>true</heal><sickness>false</sickness></li>
+        <li Class="ManaOdyssey.SpellEffect_Heal"><on>rewind</on><radius>24</radius><amount>9999</amount><maxAge>30</maxAge><tend>true</tend><bloodLoss>1</bloodLoss></li>
+        <li Class="ManaOdyssey.SpellEffect_Rewind"><on>rewind</on><radius>24</radius><seconds>30</seconds><allies>true</allies><enemies>false</enemies></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+
+  <!-- ══ Echo ══ -->
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Time_SecondHand</defName>
+    <label>second hand</label>
+    <description>A clock hand of light is thrown at one target. It strikes, and a second later its after-image strikes again in the same place. The first spell of the Echo path.</description>
+    <affinity>Time</affinity>
+    <path>Echo</path>
+    <tier>Novice</tier>
+    <target>Pawn</target>
+    <range>20</range>
+    <steps>
+      <li><fx>MO_Time_Cast_Novice</fx><id>cast</id><stand>true</stand><ahead>0.8</ahead><scale>0.75</scale></li>
+      <li><fx>MO_Time_SecondHand_Wind</fx><after>cast</after><ahead>0.8</ahead><aim>true</aim></li>
+      <li><fx>MO_Time_SecondHand</fx><id>hand</id><ahead>2.05</ahead><after>cast</after><delay>0.14</delay><to>Target</to><flight>0.5</flight></li>
+      <li><fx>MO_Time_SecondHand_Hit</fx><after>hand</after><at>Target</at><aim>true</aim></li>
+      <li><fx>MO_Time_SecondHand_Echo</fx><id>echo</id><after>hand</after><delay>0.7</delay><at>Target</at><aim>true</aim></li>
+    </steps>
+    <!-- Thrown AT an enemy, straight: the hand strikes the first enemy in its way. 0.7 s later its after-image strikes again WHERE IT -->
+    <!-- LANDED (a figure of one point, 1.2 cells wide): someone who has stepped out of that place is missed. Seven and seven. -->
+    <cast>
+      <aim>Thing</aim>
+      <who>Enemies</who>
+      <cooldown>3</cooldown>
+      <flights>
+        <li><step>hand</step><speed>30</speed></li>
+      </flights>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Strike"><on>hand</on><damage>7</damage><damageDef>Cut</damageDef><armorPenetration>0.2</armorPenetration></li>
+        <li Class="ManaOdyssey.SpellEffect_Pattern"><on>echo</on><points><li>(0, 0)</li></points><radius>1.2</radius><damage>7</damage><damageDef>Cut</damageDef></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Time_TimeBomb</defName>
+    <label>time bomb</label>
+    <description>A watch of light is clamped on an enemy and counts down three seconds. The harm they take meanwhile is held back, and lands all at once, heavier, when it reaches zero.</description>
+    <affinity>Time</affinity>
+    <path>Echo</path>
+    <tier>Adept</tier>
+    <target>Pawn</target>
+    <range>20</range>
+    <steps>
+      <li><fx>MO_Time_Cast_Adept</fx><id>cast</id><at>Target</at><follow>true</follow></li>
+      <li><fx>MO_Time_TimeBomb</fx><id>bomb</id><mark>3</mark><after>cast</after><at>Target</at><follow>true</follow></li>
+      <li><fx>MO_Time_TimeBomb_Burst</fx><after>bomb</after><at>Target</at><follow>true</follow></li>
+    </steps>
+    <!-- Cast ON an enemy: the watch clamps on (a bite of twelve, the first thing it counts) and for three seconds every wound they -->
+    <!-- take is counted; when it reaches zero all of it comes again, half as much again (MO_Time_TimeBomb). The harm is NOT held -->
+    <!-- back meanwhile (the game cannot delay a wound): it lands as it comes and then comes a second time. -->
+    <cast>
+      <aim>Thing</aim>
+      <who>Enemies</who>
+      <cooldown>12</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Hediff"><step>bomb</step><hediff>MO_Time_TimeBomb</hediff><duration>3</duration></li>
+        <li Class="ManaOdyssey.SpellEffect_Strike"><damage>12</damage><damageDef>Cut</damageDef><armorPenetration>0.2</armorPenetration></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Time_Echo</defName>
+    <label>echo</label>
+    <description>A double of the mage steps out beside them and stays. The next spell the mage casts happens twice: once from them, once from the double.</description>
+    <affinity>Time</affinity>
+    <path>Echo</path>
+    <tier>Expert</tier>
+    <target>Self</target>
+    <steps>
+      <li><fx>MO_Time_Cast_Expert</fx><id>cast</id></li>
+      <li><fx>MO_Time_Echo</fx><id>echo</id><after>cast</after><hold>1.95</hold></li>
+    </steps>
+    <!-- No aiming. For thirty seconds the double stands beside the mage, and the NEXT spell they cast happens again a second later, at the -->
+    <!-- same spot, free (no circle, no mana). It is the mage's own spell thrown again, not cast by the double. A held spell is not -->
+    <!-- repeated. The tenth of a second of <channel> is a TRICK, not a hold: HediffComp_Echo.Heard ignores a held spell, and -->
+    <!-- without it the Echo hediff just laid would be spent by the very cast that laid it (see NEEDS in Time.md). -->
+    <cast>
+      <aim>Self</aim>
+      <cooldown>25</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Hediff"><at>Caster</at><step>echo</step><hediff>MO_Time_Echo</hediff><duration>30</duration></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Time_ChronoBreak</defName>
+    <label>chrono break</label>
+    <description>A pane of time is laid over an area, cracks and shatters: the next few seconds there happen in a single instant, and whoever stands in it is struck by all of them at once.</description>
+    <affinity>Time</affinity>
+    <path>Echo</path>
+    <tier>Saint</tier>
+    <target>Cell</target>
+    <range>24</range>
+    <steps>
+      <li><fx>MO_Time_Cast_Saint</fx><id>cast</id><at>Target</at></li>
+      <li><fx>MO_Time_ChronoBreak</fx><id>shatter</id><mark>2.33</mark><after>cast</after><delay>-0.3</delay><at>Target</at></li>
+    </steps>
+    <!-- Aimed at a spot. When the pane shatters (2.33 s in) every enemy within three and a half cells is struck FIVE times at once -->
+    <!-- (the next few seconds in one instant), nine each, forty-five at the middle, and slowed for eight seconds. Friends are not -->
+    <!-- hurt. Kairos throws this spell. -->
+    <cast>
+      <aim>Point</aim>
+      <cooldown>30</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Pattern"><on>shatter</on><points><li>(0, 0)</li><li>(0, 0)</li><li>(0, 0)</li><li>(0, 0)</li><li>(0, 0)</li></points><radius>3.5</radius><damage>9</damage><damageDef>Cut</damageDef><onHit><hediff>MO_Time_Slowed</hediff><severity>1</severity></onHit></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Time_Afterimage</defName>
+    <label>after-image</label>
+    <description>The mage's past self stays where they stood, a figure of light on a dial, and repeats every spell the mage casts for as long as it lasts.</description>
+    <affinity>Time</affinity>
+    <path>Echo</path>
+    <tier>King</tier>
+    <target>Self</target>
+    <steps>
+      <li><fx>MO_Time_Cast_King</fx><id>cast</id></li>
+      <li><fx>MO_Time_Afterimage</fx><id>past</id><after>cast</after><hold>1.9</hold></li>
+    </steps>
+    <!-- No aiming. For twenty seconds the past self stands where the mage stood, and EVERY spell they cast (up to twenty) happens -->
+    <!-- again a second and a half later, at the same spot, free. A held spell is not repeated. Echo's longer sister. -->
+    <!-- Its tenth of a second of <channel> is the same trick as Echo's (so it does not repeat itself). -->
+    <cast>
+      <aim>Self</aim>
+      <cooldown>90</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Hediff"><at>Caster</at><step>past</step><hediff>MO_Time_Afterimage</hediff><duration>20</duration></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Time_ThousandMoments</defName>
+    <label>thousand moments</label>
+    <description>Time stops round one target, and a sphere of clock hands closes in on them, one for each instant of a second. Then every one of them strikes at once.</description>
+    <affinity>Time</affinity>
+    <path>Echo</path>
+    <tier>Emperor</tier>
+    <target>Pawn</target>
+    <range>26</range>
+    <steps>
+      <li><fx>MO_Time_Cast_Emperor</fx><id>cast</id><at>Target</at><follow>true</follow></li>
+      <li><fx>MO_Time_ThousandMoments</fx><id>moments</id><mark>3.38</mark><after>cast</after><delay>-0.6</delay><at>Target</at><follow>true</follow></li>
+    </steps>
+    <!-- Cast ON an enemy: as the circle lets go, time stops round them (the game's stun, three seconds: they cannot move or act, but -->
+    <!-- they can be hit, by anyone), and when every instant lands at once (3.38 s in) they are struck TEN times, fifteen each, a hundred -->
+    <!-- and fifty in all. Whoever stood next to them is stopped too and not struck. -->
+    <cast>
+      <aim>Thing</aim>
+      <who>Enemies</who>
+      <cooldown>90</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_StopAll"><radius>1.5</radius><duration>3</duration></li>
+        <li Class="ManaOdyssey.SpellEffect_Strike"><on>moments</on><damage>15</damage><damageDef>Cut</damageDef><armorPenetration>0.4</armorPenetration></li>
+        <li Class="ManaOdyssey.SpellEffect_Strike"><on>moments</on><damage>15</damage><damageDef>Cut</damageDef><armorPenetration>0.4</armorPenetration></li>
+        <li Class="ManaOdyssey.SpellEffect_Strike"><on>moments</on><damage>15</damage><damageDef>Cut</damageDef><armorPenetration>0.4</armorPenetration></li>
+        <li Class="ManaOdyssey.SpellEffect_Strike"><on>moments</on><damage>15</damage><damageDef>Cut</damageDef><armorPenetration>0.4</armorPenetration></li>
+        <li Class="ManaOdyssey.SpellEffect_Strike"><on>moments</on><damage>15</damage><damageDef>Cut</damageDef><armorPenetration>0.4</armorPenetration></li>
+        <li Class="ManaOdyssey.SpellEffect_Strike"><on>moments</on><damage>15</damage><damageDef>Cut</damageDef><armorPenetration>0.4</armorPenetration></li>
+        <li Class="ManaOdyssey.SpellEffect_Strike"><on>moments</on><damage>15</damage><damageDef>Cut</damageDef><armorPenetration>0.4</armorPenetration></li>
+        <li Class="ManaOdyssey.SpellEffect_Strike"><on>moments</on><damage>15</damage><damageDef>Cut</damageDef><armorPenetration>0.4</armorPenetration></li>
+        <li Class="ManaOdyssey.SpellEffect_Strike"><on>moments</on><damage>15</damage><damageDef>Cut</damageDef><armorPenetration>0.4</armorPenetration></li>
+        <li Class="ManaOdyssey.SpellEffect_Strike"><on>moments</on><damage>15</damage><damageDef>Cut</damageDef><armorPenetration>0.4</armorPenetration></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+
+  <!-- ══ Ages ══ -->
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Time_Wither</defName>
+    <label>wither</label>
+    <description>The target ages a little: a small watch over their head races forward and its hours crumble to dust one by one, and their clothes and gear wear and rust. The first spell of the Ages path.</description>
+    <affinity>Time</affinity>
+    <path>Ages</path>
+    <tier>Novice</tier>
+    <target>Pawn</target>
+    <range>20</range>
+    <steps>
+      <li><fx>MO_Time_Cast_Novice</fx><id>cast</id><at>Target</at><follow>true</follow></li>
+      <li><fx>MO_Time_Wither</fx><id>wither</id><mark>1.55</mark><after>cast</after><at>Target</at><follow>true</follow></li>
+    </steps>
+    <!-- Cast ON an enemy: when the last hour crumbles (1.55 s in) they are three years older, for good (an old man is a little closer -->
+    <!-- to the grave; a young one hardly changes), and slower, weaker in a fight and slower at work for twelve seconds. Their gear is -->
+    <!-- NOT worn (nothing wears a worn thing's hit points). -->
+    <cast>
+      <aim>Thing</aim>
+      <who>Enemies</who>
+      <cooldown>5</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Age"><on>wither</on><years>3</years></li>
+        <li Class="ManaOdyssey.SpellEffect_Hediff"><on>wither</on><hediff>MO_Time_Withered</hediff><duration>12</duration><byLevel>true</byLevel></li>
+        <li Class="ManaOdyssey.SpellEffect_Wear"><on>wither</on><fraction>0.15</fraction></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Time_Ripen</defName>
+    <label>ripen</label>
+    <description>The plants round the spot live days in a moment: they come up, grow and ripen at once, ready to harvest.</description>
+    <affinity>Time</affinity>
+    <path>Ages</path>
+    <tier>Adept</tier>
+    <target>Cell</target>
+    <range>16</range>
+    <steps>
+      <li><fx>MO_Time_Cast_Adept</fx><id>cast</id><at>Target</at></li>
+      <li><fx>MO_Time_Ripen</fx><id>ripen</id><mark>2.0</mark><after>cast</after><at>Target</at></li>
+    </steps>
+    <!-- Aimed at a spot: when the ears are ripe (2 s in) every plant within five cells is grown, straight to harvestable. Crops, wild -->
+    <!-- plants and trees alike; what is already ripe is left. -->
+    <cast>
+      <aim>Point</aim>
+      <cooldown>15</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Grow"><on>ripen</on><radius>5</radius><harvestable>true</harvestable></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Time_Age</defName>
+    <label>age</label>
+    <description>The target ages years in a few seconds, caught in a whirl of hours that turns faster and faster until one heavy tick stops it. They come out of it weaker and slower.</description>
+    <affinity>Time</affinity>
+    <path>Ages</path>
+    <tier>Expert</tier>
+    <target>Pawn</target>
+    <range>22</range>
+    <steps>
+      <li><fx>MO_Time_Cast_Expert</fx><id>cast</id><at>Target</at><follow>true</follow></li>
+      <li><fx>MO_Time_Age</fx><id>age</id><mark>2.1</mark><after>cast</after><at>Target</at><follow>true</follow></li>
+    </steps>
+    <!-- Cast ON an enemy: at the one heavy tick (2.1 s in) they are twenty years older, for good, and for forty seconds (longer a -->
+    <!-- level) they walk at seven tenths of their pace, strike three quarters as hard, aim late and have clumsy hands and dim -->
+    <!-- eyes (MO_Time_Aged). Nobody dies of it: that is Dust of Ages. -->
+    <cast>
+      <aim>Thing</aim>
+      <who>Enemies</who>
+      <cooldown>25</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Age"><on>age</on><years>20</years></li>
+        <li Class="ManaOdyssey.SpellEffect_Hediff"><on>age</on><hediff>MO_Time_Aged</hediff><duration>40</duration><byLevel>true</byLevel></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Time_FastForward</defName>
+    <label>fast forward</label>
+    <description>The area lives a day in every second for as long as the spell is held: sun and moon race over it, the shadows wheel round, and whatever grows or decays there does a day of it each second.</description>
+    <affinity>Time</affinity>
+    <path>Ages</path>
+    <tier>Saint</tier>
+    <target>Cell</target>
+    <range>22</range>
+    <steps>
+      <li><fx>MO_Time_Cast_Saint</fx><id>cast</id><at>Target</at></li>
+      <li><fx>MO_Time_FastForward</fx><after>cast</after><at>Target</at><hold>1.95</hold></li>
+    </steps>
+    <!-- Aimed at a spot and HELD, up to fifteen seconds: every second, for as long as the caster holds, every plant within six cells -->
+    <!-- (it grows with the spell) lives a day: it grows by a day of its kind's growing time, up to ripe (a day each second: a crop -->
+    <!-- that needs six days is ripe in six seconds). A held barrage whose one strike is at the middle of the aim and whose effect -->
+    <!-- is the Grow. Decay (corpses and food rotting a day a second) is NOT built: see NEEDS. -->
+    <cast>
+      <aim>Point</aim>
+      <cooldown>40</cooldown>
+      <channel>15</channel>
+      <manaHeld>8</manaHeld>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Barrage"><bound>true</bound><radius>0.5</radius><interval>1</interval><seek>0</seek>
+          <effects>
+            <li Class="ManaOdyssey.SpellEffect_Grow"><radius>6</radius><days>1</days></li>
+            <li Class="ManaOdyssey.SpellEffect_Rot"><radius>6</radius><days>1</days></li>
+          </effects>
+        </li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Time_Rejuvenate</defName>
+    <label>rejuvenate</label>
+    <description>An ally sheds years: their older, stooped self is pulled out of them, tears away and falls to dust, and the ailments of age go with it.</description>
+    <affinity>Time</affinity>
+    <path>Ages</path>
+    <tier>King</tier>
+    <target>Pawn</target>
+    <range>16</range>
+    <steps>
+      <li><fx>MO_Time_Cast_King</fx><id>cast</id><at>Target</at><follow>true</follow></li>
+      <li><fx>MO_Time_Rejuvenate</fx><id>youth</id><mark>1.3</mark><after>cast</after><at>Target</at><follow>true</follow></li>
+    </steps>
+    <!-- Cast ON an ally, or on the caster: at the strike of gold (1.3 s in) they are ten years younger, for good, never below -->
+    <!-- eighteen (someone younger than that is left as they are), and the ills of age go with the years (bad back, frailty, -->
+    <!-- cataract, dementia, Alzheimer's, hearing loss, artery blockage). The Years passives scale it. -->
+    <cast>
+      <aim>Thing</aim>
+      <who>Allies</who>
+      <cooldown>60</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Age"><on>youth</on><years>-10</years><minAge>18</minAge><cureAge>true</cureAge></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Time_DustOfAges</defName>
+    <label>dust of ages</label>
+    <description>Everything hostile in a wide area ages a thousand years in a few seconds. A great golden dial settles over the area and its hands race round while it tarnishes to dust; a storm of dust sweeps across, the ground cracks, those caught in it crumble to dust, and a last wind carries the dust away.</description>
+    <affinity>Time</affinity>
+    <path>Ages</path>
+    <tier>Emperor</tier>
+    <target>Cell</target>
+    <range>30</range>
+    <steps>
+      <li><fx>MO_Time_Cast_Emperor</fx><id>cast</id><at>Target</at></li>
+      <li><fx>MO_Time_DustOfAges</fx><id>dust</id><mark>7.3</mark><after>cast</after><delay>-0.6</delay><at>Target</at></li>
+    </steps>
+    <!-- Aimed at a spot, which the caster need not see. As the circle lets go every enemy within fourteen cells (more a level) is held -->
+    <!-- where it stands for seven seconds (the game's stun: the picture's people dry into statues), and when the -->
+    <!-- statues crumble (7.3 s into the picture, 6.7 s after the circle lets go) every one of them is a thousand years older and dies of it, whatever it is that ages and has a -->
+    <!-- lifespan: this KILLS, flesh and mechanoid alike, with no way to resist it. Friends are not touched. -->
+    <cast>
+      <aim>Point</aim>
+      <cooldown>300</cooldown>
+      <lineOfSight>false</lineOfSight>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_StopAll"><radius>14</radius><duration>7.2</duration></li>
+        <li Class="ManaOdyssey.SpellEffect_Age"><on>dust</on><years>1000</years><radius>14</radius><kill>true</kill></li>
+        <li Class="ManaOdyssey.SpellEffect_Wear"><on>dust</on><radius>14</radius><fraction>0.6</fraction></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+
+  <!-- ══ Borrowed ══ -->
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Time_QuickenedMind</defName>
+    <label>quickened mind</label>
+    <description>The mage's mind runs faster for a while: they learn, research and work faster. It costs the caster a few days of their life. The first spell of the Borrowed path.</description>
+    <affinity>Time</affinity>
+    <path>Borrowed</path>
+    <tier>Novice</tier>
+    <target>Self</target>
+    <steps>
+      <li><fx>MO_Time_Cast_Novice</fx><id>cast</id></li>
+      <li><fx>MO_Time_QuickenedMind</fx><id>mind</id><after>cast</after><hold>3</hold></li>
+    </steps>
+    <!-- No aiming. For a minute (longer a level) the mage learns twice as fast, researches six tenths faster and works a quarter -->
+    <!-- faster. THE PRICE: three days of their life, at once (their age really goes up by 0.05 years). -->
+    <cast>
+      <aim>Self</aim>
+      <cooldown>60</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Hediff"><at>Caster</at><step>mind</step><hediff>MO_Time_QuickenedMind</hediff><duration>60</duration><byLevel>true</byLevel></li>
+        <li Class="ManaOdyssey.SpellEffect_Age"><casterYears>0.05</casterYears></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Time_TimeSteal</defName>
+    <label>time steal</label>
+    <description>A harpoon of light made of a clock hand sinks into an enemy and years are torn out of them, along a ribbon of time, into the mage's pocket watch; they age. The years kept there pay the price of the mage's next Borrowed spell instead of their own.</description>
+    <affinity>Time</affinity>
+    <path>Borrowed</path>
+    <tier>Adept</tier>
+    <target>Pawn</target>
+    <range>16</range>
+    <steps>
+      <li><fx>MO_Time_Cast_Adept</fx><id>cast</id></li>
+      <li><fx>MO_Time_TimeSteal_Hook</fx><id>hook</id><after>cast</after><to>Target</to><flight>0.22</flight></li>
+      <li><fx>MO_Time_TimeSteal</fx><after>cast</after><to>Target</to><span>true</span><hold>1.45</hold></li>
+      <li><fx>MO_Time_TimeSteal_Catch</fx><after>hook</after><at>Target</at><follow>true</follow><aim>true</aim></li>
+      <li><fx>MO_Time_TimeSteal_Watch</fx><after>cast</after></li>
+      <li><fx>MO_Time_TimeSteal_Year</fx><id>year</id><after>hook</after><delay>0.15</delay><from>Target</from><to>Caster</to><flight>0.42</flight><hold>1.54</hold><every>0.14</every><curve>0.003~0.006</curve></li>
+      <li><fx>MO_Time_TimeSteal_Bank</fx><after>year</after></li>
+    </steps>
+    <!-- Cast ON an enemy: the hook is guided and cannot miss. When it sinks in, six years are torn out of them (they are six years -->
+    <!-- older for good, and slower and weaker for ten seconds) and two go into the mage: they are two years YOUNGER (never below -->
+    <!-- eighteen). That is the pocket watch: the years kept in it pay the next Borrowed spell's price, in effect (its price is -->
+    <!-- paid in years and these are years given back: there is no bank, the age is simply lower). Three to one. -->
+    <cast>
+      <aim>Thing</aim>
+      <who>Enemies</who>
+      <cooldown>20</cooldown>
+      <flights>
+        <li><step>hook</step><speed>40</speed><homing>true</homing></li>
+      </flights>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Age"><on>hook</on><years>6</years><casterYears>-2</casterYears><minAge>18</minAge></li>
+        <li Class="ManaOdyssey.SpellEffect_Hediff"><on>hook</on><hediff>MO_Time_Withered</hediff><duration>10</duration></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Time_BorrowedSkill</defName>
+    <label>borrowed skill</label>
+    <description>The mage borrows a skill from who they will be: their future self steps into them, and one of their skills is much higher for a while. It costs the caster about a year.</description>
+    <affinity>Time</affinity>
+    <path>Borrowed</path>
+    <tier>Expert</tier>
+    <target>Self</target>
+    <steps>
+      <li><fx>MO_Time_Cast_Expert</fx><id>cast</id></li>
+      <li><fx>MO_Time_BorrowedSkill</fx><id>skill</id><after>cast</after><hold>3</hold></li>
+    </steps>
+    <!-- No aiming. For a minute (longer a level) every skill-driven stat of the mage is much better: work a good deal faster -->
+    <!-- (x1.4), research x1.4, blows land truer, shots too (x1.2 at every range), wounds tended better. PARTIAL: the game's skill -->
+    <!-- levels cannot be lent by a hediff, so it is not "one skill" but a little of all. THE PRICE: a year of their life, at once. -->
+    <cast>
+      <aim>Self</aim>
+      <cooldown>90</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Hediff"><at>Caster</at><step>skill</step><hediff>MO_Time_BorrowedSkill</hediff><duration>60</duration><byLevel>true</byLevel></li>
+        <li Class="ManaOdyssey.SpellEffect_Age"><casterYears>1</casterYears></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Time_Overclock</defName>
+    <label>overclock</label>
+    <description>Everything the mage does runs faster for a while: they move, work, fight and cast faster. It costs the caster about two years.</description>
+    <affinity>Time</affinity>
+    <path>Borrowed</path>
+    <tier>Saint</tier>
+    <target>Self</target>
+    <steps>
+      <li><fx>MO_Time_Cast_Saint</fx><id>cast</id></li>
+      <li><fx>MO_Time_Overclock</fx><id>clock</id><after>cast</after><hold>4.2</hold></li>
+    </steps>
+    <!-- No aiming. For forty-five seconds (longer a level) everything the mage does runs faster: on the feet and at work 1.4 times -->
+    <!-- at level 1 up to 1.8 at level 5, aiming and striking quicker, and their SPELLS cast faster with shorter cooldowns (x0.88 a -->
+    <!-- cast at level 1, x0.53 at level 5). THE PRICE: two years of their life, at once. -->
+    <cast>
+      <aim>Self</aim>
+      <cooldown>120</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Hediff"><at>Caster</at><step>clock</step><hediff>MO_Time_Overclock</hediff><duration>45</duration><byLevel>true</byLevel><severityByLevel>true</severityByLevel></li>
+        <li Class="ManaOdyssey.SpellEffect_Age"><casterYears>2</casterYears></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Time_FutureSelf</defName>
+    <label>future self</label>
+    <description>For a while the mage is who they will be years from now, with that self's skills and mana core. When it ends they are older: it costs the caster about five years.</description>
+    <affinity>Time</affinity>
+    <path>Borrowed</path>
+    <tier>King</tier>
+    <target>Self</target>
+    <steps>
+      <li><fx>MO_Time_Cast_King</fx><id>cast</id></li>
+      <li><fx>MO_Time_FutureSelf</fx><id>self</id><after>cast</after><hold>5</hold></li>
+    </steps>
+    <!-- No aiming. For ninety seconds (longer a level) the mage is a tougher, steadier version of themselves: work, melee and shooting -->
+    <!-- much better, blows land truer, damage taken is a tenth to three tenths less, they learn faster, move a little faster -->
+    <!-- and cast a little quicker (a stage a spell level). PARTIAL: the future self's skills and mana core cannot be lent for a -->
+    <!-- while. THE PRICE: five years of their life, at once. -->
+    <cast>
+      <aim>Self</aim>
+      <cooldown>240</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Hediff"><at>Caster</at><step>self</step><hediff>MO_Time_FutureSelf</hediff><duration>90</duration><byLevel>true</byLevel><severityByLevel>true</severityByLevel></li>
+        <li Class="ManaOdyssey.SpellEffect_Age"><casterYears>5</casterYears></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Time_LeapOfYears</defName>
+    <label>leap of years</label>
+    <description>The mage's mana core is pushed a whole stage forward, for good. It costs the caster about ten years.</description>
+    <affinity>Time</affinity>
+    <path>Borrowed</path>
+    <tier>Emperor</tier>
+    <target>Self</target>
+    <steps>
+      <li><fx>MO_Time_Cast_Emperor</fx><id>cast</id></li>
+      <li><fx>MO_Time_LeapOfYears</fx><id>leap</id><mark>2.9</mark><after>cast</after></li>
+    </steps>
+    <!-- No aiming. At the last flare (2.9 s in) the mage's mana core is pushed a whole stage on, FOR GOOD, as if they had sat for it -->
+    <!-- (its spell points and its message come with it), and they are ten years older, for good. The ten years are real: cast it -->
+    <!-- five times and a thirty-year-old is eighty. -->
+    <cast>
+      <aim>Self</aim>
+      <cooldown>600</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_CoreStage"><on>leap</on><at>Caster</at><stages>1</stages></li>
+        <li Class="ManaOdyssey.SpellEffect_Age"><on>leap</on><casterYears>10</casterYears></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+</Defs>

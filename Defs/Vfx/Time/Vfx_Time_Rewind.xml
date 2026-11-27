@@ -1,0 +1,1537 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Time effects, the REWIND path (Undo, Rewind Step, Moment, Second Chance, Return): what has happened is made not
+  to have. Its sign is that everything runs BACKWARD: dials drawn on counter-clockwise, batons coming XII, XI, X,
+  hands ticking back with their smear on the side they came from, blood flying back in along the arc it fell on,
+  after-images as frames of a tape wound back, strikes that close INWARD. Bodies: elements/time_rewind.mjs.
+
+  Sizes are for potency 1 at spell level 1. The game plays an effect larger
+  through its scale (potency, and 20% per spell level); <perLevel> on an
+  emitter throws that much more per level, and a layer with <fromLevel> only
+  exists from that level up.
+
+  Time is a SPECIAL affinity, the most overpowered of them: it changes how fast
+  things run, in what order they happen and whether they happened at all. Its
+  look (VfxForge/elements/lib/time_palette.mjs) is a luxury watch, polished gold
+  on deep teal enamel, and its magic is time-light, luminous gold, after the
+  time magic of Black Clover. Its hands TICK: a rotation that steps and holds is
+  written as a track of "t:a outBack, t+0.08:a+step hold" keys; a hand that
+  ticks through a loop has a <spin> AND a track (tools/scaffold_time.py,
+  loop_ticks). Stopped time is sepia.
+
+  Reading a layer:
+    <mode>   Lit  = alpha, darkened by night        (gears, dust: things)
+             Post = alpha, always full bright       (the bodies; the default)
+             Add  = additive light                  (glows, time-light, motes)
+             The game draws every Lit layer, then every Post, then every Add.
+    <plane>  Ground is under pawns and buildings, Overhead (default) above.
+    tracks   "time:value ease, time:value". The ease shapes the segment that
+             LEAVES its key. Times are seconds on the effect's own timeline.
+
+  First written by AManaOdyssey-Dev/VfxForge/tools/scaffold_time_<path>.py,
+  then edited by hand. This file is the source of truth, not the script.
+-->
+<Defs>
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+       Undo (Novice, Rewind): an ally's wounds of the last few seconds close. It waits
+       0.32 s after the cast circle lets go, so the two rings never stand together. A
+       small dial of light is drawn on over them BACKWARD (Time_UndoDial: one fine ring,
+       XII, IX, VI and III in light); its bold hands tick back six times, faster and
+       faster, each leaving its smear where it came from, then whirl back and stop dead
+       on twelve with a click (Time_UndoHands). Meanwhile the blood they lost lifts off
+       the ground where it fell and flies back into them along the arcs it fell on,
+       each drop on a thread of ruby and then gold time-light (Time_UndoDrops). The
+       last wound, a thin ruby slit, is sewn with ONE zigzag suture of light that is
+       pulled straight as it closes (Time_UndoStitch); a soft strike, the dial's four
+       numerals thrown out from their places, and the dial is taken away backward.
+       ══════════════════════════════════════════════════════════════════════ -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Time_Undo</defName>
+    <label>undo</label>
+    <duration>2.72</duration>
+    <shake>1.52:0.03</shake>
+    <layers>
+      <li>
+        <name>time-light gathering on the ground</name>
+        <element>Glow_Soft</element>
+        <mode>Add</mode>
+        <plane>Ground</plane>
+        <time>0.32~0.82</time>
+        <scale>0.32:0.36 outQuad, 0.82:1.8</scale>
+        <opacity>0.32:0, 0.57:0.098, 0.82:0.14</opacity>
+        <color>#ffb238</color>
+      </li>
+      <li>
+        <name>dial</name>
+        <element>Time_UndoDial</element>
+        <mode>Add</mode>
+        <time>0.32~2.37</time>
+        <position>(0,0.05)</position>
+        <scale>0.32:0.86 outBack, 0.62:1, 1.52:1.06 outQuad, 1.62:1</scale>
+        <glow>0.32:0.7, 0.72:0.45, 1.52:0.8 outQuad, 1.72:0.45</glow>
+        <frame>0.32:0 outCubic, 0.66:0.999 hold, 1.94:0.999 inCubic, 2.32:0</frame>
+      </li>
+      <li>
+        <name>hour hand</name>
+        <element>Time_UndoHands</element>
+        <mode>Add</mode>
+        <time>0.47~2.27</time>
+        <position>(0,0.05)</position>
+        <scale>0.47:0.6 outBack, 0.62:1, 1.52:1.08 outQuad, 1.62:1</scale>
+        <rotation>0.47:117 hold, 0.74:117 outBack, 0.785:105 hold, 0.88:105 outBack, 0.925:93 hold, 1:93 outBack, 1.045:81 hold, 1.09:81 outBack, 1.135:69 hold, 1.16:69 outBack, 1.205:57 hold, 1.21:57 outBack, 1.255:45 hold, 1.28:45, 1.52:4 outQuad, 1.6:0 hold</rotation>
+        <opacity>0.47:0, 0.57:1, 1.87:1 outQuad, 2.22:0</opacity>
+        <glow>0.5</glow>
+        <frame>0.47:0.55 hold, 0.74:0.65 hold, 0.79:0.75 hold, 0.83:0.85 hold, 0.87:0.55 hold, 0.88:0.65 hold, 0.93:0.75 hold, 0.97:0.85 hold, 1:0.65 hold, 1.05:0.75 hold, 1.09:0.65 hold, 1.14:0.75 hold, 1.16:0.65 hold, 1.21:0.65 hold, 1.26:0.75 hold, 1.28:0.95 hold, 1.52:0.65 hold, 1.57:0.75 hold, 1.61:0.85 hold, 1.65:0.55 hold</frame>
+      </li>
+      <li>
+        <name>minute hand</name>
+        <element>Time_UndoHands</element>
+        <mode>Add</mode>
+        <time>0.47~2.27</time>
+        <position>(0,0.05)</position>
+        <scale>0.47:0.6 outBack, 0.62:1, 1.52:1.08 outQuad, 1.62:1</scale>
+        <rotation>0.47:630 hold, 0.74:630 outBack, 0.785:600 hold, 0.88:600 outBack, 0.925:570 hold, 1:570 outBack, 1.045:540 hold, 1.09:540 outBack, 1.135:510 hold, 1.16:510 outBack, 1.205:480 hold, 1.21:480 outBack, 1.255:450 hold, 1.28:450, 1.52:8 outQuad, 1.6:0 hold</rotation>
+        <opacity>0.47:0, 0.57:1, 1.87:1 outQuad, 2.22:0</opacity>
+        <glow>0.6</glow>
+        <frame>0.47:0.05 hold, 0.74:0.15 hold, 0.79:0.25 hold, 0.83:0.35 hold, 0.87:0.05 hold, 0.88:0.15 hold, 0.93:0.25 hold, 0.97:0.35 hold, 1:0.15 hold, 1.05:0.25 hold, 1.09:0.15 hold, 1.14:0.25 hold, 1.16:0.15 hold, 1.21:0.15 hold, 1.26:0.25 hold, 1.28:0.45 hold, 1.52:0.15 hold, 1.57:0.25 hold, 1.61:0.35 hold, 1.65:0.05 hold</frame>
+      </li>
+      <li>
+        <name>the click</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>1.52~1.68</time>
+        <position>(0,0.05)</position>
+        <scale>1.52:0.15 outExpo, 1.62:0.7</scale>
+        <opacity>1.52:1 outQuad, 1.68:0</opacity>
+        <color>#fff0bd</color>
+      </li>
+      <li>
+        <name>the blood flying back</name>
+        <element>Time_UndoDrops</element>
+        <time>0.57~1.57</time>
+        <opacity>0.57:0, 0.62:1</opacity>
+        <glow>0.9</glow>
+        <frame>fit</frame>
+      </li>
+      <li>
+        <name>the wound stitched</name>
+        <element>Time_UndoStitch</element>
+        <time>1.32~2.12</time>
+        <position>(0.06,-0.16)</position>
+        <scale>1.1</scale>
+        <glow>1</glow>
+        <frame>fit</frame>
+      </li>
+      <li>
+        <name>the dial lets go</name>
+        <element>Time_Ring</element>
+        <mode>Add</mode>
+        <time>1.94~2.62</time>
+        <position>(0,0.05)</position>
+        <scale>0.62</scale>
+      </li>
+      <li>
+        <name>flash</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>1.94~2.1</time>
+        <scale>1.94:0.45 outExpo, 2.036:1.8</scale>
+        <opacity>1.94:1 outQuad, 2.1:0</opacity>
+        <color>#fff0bd</color>
+      </li>
+      <li>
+        <name>XII thrown</name>
+        <element>Time_Numeral</element>
+        <mode>Add</mode>
+        <time>1.94~2.44</time>
+        <position>1.94:(0,0.58) outCubic, 2.39:(0,1.08)</position>
+        <scale>1.94:0.43 outBack, 2.02:0.52, 2.44:0.46</scale>
+        <rotation>1.94:0 outCubic, 2.44:18</rotation>
+        <opacity>1.94:1, 2.19:0.9 outQuad, 2.44:0</opacity>
+        <glow>0.6</glow>
+        <frame>hold(0)</frame>
+      </li>
+      <li>
+        <name>III thrown</name>
+        <element>Time_Numeral</element>
+        <mode>Add</mode>
+        <time>1.94~2.44</time>
+        <position>1.94:(0.53,0.05) outCubic, 2.39:(1.03,0.05)</position>
+        <scale>1.94:0.43 outBack, 2.02:0.52, 2.44:0.46</scale>
+        <rotation>1.94:90 outCubic, 2.44:72</rotation>
+        <opacity>1.94:1, 2.19:0.9 outQuad, 2.44:0</opacity>
+        <glow>0.6</glow>
+        <frame>hold(3)</frame>
+      </li>
+      <li>
+        <name>VI thrown</name>
+        <element>Time_Numeral</element>
+        <mode>Add</mode>
+        <time>1.94~2.44</time>
+        <position>1.94:(0,-0.48) outCubic, 2.39:(0,-0.98)</position>
+        <scale>1.94:0.43 outBack, 2.02:0.52, 2.44:0.46</scale>
+        <rotation>1.94:180 outCubic, 2.44:198</rotation>
+        <opacity>1.94:1, 2.19:0.9 outQuad, 2.44:0</opacity>
+        <glow>0.6</glow>
+        <frame>hold(6)</frame>
+      </li>
+      <li>
+        <name>IX thrown</name>
+        <element>Time_Numeral</element>
+        <mode>Add</mode>
+        <time>1.94~2.44</time>
+        <position>1.94:(-0.53,0.05) outCubic, 2.39:(-1.03,0.05)</position>
+        <scale>1.94:0.43 outBack, 2.02:0.52, 2.44:0.46</scale>
+        <rotation>1.94:270 outCubic, 2.44:252</rotation>
+        <opacity>1.94:1, 2.19:0.9 outQuad, 2.44:0</opacity>
+        <glow>0.6</glow>
+        <frame>hold(9)</frame>
+      </li>
+      <li>
+        <name>gold motes rising</name>
+        <element>Time_Mote</element>
+        <mode>Add</mode>
+        <upright>true</upright>
+        <position>(0,0)</position>
+        <emitter>
+          <rate>10</rate>
+          <perLevel>0.25</perLevel>
+          <emitTime>1.94~2.42</emitTime>
+          <shape>circle(0.45)</shape>
+          <angle>-25~25</angle>
+          <speed>0.2~0.7</speed>
+          <accel>(0,0.5)</accel>
+          <life>0.9~1.6</life>
+          <size>0.5~1</size>
+          <frame>fit</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>strike light</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <time>1.94~2.64</time>
+        <scale>0.32:0.8 outExpo, 0.5:2.2, 1.02:2.4</scale>
+        <opacity>0.32:0.22 outQuad, 1.02:0</opacity>
+        <color>#ffb238</color>
+      </li>
+      <li>
+        <name>the ground still lit</name>
+        <element>Glow_Soft</element>
+        <mode>Add</mode>
+        <plane>Ground</plane>
+        <time>1.94~2.72</time>
+        <scale>1.94:0.96 outQuad, 2.72:1.6</scale>
+        <opacity>1.94:0.24 outQuad, 2.72:0</opacity>
+        <color>#ffb238</color>
+      </li>
+      <li>
+        <name>ambient</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <scale>0.32:0.6 outExpo, 0.62:1.6, 2.52:1.8</scale>
+        <opacity>0.32:0, 0.52:0.1, 1.92:0.12 outQuad, 2.62:0</opacity>
+        <color>#ffb238</color>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+       Rewind Step (Adept, Rewind): anyone, friend or foe, is sent back to where they
+       stood three seconds ago. AIMED (+y from the caster to them): where they came
+       from is -y, toward the caster on the stage. Gold bands of a tape being wound
+       back roll down over them (Time_RewindStepScan); three after-images of them, their
+       own past as statues of light with faces (Time_RewindStepEcho), UNSPOOL out of
+       them one after another to their places a cell apart, graded from bright (one
+       second ago) to faint sepia (three), each with its count over its head
+       (Time_RewindStepCount, XII). A rewind runs through them from 0.48 s, turning
+       each count over to I, II, III. At 0.8 s they come apart and run back down the
+       line as strands of light (Time_RewindStepRush), tearing the after-images away as
+       they pass; at 1.08 s they are back in the last one: it goes solid and bright, its
+       III swells, a strike, the tape settles, and the after-image tears away.
+       ══════════════════════════════════════════════════════════════════════ -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Time_RewindStep</defName>
+    <label>rewind step</label>
+    <duration>2.1</duration>
+    <shake>1.08:0.05</shake>
+    <layers>
+      <li>
+        <name>time-light gathering on the ground</name>
+        <element>Glow_Soft</element>
+        <mode>Add</mode>
+        <plane>Ground</plane>
+        <time>0~0.5</time>
+        <scale>0:0.36 outQuad, 0.5:1.8</scale>
+        <opacity>0:0, 0.25:0.154, 0.5:0.22</opacity>
+        <color>#ffb238</color>
+      </li>
+      <li>
+        <name>tape rewinding over them</name>
+        <element>Time_RewindStepScan</element>
+        <mode>Add</mode>
+        <time>0~1.0</time>
+        <upright>true</upright>
+        <opacity>0:0, 0.06:1, 0.8:1, 1.0:0</opacity>
+        <glow>0.6</glow>
+        <frame>loop(20)</frame>
+      </li>
+      <li>
+        <name>after-image 1</name>
+        <element>Time_RewindStepEcho</element>
+        <mode>Add</mode>
+        <time>0.05~1.1</time>
+        <upright>true</upright>
+        <position>0.05:(0,0) outCubic, 0.17:(0,-1)</position>
+        <opacity>0.05:0, 0.11:0.92</opacity>
+        <glow>0.6</glow>
+        <frame>0.05:0.042 hold, 0.48:0.125 hold, 0.52:0.208 hold, 0.56:0.125 hold, 0.62:0.042 hold, 0.86:0.375, 1.08:0.958 hold</frame>
+      </li>
+      <li>
+        <name>unspooling 1</name>
+        <element>Time_Streak</element>
+        <mode>Add</mode>
+        <position>(0,-0.5)</position>
+        <emitter>
+          <burst>4</burst>
+          <emitTime>0.07~0.11</emitTime>
+          <shape>box(0.5,0.8)</shape>
+          <angle>178~182</angle>
+          <speed>6~9</speed>
+          <life>0.08~0.16</life>
+          <size>0.4~0.7</size>
+          <align>true</align>
+          <stretch>0.15</stretch>
+          <opacityOverLife>0:0, 0.15:1, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>its count 1</name>
+        <element>Time_RewindStepCount</element>
+        <mode>Add</mode>
+        <time>0.05~1.06</time>
+        <upright>true</upright>
+        <position>0.05:(0,0) outCubic, 0.17:(0,-1)</position>
+        <scale>1</scale>
+        <opacity>0.05:0, 0.11:0.92, 0.86:0.92, 1.04:0</opacity>
+        <glow>0.7</glow>
+        <frame>0.05:0.042 hold, 0.48:0.042 hold, 0.5:0.125 hold, 0.52:0.208 hold, 0.54:0.458 hold, 0.56:0.375 hold, 0.58:0.292 hold</frame>
+      </li>
+      <li>
+        <name>after-image 2</name>
+        <element>Time_RewindStepEcho</element>
+        <mode>Add</mode>
+        <time>0.13~1.135</time>
+        <upright>true</upright>
+        <position>0.13:(0,0) outCubic, 0.25:(0,-2)</position>
+        <opacity>0.13:0, 0.19:0.68</opacity>
+        <color>#ecd6aa</color>
+        <glow>0.6</glow>
+        <frame>0.13:0.042 hold, 0.55:0.125 hold, 0.59:0.208 hold, 0.63:0.125 hold, 0.69:0.042 hold, 0.895:0.375, 1.115:0.958 hold</frame>
+      </li>
+      <li>
+        <name>unspooling 2</name>
+        <element>Time_Streak</element>
+        <mode>Add</mode>
+        <position>(0,-1)</position>
+        <emitter>
+          <burst>4</burst>
+          <emitTime>0.15~0.19</emitTime>
+          <shape>box(0.5,1.6)</shape>
+          <angle>178~182</angle>
+          <speed>6~9</speed>
+          <life>0.08~0.16</life>
+          <size>0.4~0.7</size>
+          <align>true</align>
+          <stretch>0.15</stretch>
+          <opacityOverLife>0:0, 0.15:0.78, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>its count 2</name>
+        <element>Time_RewindStepCount</element>
+        <mode>Add</mode>
+        <time>0.13~1.095</time>
+        <upright>true</upright>
+        <position>0.13:(0,0) outCubic, 0.25:(0,-2)</position>
+        <scale>1</scale>
+        <opacity>0.13:0, 0.19:0.68, 0.895:0.68, 1.075:0</opacity>
+        <glow>0.7</glow>
+        <frame>0.13:0.042 hold, 0.55:0.042 hold, 0.57:0.125 hold, 0.59:0.208 hold, 0.61:0.708 hold, 0.63:0.625 hold, 0.65:0.542 hold</frame>
+      </li>
+      <li>
+        <name>after-image 3</name>
+        <element>Time_RewindStepEcho</element>
+        <mode>Add</mode>
+        <time>0.21~1.7</time>
+        <upright>true</upright>
+        <position>0.21:(0,0) outCubic, 0.33:(0,-3)</position>
+        <opacity>0.21:0, 0.27:0.46, 1.02:0.46, 1.06:1</opacity>
+        <color>0.21:#c9a06a, 1.02:#c9a06a, 1.06:#ffffff</color>
+        <glow>0.6</glow>
+        <frame>0.21:0.042 hold, 0.62:0.125 hold, 0.66:0.208 hold, 0.7:0.125 hold, 1.06:0.292 hold, 1.42:0.375, 1.68:0.958 hold</frame>
+      </li>
+      <li>
+        <name>unspooling 3</name>
+        <element>Time_Streak</element>
+        <mode>Add</mode>
+        <position>(0,-1.5)</position>
+        <emitter>
+          <burst>4</burst>
+          <emitTime>0.23~0.27</emitTime>
+          <shape>box(0.5,2.4)</shape>
+          <angle>178~182</angle>
+          <speed>6~9</speed>
+          <life>0.08~0.16</life>
+          <size>0.4~0.7</size>
+          <align>true</align>
+          <stretch>0.15</stretch>
+          <opacityOverLife>0:0, 0.15:0.56, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>its count 3</name>
+        <element>Time_RewindStepCount</element>
+        <mode>Add</mode>
+        <time>0.21~1.72</time>
+        <upright>true</upright>
+        <position>0.21:(0,0) outCubic, 0.33:(0,-3)</position>
+        <scale>0.21:1, 1.08:1 outBack, 1.14:1.35, 1.28:1</scale>
+        <opacity>0.21:0, 0.27:0.6, 1.02:0.6, 1.08:1, 1.42:1, 1.7:0</opacity>
+        <glow>0.7</glow>
+        <frame>0.21:0.042 hold, 0.62:0.042 hold, 0.64:0.125 hold, 0.66:0.208 hold, 0.68:0.958 hold, 0.7:0.875 hold, 0.72:0.792 hold</frame>
+      </li>
+      <li>
+        <name>they come apart</name>
+        <element>Time_RewindStepEcho</element>
+        <mode>Add</mode>
+        <time>0.74~1.02</time>
+        <upright>true</upright>
+        <glow>0.8</glow>
+        <frame>0.74:0.292 hold, 0.8:0.375, 1.0:0.958 hold</frame>
+      </li>
+      <li>
+        <name>flash</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>0.8~0.96</time>
+        <scale>0.8:0.4 outExpo, 0.896:1.6</scale>
+        <opacity>0.8:1 outQuad, 0.96:0</opacity>
+        <color>#fff0bd</color>
+      </li>
+      <li>
+        <name>running back</name>
+        <element>Time_RewindStepRush</element>
+        <mode>Add</mode>
+        <time>0.8~1.2</time>
+        <glow>1</glow>
+        <frame>fit</frame>
+      </li>
+      <li>
+        <name>streaks running back</name>
+        <element>Time_Streak</element>
+        <mode>Add</mode>
+        <emitter>
+          <rate>40</rate>
+          <perLevel>0.25</perLevel>
+          <emitTime>0.8~1.0</emitTime>
+          <shape>box(0.6,1.0)</shape>
+          <angle>176~184</angle>
+          <speed>9~13</speed>
+          <life>0.12~0.22</life>
+          <size>0.5~0.9</size>
+          <align>true</align>
+          <stretch>0.15</stretch>
+          <opacityOverLife>0:0, 0.15:1, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>tape settling where they arrive</name>
+        <element>Time_RewindStepScan</element>
+        <mode>Add</mode>
+        <time>1.08~1.53</time>
+        <upright>true</upright>
+        <position>(0,-3)</position>
+        <opacity>1.08:0.9, 1.53:0</opacity>
+        <glow>0.6</glow>
+        <frame>loop(20)</frame>
+      </li>
+      <li>
+        <name>the moment struck</name>
+        <element>Time_Strike</element>
+        <mode>Add</mode>
+        <time>1.08~1.58</time>
+        <position>(0,-3)</position>
+        <scale>0.432</scale>
+      </li>
+      <li>
+        <name>ring of minutes</name>
+        <element>Time_Ring</element>
+        <plane>Ground</plane>
+        <time>1.08~1.83</time>
+        <position>(0,-3)</position>
+        <scale>0.504</scale>
+      </li>
+      <li>
+        <name>flash</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>1.08~1.24</time>
+        <position>(0,-3)</position>
+        <scale>1.08:0.24 outExpo, 1.176:0.96</scale>
+        <opacity>1.08:1 outQuad, 1.24:0</opacity>
+        <color>#fff0bd</color>
+      </li>
+      <li>
+        <name>gold thrown</name>
+        <element>Time_Mote</element>
+        <mode>Add</mode>
+        <upright>true</upright>
+        <position>(0,-3)</position>
+        <emitter>
+          <rate>19</rate>
+          <perLevel>0.25</perLevel>
+          <emitTime>1.08~1.18</emitTime>
+          <shape>circle(0.192)</shape>
+          <angle>-25~25</angle>
+          <speed>0.384~1.152</speed>
+          <accel>(0,0.5)</accel>
+          <life>0.4~0.9</life>
+          <size>0.5~1</size>
+          <frame>fit</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>strike light</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <time>1.08~2.28</time>
+        <position>(0,-3)</position>
+        <scale>1.08:0.288 outExpo, 1.26:0.96, 2.28:1.152</scale>
+        <opacity>1.08:0.32 outQuad, 2.28:0</opacity>
+        <color>#ffb238</color>
+      </li>
+      <li>
+        <name>the ground still lit</name>
+        <element>Glow_Soft</element>
+        <mode>Add</mode>
+        <plane>Ground</plane>
+        <time>1.08~2</time>
+        <position>(0,-3)</position>
+        <scale>1.08:1.08 outQuad, 2:1.8</scale>
+        <opacity>1.08:0.26 outQuad, 2:0</opacity>
+        <color>#ffb238</color>
+      </li>
+      <li>
+        <name>ambient</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <position>(0,-1.5)</position>
+        <scale>0:0.8 outExpo, 0.4:2.2, 2:2.4</scale>
+        <opacity>0:0, 0.2:0.15, 1.1:0.2 outQuad, 2.0:0</opacity>
+        <color>#ffb238</color>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+       Moment (Expert, Rewind): a point in time is set on an ally, to be sent back to.
+       A pocket watch in polished gold springs up over their head, shut
+       (Time_MomentWatch under Time_MomentLid); its crown is pressed (0.18 s) and the
+       hunter lid springs open on its hinge (0.26 s), past where it rests, and settles
+       half open, its dark engraved inside showing. Its hands are wound BACK, fast,
+       smearing, to ten past ten, and set with a click (0.88 s): a flash, and light
+       falls from it onto the place they stand (the place is kept). The lid snaps shut
+       (1.14 s) and the watch shrinks into a small watch of light over their head
+       (Time_MomentMark), which stays, ticking, a glint at each tick. Held: 1.6 to 2.8
+       loops. The watch and its lid keep their size at every spell level (fixedSize):
+       an object grown to the level's scale was 3.5 cells wide over a pawn.
+       ══════════════════════════════════════════════════════════════════════ -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Time_Moment</defName>
+    <label>moment</label>
+    <duration>3.1</duration>
+    <loop>1.6~2.8</loop>
+    <layers>
+      <li>
+        <name>time-light gathering on the ground</name>
+        <element>Glow_Soft</element>
+        <mode>Add</mode>
+        <plane>Ground</plane>
+        <time>0~0.9</time>
+        <scale>0:0.36 outQuad, 0.9:1.8</scale>
+        <opacity>0:0, 0.45:0.14, 0.9:0.2</opacity>
+        <color>#ffb238</color>
+      </li>
+      <li>
+        <name>the watch</name>
+        <element>Time_MomentWatch</element>
+        <time>0~1.45</time>
+        <position>0:(0,1.24) outBack, 0.16:(0,1.32), 1.26:(0,1.32) inCubic, 1.42:(0,1)</position>
+        <scale>0:0.35 outBack, 0.16:1, 0.18:0.97 outQuad, 0.24:1, 0.88:1.08 outQuad, 0.98:1, 1.22:1.04 outQuad, 1.26:1 inCubic, 1.42:0.22</scale>
+        <opacity>0:0, 0.05:1, 1.36:1, 1.43:0</opacity>
+        <glow>0.5</glow>
+        <fixedSize>true</fixedSize>
+        <frame>0:0.031 hold, 0.18:0.094 hold, 0.26:0.031 hold, 0.42:0.156 inOutCubic, 0.86:0.844, 0.88:0.906 hold, 0.96:0.969 hold</frame>
+      </li>
+      <li>
+        <name>its lid</name>
+        <element>Time_MomentLid</element>
+        <time>0~1.45</time>
+        <position>0:(0,1.24) outBack, 0.16:(0,1.32), 1.26:(0,1.32) inCubic, 1.42:(0,1)</position>
+        <scale>0:0.35 outBack, 0.16:1, 0.18:0.97 outQuad, 0.24:1, 0.88:1.08 outQuad, 0.98:1, 1.22:1.04 outQuad, 1.26:1 inCubic, 1.42:0.22</scale>
+        <opacity>0:0, 0.05:1, 1.36:1, 1.43:0</opacity>
+        <glow>0.5</glow>
+        <fixedSize>true</fixedSize>
+        <frame>0:0.038 hold, 0.26:0.038 outQuad, 0.34:0.731, 0.41:0.654 hold, 1.14:0.654 inQuad, 1.22:0.038 hold</frame>
+      </li>
+      <li>
+        <name>the lid springing</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>0.26~0.42</time>
+        <position>(-0.4,1.32)</position>
+        <scale>0.26:0.2 outExpo, 0.34:1.1</scale>
+        <opacity>0.26:0.7 outQuad, 0.42:0</opacity>
+        <color>#fff0bd</color>
+      </li>
+      <li>
+        <name>flash</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>0.88~1.04</time>
+        <position>(0,1.32)</position>
+        <scale>0.88:0.375 outExpo, 0.976:1.5</scale>
+        <opacity>0.88:1 outQuad, 1.04:0</opacity>
+        <color>#fff0bd</color>
+      </li>
+      <li>
+        <name>the click</name>
+        <element>Time_Ring</element>
+        <mode>Add</mode>
+        <time>0.88~1.4</time>
+        <position>(0,1.32)</position>
+        <scale>0.62</scale>
+      </li>
+      <li>
+        <name>light falling on the place</name>
+        <element>Time_Mote</element>
+        <mode>Add</mode>
+        <upright>true</upright>
+        <position>(0,0.92)</position>
+        <emitter>
+          <burst>12</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>0.9~0.95</emitTime>
+          <shape>box(0.7,0.2)</shape>
+          <angle>170~190</angle>
+          <speed>0.4~1.1</speed>
+          <accel>(0,-3)</accel>
+          <life>0.45~0.75</life>
+          <size>0.6~1.1</size>
+          <frame>fit</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>the place lit</name>
+        <element>Glow_Soft</element>
+        <mode>Add</mode>
+        <plane>Ground</plane>
+        <time>0.88~1.5</time>
+        <scale>1.8</scale>
+        <opacity>0.88:0.2 outQuad, 0.98:0.35, 1.2:0.35 outQuad, 1.5:0</opacity>
+        <color>#ffb238</color>
+      </li>
+      <li>
+        <name>gold shed at the click</name>
+        <element>Time_Mote</element>
+        <mode>Add</mode>
+        <upright>true</upright>
+        <position>(0,1.32)</position>
+        <emitter>
+          <rate>14</rate>
+          <perLevel>0.25</perLevel>
+          <emitTime>0.9~1.3</emitTime>
+          <shape>circle(0.4)</shape>
+          <angle>-25~25</angle>
+          <speed>0.2~0.7</speed>
+          <accel>(0,0.5)</accel>
+          <life>0.9~1.6</life>
+          <size>0.5~1</size>
+          <frame>fit</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>the snap shut</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>1.22~1.34</time>
+        <position>(0,1.32)</position>
+        <scale>1.22:0.2 outExpo, 1.28:0.9</scale>
+        <opacity>1.22:0.8 outQuad, 1.34:0</opacity>
+        <color>#fff0bd</color>
+      </li>
+      <li>
+        <name>flash</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>1.42~1.58</time>
+        <position>(0,1)</position>
+        <scale>1.42:0.2 outExpo, 1.516:0.8</scale>
+        <opacity>1.42:1 outQuad, 1.58:0</opacity>
+        <color>#fff0bd</color>
+      </li>
+      <li>
+        <name>the Moment kept</name>
+        <element>Time_MomentMark</element>
+        <mode>Add</mode>
+        <time>1.36~3.1</time>
+        <position>(0,1)</position>
+        <scale>1.36:0.5 outBack, 1.5:1, 2.8:1, 3.1:0.7</scale>
+        <opacity>1.36:0, 1.44:0.95, 1.7:0.75, 2.8:0.75 outQuad, 3.1:0</opacity>
+        <glow>0.7</glow>
+        <frame>loop(10)</frame>
+      </li>
+      <li>
+        <name>a tick of the Moment 1</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>1.76~1.92</time>
+        <position>(0,1.02)</position>
+        <scale>1.76:0.18 outExpo, 1.82:0.42</scale>
+        <opacity>1.76:0.45 outQuad, 1.92:0</opacity>
+        <color>#fff0bd</color>
+      </li>
+      <li>
+        <name>a tick of the Moment 2</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>2.16~2.32</time>
+        <position>(0,1.02)</position>
+        <scale>2.16:0.18 outExpo, 2.22:0.42</scale>
+        <opacity>2.16:0.45 outQuad, 2.32:0</opacity>
+        <color>#fff0bd</color>
+      </li>
+      <li>
+        <name>a tick of the Moment 3</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>2.56~2.72</time>
+        <position>(0,1.02)</position>
+        <scale>2.56:0.18 outExpo, 2.62:0.42</scale>
+        <opacity>2.56:0.45 outQuad, 2.72:0</opacity>
+        <color>#fff0bd</color>
+      </li>
+      <li>
+        <name>its light</name>
+        <element>Glow_Soft</element>
+        <mode>Add</mode>
+        <time>1.36~3.1</time>
+        <position>(0,1)</position>
+        <scale>0.7</scale>
+        <opacity>1.36:0, 1.5:0.3, 2.8:0.2, 3.1:0</opacity>
+        <color>#ffb238</color>
+      </li>
+      <li>
+        <name>ambient</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <scale>0:0.6 outExpo, 0.3:1.8, 1.4:2, 1.6:1.2</scale>
+        <opacity>0:0, 0.2:0.15, 0.88:0.24 outQuad, 1.4:0.1, 1.6:0.05, 2.8:0.05, 3.1:0</opacity>
+        <color>#ffb238</color>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+       Second Chance (Saint, Rewind), the ward: once, the blow that would down or kill
+       them is undone instead. Behind them a dial STANDS (on the Ground plane, so they
+       stand in front of it; never a flat ring over the head, which is an angel's halo):
+       its bezel is drawn round backward, its dark teal face fills in, its hours snap on
+       XII, XI, X ..., and its one gold sword hand is wound back to ONE MINUTE SHORT OF
+       XII, where it clicks and stays, trembling (Time_SecondChanceDial, three acts:
+       drawn 0 to 0.9 s, the click at 0.77 s; standing for the loop, at lower opacity so a
+       long ward is light (0.65), a glint crossing it once a turn; going fast, 3.0 to 3.25 s,
+       because when the ward is spent MO_Time_SecondChance_Trigger takes over in the
+       same place). The aura of a Time buff stands on them at 0.8 (Time_Aura). Held:
+       1 to 3 loops (the aura's flipbook turns once a second: keep the loop whole
+       seconds).
+       ══════════════════════════════════════════════════════════════════════ -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Time_SecondChance</defName>
+    <label>second chance</label>
+    <duration>3.3</duration>
+    <loop>1~3</loop>
+    <layers>
+      <li>
+        <name>time-light gathering on the ground</name>
+        <element>Glow_Soft</element>
+        <mode>Add</mode>
+        <plane>Ground</plane>
+        <time>0~0.8</time>
+        <scale>0:0.36 outQuad, 0.8:1.8</scale>
+        <opacity>0:0, 0.4:0.154, 0.8:0.22</opacity>
+        <color>#ffb238</color>
+      </li>
+      <li>
+        <name>the ward: a dial behind them</name>
+        <element>Time_SecondChanceDial</element>
+        <plane>Ground</plane>
+        <time>0~3.3</time>
+        <position>(0,0.35)</position>
+        <scale>0:0.96 outBack, 0.3:1.2</scale>
+        <opacity>0:1, 0.85:1 outQuad, 1:0.65, 3.3:0.65</opacity>
+        <glow>0.5</glow>
+        <frame>0:0, 0.9:0.3334, 1:0.3334, 3:0.6666, 3.25:0.999</frame>
+      </li>
+      <li>
+        <name>aura</name>
+        <element>Time_Aura</element>
+        <time>0.3~3.3</time>
+        <scale>0.3:0.7 outBack, 1:1, 3:1 inQuad, 3.3:1.06</scale>
+        <opacity>0.3:0, 1:0.8, 3:0.8 outQuad, 3.3:0</opacity>
+        <frame>loop(16)</frame>
+      </li>
+      <li>
+        <name>light on them</name>
+        <element>Glow_Soft</element>
+        <mode>Add</mode>
+        <time>0.3~3.3</time>
+        <scale>1.4</scale>
+        <opacity>0.3:0, 1:0.2, 3:0.2 outQuad, 3.3:0</opacity>
+        <color>#ffb238</color>
+      </li>
+      <li>
+        <name>light under them</name>
+        <element>Glow_Soft</element>
+        <mode>Add</mode>
+        <plane>Ground</plane>
+        <time>0.3~3.3</time>
+        <scale>1.8</scale>
+        <opacity>0.3:0, 1:0.26, 3:0.26 outQuad, 3.3:0</opacity>
+        <color>#ffb238</color>
+      </li>
+      <li>
+        <name>flash</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>0.77~0.93</time>
+        <position>(0,0.908)</position>
+        <scale>0.77:0.275 outExpo, 0.866:1.1</scale>
+        <opacity>0.77:1 outQuad, 0.93:0</opacity>
+        <color>#fff0bd</color>
+      </li>
+      <li>
+        <name>the hand clicks</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>0.77~0.95</time>
+        <position>(0,0.908)</position>
+        <scale>0.77:0.2 outExpo, 0.85:0.8</scale>
+        <opacity>0.77:0.9 outQuad, 0.95:0</opacity>
+        <color>#fff0bd</color>
+      </li>
+      <li>
+        <name>gold rising off them</name>
+        <element>Time_Mote</element>
+        <mode>Add</mode>
+        <upright>true</upright>
+        <position>(0,0.1)</position>
+        <emitter>
+          <rate>4</rate>
+          <perLevel>0.25</perLevel>
+          <emitTime>0.8~3</emitTime>
+          <shape>circle(0.45)</shape>
+          <angle>-25~25</angle>
+          <speed>0.2~0.7</speed>
+          <accel>(0,0.5)</accel>
+          <life>0.9~1.6</life>
+          <size>0.5~1</size>
+          <frame>fit</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>ambient</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <scale>0:0.6 outExpo, 0.4:1.6, 3.3:1.7</scale>
+        <opacity>0:0, 0.3:0.12, 0.77:0.2 outQuad, 1.2:0.1, 3.0:0.1, 3.3:0</opacity>
+        <color>#ffb238</color>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+       Second Chance, the save: the blow is undone. The ward's hand spins back hard,
+       three turns, its smear whirling, the bezel flaring; cracks of light run across
+       its face from the hand's tip (Time_SecondChanceBreak); meanwhile the blow's
+       shockwave runs BACKWARD on the ground, a thick front closing in onto them from
+       two cells out, dragging its wake (Time_SecondChanceImplode, with streaks drawn
+       in). At 0.4 s it closes on them: a white flash, impact frames, shake, and the
+       dial breaks into sixteen pieces that are knocked out and FALL, turning, their
+       broken edges lit, XII thrown up first; shards of the moment; the aura flares
+       once and is spent.
+       ══════════════════════════════════════════════════════════════════════ -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Time_SecondChance_Trigger</defName>
+    <label>second chance (the save)</label>
+    <duration>2</duration>
+    <shake>0.4:0.12:0.3</shake>
+    <layers>
+      <li>
+        <name>the blow running backward</name>
+        <element>Time_SecondChanceImplode</element>
+        <plane>Ground</plane>
+        <time>0~0.5</time>
+        <position>(0,-0.3)</position>
+        <glow>1</glow>
+        <frame>fit</frame>
+      </li>
+      <li>
+        <name>drawn in</name>
+        <element>Time_Streak</element>
+        <mode>Add</mode>
+        <position>(0,0.1)</position>
+        <emitter>
+          <rate>55</rate>
+          <perLevel>0.25</perLevel>
+          <emitTime>0~0.36</emitTime>
+          <shape>ring(2.2)</shape>
+          <radial>true</radial>
+          <angle>170~190</angle>
+          <speed>4~6</speed>
+          <life>0.2~0.32</life>
+          <size>0.5~1</size>
+          <align>true</align>
+          <stretch>0.15</stretch>
+          <opacityOverLife>0:0, 0.15:1, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>the dial breaking</name>
+        <element>Time_SecondChanceBreak</element>
+        <plane>Ground</plane>
+        <time>0~1.0</time>
+        <position>(0,0.35)</position>
+        <scale>1.2</scale>
+        <glow>0.6</glow>
+        <frame>fit</frame>
+      </li>
+      <li>
+        <name>flash</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>0.4~0.62</time>
+        <scale>0.4:0.85 outExpo, 0.532:3.4</scale>
+        <opacity>0.4:1 outQuad, 0.62:0</opacity>
+        <color>#fff0bd</color>
+      </li>
+      <li>
+        <name>glint rays</name>
+        <element>Impact_Rays</element>
+        <mode>Add</mode>
+        <time>0.4~0.56</time>
+        <position>(0,0.2)</position>
+        <scale>0.4:0.56 outExpo, 0.536:1.6</scale>
+        <rotation>45</rotation>
+        <opacity>0.4:1, 0.472:1 outQuad, 0.56:0</opacity>
+        <color>#fff3cf</color>
+        <frame>hold(2)</frame>
+      </li>
+      <li>
+        <name>frame ink</name>
+        <mode>Ink</mode>
+        <time>0.4~0.56</time>
+        <color>0.4:#2a1606 hold, 0.46:#ffd25c hold, 0.51:#0b0603</color>
+      </li>
+      <li>
+        <name>frame paper</name>
+        <mode>Paper</mode>
+        <time>0.4~0.56</time>
+        <color>0.4:#fff8e2 hold, 0.46:#0b0603 hold, 0.51:#ffd25c</color>
+      </li>
+      <li>
+        <name>frame tone</name>
+        <element>Ink_Halftone</element>
+        <mode>Over</mode>
+        <time>0.4~0.56</time>
+        <rotation>20</rotation>
+        <color>0.4:#2a1606 hold, 0.46:#ffd25c hold, 0.51:#0b0603</color>
+        <scale>0.4:1.32 outExpo, 0.56:1.8</scale>
+      </li>
+      <li>
+        <name>frame lines</name>
+        <element>Ink_Wedge</element>
+        <mode>Over</mode>
+        <color>0.4:#2a1606 hold, 0.46:#ffd25c hold, 0.51:#0b0603</color>
+        <emitter>
+          <burst>44</burst>
+          <emitTime>0.4~0.405</emitTime>
+          <shape>ring(10)</shape>
+          <radial>true</radial>
+          <angle>177~183</angle>
+          <speed>1~3</speed>
+          <life>0.16~0.16</life>
+          <size>0.131~0.315</size>
+          <align>true</align>
+          <stretch>1.252</stretch>
+        </emitter>
+      </li>
+      <li>
+        <name>frame burst</name>
+        <element>Ink_Wedge</element>
+        <mode>Over</mode>
+        <color>0.4:#2a1606 hold, 0.46:#ffd25c hold, 0.51:#0b0603</color>
+        <emitter>
+          <burst>30</burst>
+          <emitTime>0.4~0.405</emitTime>
+          <shape>ring(0.12)</shape>
+          <radial>true</radial>
+          <angle>-4~4</angle>
+          <speed>1~5</speed>
+          <drag>3</drag>
+          <life>0.16~0.16</life>
+          <size>0.175~0.438</size>
+          <align>true</align>
+          <stretch>0.211</stretch>
+        </emitter>
+      </li>
+
+      <li>
+        <name>shards of the moment</name>
+        <element>Time_Shard</element>
+        <mode>Add</mode>
+        <upright>true</upright>
+        <position>(0,0.55)</position>
+        <emitter>
+          <burst>9</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>0.41~0.43</emitTime>
+          <shape>circle(0.3)</shape>
+          <radial>true</radial>
+          <speed>1.5~3.5</speed>
+          <drag>2.2</drag>
+          <accel>(0,-2.5)</accel>
+          <life>0.5~1.0</life>
+          <size>0.6~1.2</size>
+          <rotation>0~360</rotation>
+          <opacityOverLife>0:1, 0.7:0.9, 1:0</opacityOverLife>
+          <frame>loop(14)</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>the aura spent</name>
+        <element>Time_Aura</element>
+        <time>0.35~1.1</time>
+        <scale>0.4:1 outExpo, 1.1:1.15</scale>
+        <opacity>0.35:0.8, 0.4:1 outQuad, 1.1:0</opacity>
+        <frame>loop(16)</frame>
+      </li>
+      <li>
+        <name>the ring let go</name>
+        <element>Time_Ring</element>
+        <plane>Ground</plane>
+        <time>0.42~1.2</time>
+        <position>(0,-0.3)</position>
+        <scale>0.9</scale>
+      </li>
+      <li>
+        <name>gold thrown</name>
+        <element>Time_Mote</element>
+        <mode>Add</mode>
+        <upright>true</upright>
+        <position>(0,0.3)</position>
+        <emitter>
+          <rate>24</rate>
+          <perLevel>0.25</perLevel>
+          <emitTime>0.4~0.9</emitTime>
+          <shape>circle(0.5)</shape>
+          <angle>-25~25</angle>
+          <speed>0.8~2.2</speed>
+          <accel>(0,0.5)</accel>
+          <life>0.9~1.6</life>
+          <size>0.5~1</size>
+          <frame>fit</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>the ground still lit</name>
+        <element>Glow_Soft</element>
+        <mode>Add</mode>
+        <plane>Ground</plane>
+        <time>0.4~1.9</time>
+        <scale>0.4:1.32 outQuad, 1.9:2.2</scale>
+        <opacity>0.4:0.3 outQuad, 1.9:0</opacity>
+        <color>#ffb238</color>
+      </li>
+      <li>
+        <name>ambient</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <scale>0:1 outQuad, 0.4:1.6 outExpo, 0.6:3.2, 2:3.4</scale>
+        <opacity>0:0.05, 0.38:0.16, 0.4:0.5 outQuad, 1.2:0.18 outQuad, 2.0:0</opacity>
+        <color>#ffb238</color>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+       Return (King, Rewind): every ally who carries a Moment goes back to it at once:
+       where they stood, their wounds, their mana. On the caster. The light goes out
+       (dusk); once the cast circle has faded (0.45 s) a great dial rises behind them,
+       standing (on the Ground plane, so they stand in front of it), drawn on BACKWARD
+       (Time_ReturnDial: a gold bezel, strokes of time-light on a DARK teal face, so the
+       gold hands stand on dark), its chapter ring of mirror-written numerals counting
+       back as it turns (Time_ReturnDialInner). Its gold hands tick back six times, then
+       turn back fast, then whirl back turn after turn (to 3.35 s), smearing
+       (Time_ReturnHands). Time is pulled in at their feet: a vortex of light and
+       numerals lying on darkened ground (Time_ReturnVortex). Five slack threads of
+       beads of light shoot out to the Moments, below the dial, each with a Moment's
+       small watch of light on its hook (Time_MomentMark), and pull taut and snap back
+       one after another. At 3.35 s the hands stop dead on twelve: the dial's twelve
+       hours are torn out of it and pulled into the caster (Time_ReturnStrike), a white
+       flash, impact frames, shake, a ring let go over the ground.
+       ══════════════════════════════════════════════════════════════════════ -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Time_Return</defName>
+    <label>return</label>
+    <duration>5.25</duration>
+    <shake>3.35:0.3:0.5, 2.05:0.04:1.2</shake>
+    <reach>14</reach>
+    <layers>
+      <li>
+        <name>dusk</name>
+        <element>Shadow_Blob</element>
+        <mode>Lit</mode>
+        <scale>0:4 outExpo, 0.6:11</scale>
+        <opacity>0:0, 0.6:0.55, 3.45:0.6, 4.05:0.35 outQuad, 5.05:0</opacity>
+      </li>
+      <li>
+        <name>the ground darkened</name>
+        <element>Glow_Soft</element>
+        <plane>Ground</plane>
+        <time>1.35~3.95</time>
+        <position>(0,-0.35)</position>
+        <scale>1.35:(2,1.25) outCubic, 2.05:(4,2.5)</scale>
+        <opacity>1.35:0, 1.85:0.35, 3.55:0.35 outQuad, 3.95:0</opacity>
+        <color>#2a1606</color>
+      </li>
+      <li>
+        <name>time-light gathering on the ground</name>
+        <element>Glow_Soft</element>
+        <mode>Add</mode>
+        <plane>Ground</plane>
+        <time>0~1.45</time>
+        <scale>0:0.6 outQuad, 1.45:3</scale>
+        <opacity>0:0, 0.725:0.168, 1.45:0.24</opacity>
+        <color>#ffb238</color>
+      </li>
+      <li>
+        <name>the great dial</name>
+        <element>Time_ReturnDial</element>
+        <plane>Ground</plane>
+        <time>0.45~4.45</time>
+        <position>0.45:(0,1.95) outCubic, 1:(0,2.45)</position>
+        <scale>0.45:0.86 outBack, 1:1, 3.35:1.04 outQuad, 3.5:1</scale>
+        <glow>0.5</glow>
+        <frame>0.45:0 outCubic, 1:0.999 hold, 3.8:0.999 inCubic, 4.4:0</frame>
+      </li>
+      <li>
+        <name>its chapter ring, counting back</name>
+        <element>Time_ReturnDialInner</element>
+        <plane>Ground</plane>
+        <time>0.75~4.35</time>
+        <position>(0,2.45)</position>
+        <scale>0.75:0.7 outBack, 1.05:1</scale>
+        <spin>-55</spin>
+        <opacity>0.75:0, 1:0.9, 3.75:0.9 outQuad, 4.35:0</opacity>
+        <glow>0.7</glow>
+      </li>
+      <li>
+        <name>hour hand</name>
+        <element>Time_ReturnHands</element>
+        <plane>Ground</plane>
+        <time>0.95~4.35</time>
+        <position>(0,2.45)</position>
+        <scale>0.95:0.5 outBack, 1.15:1, 3.35:1.06 outQuad, 3.47:1</scale>
+        <rotation>0.95:300 hold, 1.15:300 outBack, 1.21:290 hold, 1.4:290 outBack, 1.46:280 hold, 1.6:280 outBack, 1.66:270 hold, 1.75:270 outBack, 1.81:260 hold, 1.87:260 outBack, 1.93:250 hold, 1.97:250 outBack, 2.03:240 hold, 2.05:240, 2.45:180, 2.45:180, 3.35:5 outQuad, 3.43:0 hold</rotation>
+        <opacity>0.95:0, 1.07:1, 3.85:1 outQuad, 4.35:0</opacity>
+        <glow>0.6</glow>
+        <frame>0.95:0.562 hold, 1.15:0.688 hold, 1.2:0.812 hold, 1.24:0.938 hold, 1.28:0.562 hold, 1.4:0.688 hold, 1.45:0.812 hold, 1.49:0.938 hold, 1.53:0.562 hold, 1.6:0.688 hold, 1.65:0.812 hold, 1.69:0.938 hold, 1.73:0.562 hold, 1.75:0.688 hold, 1.8:0.812 hold, 1.84:0.938 hold, 1.87:0.688 hold, 1.92:0.812 hold, 1.96:0.938 hold, 1.97:0.688 hold, 2.02:0.812 hold, 2.05:0.812 hold, 2.45:0.938 hold, 3.35:0.688 hold, 3.4:0.812 hold, 3.44:0.938 hold, 3.48:0.562 hold</frame>
+      </li>
+      <li>
+        <name>minute hand</name>
+        <element>Time_ReturnHands</element>
+        <plane>Ground</plane>
+        <time>0.95~4.35</time>
+        <position>(0,2.45)</position>
+        <scale>0.95:0.5 outBack, 1.15:1, 3.35:1.06 outQuad, 3.47:1</scale>
+        <rotation>0.95:3060 hold, 1.15:3060 outBack, 1.21:3030 hold, 1.4:3030 outBack, 1.46:3000 hold, 1.6:3000 outBack, 1.66:2970 hold, 1.75:2970 outBack, 1.81:2940 hold, 1.87:2940 outBack, 1.93:2910 hold, 1.97:2910 outBack, 2.03:2880 hold, 2.05:2880, 2.45:2160, 2.45:2160, 3.35:10 outQuad, 3.43:0 hold</rotation>
+        <opacity>0.95:0, 1.07:1, 3.85:1 outQuad, 4.35:0</opacity>
+        <glow>0.6</glow>
+        <frame>0.95:0.062 hold, 1.15:0.188 hold, 1.2:0.312 hold, 1.24:0.438 hold, 1.28:0.062 hold, 1.4:0.188 hold, 1.45:0.312 hold, 1.49:0.438 hold, 1.53:0.062 hold, 1.6:0.188 hold, 1.65:0.312 hold, 1.69:0.438 hold, 1.73:0.062 hold, 1.75:0.188 hold, 1.8:0.312 hold, 1.84:0.438 hold, 1.87:0.188 hold, 1.92:0.312 hold, 1.96:0.438 hold, 1.97:0.188 hold, 2.02:0.312 hold, 2.05:0.312 hold, 2.45:0.438 hold, 3.35:0.188 hold, 3.4:0.312 hold, 3.44:0.438 hold, 3.48:0.062 hold</frame>
+      </li>
+      <li>
+        <name>time pulled in</name>
+        <element>Time_ReturnVortex</element>
+        <mode>Add</mode>
+        <plane>Ground</plane>
+        <time>1.35~3.65</time>
+        <position>(0,-0.35)</position>
+        <scale>1.35:(0.5,0.31) outCubic, 2.05:(1,0.62), 3.3:(0.9,0.56) inCubic, 3.65:(0.3,0.19)</scale>
+        <opacity>1.35:0, 1.75:1, 3.3:1, 3.65:0</opacity>
+        <glow>0.6</glow>
+        <frame>loop(16)</frame>
+      </li>
+      <li>
+        <name>thread 1</name>
+        <element>Time_ReturnThread</element>
+        <mode>Add</mode>
+        <time>1.75~2.9</time>
+        <position>(0,0.3)</position>
+        <scale>1.75:(1,0) outExpo, 2.01:(1,2.8), 2.87:(1,2.8) inExpo, 3.13:(1,0)</scale>
+        <rotation>100</rotation>
+        <opacity>1.75:0.6, 2.87:0.6, 2.9:0</opacity>
+        <glow>0.8</glow>
+        <frame>loop(12)</frame>
+      </li>
+      <li>
+        <name>thread 1 pulled taut</name>
+        <element>Time_ReturnThreadTaut</element>
+        <mode>Add</mode>
+        <time>2.87~3.15</time>
+        <position>(0,0.3)</position>
+        <scale>1.75:(1,0) outExpo, 2.01:(1,2.8), 2.87:(1,2.8) inExpo, 3.13:(1,0)</scale>
+        <rotation>100</rotation>
+        <opacity>0.8</opacity>
+        <glow>0.9</glow>
+        <frame>loop(16)</frame>
+      </li>
+      <li>
+        <name>its Moment 1</name>
+        <element>Time_MomentMark</element>
+        <mode>Add</mode>
+        <time>1.75~3.15</time>
+        <upright>true</upright>
+        <position>1.75:(0,0.3) outExpo, 2.01:(11.03,-1.645), 2.87:(11.03,-1.645) inExpo, 3.13:(0,0.3)</position>
+        <scale>1.75:0.4 outBack, 2.01:1.1</scale>
+        <glow>0.8</glow>
+        <frame>loop(10)</frame>
+      </li>
+      <li>
+        <name>snapped back 1</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>3.13~3.27</time>
+        <position>(0,0.3)</position>
+        <scale>3.13:0.3 outExpo, 3.21:0.9</scale>
+        <opacity>3.13:0.9 outQuad, 3.27:0</opacity>
+        <color>#fff0bd</color>
+      </li>
+      <li>
+        <name>thread 2</name>
+        <element>Time_ReturnThread</element>
+        <mode>Add</mode>
+        <time>1.86~2.96</time>
+        <position>(0,0.3)</position>
+        <scale>1.86:(1,0) outExpo, 2.12:(1,3.05), 2.93:(1,3.05) inExpo, 3.19:(1,0)</scale>
+        <rotation>145</rotation>
+        <opacity>1.86:0.6, 2.93:0.6, 2.96:0</opacity>
+        <glow>0.8</glow>
+        <frame>loop(12)</frame>
+      </li>
+      <li>
+        <name>thread 2 pulled taut</name>
+        <element>Time_ReturnThreadTaut</element>
+        <mode>Add</mode>
+        <time>2.93~3.21</time>
+        <position>(0,0.3)</position>
+        <scale>1.86:(1,0) outExpo, 2.12:(1,3.05), 2.93:(1,3.05) inExpo, 3.19:(1,0)</scale>
+        <rotation>145</rotation>
+        <opacity>0.8</opacity>
+        <glow>0.9</glow>
+        <frame>loop(16)</frame>
+      </li>
+      <li>
+        <name>its Moment 2</name>
+        <element>Time_MomentMark</element>
+        <mode>Add</mode>
+        <time>1.86~3.21</time>
+        <upright>true</upright>
+        <position>1.86:(0,0.3) outExpo, 2.12:(6.998,-9.694), 2.93:(6.998,-9.694) inExpo, 3.19:(0,0.3)</position>
+        <scale>1.86:0.4 outBack, 2.12:1.1</scale>
+        <glow>0.8</glow>
+        <frame>loop(10)</frame>
+      </li>
+      <li>
+        <name>snapped back 2</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>3.19~3.33</time>
+        <position>(0,0.3)</position>
+        <scale>3.19:0.3 outExpo, 3.27:0.9</scale>
+        <opacity>3.19:0.9 outQuad, 3.33:0</opacity>
+        <color>#fff0bd</color>
+      </li>
+      <li>
+        <name>thread 3</name>
+        <element>Time_ReturnThread</element>
+        <mode>Add</mode>
+        <time>1.97~3.02</time>
+        <position>(0,0.3)</position>
+        <scale>1.97:(1,0) outExpo, 2.23:(1,3.3), 2.99:(1,3.3) inExpo, 3.25:(1,0)</scale>
+        <rotation>180</rotation>
+        <opacity>1.97:0.6, 2.99:0.6, 3.02:0</opacity>
+        <glow>0.8</glow>
+        <frame>loop(12)</frame>
+      </li>
+      <li>
+        <name>thread 3 pulled taut</name>
+        <element>Time_ReturnThreadTaut</element>
+        <mode>Add</mode>
+        <time>2.99~3.27</time>
+        <position>(0,0.3)</position>
+        <scale>1.97:(1,0) outExpo, 2.23:(1,3.3), 2.99:(1,3.3) inExpo, 3.25:(1,0)</scale>
+        <rotation>180</rotation>
+        <opacity>0.8</opacity>
+        <glow>0.9</glow>
+        <frame>loop(16)</frame>
+      </li>
+      <li>
+        <name>its Moment 3</name>
+        <element>Time_MomentMark</element>
+        <mode>Add</mode>
+        <time>1.97~3.27</time>
+        <upright>true</upright>
+        <position>1.97:(0,0.3) outExpo, 2.23:(0,-12.9), 2.99:(0,-12.9) inExpo, 3.25:(0,0.3)</position>
+        <scale>1.97:0.4 outBack, 2.23:1.1</scale>
+        <glow>0.8</glow>
+        <frame>loop(10)</frame>
+      </li>
+      <li>
+        <name>snapped back 3</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>3.25~3.39</time>
+        <position>(0,0.3)</position>
+        <scale>3.25:0.3 outExpo, 3.33:0.9</scale>
+        <opacity>3.25:0.9 outQuad, 3.39:0</opacity>
+        <color>#fff0bd</color>
+      </li>
+      <li>
+        <name>thread 4</name>
+        <element>Time_ReturnThread</element>
+        <mode>Add</mode>
+        <time>2.08~3.08</time>
+        <position>(0,0.3)</position>
+        <scale>2.08:(1,0) outExpo, 2.34:(1,2.8), 3.05:(1,2.8) inExpo, 3.31:(1,0)</scale>
+        <rotation>215</rotation>
+        <opacity>2.08:0.6, 3.05:0.6, 3.08:0</opacity>
+        <glow>0.8</glow>
+        <frame>loop(12)</frame>
+      </li>
+      <li>
+        <name>thread 4 pulled taut</name>
+        <element>Time_ReturnThreadTaut</element>
+        <mode>Add</mode>
+        <time>3.05~3.33</time>
+        <position>(0,0.3)</position>
+        <scale>2.08:(1,0) outExpo, 2.34:(1,2.8), 3.05:(1,2.8) inExpo, 3.31:(1,0)</scale>
+        <rotation>215</rotation>
+        <opacity>0.8</opacity>
+        <glow>0.9</glow>
+        <frame>loop(16)</frame>
+      </li>
+      <li>
+        <name>its Moment 4</name>
+        <element>Time_MomentMark</element>
+        <mode>Add</mode>
+        <time>2.08~3.33</time>
+        <upright>true</upright>
+        <position>2.08:(0,0.3) outExpo, 2.34:(-6.424,-8.875), 3.05:(-6.424,-8.875) inExpo, 3.31:(0,0.3)</position>
+        <scale>2.08:0.4 outBack, 2.34:1.1</scale>
+        <glow>0.8</glow>
+        <frame>loop(10)</frame>
+      </li>
+      <li>
+        <name>snapped back 4</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>3.31~3.45</time>
+        <position>(0,0.3)</position>
+        <scale>3.31:0.3 outExpo, 3.39:0.9</scale>
+        <opacity>3.31:0.9 outQuad, 3.45:0</opacity>
+        <color>#fff0bd</color>
+      </li>
+      <li>
+        <name>thread 5</name>
+        <element>Time_ReturnThread</element>
+        <mode>Add</mode>
+        <time>2.19~3.14</time>
+        <position>(0,0.3)</position>
+        <scale>2.19:(1,0) outExpo, 2.45:(1,3.05), 3.11:(1,3.05) inExpo, 3.37:(1,0)</scale>
+        <rotation>260</rotation>
+        <opacity>2.19:0.6, 3.11:0.6, 3.14:0</opacity>
+        <glow>0.8</glow>
+        <frame>loop(12)</frame>
+      </li>
+      <li>
+        <name>thread 5 pulled taut</name>
+        <element>Time_ReturnThreadTaut</element>
+        <mode>Add</mode>
+        <time>3.11~3.39</time>
+        <position>(0,0.3)</position>
+        <scale>2.19:(1,0) outExpo, 2.45:(1,3.05), 3.11:(1,3.05) inExpo, 3.37:(1,0)</scale>
+        <rotation>260</rotation>
+        <opacity>0.8</opacity>
+        <glow>0.9</glow>
+        <frame>loop(16)</frame>
+      </li>
+      <li>
+        <name>its Moment 5</name>
+        <element>Time_MomentMark</element>
+        <mode>Add</mode>
+        <time>2.19~3.39</time>
+        <upright>true</upright>
+        <position>2.19:(0,0.3) outExpo, 2.45:(-12.015,-1.819), 3.11:(-12.015,-1.819) inExpo, 3.37:(0,0.3)</position>
+        <scale>2.19:0.4 outBack, 2.45:1.1</scale>
+        <glow>0.8</glow>
+        <frame>loop(10)</frame>
+      </li>
+      <li>
+        <name>snapped back 5</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>3.37~3.51</time>
+        <position>(0,0.3)</position>
+        <scale>3.37:0.3 outExpo, 3.45:0.9</scale>
+        <opacity>3.37:0.9 outQuad, 3.51:0</opacity>
+        <color>#fff0bd</color>
+      </li>
+      <li>
+        <name>the reversed strike</name>
+        <element>Time_ReturnStrike</element>
+        <mode>Add</mode>
+        <time>2.37~3.77</time>
+        <position>(0,0.3)</position>
+        <glow>1</glow>
+        <frame>fit</frame>
+      </li>
+      <li>
+        <name>flash</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>3.35~3.65</time>
+        <scale>3.35:2 outExpo, 3.53:8</scale>
+        <opacity>3.35:1 outQuad, 3.65:0</opacity>
+        <color>#fff0bd</color>
+      </li>
+      <li>
+        <name>frame ink</name>
+        <mode>Ink</mode>
+        <time>3.35~3.51</time>
+        <color>3.35:#2a1606 hold, 3.41:#ffd25c hold, 3.46:#0b0603</color>
+      </li>
+      <li>
+        <name>frame paper</name>
+        <mode>Paper</mode>
+        <time>3.35~3.51</time>
+        <color>3.35:#fff8e2 hold, 3.41:#0b0603 hold, 3.46:#ffd25c</color>
+      </li>
+      <li>
+        <name>frame tone</name>
+        <element>Ink_Halftone</element>
+        <mode>Over</mode>
+        <time>3.35~3.51</time>
+        <rotation>20</rotation>
+        <color>3.35:#2a1606 hold, 3.41:#ffd25c hold, 3.46:#0b0603</color>
+        <scale>3.35:2.42 outExpo, 3.51:3.3</scale>
+      </li>
+      <li>
+        <name>frame lines</name>
+        <element>Ink_Wedge</element>
+        <mode>Over</mode>
+        <color>3.35:#2a1606 hold, 3.41:#ffd25c hold, 3.46:#0b0603</color>
+        <emitter>
+          <burst>44</burst>
+          <emitTime>3.35~3.355</emitTime>
+          <shape>ring(15)</shape>
+          <radial>true</radial>
+          <angle>177~183</angle>
+          <speed>1~3</speed>
+          <life>0.16~0.16</life>
+          <size>0.178~0.427</size>
+          <align>true</align>
+          <stretch>1.422</stretch>
+        </emitter>
+      </li>
+      <li>
+        <name>frame burst</name>
+        <element>Ink_Wedge</element>
+        <mode>Over</mode>
+        <color>3.35:#2a1606 hold, 3.41:#ffd25c hold, 3.46:#0b0603</color>
+        <emitter>
+          <burst>30</burst>
+          <emitTime>3.35~3.355</emitTime>
+          <shape>ring(0.12)</shape>
+          <radial>true</radial>
+          <angle>-4~4</angle>
+          <speed>1~5</speed>
+          <drag>3</drag>
+          <life>0.16~0.16</life>
+          <size>0.237~0.593</size>
+          <align>true</align>
+          <stretch>0.356</stretch>
+        </emitter>
+      </li>
+
+      <li>
+        <name>the ring of the return</name>
+        <element>Time_Ring</element>
+        <plane>Ground</plane>
+        <time>3.37~4.35</time>
+        <position>(0,-0.2)</position>
+        <scale>2.6</scale>
+      </li>
+      <li>
+        <name>gold thrown</name>
+        <element>Time_Mote</element>
+        <mode>Add</mode>
+        <upright>true</upright>
+        <position>(0,0.4)</position>
+        <emitter>
+          <rate>30</rate>
+          <perLevel>0.25</perLevel>
+          <emitTime>3.35~4.25</emitTime>
+          <shape>circle(1.2)</shape>
+          <angle>-25~25</angle>
+          <speed>0.6~2.4</speed>
+          <accel>(0,0.5)</accel>
+          <life>0.9~1.6</life>
+          <size>0.5~1</size>
+          <frame>fit</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>the ground still lit</name>
+        <element>Glow_Soft</element>
+        <mode>Add</mode>
+        <plane>Ground</plane>
+        <time>3.35~5.05</time>
+        <scale>3.35:3.3 outQuad, 5.05:5.5</scale>
+        <opacity>3.35:0.34 outQuad, 5.05:0</opacity>
+        <color>#ffb238</color>
+      </li>
+      <li>
+        <name>ambient</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <scale>0:1.5 outQuad, 3.25:6 outExpo, 3.55:9, 5.25:7</scale>
+        <opacity>0:0, 1.45:0.1, 3.3:0.16, 3.35:0.4 outQuad, 4.25:0.18 outQuad, 5.25:0</opacity>
+        <color>#ffb238</color>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+</Defs>

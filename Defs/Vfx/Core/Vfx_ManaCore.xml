@@ -1,0 +1,1959 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- WRITTEN BY AManaOdyssey-Dev/VfxForge/tools/scaffold_core.py. The mana core of the Mana tab.
+     Layer names start with the ROLE the tab recolours them by (CoreColors.cs). -->
+<Defs>
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_ManaCore</defName>
+    <label>mana core</label>
+    <duration>9.0</duration>
+    <loop>1.0~9.0</loop>
+    <layers>
+      <li>
+        <name>aura: wide light</name>
+        <element>Glow_Soft</element>
+        <mode>Add</mode>
+        <color>#e62e41</color>
+        <scale>0:0 outExpo, 0.8:4.2, 1.0:4.2 inOutSine, 5.0:4.6 inOutSine, 9.0:4.2</scale>
+        <opacity>0:0, 0.8:0.22, 1.0:0.16 inOutSine, 5.0:0.22 inOutSine, 9.0:0.16</opacity>
+      </li>
+      <li>
+        <name>aura: deep glow</name>
+        <element>Glow_Soft</element>
+        <mode>Add</mode>
+        <color>#e62e41</color>
+        <scale>0:0 outExpo, 0.8:2.5, 1.0:2.4 inOutSine, 5.0:2.7 inOutSine, 9.0:2.4</scale>
+        <opacity>0:0, 0.8:0.62, 1.0:0.5 inOutSine, 5.0:0.62 inOutSine, 9.0:0.5</opacity>
+      </li>
+      <li>
+        <name>aura: halo</name>
+        <element>Core_Halo</element>
+        <mode>Add</mode>
+        <color>#e62e41</color>
+        <fromLevel>4</fromLevel>
+        <spin>5</spin>
+        <scale>0:0.4 outExpo, 1.0:1</scale>
+        <opacity>0:0, 0.8:0.55, 1.0:0.4 inOutSine, 5.0:0.55 inOutSine, 9.0:0.4</opacity>
+        <glow>0.6</glow>
+        <glowColor>#e62e41</glowColor>
+      </li>
+      <li>
+        <name>aura: second ring, far</name>
+        <element>Core_RingBack</element>
+        <mode>Add</mode>
+        <color>#e62e41</color>
+        <fromLevel>3</fromLevel>
+        <rotation>62</rotation>
+        <scale>0:0 overshoot, 0.9:0.8</scale>
+        <opacity>0:0, 0.8:0.85, 1.0:0.7 inOutSine, 5.0:0.85 inOutSine, 9.0:0.7</opacity>
+        <glow>0.5</glow>
+        <glowColor>#e62e41</glowColor>
+        <frame>loop(4)</frame>
+      </li>
+      <li>
+        <name>aura: ring, far</name>
+        <element>Core_RingBack</element>
+        <mode>Add</mode>
+        <color>#e62e41</color>
+        <rotation>-16</rotation>
+        <scale>0:0 overshoot, 0.8:1</scale>
+        <opacity>0:0, 0.8:1.0, 1.0:0.85 inOutSine, 5.0:1.0 inOutSine, 9.0:0.85</opacity>
+        <glow>0.6</glow>
+        <glowColor>#e62e41</glowColor>
+        <frame>loop(3)</frame>
+      </li>
+      <li>
+        <name>body: shell</name>
+        <element>Core_Shell</element>
+        <mode>Post</mode>
+        <color>#c8102e</color>
+        <scale>0:0 overshoot, 0.8:1</scale>
+        <opacity>1</opacity>
+      </li>
+      <li>
+        <name>deep: limb</name>
+        <element>Core_Limb</element>
+        <mode>Post</mode>
+        <color>#2e030b</color>
+        <scale>0:0 overshoot, 0.8:1</scale>
+        <opacity>0.92</opacity>
+      </li>
+      <li>
+        <name>light: nebula</name>
+        <element>Core_Nebula</element>
+        <mode>Add</mode>
+        <color>#e66e6e</color>
+        <scale>0:0 overshoot, 0.8:1</scale>
+        <opacity>0:0, 0.8:0.95, 1.0:0.75 inOutSine, 5.0:0.95 inOutSine, 9.0:0.75</opacity>
+        <glow>0.55</glow>
+        <glowColor>#e66e6e</glowColor>
+        <frame>loop(3)</frame>
+      </li>
+      <li>
+        <name>light: heart</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <color>#e66e6e</color>
+        <scale>0:0 outExpo, 0.8:1.0, 1.0:1.0, 1.25:1.35 outQuad, 1.5:1.05 inOutSine, 1.7:1.2 outQuad, 2.3:1.0 inOutSine, 5.0:1.0, 5.25:1.35 outQuad, 5.5:1.05 inOutSine, 5.7:1.2 outQuad, 6.3:1.0 inOutSine, 9.0:1.0</scale>
+        <opacity>0:0, 0.8:0.7, 1.0:0.6, 1.25:0.95 outQuad, 2.3:0.6, 5.25:0.95 outQuad, 6.3:0.6, 9.0:0.6</opacity>
+      </li>
+      <li>
+        <name>aura: currents</name>
+        <element>Core_Surface</element>
+        <mode>Add</mode>
+        <color>#e62e41</color>
+        <scale>0:0 overshoot, 0.8:1</scale>
+        <opacity>0:0, 0.8:0.55, 1.0:0.4 inOutSine, 5.0:0.55 inOutSine, 9.0:0.4</opacity>
+        <frame>loop(3)</frame>
+      </li>
+      <li>
+        <name>light: rim</name>
+        <element>Core_Rim</element>
+        <mode>Add</mode>
+        <color>#e66e6e</color>
+        <scale>0:0 overshoot, 0.8:1</scale>
+        <opacity>0:0, 0.8:0.9</opacity>
+        <glow>0.55</glow>
+        <glowColor>#e66e6e</glowColor>
+      </li>
+      <li>
+        <name>white: glass</name>
+        <element>Core_Spec</element>
+        <mode>Add</mode>
+        <color>#ffffff</color>
+        <scale>0:0 overshoot, 0.8:1</scale>
+        <opacity>0:0, 0.8:0.8</opacity>
+      </li>
+      <li>
+        <name>white: light sweep</name>
+        <element>Core_Sweep</element>
+        <mode>Add</mode>
+        <color>#ffffff</color>
+        <scale>1</scale>
+        <opacity>0:0, 3.0:0, 3.05:0.9, 3.85:0.9, 3.9:0, 9.0:0</opacity>
+        <frame>0:0, 3.0:0, 3.9:0.999, 9.0:0.999</frame>
+      </li>
+      <li>
+        <name>aura: ring, near</name>
+        <element>Core_RingFront</element>
+        <mode>Add</mode>
+        <color>#e62e41</color>
+        <rotation>-16</rotation>
+        <scale>0:0 overshoot, 0.8:1</scale>
+        <opacity>0:0, 0.8:1.0, 1.0:0.9 inOutSine, 5.0:1.0 inOutSine, 9.0:0.9</opacity>
+        <glow>0.6</glow>
+        <glowColor>#e62e41</glowColor>
+        <frame>loop(3)</frame>
+      </li>
+      <li>
+        <name>aura: second ring, near</name>
+        <element>Core_RingFront</element>
+        <mode>Add</mode>
+        <color>#e62e41</color>
+        <fromLevel>3</fromLevel>
+        <rotation>62</rotation>
+        <scale>0:0 overshoot, 0.9:0.8</scale>
+        <opacity>0:0, 0.8:0.9, 1.0:0.75 inOutSine, 5.0:0.9 inOutSine, 9.0:0.75</opacity>
+        <glow>0.5</glow>
+        <glowColor>#e62e41</glowColor>
+        <frame>loop(4)</frame>
+      </li>
+      <li>
+        <name>light: heartbeat ring 1</name>
+        <element>Ring_Shock</element>
+        <mode>Add</mode>
+        <color>#e66e6e</color>
+        <scale>1.5</scale>
+        <opacity>0:0, 1.24:0, 1.25:0.35, 2.45:0.2, 2.46:0, 9.0:0</opacity>
+        <frame>0:0, 1.25:0, 2.45:0.999, 9.0:0.999</frame>
+      </li>
+      <li>
+        <name>light: heartbeat ring 2</name>
+        <element>Ring_Shock</element>
+        <mode>Add</mode>
+        <color>#e66e6e</color>
+        <scale>1.5</scale>
+        <opacity>0:0, 5.24:0, 5.25:0.35, 6.45:0.2, 6.46:0, 9.0:0</opacity>
+        <frame>0:0, 5.25:0, 6.45:0.999, 9.0:0.999</frame>
+      </li>
+      <li>
+        <name>light: motes</name>
+        <element>Core_Spark</element>
+        <mode>Add</mode>
+        <color>#e66e6e</color>
+        <emitter>
+          <rate>5</rate>
+          <perLevel>0.35</perLevel>
+          <emitTime>0.6~9.0</emitTime>
+          <shape>circle(1.15)</shape>
+          <angle>-180~180</angle>
+          <speed>0.05~0.25</speed>
+          <drag>0.4</drag>
+          <accel>(0,0.18)</accel>
+          <life>1.6~2.8</life>
+          <size>0.1~0.26</size>
+          <spin>-40~40</spin>
+          <sizeOverLife>0:0.3 outQuad, 0.3:1, 1:0.2</sizeOverLife>
+          <opacityOverLife>0:0, 0.2:1, 0.75:0.8, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>white: prism</name>
+        <element>Core_Prism</element>
+        <mode>Add</mode>
+        <color>#ffffff</color>
+        <fromLevel>5</fromLevel>
+        <spin>-8</spin>
+        <scale>0:0 outExpo, 1.0:1</scale>
+        <opacity>0:0, 0.8:0.5, 1.0:0.35 inOutSine, 5.0:0.5 inOutSine, 9.0:0.35</opacity>
+      </li>
+      <li>
+        <name>white: star</name>
+        <element>Core_Flare</element>
+        <mode>Add</mode>
+        <color>#ffffff</color>
+        <fromLevel>5</fromLevel>
+        <position>(-0.37,0.42)</position>
+        <scale>0:0, 0.9:0.7, 1.0:0.6, 3.4:0.85 inOutSine, 5.0:0.6 inOutSine, 7.4:0.8 inOutSine, 9.0:0.6</scale>
+        <opacity>0:0, 0.9:0.8, 1.0:0.65, 3.4:0.9 inOutSine, 5.0:0.65, 9.0:0.65</opacity>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+  <!-- The stages, for the studio only: the same layers in each stage's colours. -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_ManaCore_Black</defName>
+    <label>mana core: black (level 1)</label>
+    <duration>9.0</duration>
+    <loop>1.0~9.0</loop>
+    <layers>
+      <li>
+        <name>aura: wide light</name>
+        <element>Glow_Soft</element>
+        <mode>Add</mode>
+        <color>#38304b</color>
+        <scale>0:0 outExpo, 0.8:4.2, 1.0:4.2 inOutSine, 5.0:4.6 inOutSine, 9.0:4.2</scale>
+        <opacity>0:0, 0.8:0.22, 1.0:0.16 inOutSine, 5.0:0.22 inOutSine, 9.0:0.16</opacity>
+      </li>
+      <li>
+        <name>aura: deep glow</name>
+        <element>Glow_Soft</element>
+        <mode>Add</mode>
+        <color>#38304b</color>
+        <scale>0:0 outExpo, 0.8:2.5, 1.0:2.4 inOutSine, 5.0:2.7 inOutSine, 9.0:2.4</scale>
+        <opacity>0:0, 0.8:0.62, 1.0:0.5 inOutSine, 5.0:0.62 inOutSine, 9.0:0.5</opacity>
+      </li>
+      <li>
+        <name>aura: halo</name>
+        <element>Core_Halo</element>
+        <mode>Add</mode>
+        <color>#38304b</color>
+        <fromLevel>4</fromLevel>
+        <spin>5</spin>
+        <scale>0:0.4 outExpo, 1.0:1</scale>
+        <opacity>0:0, 0.8:0.55, 1.0:0.4 inOutSine, 5.0:0.55 inOutSine, 9.0:0.4</opacity>
+        <glow>0.6</glow>
+        <glowColor>#38304b</glowColor>
+      </li>
+      <li>
+        <name>aura: second ring, far</name>
+        <element>Core_RingBack</element>
+        <mode>Add</mode>
+        <color>#38304b</color>
+        <fromLevel>3</fromLevel>
+        <rotation>62</rotation>
+        <scale>0:0 overshoot, 0.9:0.8</scale>
+        <opacity>0:0, 0.8:0.85, 1.0:0.7 inOutSine, 5.0:0.85 inOutSine, 9.0:0.7</opacity>
+        <glow>0.5</glow>
+        <glowColor>#38304b</glowColor>
+        <frame>loop(4)</frame>
+      </li>
+      <li>
+        <name>aura: ring, far</name>
+        <element>Core_RingBack</element>
+        <mode>Add</mode>
+        <color>#38304b</color>
+        <rotation>-16</rotation>
+        <scale>0:0 overshoot, 0.8:1</scale>
+        <opacity>0:0, 0.8:1.0, 1.0:0.85 inOutSine, 5.0:1.0 inOutSine, 9.0:0.85</opacity>
+        <glow>0.6</glow>
+        <glowColor>#38304b</glowColor>
+        <frame>loop(3)</frame>
+      </li>
+      <li>
+        <name>body: shell</name>
+        <element>Core_Shell</element>
+        <mode>Post</mode>
+        <color>#16131c</color>
+        <scale>0:0 overshoot, 0.8:1</scale>
+        <opacity>1</opacity>
+      </li>
+      <li>
+        <name>deep: limb</name>
+        <element>Core_Limb</element>
+        <mode>Post</mode>
+        <color>#020203</color>
+        <scale>0:0 overshoot, 0.8:1</scale>
+        <opacity>0.92</opacity>
+      </li>
+      <li>
+        <name>light: nebula</name>
+        <element>Core_Nebula</element>
+        <mode>Add</mode>
+        <color>#483f5d</color>
+        <scale>0:0 overshoot, 0.8:1</scale>
+        <opacity>0:0, 0.8:0.95, 1.0:0.75 inOutSine, 5.0:0.95 inOutSine, 9.0:0.75</opacity>
+        <glow>0.55</glow>
+        <glowColor>#483f5d</glowColor>
+        <frame>loop(3)</frame>
+      </li>
+      <li>
+        <name>light: heart</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <color>#483f5d</color>
+        <scale>0:0 outExpo, 0.8:1.0, 1.0:1.0, 1.25:1.35 outQuad, 1.5:1.05 inOutSine, 1.7:1.2 outQuad, 2.3:1.0 inOutSine, 5.0:1.0, 5.25:1.35 outQuad, 5.5:1.05 inOutSine, 5.7:1.2 outQuad, 6.3:1.0 inOutSine, 9.0:1.0</scale>
+        <opacity>0:0, 0.8:0.7, 1.0:0.6, 1.25:0.95 outQuad, 2.3:0.6, 5.25:0.95 outQuad, 6.3:0.6, 9.0:0.6</opacity>
+      </li>
+      <li>
+        <name>aura: currents</name>
+        <element>Core_Surface</element>
+        <mode>Add</mode>
+        <color>#38304b</color>
+        <scale>0:0 overshoot, 0.8:1</scale>
+        <opacity>0:0, 0.8:0.55, 1.0:0.4 inOutSine, 5.0:0.55 inOutSine, 9.0:0.4</opacity>
+        <frame>loop(3)</frame>
+      </li>
+      <li>
+        <name>light: rim</name>
+        <element>Core_Rim</element>
+        <mode>Add</mode>
+        <color>#483f5d</color>
+        <scale>0:0 overshoot, 0.8:1</scale>
+        <opacity>0:0, 0.8:0.9</opacity>
+        <glow>0.55</glow>
+        <glowColor>#483f5d</glowColor>
+      </li>
+      <li>
+        <name>white: glass</name>
+        <element>Core_Spec</element>
+        <mode>Add</mode>
+        <color>#ffffff</color>
+        <scale>0:0 overshoot, 0.8:1</scale>
+        <opacity>0:0, 0.8:0.8</opacity>
+      </li>
+      <li>
+        <name>white: light sweep</name>
+        <element>Core_Sweep</element>
+        <mode>Add</mode>
+        <color>#ffffff</color>
+        <scale>1</scale>
+        <opacity>0:0, 3.0:0, 3.05:0.9, 3.85:0.9, 3.9:0, 9.0:0</opacity>
+        <frame>0:0, 3.0:0, 3.9:0.999, 9.0:0.999</frame>
+      </li>
+      <li>
+        <name>aura: ring, near</name>
+        <element>Core_RingFront</element>
+        <mode>Add</mode>
+        <color>#38304b</color>
+        <rotation>-16</rotation>
+        <scale>0:0 overshoot, 0.8:1</scale>
+        <opacity>0:0, 0.8:1.0, 1.0:0.9 inOutSine, 5.0:1.0 inOutSine, 9.0:0.9</opacity>
+        <glow>0.6</glow>
+        <glowColor>#38304b</glowColor>
+        <frame>loop(3)</frame>
+      </li>
+      <li>
+        <name>aura: second ring, near</name>
+        <element>Core_RingFront</element>
+        <mode>Add</mode>
+        <color>#38304b</color>
+        <fromLevel>3</fromLevel>
+        <rotation>62</rotation>
+        <scale>0:0 overshoot, 0.9:0.8</scale>
+        <opacity>0:0, 0.8:0.9, 1.0:0.75 inOutSine, 5.0:0.9 inOutSine, 9.0:0.75</opacity>
+        <glow>0.5</glow>
+        <glowColor>#38304b</glowColor>
+        <frame>loop(4)</frame>
+      </li>
+      <li>
+        <name>light: heartbeat ring 1</name>
+        <element>Ring_Shock</element>
+        <mode>Add</mode>
+        <color>#483f5d</color>
+        <scale>1.5</scale>
+        <opacity>0:0, 1.24:0, 1.25:0.35, 2.45:0.2, 2.46:0, 9.0:0</opacity>
+        <frame>0:0, 1.25:0, 2.45:0.999, 9.0:0.999</frame>
+      </li>
+      <li>
+        <name>light: heartbeat ring 2</name>
+        <element>Ring_Shock</element>
+        <mode>Add</mode>
+        <color>#483f5d</color>
+        <scale>1.5</scale>
+        <opacity>0:0, 5.24:0, 5.25:0.35, 6.45:0.2, 6.46:0, 9.0:0</opacity>
+        <frame>0:0, 5.25:0, 6.45:0.999, 9.0:0.999</frame>
+      </li>
+      <li>
+        <name>light: motes</name>
+        <element>Core_Spark</element>
+        <mode>Add</mode>
+        <color>#483f5d</color>
+        <emitter>
+          <rate>5</rate>
+          <perLevel>0.35</perLevel>
+          <emitTime>0.6~9.0</emitTime>
+          <shape>circle(1.15)</shape>
+          <angle>-180~180</angle>
+          <speed>0.05~0.25</speed>
+          <drag>0.4</drag>
+          <accel>(0,0.18)</accel>
+          <life>1.6~2.8</life>
+          <size>0.1~0.26</size>
+          <spin>-40~40</spin>
+          <sizeOverLife>0:0.3 outQuad, 0.3:1, 1:0.2</sizeOverLife>
+          <opacityOverLife>0:0, 0.2:1, 0.75:0.8, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>white: prism</name>
+        <element>Core_Prism</element>
+        <mode>Add</mode>
+        <color>#ffffff</color>
+        <fromLevel>5</fromLevel>
+        <spin>-8</spin>
+        <scale>0:0 outExpo, 1.0:1</scale>
+        <opacity>0:0, 0.8:0.5, 1.0:0.35 inOutSine, 5.0:0.5 inOutSine, 9.0:0.35</opacity>
+      </li>
+      <li>
+        <name>white: star</name>
+        <element>Core_Flare</element>
+        <mode>Add</mode>
+        <color>#ffffff</color>
+        <fromLevel>5</fromLevel>
+        <position>(-0.37,0.42)</position>
+        <scale>0:0, 0.9:0.7, 1.0:0.6, 3.4:0.85 inOutSine, 5.0:0.6 inOutSine, 7.4:0.8 inOutSine, 9.0:0.6</scale>
+        <opacity>0:0, 0.9:0.8, 1.0:0.65, 3.4:0.9 inOutSine, 5.0:0.65, 9.0:0.65</opacity>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_ManaCore_Red</defName>
+    <label>mana core: red (level 1)</label>
+    <duration>9.0</duration>
+    <loop>1.0~9.0</loop>
+    <layers>
+      <li>
+        <name>aura: wide light</name>
+        <element>Glow_Soft</element>
+        <mode>Add</mode>
+        <color>#e62e41</color>
+        <scale>0:0 outExpo, 0.8:4.2, 1.0:4.2 inOutSine, 5.0:4.6 inOutSine, 9.0:4.2</scale>
+        <opacity>0:0, 0.8:0.22, 1.0:0.16 inOutSine, 5.0:0.22 inOutSine, 9.0:0.16</opacity>
+      </li>
+      <li>
+        <name>aura: deep glow</name>
+        <element>Glow_Soft</element>
+        <mode>Add</mode>
+        <color>#e62e41</color>
+        <scale>0:0 outExpo, 0.8:2.5, 1.0:2.4 inOutSine, 5.0:2.7 inOutSine, 9.0:2.4</scale>
+        <opacity>0:0, 0.8:0.62, 1.0:0.5 inOutSine, 5.0:0.62 inOutSine, 9.0:0.5</opacity>
+      </li>
+      <li>
+        <name>aura: halo</name>
+        <element>Core_Halo</element>
+        <mode>Add</mode>
+        <color>#e62e41</color>
+        <fromLevel>4</fromLevel>
+        <spin>5</spin>
+        <scale>0:0.4 outExpo, 1.0:1</scale>
+        <opacity>0:0, 0.8:0.55, 1.0:0.4 inOutSine, 5.0:0.55 inOutSine, 9.0:0.4</opacity>
+        <glow>0.6</glow>
+        <glowColor>#e62e41</glowColor>
+      </li>
+      <li>
+        <name>aura: second ring, far</name>
+        <element>Core_RingBack</element>
+        <mode>Add</mode>
+        <color>#e62e41</color>
+        <fromLevel>3</fromLevel>
+        <rotation>62</rotation>
+        <scale>0:0 overshoot, 0.9:0.8</scale>
+        <opacity>0:0, 0.8:0.85, 1.0:0.7 inOutSine, 5.0:0.85 inOutSine, 9.0:0.7</opacity>
+        <glow>0.5</glow>
+        <glowColor>#e62e41</glowColor>
+        <frame>loop(4)</frame>
+      </li>
+      <li>
+        <name>aura: ring, far</name>
+        <element>Core_RingBack</element>
+        <mode>Add</mode>
+        <color>#e62e41</color>
+        <rotation>-16</rotation>
+        <scale>0:0 overshoot, 0.8:1</scale>
+        <opacity>0:0, 0.8:1.0, 1.0:0.85 inOutSine, 5.0:1.0 inOutSine, 9.0:0.85</opacity>
+        <glow>0.6</glow>
+        <glowColor>#e62e41</glowColor>
+        <frame>loop(3)</frame>
+      </li>
+      <li>
+        <name>body: shell</name>
+        <element>Core_Shell</element>
+        <mode>Post</mode>
+        <color>#c8102e</color>
+        <scale>0:0 overshoot, 0.8:1</scale>
+        <opacity>1</opacity>
+      </li>
+      <li>
+        <name>deep: limb</name>
+        <element>Core_Limb</element>
+        <mode>Post</mode>
+        <color>#2e030b</color>
+        <scale>0:0 overshoot, 0.8:1</scale>
+        <opacity>0.92</opacity>
+      </li>
+      <li>
+        <name>light: nebula</name>
+        <element>Core_Nebula</element>
+        <mode>Add</mode>
+        <color>#e66e6e</color>
+        <scale>0:0 overshoot, 0.8:1</scale>
+        <opacity>0:0, 0.8:0.95, 1.0:0.75 inOutSine, 5.0:0.95 inOutSine, 9.0:0.75</opacity>
+        <glow>0.55</glow>
+        <glowColor>#e66e6e</glowColor>
+        <frame>loop(3)</frame>
+      </li>
+      <li>
+        <name>light: heart</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <color>#e66e6e</color>
+        <scale>0:0 outExpo, 0.8:1.0, 1.0:1.0, 1.25:1.35 outQuad, 1.5:1.05 inOutSine, 1.7:1.2 outQuad, 2.3:1.0 inOutSine, 5.0:1.0, 5.25:1.35 outQuad, 5.5:1.05 inOutSine, 5.7:1.2 outQuad, 6.3:1.0 inOutSine, 9.0:1.0</scale>
+        <opacity>0:0, 0.8:0.7, 1.0:0.6, 1.25:0.95 outQuad, 2.3:0.6, 5.25:0.95 outQuad, 6.3:0.6, 9.0:0.6</opacity>
+      </li>
+      <li>
+        <name>aura: currents</name>
+        <element>Core_Surface</element>
+        <mode>Add</mode>
+        <color>#e62e41</color>
+        <scale>0:0 overshoot, 0.8:1</scale>
+        <opacity>0:0, 0.8:0.55, 1.0:0.4 inOutSine, 5.0:0.55 inOutSine, 9.0:0.4</opacity>
+        <frame>loop(3)</frame>
+      </li>
+      <li>
+        <name>light: rim</name>
+        <element>Core_Rim</element>
+        <mode>Add</mode>
+        <color>#e66e6e</color>
+        <scale>0:0 overshoot, 0.8:1</scale>
+        <opacity>0:0, 0.8:0.9</opacity>
+        <glow>0.55</glow>
+        <glowColor>#e66e6e</glowColor>
+      </li>
+      <li>
+        <name>white: glass</name>
+        <element>Core_Spec</element>
+        <mode>Add</mode>
+        <color>#ffffff</color>
+        <scale>0:0 overshoot, 0.8:1</scale>
+        <opacity>0:0, 0.8:0.8</opacity>
+      </li>
+      <li>
+        <name>white: light sweep</name>
+        <element>Core_Sweep</element>
+        <mode>Add</mode>
+        <color>#ffffff</color>
+        <scale>1</scale>
+        <opacity>0:0, 3.0:0, 3.05:0.9, 3.85:0.9, 3.9:0, 9.0:0</opacity>
+        <frame>0:0, 3.0:0, 3.9:0.999, 9.0:0.999</frame>
+      </li>
+      <li>
+        <name>aura: ring, near</name>
+        <element>Core_RingFront</element>
+        <mode>Add</mode>
+        <color>#e62e41</color>
+        <rotation>-16</rotation>
+        <scale>0:0 overshoot, 0.8:1</scale>
+        <opacity>0:0, 0.8:1.0, 1.0:0.9 inOutSine, 5.0:1.0 inOutSine, 9.0:0.9</opacity>
+        <glow>0.6</glow>
+        <glowColor>#e62e41</glowColor>
+        <frame>loop(3)</frame>
+      </li>
+      <li>
+        <name>aura: second ring, near</name>
+        <element>Core_RingFront</element>
+        <mode>Add</mode>
+        <color>#e62e41</color>
+        <fromLevel>3</fromLevel>
+        <rotation>62</rotation>
+        <scale>0:0 overshoot, 0.9:0.8</scale>
+        <opacity>0:0, 0.8:0.9, 1.0:0.75 inOutSine, 5.0:0.9 inOutSine, 9.0:0.75</opacity>
+        <glow>0.5</glow>
+        <glowColor>#e62e41</glowColor>
+        <frame>loop(4)</frame>
+      </li>
+      <li>
+        <name>light: heartbeat ring 1</name>
+        <element>Ring_Shock</element>
+        <mode>Add</mode>
+        <color>#e66e6e</color>
+        <scale>1.5</scale>
+        <opacity>0:0, 1.24:0, 1.25:0.35, 2.45:0.2, 2.46:0, 9.0:0</opacity>
+        <frame>0:0, 1.25:0, 2.45:0.999, 9.0:0.999</frame>
+      </li>
+      <li>
+        <name>light: heartbeat ring 2</name>
+        <element>Ring_Shock</element>
+        <mode>Add</mode>
+        <color>#e66e6e</color>
+        <scale>1.5</scale>
+        <opacity>0:0, 5.24:0, 5.25:0.35, 6.45:0.2, 6.46:0, 9.0:0</opacity>
+        <frame>0:0, 5.25:0, 6.45:0.999, 9.0:0.999</frame>
+      </li>
+      <li>
+        <name>light: motes</name>
+        <element>Core_Spark</element>
+        <mode>Add</mode>
+        <color>#e66e6e</color>
+        <emitter>
+          <rate>5</rate>
+          <perLevel>0.35</perLevel>
+          <emitTime>0.6~9.0</emitTime>
+          <shape>circle(1.15)</shape>
+          <angle>-180~180</angle>
+          <speed>0.05~0.25</speed>
+          <drag>0.4</drag>
+          <accel>(0,0.18)</accel>
+          <life>1.6~2.8</life>
+          <size>0.1~0.26</size>
+          <spin>-40~40</spin>
+          <sizeOverLife>0:0.3 outQuad, 0.3:1, 1:0.2</sizeOverLife>
+          <opacityOverLife>0:0, 0.2:1, 0.75:0.8, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>white: prism</name>
+        <element>Core_Prism</element>
+        <mode>Add</mode>
+        <color>#ffffff</color>
+        <fromLevel>5</fromLevel>
+        <spin>-8</spin>
+        <scale>0:0 outExpo, 1.0:1</scale>
+        <opacity>0:0, 0.8:0.5, 1.0:0.35 inOutSine, 5.0:0.5 inOutSine, 9.0:0.35</opacity>
+      </li>
+      <li>
+        <name>white: star</name>
+        <element>Core_Flare</element>
+        <mode>Add</mode>
+        <color>#ffffff</color>
+        <fromLevel>5</fromLevel>
+        <position>(-0.37,0.42)</position>
+        <scale>0:0, 0.9:0.7, 1.0:0.6, 3.4:0.85 inOutSine, 5.0:0.6 inOutSine, 7.4:0.8 inOutSine, 9.0:0.6</scale>
+        <opacity>0:0, 0.9:0.8, 1.0:0.65, 3.4:0.9 inOutSine, 5.0:0.65, 9.0:0.65</opacity>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_ManaCore_Orange</defName>
+    <label>mana core: orange (level 2)</label>
+    <duration>9.0</duration>
+    <loop>1.0~9.0</loop>
+    <layers>
+      <li>
+        <name>aura: wide light</name>
+        <element>Glow_Soft</element>
+        <mode>Add</mode>
+        <color>#d97a29</color>
+        <scale>0:0 outExpo, 0.8:4.2, 1.0:4.2 inOutSine, 5.0:4.6 inOutSine, 9.0:4.2</scale>
+        <opacity>0:0, 0.8:0.22, 1.0:0.16 inOutSine, 5.0:0.22 inOutSine, 9.0:0.16</opacity>
+      </li>
+      <li>
+        <name>aura: deep glow</name>
+        <element>Glow_Soft</element>
+        <mode>Add</mode>
+        <color>#d97a29</color>
+        <scale>0:0 outExpo, 0.8:2.5, 1.0:2.4 inOutSine, 5.0:2.7 inOutSine, 9.0:2.4</scale>
+        <opacity>0:0, 0.8:0.62, 1.0:0.5 inOutSine, 5.0:0.62 inOutSine, 9.0:0.5</opacity>
+      </li>
+      <li>
+        <name>aura: halo</name>
+        <element>Core_Halo</element>
+        <mode>Add</mode>
+        <color>#d97a29</color>
+        <fromLevel>4</fromLevel>
+        <spin>5</spin>
+        <scale>0:0.4 outExpo, 1.0:1</scale>
+        <opacity>0:0, 0.8:0.55, 1.0:0.4 inOutSine, 5.0:0.55 inOutSine, 9.0:0.4</opacity>
+        <glow>0.6</glow>
+        <glowColor>#d97a29</glowColor>
+      </li>
+      <li>
+        <name>aura: second ring, far</name>
+        <element>Core_RingBack</element>
+        <mode>Add</mode>
+        <color>#d97a29</color>
+        <fromLevel>3</fromLevel>
+        <rotation>62</rotation>
+        <scale>0:0 overshoot, 0.9:0.8</scale>
+        <opacity>0:0, 0.8:0.85, 1.0:0.7 inOutSine, 5.0:0.85 inOutSine, 9.0:0.7</opacity>
+        <glow>0.5</glow>
+        <glowColor>#d97a29</glowColor>
+        <frame>loop(4)</frame>
+      </li>
+      <li>
+        <name>aura: ring, far</name>
+        <element>Core_RingBack</element>
+        <mode>Add</mode>
+        <color>#d97a29</color>
+        <rotation>-16</rotation>
+        <scale>0:0 overshoot, 0.8:1</scale>
+        <opacity>0:0, 0.8:1.0, 1.0:0.85 inOutSine, 5.0:1.0 inOutSine, 9.0:0.85</opacity>
+        <glow>0.6</glow>
+        <glowColor>#d97a29</glowColor>
+        <frame>loop(3)</frame>
+      </li>
+      <li>
+        <name>body: shell</name>
+        <element>Core_Shell</element>
+        <mode>Post</mode>
+        <color>#f2700f</color>
+        <scale>0:0 overshoot, 0.8:1</scale>
+        <opacity>1</opacity>
+      </li>
+      <li>
+        <name>deep: limb</name>
+        <element>Core_Limb</element>
+        <mode>Post</mode>
+        <color>#3d1300</color>
+        <scale>0:0 overshoot, 0.8:1</scale>
+        <opacity>0.92</opacity>
+      </li>
+      <li>
+        <name>light: nebula</name>
+        <element>Core_Nebula</element>
+        <mode>Add</mode>
+        <color>#d9a568</color>
+        <scale>0:0 overshoot, 0.8:1</scale>
+        <opacity>0:0, 0.8:0.95, 1.0:0.75 inOutSine, 5.0:0.95 inOutSine, 9.0:0.75</opacity>
+        <glow>0.55</glow>
+        <glowColor>#d9a568</glowColor>
+        <frame>loop(3)</frame>
+      </li>
+      <li>
+        <name>light: heart</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <color>#d9a568</color>
+        <scale>0:0 outExpo, 0.8:1.0, 1.0:1.0, 1.25:1.35 outQuad, 1.5:1.05 inOutSine, 1.7:1.2 outQuad, 2.3:1.0 inOutSine, 5.0:1.0, 5.25:1.35 outQuad, 5.5:1.05 inOutSine, 5.7:1.2 outQuad, 6.3:1.0 inOutSine, 9.0:1.0</scale>
+        <opacity>0:0, 0.8:0.7, 1.0:0.6, 1.25:0.95 outQuad, 2.3:0.6, 5.25:0.95 outQuad, 6.3:0.6, 9.0:0.6</opacity>
+      </li>
+      <li>
+        <name>aura: currents</name>
+        <element>Core_Surface</element>
+        <mode>Add</mode>
+        <color>#d97a29</color>
+        <scale>0:0 overshoot, 0.8:1</scale>
+        <opacity>0:0, 0.8:0.55, 1.0:0.4 inOutSine, 5.0:0.55 inOutSine, 9.0:0.4</opacity>
+        <frame>loop(3)</frame>
+      </li>
+      <li>
+        <name>light: rim</name>
+        <element>Core_Rim</element>
+        <mode>Add</mode>
+        <color>#d9a568</color>
+        <scale>0:0 overshoot, 0.8:1</scale>
+        <opacity>0:0, 0.8:0.9</opacity>
+        <glow>0.55</glow>
+        <glowColor>#d9a568</glowColor>
+      </li>
+      <li>
+        <name>white: glass</name>
+        <element>Core_Spec</element>
+        <mode>Add</mode>
+        <color>#ffffff</color>
+        <scale>0:0 overshoot, 0.8:1</scale>
+        <opacity>0:0, 0.8:0.8</opacity>
+      </li>
+      <li>
+        <name>white: light sweep</name>
+        <element>Core_Sweep</element>
+        <mode>Add</mode>
+        <color>#ffffff</color>
+        <scale>1</scale>
+        <opacity>0:0, 3.0:0, 3.05:0.9, 3.85:0.9, 3.9:0, 9.0:0</opacity>
+        <frame>0:0, 3.0:0, 3.9:0.999, 9.0:0.999</frame>
+      </li>
+      <li>
+        <name>aura: ring, near</name>
+        <element>Core_RingFront</element>
+        <mode>Add</mode>
+        <color>#d97a29</color>
+        <rotation>-16</rotation>
+        <scale>0:0 overshoot, 0.8:1</scale>
+        <opacity>0:0, 0.8:1.0, 1.0:0.9 inOutSine, 5.0:1.0 inOutSine, 9.0:0.9</opacity>
+        <glow>0.6</glow>
+        <glowColor>#d97a29</glowColor>
+        <frame>loop(3)</frame>
+      </li>
+      <li>
+        <name>aura: second ring, near</name>
+        <element>Core_RingFront</element>
+        <mode>Add</mode>
+        <color>#d97a29</color>
+        <fromLevel>3</fromLevel>
+        <rotation>62</rotation>
+        <scale>0:0 overshoot, 0.9:0.8</scale>
+        <opacity>0:0, 0.8:0.9, 1.0:0.75 inOutSine, 5.0:0.9 inOutSine, 9.0:0.75</opacity>
+        <glow>0.5</glow>
+        <glowColor>#d97a29</glowColor>
+        <frame>loop(4)</frame>
+      </li>
+      <li>
+        <name>light: heartbeat ring 1</name>
+        <element>Ring_Shock</element>
+        <mode>Add</mode>
+        <color>#d9a568</color>
+        <scale>1.5</scale>
+        <opacity>0:0, 1.24:0, 1.25:0.35, 2.45:0.2, 2.46:0, 9.0:0</opacity>
+        <frame>0:0, 1.25:0, 2.45:0.999, 9.0:0.999</frame>
+      </li>
+      <li>
+        <name>light: heartbeat ring 2</name>
+        <element>Ring_Shock</element>
+        <mode>Add</mode>
+        <color>#d9a568</color>
+        <scale>1.5</scale>
+        <opacity>0:0, 5.24:0, 5.25:0.35, 6.45:0.2, 6.46:0, 9.0:0</opacity>
+        <frame>0:0, 5.25:0, 6.45:0.999, 9.0:0.999</frame>
+      </li>
+      <li>
+        <name>light: motes</name>
+        <element>Core_Spark</element>
+        <mode>Add</mode>
+        <color>#d9a568</color>
+        <emitter>
+          <rate>5</rate>
+          <perLevel>0.35</perLevel>
+          <emitTime>0.6~9.0</emitTime>
+          <shape>circle(1.15)</shape>
+          <angle>-180~180</angle>
+          <speed>0.05~0.25</speed>
+          <drag>0.4</drag>
+          <accel>(0,0.18)</accel>
+          <life>1.6~2.8</life>
+          <size>0.1~0.26</size>
+          <spin>-40~40</spin>
+          <sizeOverLife>0:0.3 outQuad, 0.3:1, 1:0.2</sizeOverLife>
+          <opacityOverLife>0:0, 0.2:1, 0.75:0.8, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>white: prism</name>
+        <element>Core_Prism</element>
+        <mode>Add</mode>
+        <color>#ffffff</color>
+        <fromLevel>5</fromLevel>
+        <spin>-8</spin>
+        <scale>0:0 outExpo, 1.0:1</scale>
+        <opacity>0:0, 0.8:0.5, 1.0:0.35 inOutSine, 5.0:0.5 inOutSine, 9.0:0.35</opacity>
+      </li>
+      <li>
+        <name>white: star</name>
+        <element>Core_Flare</element>
+        <mode>Add</mode>
+        <color>#ffffff</color>
+        <fromLevel>5</fromLevel>
+        <position>(-0.37,0.42)</position>
+        <scale>0:0, 0.9:0.7, 1.0:0.6, 3.4:0.85 inOutSine, 5.0:0.6 inOutSine, 7.4:0.8 inOutSine, 9.0:0.6</scale>
+        <opacity>0:0, 0.9:0.8, 1.0:0.65, 3.4:0.9 inOutSine, 5.0:0.65, 9.0:0.65</opacity>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_ManaCore_Yellow</defName>
+    <label>mana core: yellow (level 3)</label>
+    <duration>9.0</duration>
+    <loop>1.0~9.0</loop>
+    <layers>
+      <li>
+        <name>aura: wide light</name>
+        <element>Glow_Soft</element>
+        <mode>Add</mode>
+        <color>#b29836</color>
+        <scale>0:0 outExpo, 0.8:4.2, 1.0:4.2 inOutSine, 5.0:4.6 inOutSine, 9.0:4.2</scale>
+        <opacity>0:0, 0.8:0.22, 1.0:0.16 inOutSine, 5.0:0.22 inOutSine, 9.0:0.16</opacity>
+      </li>
+      <li>
+        <name>aura: deep glow</name>
+        <element>Glow_Soft</element>
+        <mode>Add</mode>
+        <color>#b29836</color>
+        <scale>0:0 outExpo, 0.8:2.5, 1.0:2.4 inOutSine, 5.0:2.7 inOutSine, 9.0:2.4</scale>
+        <opacity>0:0, 0.8:0.62, 1.0:0.5 inOutSine, 5.0:0.62 inOutSine, 9.0:0.5</opacity>
+      </li>
+      <li>
+        <name>aura: halo</name>
+        <element>Core_Halo</element>
+        <mode>Add</mode>
+        <color>#b29836</color>
+        <fromLevel>4</fromLevel>
+        <spin>5</spin>
+        <scale>0:0.4 outExpo, 1.0:1</scale>
+        <opacity>0:0, 0.8:0.55, 1.0:0.4 inOutSine, 5.0:0.55 inOutSine, 9.0:0.4</opacity>
+        <glow>0.6</glow>
+        <glowColor>#b29836</glowColor>
+      </li>
+      <li>
+        <name>aura: second ring, far</name>
+        <element>Core_RingBack</element>
+        <mode>Add</mode>
+        <color>#b29836</color>
+        <fromLevel>3</fromLevel>
+        <rotation>62</rotation>
+        <scale>0:0 overshoot, 0.9:0.8</scale>
+        <opacity>0:0, 0.8:0.85, 1.0:0.7 inOutSine, 5.0:0.85 inOutSine, 9.0:0.7</opacity>
+        <glow>0.5</glow>
+        <glowColor>#b29836</glowColor>
+        <frame>loop(4)</frame>
+      </li>
+      <li>
+        <name>aura: ring, far</name>
+        <element>Core_RingBack</element>
+        <mode>Add</mode>
+        <color>#b29836</color>
+        <rotation>-16</rotation>
+        <scale>0:0 overshoot, 0.8:1</scale>
+        <opacity>0:0, 0.8:1.0, 1.0:0.85 inOutSine, 5.0:1.0 inOutSine, 9.0:0.85</opacity>
+        <glow>0.6</glow>
+        <glowColor>#b29836</glowColor>
+        <frame>loop(3)</frame>
+      </li>
+      <li>
+        <name>body: shell</name>
+        <element>Core_Shell</element>
+        <mode>Post</mode>
+        <color>#f2c018</color>
+        <scale>0:0 overshoot, 0.8:1</scale>
+        <opacity>1</opacity>
+      </li>
+      <li>
+        <name>deep: limb</name>
+        <element>Core_Limb</element>
+        <mode>Post</mode>
+        <color>#4a3203</color>
+        <scale>0:0 overshoot, 0.8:1</scale>
+        <opacity>0.92</opacity>
+      </li>
+      <li>
+        <name>light: nebula</name>
+        <element>Core_Nebula</element>
+        <mode>Add</mode>
+        <color>#b2a970</color>
+        <scale>0:0 overshoot, 0.8:1</scale>
+        <opacity>0:0, 0.8:0.95, 1.0:0.75 inOutSine, 5.0:0.95 inOutSine, 9.0:0.75</opacity>
+        <glow>0.55</glow>
+        <glowColor>#b2a970</glowColor>
+        <frame>loop(3)</frame>
+      </li>
+      <li>
+        <name>light: heart</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <color>#b2a970</color>
+        <scale>0:0 outExpo, 0.8:1.0, 1.0:1.0, 1.25:1.35 outQuad, 1.5:1.05 inOutSine, 1.7:1.2 outQuad, 2.3:1.0 inOutSine, 5.0:1.0, 5.25:1.35 outQuad, 5.5:1.05 inOutSine, 5.7:1.2 outQuad, 6.3:1.0 inOutSine, 9.0:1.0</scale>
+        <opacity>0:0, 0.8:0.7, 1.0:0.6, 1.25:0.95 outQuad, 2.3:0.6, 5.25:0.95 outQuad, 6.3:0.6, 9.0:0.6</opacity>
+      </li>
+      <li>
+        <name>aura: currents</name>
+        <element>Core_Surface</element>
+        <mode>Add</mode>
+        <color>#b29836</color>
+        <scale>0:0 overshoot, 0.8:1</scale>
+        <opacity>0:0, 0.8:0.55, 1.0:0.4 inOutSine, 5.0:0.55 inOutSine, 9.0:0.4</opacity>
+        <frame>loop(3)</frame>
+      </li>
+      <li>
+        <name>light: rim</name>
+        <element>Core_Rim</element>
+        <mode>Add</mode>
+        <color>#b2a970</color>
+        <scale>0:0 overshoot, 0.8:1</scale>
+        <opacity>0:0, 0.8:0.9</opacity>
+        <glow>0.55</glow>
+        <glowColor>#b2a970</glowColor>
+      </li>
+      <li>
+        <name>white: glass</name>
+        <element>Core_Spec</element>
+        <mode>Add</mode>
+        <color>#ffffff</color>
+        <scale>0:0 overshoot, 0.8:1</scale>
+        <opacity>0:0, 0.8:0.8</opacity>
+      </li>
+      <li>
+        <name>white: light sweep</name>
+        <element>Core_Sweep</element>
+        <mode>Add</mode>
+        <color>#ffffff</color>
+        <scale>1</scale>
+        <opacity>0:0, 3.0:0, 3.05:0.9, 3.85:0.9, 3.9:0, 9.0:0</opacity>
+        <frame>0:0, 3.0:0, 3.9:0.999, 9.0:0.999</frame>
+      </li>
+      <li>
+        <name>aura: ring, near</name>
+        <element>Core_RingFront</element>
+        <mode>Add</mode>
+        <color>#b29836</color>
+        <rotation>-16</rotation>
+        <scale>0:0 overshoot, 0.8:1</scale>
+        <opacity>0:0, 0.8:1.0, 1.0:0.9 inOutSine, 5.0:1.0 inOutSine, 9.0:0.9</opacity>
+        <glow>0.6</glow>
+        <glowColor>#b29836</glowColor>
+        <frame>loop(3)</frame>
+      </li>
+      <li>
+        <name>aura: second ring, near</name>
+        <element>Core_RingFront</element>
+        <mode>Add</mode>
+        <color>#b29836</color>
+        <fromLevel>3</fromLevel>
+        <rotation>62</rotation>
+        <scale>0:0 overshoot, 0.9:0.8</scale>
+        <opacity>0:0, 0.8:0.9, 1.0:0.75 inOutSine, 5.0:0.9 inOutSine, 9.0:0.75</opacity>
+        <glow>0.5</glow>
+        <glowColor>#b29836</glowColor>
+        <frame>loop(4)</frame>
+      </li>
+      <li>
+        <name>light: heartbeat ring 1</name>
+        <element>Ring_Shock</element>
+        <mode>Add</mode>
+        <color>#b2a970</color>
+        <scale>1.5</scale>
+        <opacity>0:0, 1.24:0, 1.25:0.35, 2.45:0.2, 2.46:0, 9.0:0</opacity>
+        <frame>0:0, 1.25:0, 2.45:0.999, 9.0:0.999</frame>
+      </li>
+      <li>
+        <name>light: heartbeat ring 2</name>
+        <element>Ring_Shock</element>
+        <mode>Add</mode>
+        <color>#b2a970</color>
+        <scale>1.5</scale>
+        <opacity>0:0, 5.24:0, 5.25:0.35, 6.45:0.2, 6.46:0, 9.0:0</opacity>
+        <frame>0:0, 5.25:0, 6.45:0.999, 9.0:0.999</frame>
+      </li>
+      <li>
+        <name>light: motes</name>
+        <element>Core_Spark</element>
+        <mode>Add</mode>
+        <color>#b2a970</color>
+        <emitter>
+          <rate>5</rate>
+          <perLevel>0.35</perLevel>
+          <emitTime>0.6~9.0</emitTime>
+          <shape>circle(1.15)</shape>
+          <angle>-180~180</angle>
+          <speed>0.05~0.25</speed>
+          <drag>0.4</drag>
+          <accel>(0,0.18)</accel>
+          <life>1.6~2.8</life>
+          <size>0.1~0.26</size>
+          <spin>-40~40</spin>
+          <sizeOverLife>0:0.3 outQuad, 0.3:1, 1:0.2</sizeOverLife>
+          <opacityOverLife>0:0, 0.2:1, 0.75:0.8, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>white: prism</name>
+        <element>Core_Prism</element>
+        <mode>Add</mode>
+        <color>#ffffff</color>
+        <fromLevel>5</fromLevel>
+        <spin>-8</spin>
+        <scale>0:0 outExpo, 1.0:1</scale>
+        <opacity>0:0, 0.8:0.5, 1.0:0.35 inOutSine, 5.0:0.5 inOutSine, 9.0:0.35</opacity>
+      </li>
+      <li>
+        <name>white: star</name>
+        <element>Core_Flare</element>
+        <mode>Add</mode>
+        <color>#ffffff</color>
+        <fromLevel>5</fromLevel>
+        <position>(-0.37,0.42)</position>
+        <scale>0:0, 0.9:0.7, 1.0:0.6, 3.4:0.85 inOutSine, 5.0:0.6 inOutSine, 7.4:0.8 inOutSine, 9.0:0.6</scale>
+        <opacity>0:0, 0.9:0.8, 1.0:0.65, 3.4:0.9 inOutSine, 5.0:0.65, 9.0:0.65</opacity>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_ManaCore_Silver</defName>
+    <label>mana core: silver (level 4)</label>
+    <duration>9.0</duration>
+    <loop>1.0~9.0</loop>
+    <layers>
+      <li>
+        <name>aura: wide light</name>
+        <element>Glow_Soft</element>
+        <mode>Add</mode>
+        <color>#636c80</color>
+        <scale>0:0 outExpo, 0.8:4.2, 1.0:4.2 inOutSine, 5.0:4.6 inOutSine, 9.0:4.2</scale>
+        <opacity>0:0, 0.8:0.22, 1.0:0.16 inOutSine, 5.0:0.22 inOutSine, 9.0:0.16</opacity>
+      </li>
+      <li>
+        <name>aura: deep glow</name>
+        <element>Glow_Soft</element>
+        <mode>Add</mode>
+        <color>#636c80</color>
+        <scale>0:0 outExpo, 0.8:2.5, 1.0:2.4 inOutSine, 5.0:2.7 inOutSine, 9.0:2.4</scale>
+        <opacity>0:0, 0.8:0.62, 1.0:0.5 inOutSine, 5.0:0.62 inOutSine, 9.0:0.5</opacity>
+      </li>
+      <li>
+        <name>aura: halo</name>
+        <element>Core_Halo</element>
+        <mode>Add</mode>
+        <color>#636c80</color>
+        <fromLevel>4</fromLevel>
+        <spin>5</spin>
+        <scale>0:0.4 outExpo, 1.0:1</scale>
+        <opacity>0:0, 0.8:0.55, 1.0:0.4 inOutSine, 5.0:0.55 inOutSine, 9.0:0.4</opacity>
+        <glow>0.6</glow>
+        <glowColor>#636c80</glowColor>
+      </li>
+      <li>
+        <name>aura: second ring, far</name>
+        <element>Core_RingBack</element>
+        <mode>Add</mode>
+        <color>#636c80</color>
+        <fromLevel>3</fromLevel>
+        <rotation>62</rotation>
+        <scale>0:0 overshoot, 0.9:0.8</scale>
+        <opacity>0:0, 0.8:0.85, 1.0:0.7 inOutSine, 5.0:0.85 inOutSine, 9.0:0.7</opacity>
+        <glow>0.5</glow>
+        <glowColor>#636c80</glowColor>
+        <frame>loop(4)</frame>
+      </li>
+      <li>
+        <name>aura: ring, far</name>
+        <element>Core_RingBack</element>
+        <mode>Add</mode>
+        <color>#636c80</color>
+        <rotation>-16</rotation>
+        <scale>0:0 overshoot, 0.8:1</scale>
+        <opacity>0:0, 0.8:1.0, 1.0:0.85 inOutSine, 5.0:1.0 inOutSine, 9.0:0.85</opacity>
+        <glow>0.6</glow>
+        <glowColor>#636c80</glowColor>
+        <frame>loop(3)</frame>
+      </li>
+      <li>
+        <name>body: shell</name>
+        <element>Core_Shell</element>
+        <mode>Post</mode>
+        <color>#8793a8</color>
+        <scale>0:0 overshoot, 0.8:1</scale>
+        <opacity>1</opacity>
+      </li>
+      <li>
+        <name>deep: limb</name>
+        <element>Core_Limb</element>
+        <mode>Post</mode>
+        <color>#1e2430</color>
+        <scale>0:0 overshoot, 0.8:1</scale>
+        <opacity>0.92</opacity>
+      </li>
+      <li>
+        <name>light: nebula</name>
+        <element>Core_Nebula</element>
+        <mode>Add</mode>
+        <color>#7a7c80</color>
+        <scale>0:0 overshoot, 0.8:1</scale>
+        <opacity>0:0, 0.8:0.95, 1.0:0.75 inOutSine, 5.0:0.95 inOutSine, 9.0:0.75</opacity>
+        <glow>0.55</glow>
+        <glowColor>#7a7c80</glowColor>
+        <frame>loop(3)</frame>
+      </li>
+      <li>
+        <name>light: heart</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <color>#7a7c80</color>
+        <scale>0:0 outExpo, 0.8:1.0, 1.0:1.0, 1.25:1.35 outQuad, 1.5:1.05 inOutSine, 1.7:1.2 outQuad, 2.3:1.0 inOutSine, 5.0:1.0, 5.25:1.35 outQuad, 5.5:1.05 inOutSine, 5.7:1.2 outQuad, 6.3:1.0 inOutSine, 9.0:1.0</scale>
+        <opacity>0:0, 0.8:0.7, 1.0:0.6, 1.25:0.95 outQuad, 2.3:0.6, 5.25:0.95 outQuad, 6.3:0.6, 9.0:0.6</opacity>
+      </li>
+      <li>
+        <name>aura: currents</name>
+        <element>Core_Surface</element>
+        <mode>Add</mode>
+        <color>#636c80</color>
+        <scale>0:0 overshoot, 0.8:1</scale>
+        <opacity>0:0, 0.8:0.55, 1.0:0.4 inOutSine, 5.0:0.55 inOutSine, 9.0:0.4</opacity>
+        <frame>loop(3)</frame>
+      </li>
+      <li>
+        <name>light: rim</name>
+        <element>Core_Rim</element>
+        <mode>Add</mode>
+        <color>#7a7c80</color>
+        <scale>0:0 overshoot, 0.8:1</scale>
+        <opacity>0:0, 0.8:0.9</opacity>
+        <glow>0.55</glow>
+        <glowColor>#7a7c80</glowColor>
+      </li>
+      <li>
+        <name>white: glass</name>
+        <element>Core_Spec</element>
+        <mode>Add</mode>
+        <color>#ffffff</color>
+        <scale>0:0 overshoot, 0.8:1</scale>
+        <opacity>0:0, 0.8:0.8</opacity>
+      </li>
+      <li>
+        <name>white: light sweep</name>
+        <element>Core_Sweep</element>
+        <mode>Add</mode>
+        <color>#ffffff</color>
+        <scale>1</scale>
+        <opacity>0:0, 3.0:0, 3.05:0.9, 3.85:0.9, 3.9:0, 9.0:0</opacity>
+        <frame>0:0, 3.0:0, 3.9:0.999, 9.0:0.999</frame>
+      </li>
+      <li>
+        <name>aura: ring, near</name>
+        <element>Core_RingFront</element>
+        <mode>Add</mode>
+        <color>#636c80</color>
+        <rotation>-16</rotation>
+        <scale>0:0 overshoot, 0.8:1</scale>
+        <opacity>0:0, 0.8:1.0, 1.0:0.9 inOutSine, 5.0:1.0 inOutSine, 9.0:0.9</opacity>
+        <glow>0.6</glow>
+        <glowColor>#636c80</glowColor>
+        <frame>loop(3)</frame>
+      </li>
+      <li>
+        <name>aura: second ring, near</name>
+        <element>Core_RingFront</element>
+        <mode>Add</mode>
+        <color>#636c80</color>
+        <fromLevel>3</fromLevel>
+        <rotation>62</rotation>
+        <scale>0:0 overshoot, 0.9:0.8</scale>
+        <opacity>0:0, 0.8:0.9, 1.0:0.75 inOutSine, 5.0:0.9 inOutSine, 9.0:0.75</opacity>
+        <glow>0.5</glow>
+        <glowColor>#636c80</glowColor>
+        <frame>loop(4)</frame>
+      </li>
+      <li>
+        <name>light: heartbeat ring 1</name>
+        <element>Ring_Shock</element>
+        <mode>Add</mode>
+        <color>#7a7c80</color>
+        <scale>1.5</scale>
+        <opacity>0:0, 1.24:0, 1.25:0.35, 2.45:0.2, 2.46:0, 9.0:0</opacity>
+        <frame>0:0, 1.25:0, 2.45:0.999, 9.0:0.999</frame>
+      </li>
+      <li>
+        <name>light: heartbeat ring 2</name>
+        <element>Ring_Shock</element>
+        <mode>Add</mode>
+        <color>#7a7c80</color>
+        <scale>1.5</scale>
+        <opacity>0:0, 5.24:0, 5.25:0.35, 6.45:0.2, 6.46:0, 9.0:0</opacity>
+        <frame>0:0, 5.25:0, 6.45:0.999, 9.0:0.999</frame>
+      </li>
+      <li>
+        <name>light: motes</name>
+        <element>Core_Spark</element>
+        <mode>Add</mode>
+        <color>#7a7c80</color>
+        <emitter>
+          <rate>5</rate>
+          <perLevel>0.35</perLevel>
+          <emitTime>0.6~9.0</emitTime>
+          <shape>circle(1.15)</shape>
+          <angle>-180~180</angle>
+          <speed>0.05~0.25</speed>
+          <drag>0.4</drag>
+          <accel>(0,0.18)</accel>
+          <life>1.6~2.8</life>
+          <size>0.1~0.26</size>
+          <spin>-40~40</spin>
+          <sizeOverLife>0:0.3 outQuad, 0.3:1, 1:0.2</sizeOverLife>
+          <opacityOverLife>0:0, 0.2:1, 0.75:0.8, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>white: prism</name>
+        <element>Core_Prism</element>
+        <mode>Add</mode>
+        <color>#ffffff</color>
+        <fromLevel>5</fromLevel>
+        <spin>-8</spin>
+        <scale>0:0 outExpo, 1.0:1</scale>
+        <opacity>0:0, 0.8:0.5, 1.0:0.35 inOutSine, 5.0:0.5 inOutSine, 9.0:0.35</opacity>
+      </li>
+      <li>
+        <name>white: star</name>
+        <element>Core_Flare</element>
+        <mode>Add</mode>
+        <color>#ffffff</color>
+        <fromLevel>5</fromLevel>
+        <position>(-0.37,0.42)</position>
+        <scale>0:0, 0.9:0.7, 1.0:0.6, 3.4:0.85 inOutSine, 5.0:0.6 inOutSine, 7.4:0.8 inOutSine, 9.0:0.6</scale>
+        <opacity>0:0, 0.9:0.8, 1.0:0.65, 3.4:0.9 inOutSine, 5.0:0.65, 9.0:0.65</opacity>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_ManaCore_White</defName>
+    <label>mana core: white (level 5)</label>
+    <duration>9.0</duration>
+    <loop>1.0~9.0</loop>
+    <layers>
+      <li>
+        <name>aura: wide light</name>
+        <element>Glow_Soft</element>
+        <mode>Add</mode>
+        <color>#6b675e</color>
+        <scale>0:0 outExpo, 0.8:4.2, 1.0:4.2 inOutSine, 5.0:4.6 inOutSine, 9.0:4.2</scale>
+        <opacity>0:0, 0.8:0.22, 1.0:0.16 inOutSine, 5.0:0.22 inOutSine, 9.0:0.16</opacity>
+      </li>
+      <li>
+        <name>aura: deep glow</name>
+        <element>Glow_Soft</element>
+        <mode>Add</mode>
+        <color>#6b675e</color>
+        <scale>0:0 outExpo, 0.8:2.5, 1.0:2.4 inOutSine, 5.0:2.7 inOutSine, 9.0:2.4</scale>
+        <opacity>0:0, 0.8:0.62, 1.0:0.5 inOutSine, 5.0:0.62 inOutSine, 9.0:0.5</opacity>
+      </li>
+      <li>
+        <name>aura: halo</name>
+        <element>Core_Halo</element>
+        <mode>Add</mode>
+        <color>#6b675e</color>
+        <fromLevel>4</fromLevel>
+        <spin>5</spin>
+        <scale>0:0.4 outExpo, 1.0:1</scale>
+        <opacity>0:0, 0.8:0.55, 1.0:0.4 inOutSine, 5.0:0.55 inOutSine, 9.0:0.4</opacity>
+        <glow>0.6</glow>
+        <glowColor>#6b675e</glowColor>
+      </li>
+      <li>
+        <name>aura: second ring, far</name>
+        <element>Core_RingBack</element>
+        <mode>Add</mode>
+        <color>#6b675e</color>
+        <fromLevel>3</fromLevel>
+        <rotation>62</rotation>
+        <scale>0:0 overshoot, 0.9:0.8</scale>
+        <opacity>0:0, 0.8:0.85, 1.0:0.7 inOutSine, 5.0:0.85 inOutSine, 9.0:0.7</opacity>
+        <glow>0.5</glow>
+        <glowColor>#6b675e</glowColor>
+        <frame>loop(4)</frame>
+      </li>
+      <li>
+        <name>aura: ring, far</name>
+        <element>Core_RingBack</element>
+        <mode>Add</mode>
+        <color>#6b675e</color>
+        <rotation>-16</rotation>
+        <scale>0:0 overshoot, 0.8:1</scale>
+        <opacity>0:0, 0.8:1.0, 1.0:0.85 inOutSine, 5.0:1.0 inOutSine, 9.0:0.85</opacity>
+        <glow>0.6</glow>
+        <glowColor>#6b675e</glowColor>
+        <frame>loop(3)</frame>
+      </li>
+      <li>
+        <name>body: shell</name>
+        <element>Core_Shell</element>
+        <mode>Post</mode>
+        <color>#d4daea</color>
+        <scale>0:0 overshoot, 0.8:1</scale>
+        <opacity>1</opacity>
+      </li>
+      <li>
+        <name>deep: limb</name>
+        <element>Core_Limb</element>
+        <mode>Post</mode>
+        <color>#5c6382</color>
+        <scale>0:0 overshoot, 0.8:1</scale>
+        <opacity>0.92</opacity>
+      </li>
+      <li>
+        <name>light: nebula</name>
+        <element>Core_Nebula</element>
+        <mode>Add</mode>
+        <color>#6b6b6b</color>
+        <scale>0:0 overshoot, 0.8:1</scale>
+        <opacity>0:0, 0.8:0.95, 1.0:0.75 inOutSine, 5.0:0.95 inOutSine, 9.0:0.75</opacity>
+        <glow>0.55</glow>
+        <glowColor>#6b6b6b</glowColor>
+        <frame>loop(3)</frame>
+      </li>
+      <li>
+        <name>light: heart</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <color>#6b6b6b</color>
+        <scale>0:0 outExpo, 0.8:1.0, 1.0:1.0, 1.25:1.35 outQuad, 1.5:1.05 inOutSine, 1.7:1.2 outQuad, 2.3:1.0 inOutSine, 5.0:1.0, 5.25:1.35 outQuad, 5.5:1.05 inOutSine, 5.7:1.2 outQuad, 6.3:1.0 inOutSine, 9.0:1.0</scale>
+        <opacity>0:0, 0.8:0.7, 1.0:0.6, 1.25:0.95 outQuad, 2.3:0.6, 5.25:0.95 outQuad, 6.3:0.6, 9.0:0.6</opacity>
+      </li>
+      <li>
+        <name>aura: currents</name>
+        <element>Core_Surface</element>
+        <mode>Add</mode>
+        <color>#6b675e</color>
+        <scale>0:0 overshoot, 0.8:1</scale>
+        <opacity>0:0, 0.8:0.55, 1.0:0.4 inOutSine, 5.0:0.55 inOutSine, 9.0:0.4</opacity>
+        <frame>loop(3)</frame>
+      </li>
+      <li>
+        <name>light: rim</name>
+        <element>Core_Rim</element>
+        <mode>Add</mode>
+        <color>#6b6b6b</color>
+        <scale>0:0 overshoot, 0.8:1</scale>
+        <opacity>0:0, 0.8:0.9</opacity>
+        <glow>0.55</glow>
+        <glowColor>#6b6b6b</glowColor>
+      </li>
+      <li>
+        <name>white: glass</name>
+        <element>Core_Spec</element>
+        <mode>Add</mode>
+        <color>#ffffff</color>
+        <scale>0:0 overshoot, 0.8:1</scale>
+        <opacity>0:0, 0.8:0.8</opacity>
+      </li>
+      <li>
+        <name>white: light sweep</name>
+        <element>Core_Sweep</element>
+        <mode>Add</mode>
+        <color>#ffffff</color>
+        <scale>1</scale>
+        <opacity>0:0, 3.0:0, 3.05:0.9, 3.85:0.9, 3.9:0, 9.0:0</opacity>
+        <frame>0:0, 3.0:0, 3.9:0.999, 9.0:0.999</frame>
+      </li>
+      <li>
+        <name>aura: ring, near</name>
+        <element>Core_RingFront</element>
+        <mode>Add</mode>
+        <color>#6b675e</color>
+        <rotation>-16</rotation>
+        <scale>0:0 overshoot, 0.8:1</scale>
+        <opacity>0:0, 0.8:1.0, 1.0:0.9 inOutSine, 5.0:1.0 inOutSine, 9.0:0.9</opacity>
+        <glow>0.6</glow>
+        <glowColor>#6b675e</glowColor>
+        <frame>loop(3)</frame>
+      </li>
+      <li>
+        <name>aura: second ring, near</name>
+        <element>Core_RingFront</element>
+        <mode>Add</mode>
+        <color>#6b675e</color>
+        <fromLevel>3</fromLevel>
+        <rotation>62</rotation>
+        <scale>0:0 overshoot, 0.9:0.8</scale>
+        <opacity>0:0, 0.8:0.9, 1.0:0.75 inOutSine, 5.0:0.9 inOutSine, 9.0:0.75</opacity>
+        <glow>0.5</glow>
+        <glowColor>#6b675e</glowColor>
+        <frame>loop(4)</frame>
+      </li>
+      <li>
+        <name>light: heartbeat ring 1</name>
+        <element>Ring_Shock</element>
+        <mode>Add</mode>
+        <color>#6b6b6b</color>
+        <scale>1.5</scale>
+        <opacity>0:0, 1.24:0, 1.25:0.35, 2.45:0.2, 2.46:0, 9.0:0</opacity>
+        <frame>0:0, 1.25:0, 2.45:0.999, 9.0:0.999</frame>
+      </li>
+      <li>
+        <name>light: heartbeat ring 2</name>
+        <element>Ring_Shock</element>
+        <mode>Add</mode>
+        <color>#6b6b6b</color>
+        <scale>1.5</scale>
+        <opacity>0:0, 5.24:0, 5.25:0.35, 6.45:0.2, 6.46:0, 9.0:0</opacity>
+        <frame>0:0, 5.25:0, 6.45:0.999, 9.0:0.999</frame>
+      </li>
+      <li>
+        <name>light: motes</name>
+        <element>Core_Spark</element>
+        <mode>Add</mode>
+        <color>#6b6b6b</color>
+        <emitter>
+          <rate>5</rate>
+          <perLevel>0.35</perLevel>
+          <emitTime>0.6~9.0</emitTime>
+          <shape>circle(1.15)</shape>
+          <angle>-180~180</angle>
+          <speed>0.05~0.25</speed>
+          <drag>0.4</drag>
+          <accel>(0,0.18)</accel>
+          <life>1.6~2.8</life>
+          <size>0.1~0.26</size>
+          <spin>-40~40</spin>
+          <sizeOverLife>0:0.3 outQuad, 0.3:1, 1:0.2</sizeOverLife>
+          <opacityOverLife>0:0, 0.2:1, 0.75:0.8, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>white: prism</name>
+        <element>Core_Prism</element>
+        <mode>Add</mode>
+        <color>#ffffff</color>
+        <fromLevel>5</fromLevel>
+        <spin>-8</spin>
+        <scale>0:0 outExpo, 1.0:1</scale>
+        <opacity>0:0, 0.8:0.5, 1.0:0.35 inOutSine, 5.0:0.5 inOutSine, 9.0:0.35</opacity>
+      </li>
+      <li>
+        <name>white: star</name>
+        <element>Core_Flare</element>
+        <mode>Add</mode>
+        <color>#ffffff</color>
+        <fromLevel>5</fromLevel>
+        <position>(-0.37,0.42)</position>
+        <scale>0:0, 0.9:0.7, 1.0:0.6, 3.4:0.85 inOutSine, 5.0:0.6 inOutSine, 7.4:0.8 inOutSine, 9.0:0.6</scale>
+        <opacity>0:0, 0.9:0.8, 1.0:0.65, 3.4:0.9 inOutSine, 5.0:0.65, 9.0:0.65</opacity>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_ManaCore_RedDark</defName>
+    <label>mana core: dark red (level 1)</label>
+    <duration>9.0</duration>
+    <loop>1.0~9.0</loop>
+    <layers>
+      <li>
+        <name>aura: wide light</name>
+        <element>Glow_Soft</element>
+        <mode>Add</mode>
+        <color>#9a1d2b</color>
+        <scale>0:0 outExpo, 0.8:4.2, 1.0:4.2 inOutSine, 5.0:4.6 inOutSine, 9.0:4.2</scale>
+        <opacity>0:0, 0.8:0.22, 1.0:0.16 inOutSine, 5.0:0.22 inOutSine, 9.0:0.16</opacity>
+      </li>
+      <li>
+        <name>aura: deep glow</name>
+        <element>Glow_Soft</element>
+        <mode>Add</mode>
+        <color>#9a1d2b</color>
+        <scale>0:0 outExpo, 0.8:2.5, 1.0:2.4 inOutSine, 5.0:2.7 inOutSine, 9.0:2.4</scale>
+        <opacity>0:0, 0.8:0.62, 1.0:0.5 inOutSine, 5.0:0.62 inOutSine, 9.0:0.5</opacity>
+      </li>
+      <li>
+        <name>aura: halo</name>
+        <element>Core_Halo</element>
+        <mode>Add</mode>
+        <color>#9a1d2b</color>
+        <fromLevel>4</fromLevel>
+        <spin>5</spin>
+        <scale>0:0.4 outExpo, 1.0:1</scale>
+        <opacity>0:0, 0.8:0.55, 1.0:0.4 inOutSine, 5.0:0.55 inOutSine, 9.0:0.4</opacity>
+        <glow>0.6</glow>
+        <glowColor>#9a1d2b</glowColor>
+      </li>
+      <li>
+        <name>aura: second ring, far</name>
+        <element>Core_RingBack</element>
+        <mode>Add</mode>
+        <color>#9a1d2b</color>
+        <fromLevel>3</fromLevel>
+        <rotation>62</rotation>
+        <scale>0:0 overshoot, 0.9:0.8</scale>
+        <opacity>0:0, 0.8:0.85, 1.0:0.7 inOutSine, 5.0:0.85 inOutSine, 9.0:0.7</opacity>
+        <glow>0.5</glow>
+        <glowColor>#9a1d2b</glowColor>
+        <frame>loop(4)</frame>
+      </li>
+      <li>
+        <name>aura: ring, far</name>
+        <element>Core_RingBack</element>
+        <mode>Add</mode>
+        <color>#9a1d2b</color>
+        <rotation>-16</rotation>
+        <scale>0:0 overshoot, 0.8:1</scale>
+        <opacity>0:0, 0.8:1.0, 1.0:0.85 inOutSine, 5.0:1.0 inOutSine, 9.0:0.85</opacity>
+        <glow>0.6</glow>
+        <glowColor>#9a1d2b</glowColor>
+        <frame>loop(3)</frame>
+      </li>
+      <li>
+        <name>body: shell</name>
+        <element>Core_Shell</element>
+        <mode>Post</mode>
+        <color>#830a1e</color>
+        <scale>0:0 overshoot, 0.8:1</scale>
+        <opacity>1</opacity>
+      </li>
+      <li>
+        <name>deep: limb</name>
+        <element>Core_Limb</element>
+        <mode>Post</mode>
+        <color>#1c0207</color>
+        <scale>0:0 overshoot, 0.8:1</scale>
+        <opacity>0.92</opacity>
+      </li>
+      <li>
+        <name>light: nebula</name>
+        <element>Core_Nebula</element>
+        <mode>Add</mode>
+        <color>#cf434f</color>
+        <scale>0:0 overshoot, 0.8:1</scale>
+        <opacity>0:0, 0.8:0.95, 1.0:0.75 inOutSine, 5.0:0.95 inOutSine, 9.0:0.75</opacity>
+        <glow>0.55</glow>
+        <glowColor>#cf434f</glowColor>
+        <frame>loop(3)</frame>
+      </li>
+      <li>
+        <name>light: heart</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <color>#cf434f</color>
+        <scale>0:0 outExpo, 0.8:1.0, 1.0:1.0, 1.25:1.35 outQuad, 1.5:1.05 inOutSine, 1.7:1.2 outQuad, 2.3:1.0 inOutSine, 5.0:1.0, 5.25:1.35 outQuad, 5.5:1.05 inOutSine, 5.7:1.2 outQuad, 6.3:1.0 inOutSine, 9.0:1.0</scale>
+        <opacity>0:0, 0.8:0.7, 1.0:0.6, 1.25:0.95 outQuad, 2.3:0.6, 5.25:0.95 outQuad, 6.3:0.6, 9.0:0.6</opacity>
+      </li>
+      <li>
+        <name>aura: currents</name>
+        <element>Core_Surface</element>
+        <mode>Add</mode>
+        <color>#9a1d2b</color>
+        <scale>0:0 overshoot, 0.8:1</scale>
+        <opacity>0:0, 0.8:0.55, 1.0:0.4 inOutSine, 5.0:0.55 inOutSine, 9.0:0.4</opacity>
+        <frame>loop(3)</frame>
+      </li>
+      <li>
+        <name>light: rim</name>
+        <element>Core_Rim</element>
+        <mode>Add</mode>
+        <color>#cf434f</color>
+        <scale>0:0 overshoot, 0.8:1</scale>
+        <opacity>0:0, 0.8:0.9</opacity>
+        <glow>0.55</glow>
+        <glowColor>#cf434f</glowColor>
+      </li>
+      <li>
+        <name>white: glass</name>
+        <element>Core_Spec</element>
+        <mode>Add</mode>
+        <color>#ffffff</color>
+        <scale>0:0 overshoot, 0.8:1</scale>
+        <opacity>0:0, 0.8:0.8</opacity>
+      </li>
+      <li>
+        <name>white: light sweep</name>
+        <element>Core_Sweep</element>
+        <mode>Add</mode>
+        <color>#ffffff</color>
+        <scale>1</scale>
+        <opacity>0:0, 3.0:0, 3.05:0.9, 3.85:0.9, 3.9:0, 9.0:0</opacity>
+        <frame>0:0, 3.0:0, 3.9:0.999, 9.0:0.999</frame>
+      </li>
+      <li>
+        <name>aura: ring, near</name>
+        <element>Core_RingFront</element>
+        <mode>Add</mode>
+        <color>#9a1d2b</color>
+        <rotation>-16</rotation>
+        <scale>0:0 overshoot, 0.8:1</scale>
+        <opacity>0:0, 0.8:1.0, 1.0:0.9 inOutSine, 5.0:1.0 inOutSine, 9.0:0.9</opacity>
+        <glow>0.6</glow>
+        <glowColor>#9a1d2b</glowColor>
+        <frame>loop(3)</frame>
+      </li>
+      <li>
+        <name>aura: second ring, near</name>
+        <element>Core_RingFront</element>
+        <mode>Add</mode>
+        <color>#9a1d2b</color>
+        <fromLevel>3</fromLevel>
+        <rotation>62</rotation>
+        <scale>0:0 overshoot, 0.9:0.8</scale>
+        <opacity>0:0, 0.8:0.9, 1.0:0.75 inOutSine, 5.0:0.9 inOutSine, 9.0:0.75</opacity>
+        <glow>0.5</glow>
+        <glowColor>#9a1d2b</glowColor>
+        <frame>loop(4)</frame>
+      </li>
+      <li>
+        <name>light: heartbeat ring 1</name>
+        <element>Ring_Shock</element>
+        <mode>Add</mode>
+        <color>#cf434f</color>
+        <scale>1.5</scale>
+        <opacity>0:0, 1.24:0, 1.25:0.35, 2.45:0.2, 2.46:0, 9.0:0</opacity>
+        <frame>0:0, 1.25:0, 2.45:0.999, 9.0:0.999</frame>
+      </li>
+      <li>
+        <name>light: heartbeat ring 2</name>
+        <element>Ring_Shock</element>
+        <mode>Add</mode>
+        <color>#cf434f</color>
+        <scale>1.5</scale>
+        <opacity>0:0, 5.24:0, 5.25:0.35, 6.45:0.2, 6.46:0, 9.0:0</opacity>
+        <frame>0:0, 5.25:0, 6.45:0.999, 9.0:0.999</frame>
+      </li>
+      <li>
+        <name>light: motes</name>
+        <element>Core_Spark</element>
+        <mode>Add</mode>
+        <color>#cf434f</color>
+        <emitter>
+          <rate>5</rate>
+          <perLevel>0.35</perLevel>
+          <emitTime>0.6~9.0</emitTime>
+          <shape>circle(1.15)</shape>
+          <angle>-180~180</angle>
+          <speed>0.05~0.25</speed>
+          <drag>0.4</drag>
+          <accel>(0,0.18)</accel>
+          <life>1.6~2.8</life>
+          <size>0.1~0.26</size>
+          <spin>-40~40</spin>
+          <sizeOverLife>0:0.3 outQuad, 0.3:1, 1:0.2</sizeOverLife>
+          <opacityOverLife>0:0, 0.2:1, 0.75:0.8, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>white: prism</name>
+        <element>Core_Prism</element>
+        <mode>Add</mode>
+        <color>#ffffff</color>
+        <fromLevel>5</fromLevel>
+        <spin>-8</spin>
+        <scale>0:0 outExpo, 1.0:1</scale>
+        <opacity>0:0, 0.8:0.5, 1.0:0.35 inOutSine, 5.0:0.5 inOutSine, 9.0:0.35</opacity>
+      </li>
+      <li>
+        <name>white: star</name>
+        <element>Core_Flare</element>
+        <mode>Add</mode>
+        <color>#ffffff</color>
+        <fromLevel>5</fromLevel>
+        <position>(-0.37,0.42)</position>
+        <scale>0:0, 0.9:0.7, 1.0:0.6, 3.4:0.85 inOutSine, 5.0:0.6 inOutSine, 7.4:0.8 inOutSine, 9.0:0.6</scale>
+        <opacity>0:0, 0.9:0.8, 1.0:0.65, 3.4:0.9 inOutSine, 5.0:0.65, 9.0:0.65</opacity>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_ManaCore_RedLight</defName>
+    <label>mana core: light red (level 1)</label>
+    <duration>9.0</duration>
+    <loop>1.0~9.0</loop>
+    <layers>
+      <li>
+        <name>aura: wide light</name>
+        <element>Glow_Soft</element>
+        <mode>Add</mode>
+        <color>#e64451</color>
+        <scale>0:0 outExpo, 0.8:4.2, 1.0:4.2 inOutSine, 5.0:4.6 inOutSine, 9.0:4.2</scale>
+        <opacity>0:0, 0.8:0.22, 1.0:0.16 inOutSine, 5.0:0.22 inOutSine, 9.0:0.16</opacity>
+      </li>
+      <li>
+        <name>aura: deep glow</name>
+        <element>Glow_Soft</element>
+        <mode>Add</mode>
+        <color>#e64451</color>
+        <scale>0:0 outExpo, 0.8:2.5, 1.0:2.4 inOutSine, 5.0:2.7 inOutSine, 9.0:2.4</scale>
+        <opacity>0:0, 0.8:0.62, 1.0:0.5 inOutSine, 5.0:0.62 inOutSine, 9.0:0.5</opacity>
+      </li>
+      <li>
+        <name>aura: halo</name>
+        <element>Core_Halo</element>
+        <mode>Add</mode>
+        <color>#e64451</color>
+        <fromLevel>4</fromLevel>
+        <spin>5</spin>
+        <scale>0:0.4 outExpo, 1.0:1</scale>
+        <opacity>0:0, 0.8:0.55, 1.0:0.4 inOutSine, 5.0:0.55 inOutSine, 9.0:0.4</opacity>
+        <glow>0.6</glow>
+        <glowColor>#e64451</glowColor>
+      </li>
+      <li>
+        <name>aura: second ring, far</name>
+        <element>Core_RingBack</element>
+        <mode>Add</mode>
+        <color>#e64451</color>
+        <fromLevel>3</fromLevel>
+        <rotation>62</rotation>
+        <scale>0:0 overshoot, 0.9:0.8</scale>
+        <opacity>0:0, 0.8:0.85, 1.0:0.7 inOutSine, 5.0:0.85 inOutSine, 9.0:0.7</opacity>
+        <glow>0.5</glow>
+        <glowColor>#e64451</glowColor>
+        <frame>loop(4)</frame>
+      </li>
+      <li>
+        <name>aura: ring, far</name>
+        <element>Core_RingBack</element>
+        <mode>Add</mode>
+        <color>#e64451</color>
+        <rotation>-16</rotation>
+        <scale>0:0 overshoot, 0.8:1</scale>
+        <opacity>0:0, 0.8:1.0, 1.0:0.85 inOutSine, 5.0:1.0 inOutSine, 9.0:0.85</opacity>
+        <glow>0.6</glow>
+        <glowColor>#e64451</glowColor>
+        <frame>loop(3)</frame>
+      </li>
+      <li>
+        <name>body: shell</name>
+        <element>Core_Shell</element>
+        <mode>Post</mode>
+        <color>#d83045</color>
+        <scale>0:0 overshoot, 0.8:1</scale>
+        <opacity>1</opacity>
+      </li>
+      <li>
+        <name>deep: limb</name>
+        <element>Core_Limb</element>
+        <mode>Post</mode>
+        <color>#540614</color>
+        <scale>0:0 overshoot, 0.8:1</scale>
+        <opacity>0.92</opacity>
+      </li>
+      <li>
+        <name>light: nebula</name>
+        <element>Core_Nebula</element>
+        <mode>Add</mode>
+        <color>#e6aaaa</color>
+        <scale>0:0 overshoot, 0.8:1</scale>
+        <opacity>0:0, 0.8:0.95, 1.0:0.75 inOutSine, 5.0:0.95 inOutSine, 9.0:0.75</opacity>
+        <glow>0.55</glow>
+        <glowColor>#e6aaaa</glowColor>
+        <frame>loop(3)</frame>
+      </li>
+      <li>
+        <name>light: heart</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <color>#e6aaaa</color>
+        <scale>0:0 outExpo, 0.8:1.0, 1.0:1.0, 1.25:1.35 outQuad, 1.5:1.05 inOutSine, 1.7:1.2 outQuad, 2.3:1.0 inOutSine, 5.0:1.0, 5.25:1.35 outQuad, 5.5:1.05 inOutSine, 5.7:1.2 outQuad, 6.3:1.0 inOutSine, 9.0:1.0</scale>
+        <opacity>0:0, 0.8:0.7, 1.0:0.6, 1.25:0.95 outQuad, 2.3:0.6, 5.25:0.95 outQuad, 6.3:0.6, 9.0:0.6</opacity>
+      </li>
+      <li>
+        <name>aura: currents</name>
+        <element>Core_Surface</element>
+        <mode>Add</mode>
+        <color>#e64451</color>
+        <scale>0:0 overshoot, 0.8:1</scale>
+        <opacity>0:0, 0.8:0.55, 1.0:0.4 inOutSine, 5.0:0.55 inOutSine, 9.0:0.4</opacity>
+        <frame>loop(3)</frame>
+      </li>
+      <li>
+        <name>light: rim</name>
+        <element>Core_Rim</element>
+        <mode>Add</mode>
+        <color>#e6aaaa</color>
+        <scale>0:0 overshoot, 0.8:1</scale>
+        <opacity>0:0, 0.8:0.9</opacity>
+        <glow>0.55</glow>
+        <glowColor>#e6aaaa</glowColor>
+      </li>
+      <li>
+        <name>white: glass</name>
+        <element>Core_Spec</element>
+        <mode>Add</mode>
+        <color>#ffffff</color>
+        <scale>0:0 overshoot, 0.8:1</scale>
+        <opacity>0:0, 0.8:0.8</opacity>
+      </li>
+      <li>
+        <name>white: light sweep</name>
+        <element>Core_Sweep</element>
+        <mode>Add</mode>
+        <color>#ffffff</color>
+        <scale>1</scale>
+        <opacity>0:0, 3.0:0, 3.05:0.9, 3.85:0.9, 3.9:0, 9.0:0</opacity>
+        <frame>0:0, 3.0:0, 3.9:0.999, 9.0:0.999</frame>
+      </li>
+      <li>
+        <name>aura: ring, near</name>
+        <element>Core_RingFront</element>
+        <mode>Add</mode>
+        <color>#e64451</color>
+        <rotation>-16</rotation>
+        <scale>0:0 overshoot, 0.8:1</scale>
+        <opacity>0:0, 0.8:1.0, 1.0:0.9 inOutSine, 5.0:1.0 inOutSine, 9.0:0.9</opacity>
+        <glow>0.6</glow>
+        <glowColor>#e64451</glowColor>
+        <frame>loop(3)</frame>
+      </li>
+      <li>
+        <name>aura: second ring, near</name>
+        <element>Core_RingFront</element>
+        <mode>Add</mode>
+        <color>#e64451</color>
+        <fromLevel>3</fromLevel>
+        <rotation>62</rotation>
+        <scale>0:0 overshoot, 0.9:0.8</scale>
+        <opacity>0:0, 0.8:0.9, 1.0:0.75 inOutSine, 5.0:0.9 inOutSine, 9.0:0.75</opacity>
+        <glow>0.5</glow>
+        <glowColor>#e64451</glowColor>
+        <frame>loop(4)</frame>
+      </li>
+      <li>
+        <name>light: heartbeat ring 1</name>
+        <element>Ring_Shock</element>
+        <mode>Add</mode>
+        <color>#e6aaaa</color>
+        <scale>1.5</scale>
+        <opacity>0:0, 1.24:0, 1.25:0.35, 2.45:0.2, 2.46:0, 9.0:0</opacity>
+        <frame>0:0, 1.25:0, 2.45:0.999, 9.0:0.999</frame>
+      </li>
+      <li>
+        <name>light: heartbeat ring 2</name>
+        <element>Ring_Shock</element>
+        <mode>Add</mode>
+        <color>#e6aaaa</color>
+        <scale>1.5</scale>
+        <opacity>0:0, 5.24:0, 5.25:0.35, 6.45:0.2, 6.46:0, 9.0:0</opacity>
+        <frame>0:0, 5.25:0, 6.45:0.999, 9.0:0.999</frame>
+      </li>
+      <li>
+        <name>light: motes</name>
+        <element>Core_Spark</element>
+        <mode>Add</mode>
+        <color>#e6aaaa</color>
+        <emitter>
+          <rate>5</rate>
+          <perLevel>0.35</perLevel>
+          <emitTime>0.6~9.0</emitTime>
+          <shape>circle(1.15)</shape>
+          <angle>-180~180</angle>
+          <speed>0.05~0.25</speed>
+          <drag>0.4</drag>
+          <accel>(0,0.18)</accel>
+          <life>1.6~2.8</life>
+          <size>0.1~0.26</size>
+          <spin>-40~40</spin>
+          <sizeOverLife>0:0.3 outQuad, 0.3:1, 1:0.2</sizeOverLife>
+          <opacityOverLife>0:0, 0.2:1, 0.75:0.8, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>white: prism</name>
+        <element>Core_Prism</element>
+        <mode>Add</mode>
+        <color>#ffffff</color>
+        <fromLevel>5</fromLevel>
+        <spin>-8</spin>
+        <scale>0:0 outExpo, 1.0:1</scale>
+        <opacity>0:0, 0.8:0.5, 1.0:0.35 inOutSine, 5.0:0.5 inOutSine, 9.0:0.35</opacity>
+      </li>
+      <li>
+        <name>white: star</name>
+        <element>Core_Flare</element>
+        <mode>Add</mode>
+        <color>#ffffff</color>
+        <fromLevel>5</fromLevel>
+        <position>(-0.37,0.42)</position>
+        <scale>0:0, 0.9:0.7, 1.0:0.6, 3.4:0.85 inOutSine, 5.0:0.6 inOutSine, 7.4:0.8 inOutSine, 9.0:0.6</scale>
+        <opacity>0:0, 0.9:0.8, 1.0:0.65, 3.4:0.9 inOutSine, 5.0:0.65, 9.0:0.65</opacity>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+</Defs>

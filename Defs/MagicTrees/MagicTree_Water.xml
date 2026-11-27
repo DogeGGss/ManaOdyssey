@@ -1,0 +1,173 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+  <!-- The WATER affinity tree, AUTHORED (first written by AManaOdyssey-Dev/UI/gen_tree_water.py). A node opens
+       when it is linked to a learned node BELOW it; the two lowest (Mending Water, Water Bolt) are linked to
+       the core. x, y in pixels of the tree (y down, the core at 0, 336). Every number of every passive is a
+       PLACEHOLDER. Design notes: the head of gen_tree_water.py. -->
+
+  <ManaOdyssey.MagicTreeDef>
+    <defName>MO_Tree_Water</defName>
+    <affinity>Water</affinity>
+    <tierHeight>560</tierHeight>
+    <core>0,336</core>
+    <nav>
+      <li>Spring</li>
+      <li>Undine</li>
+      <li>Torrent</li>
+      <li>Tide</li>
+    </nav>
+    <nodes>
+      <li><id>mending</id><spell>MO_Spell_Water_MendingWater</spell><pos>-240,-98</pos></li>
+      <li><id>bolt</id><spell>MO_Spell_Water_WaterBolt</spell><pos>240,-98</pos></li>
+      <li><id>douse</id><spell>MO_Spell_Water_Douse</spell><pos>0,-322</pos></li>
+      <li><id>cleanse</id><spell>MO_Spell_Water_Cleanse</spell><pos>-690,-392</pos></li>
+      <li><id>spray</id><spell>MO_Spell_Water_WaterSpray</spell><pos>465,-280</pos></li>
+      <li><id>palm</id><spell>MO_Spell_Water_FlowingPalm</spell><pos>705,-420</pos></li>
+      <li><id>tideblade</id><spell>MO_Spell_Water_TideBlade</spell><pos>-390,-700</pos></li>
+      <li><id>aquasphere</id><spell>MO_Spell_Water_AquaSphere</spell><pos>135,-742</pos></li>
+      <li><id>prison</id><spell>MO_Spell_Water_WaterPrison</spell><pos>540,-714</pos></li>
+      <li><id>aquaveil</id><spell>MO_Spell_Water_AquaVeil</spell><pos>-390,-1288</pos></li>
+      <li><id>hydrolance</id><spell>MO_Spell_Water_HydroLance</spell><pos>180,-1302</pos></li>
+      <li><id>raincall</id><spell>MO_Spell_Water_RainCall</spell><pos>-810,-1848</pos></li>
+      <li><id>undine</id><spell>MO_Spell_Water_Undine</spell><pos>-420,-1876</pos></li>
+      <li><id>geyser</id><spell>MO_Spell_Water_Geyser</spell><pos>0,-1848</pos></li>
+      <li><id>mistveil</id><spell>MO_Spell_Water_MistVeil</spell><pos>435,-1862</pos></li>
+      <li><id>liquidform</id><spell>MO_Spell_Water_LiquidForm</spell><pos>-450,-2422</pos></li>
+      <li><id>tidalwave</id><spell>MO_Spell_Water_TidalWave</spell><pos>0,-2394</pos></li>
+      <li><id>maelstrom</id><spell>MO_Spell_Water_Maelstrom</spell><pos>480,-2422</pos></li>
+      <li><id>cataract</id><spell>MO_Spell_Water_Cataract</spell><pos>-120,-2968</pos></li>
+      <li><id>tsunami</id><spell>MO_Spell_Water_Tsunami</spell><pos>0,-3486</pos></li>
+      <li><id>wellspring</id><passive>Notable</passive><label>wellspring</label><path>Spring</path><pos>-450,-224</pos><effects><li><stat>Healing</stat><value>10</value></li></effects></li>
+      <li><id>clearspring</id><passive>Notable</passive><label>clear spring</label><path>Spring</path><pos>-720,-952</pos><effects><li><stat>Cost</stat><value>-20</value><path>Spring</path></li><li><stat>Healing</stat><value>10</value></li></effects></li>
+      <li><id>confluence</id><passive>Notable</passive><label>confluence</label><path>Undine</path><pos>-105,-994</pos><effects><li><stat>Potency</stat><value>8</value><path>Torrent</path></li><li><stat>Duration</stat><value>15</value><path>Undine</path></li></effects></li>
+      <li><id>whirlpool</id><passive>Notable</passive><label>whirlpool</label><path>Tide</path><pos>540,-1008</pos><effects><li><stat>Knockback</stat><value>20</value></li><li><stat>Duration</stat><value>10</value><path>Tide</path></li></effects></li>
+      <li><id>living</id><passive>Notable</passive><label>living water</label><path>Spring</path><pos>-600,-1540</pos><effects><li><stat>Healing</stat><value>20</value></li><li><stat>Regen</stat><value>10</value></li></effects></li>
+      <li><id>highwater</id><passive>Notable</passive><label>high water</label><path>Torrent</path><pos>60,-1568</pos><effects><li><stat>Area</stat><value>15</value><path>Torrent</path></li><li><stat>Range</stat><value>10</value><path>Torrent</path></li></effects></li>
+      <li><id>fathom</id><passive>Notable</passive><label>fathom</label><path>Tide</path><pos>540,-1484</pos><effects><li><stat>Duration</stat><value>15</value><path>Tide</path></li><li><stat>Cooldown</stat><value>-10</value><path>Tide</path></li></effects></li>
+      <li><id>ebbflow</id><passive>Notable</passive><label>ebb and flow</label><path>Torrent</path><pos>-225,-2660</pos><effects><li><stat>CastTime</stat><value>-12</value></li><li><stat>HeldCost</stat><value>-15</value></li></effects></li>
+      <li><id>eye</id><passive>Notable</passive><label>eye of the storm</label><path>Tide</path><pos>390,-2688</pos><effects><li><stat>Area</stat><value>15</value><path>Tide</path></li><li><stat>HeldCost</stat><value>-20</value></li></effects></li>
+      <li><id>heartsea</id><passive>Notable</passive><label>heart of the sea</label><path>Undine</path><pos>-240,-3178</pos><effects><li><stat>Healing</stat><value>15</value></li><li><stat>MaxMana</stat><value>10</value></li></effects></li>
+      <li><id>breaking</id><passive>Notable</passive><label>breaking wave</label><path>Torrent</path><pos>240,-3178</pos><effects><li><stat>Potency</stat><value>10</value></li></effects></li>
+      <li><id>fontoflife</id><passive>Keystone</passive><label>font of life</label><path>Spring</path><pos>-615,-2100</pos><effects><li><stat>Healing</stat><value>40</value></li><li><stat>Potency</stat><value>-20</value></li></effects></li>
+      <li><id>deluge</id><passive>Keystone</passive><label>deluge</label><path>Torrent</path><pos>-210,-2114</pos><effects><li><stat>Area</stat><value>30</value></li><li><stat>Cost</stat><value>30</value></li></effects></li>
+      <li><id>undertow</id><passive>Keystone</passive><label>undertow</label><path>Tide</path><pos>225,-2100</pos><effects><li><stat>Knockback</stat><value>50</value></li><li><stat>Range</stat><value>-25</value></li></effects></li>
+      <li><id>p_wellspring_tideblade_1</id><passive>Small</passive><path>Undine</path><pos>-420,-462</pos><effects><li><stat>Duration</stat><value>10</value><path>Undine</path></li></effects></li>
+      <li><id>p_douse_aquasphere_1</id><passive>Small</passive><path>Torrent</path><pos>91,-606</pos><effects><li><stat>Potency</stat><value>4</value><path>Torrent</path></li></effects></li>
+      <li><id>p_bolt_aquasphere_1</id><passive>Small</passive><path>Torrent</path><pos>188,-420</pos><effects><li><stat>Area</stat><value>6</value><path>Torrent</path></li></effects></li>
+      <li><id>p_spray_prison_1</id><passive>Small</passive><path>Tide</path><pos>497,-467</pos><effects><li><stat>Knockback</stat><value>10</value></li></effects></li>
+      <li><id>p_palm_prison_1</id><passive>Small</passive><path>Tide</path><pos>605,-598</pos><effects><li><stat>Duration</stat><value>8</value><path>Tide</path></li></effects></li>
+      <li><id>p_cleanse_clearspring_1</id><passive>Small</passive><path>Spring</path><pos>-701,-598</pos><effects><li><stat>Healing</stat><value>8</value></li></effects></li>
+      <li><id>p_cleanse_clearspring_2</id><passive>Small</passive><path>Spring</path><pos>-710,-765</pos><effects><li><stat>Cost</stat><value>-8</value><path>Spring</path></li></effects></li>
+      <li><id>p_tideblade_confluence_1</id><passive>Small</passive><path>Undine</path><pos>-248,-847</pos><effects><li><stat>Ward</stat><value>8</value></li></effects></li>
+      <li><id>p_confluence_aquaveil_1</id><passive>Small</passive><path>Undine</path><pos>-267,-1162</pos><effects><li><stat>Healing</stat><value>5</value></li></effects></li>
+      <li><id>p_clearspring_aquaveil_1</id><passive>Small</passive><path>Spring</path><pos>-520,-1155</pos><effects><li><stat>Regen</stat><value>6</value></li></effects></li>
+      <li><id>p_confluence_hydrolance_1</id><passive>Small</passive><path>Torrent</path><pos>47,-1159</pos><effects><li><stat>CastTime</stat><value>-5</value><path>Torrent</path></li></effects></li>
+      <li><id>p_whirlpool_hydrolance_1</id><passive>Small</passive><path>Tide</path><pos>360,-1155</pos><effects><li><stat>Cooldown</stat><value>-6</value><path>Tide</path></li></effects></li>
+      <li><id>p_whirlpool_fathom_1</id><passive>Small</passive><path>Tide</path><pos>540,-1167</pos><effects><li><stat>Knockback</stat><value>10</value></li></effects></li>
+      <li><id>p_whirlpool_fathom_2</id><passive>Small</passive><path>Tide</path><pos>540,-1325</pos><effects><li><stat>Duration</stat><value>8</value><path>Tide</path></li></effects></li>
+      <li><id>p_aquaveil_living_1</id><passive>Small</passive><path>Spring</path><pos>-495,-1414</pos><effects><li><stat>Healing</stat><value>8</value></li></effects></li>
+      <li><id>p_clearspring_living_1</id><passive>Small</passive><path>Spring</path><pos>-676,-1169</pos><effects><li><stat>Cost</stat><value>-8</value><path>Spring</path></li></effects></li>
+      <li><id>p_clearspring_living_2</id><passive>Small</passive><path>Spring</path><pos>-640,-1344</pos><effects><li><stat>Regen</stat><value>6</value></li></effects></li>
+      <li><id>p_living_raincall_1</id><passive>Small</passive><path>Spring</path><pos>-720,-1716</pos><effects><li><stat>Healing</stat><value>8</value></li></effects></li>
+      <li><id>p_aquaveil_undine_1</id><passive>Small</passive><path>Undine</path><pos>-400,-1484</pos><effects><li><stat>Duration</stat><value>10</value><path>Undine</path></li></effects></li>
+      <li><id>p_aquaveil_undine_2</id><passive>Small</passive><path>Undine</path><pos>-412,-1721</pos><effects><li><stat>Ward</stat><value>8</value></li></effects></li>
+      <li><id>p_fathom_mistveil_1</id><passive>Small</passive><path>Tide</path><pos>473,-1726</pos><effects><li><stat>Cooldown</stat><value>-6</value><path>Tide</path></li></effects></li>
+      <li><id>p_highwater_mistveil_1</id><passive>Small</passive><path>Torrent</path><pos>261,-1725</pos><effects><li><stat>Potency</stat><value>4</value><path>Torrent</path></li></effects></li>
+      <li><id>p_undine_liquidform_1</id><passive>Small</passive><path>Undine</path><pos>-434,-2130</pos><effects><li><stat>Healing</stat><value>5</value></li></effects></li>
+      <li><id>p_geyser_tidalwave_1</id><passive>Small</passive><path>Torrent</path><pos>0,-2121</pos><effects><li><stat>Area</stat><value>6</value><path>Torrent</path></li></effects></li>
+      <li><id>p_mistveil_maelstrom_1</id><passive>Small</passive><path>Tide</path><pos>458,-2142</pos><effects><li><stat>Knockback</stat><value>10</value></li></effects></li>
+      <li><id>p_liquidform_ebbflow_1</id><passive>Small</passive><path>Undine</path><pos>-338,-2541</pos><effects><li><stat>Duration</stat><value>10</value><path>Undine</path></li></effects></li>
+      <li><id>p_ebbflow_cataract_1</id><passive>Small</passive><path>Torrent</path><pos>-165,-2836</pos><effects><li><stat>CastTime</stat><value>-5</value><path>Torrent</path></li></effects></li>
+      <li><id>p_eye_breaking_1</id><passive>Small</passive><path>Tide</path><pos>315,-2933</pos><effects><li><stat>Duration</stat><value>8</value><path>Tide</path></li></effects></li>
+      <li><id>p_tidalwave_breaking_1</id><passive>Small</passive><path>Torrent</path><pos>80,-2655</pos><effects><li><stat>Potency</stat><value>4</value><path>Torrent</path></li></effects></li>
+      <li><id>p_tidalwave_breaking_2</id><passive>Small</passive><path>Torrent</path><pos>160,-2917</pos><effects><li><stat>Area</stat><value>6</value><path>Torrent</path></li></effects></li>
+      <li><id>shellturtle</id><spell>MO_Spell_Water_ShellTurtle</spell><pos>-1050,-1316</pos></li>
+      <li><id>leviathan</id><spell>MO_Spell_Water_Leviathan</spell><pos>-480,-3486</pos></li>
+    </nodes>
+    <links>
+      <li>core mending</li>
+      <li>core bolt</li>
+      <li>mending douse</li>
+      <li>bolt douse</li>
+      <li>mending wellspring</li>
+      <li>wellspring cleanse</li>
+      <li>bolt spray</li>
+      <li>spray palm</li>
+      <li>wellspring p_wellspring_tideblade_1</li>
+      <li>p_wellspring_tideblade_1 tideblade</li>
+      <li>douse p_douse_aquasphere_1</li>
+      <li>p_douse_aquasphere_1 aquasphere</li>
+      <li>bolt p_bolt_aquasphere_1</li>
+      <li>p_bolt_aquasphere_1 aquasphere</li>
+      <li>spray p_spray_prison_1</li>
+      <li>p_spray_prison_1 prison</li>
+      <li>palm p_palm_prison_1</li>
+      <li>p_palm_prison_1 prison</li>
+      <li>cleanse p_cleanse_clearspring_1</li>
+      <li>p_cleanse_clearspring_1 p_cleanse_clearspring_2</li>
+      <li>p_cleanse_clearspring_2 clearspring</li>
+      <li>tideblade p_tideblade_confluence_1</li>
+      <li>p_tideblade_confluence_1 confluence</li>
+      <li>aquasphere confluence</li>
+      <li>prison whirlpool</li>
+      <li>confluence p_confluence_aquaveil_1</li>
+      <li>p_confluence_aquaveil_1 aquaveil</li>
+      <li>clearspring p_clearspring_aquaveil_1</li>
+      <li>p_clearspring_aquaveil_1 aquaveil</li>
+      <li>confluence p_confluence_hydrolance_1</li>
+      <li>p_confluence_hydrolance_1 hydrolance</li>
+      <li>whirlpool p_whirlpool_hydrolance_1</li>
+      <li>p_whirlpool_hydrolance_1 hydrolance</li>
+      <li>whirlpool p_whirlpool_fathom_1</li>
+      <li>p_whirlpool_fathom_1 p_whirlpool_fathom_2</li>
+      <li>p_whirlpool_fathom_2 fathom</li>
+      <li>aquaveil p_aquaveil_living_1</li>
+      <li>p_aquaveil_living_1 living</li>
+      <li>clearspring p_clearspring_living_1</li>
+      <li>p_clearspring_living_1 p_clearspring_living_2</li>
+      <li>p_clearspring_living_2 living</li>
+      <li>hydrolance highwater</li>
+      <li>living p_living_raincall_1</li>
+      <li>p_living_raincall_1 raincall</li>
+      <li>living undine</li>
+      <li>aquaveil p_aquaveil_undine_1</li>
+      <li>p_aquaveil_undine_1 p_aquaveil_undine_2</li>
+      <li>p_aquaveil_undine_2 undine</li>
+      <li>highwater geyser</li>
+      <li>fathom p_fathom_mistveil_1</li>
+      <li>p_fathom_mistveil_1 mistveil</li>
+      <li>highwater p_highwater_mistveil_1</li>
+      <li>p_highwater_mistveil_1 mistveil</li>
+      <li>raincall fontoflife</li>
+      <li>undine fontoflife</li>
+      <li>undine deluge</li>
+      <li>geyser deluge</li>
+      <li>geyser undertow</li>
+      <li>mistveil undertow</li>
+      <li>undine p_undine_liquidform_1</li>
+      <li>p_undine_liquidform_1 liquidform</li>
+      <li>geyser p_geyser_tidalwave_1</li>
+      <li>p_geyser_tidalwave_1 tidalwave</li>
+      <li>mistveil p_mistveil_maelstrom_1</li>
+      <li>p_mistveil_maelstrom_1 maelstrom</li>
+      <li>liquidform p_liquidform_ebbflow_1</li>
+      <li>p_liquidform_ebbflow_1 ebbflow</li>
+      <li>tidalwave ebbflow</li>
+      <li>maelstrom eye</li>
+      <li>ebbflow p_ebbflow_cataract_1</li>
+      <li>p_ebbflow_cataract_1 cataract</li>
+      <li>cataract heartsea</li>
+      <li>eye p_eye_breaking_1</li>
+      <li>p_eye_breaking_1 breaking</li>
+      <li>tidalwave p_tidalwave_breaking_1</li>
+      <li>p_tidalwave_breaking_1 p_tidalwave_breaking_2</li>
+      <li>p_tidalwave_breaking_2 breaking</li>
+      <li>heartsea tsunami</li>
+      <li>breaking tsunami</li>
+      <li>tideblade shellturtle</li>
+      <li>cataract leviathan</li>
+    </links>
+  </ManaOdyssey.MagicTreeDef>
+
+</Defs>

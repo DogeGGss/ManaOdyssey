@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A mage is worth more (Core/MagicStats.cs, StatPart_MageValue): by their core's stage, the greatest spell they know and their affinity's stars. -->
+<Patch>
+  <Operation Class="PatchOperationAdd">
+    <xpath>/Defs/StatDef[defName="MarketValue"]/parts</xpath>
+    <value>
+      <li Class="ManaOdyssey.Core.StatPart_MageValue" />
+    </value>
+  </Operation>
+</Patch>

@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Blood, close combat. The mage is in reach of what they strike.
+
+    Adept  Rend   MO_Blood_Rend (at the caster, aimed: the claws are across the target 0.06 s into it)
+
+  Its body is Blood_Rend (elements/blood_melee.mjs): three claw marks raked
+  across the target, what they throw going on the way of the blow, and one
+  thread running back to the hand (it arrives about 0.55 s in: the glow at
+  the hand then is the mage's own wounds closing).
+-->
+<Defs>
+
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Blood_Rend</defName>
+    <label>rend</label>
+    <duration>1.0</duration>
+    <shake>0.06:0.1:0.1</shake>
+    <layers>
+      <li>
+        <name>rend</name>
+        <element>Blood_Rend</element>
+        <time>0~0.95</time>
+        <frame>0:0, 0.06:0.12, 0.2:0.30, 0.95:0.999</frame>
+        <glow>0:0.9, 0.06:1.1, 0.3:0.6 outQuad, 0.95:0</glow>
+      </li>
+      <li>
+        <name>thrown on</name>
+        <element>Blood_Drop</element>
+        <position>(0,1.2)</position>
+        <emitter>
+          <burst>18</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>0.05~0.08</emitTime>
+          <shape>circle(0.5)</shape>
+          <angle>-40~40</angle>
+          <speed>4~11</speed>
+          <drag>4</drag>
+          <life>0.25~0.5</life>
+          <size>0.12~0.26</size>
+          <sizeOverLife>0:1, 0.6:1, 1:0</sizeOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>mist of it</name>
+        <element>Blood_Mist</element>
+        <position>(0,1.3)</position>
+        <emitter>
+          <burst>5</burst>
+          <emitTime>0.06~0.09</emitTime>
+          <shape>circle(0.3)</shape>
+          <angle>-40~40</angle>
+          <speed>0.6~2</speed>
+          <drag>3</drag>
+          <life>0.4~0.7</life>
+          <size>0.5~0.9</size>
+          <rotation>0~360</rotation>
+          <opacityOverLife>0:0.7, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>blow flash</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>0.05~0.15</time>
+        <color>#ffd0dc</color>
+        <position>(0,1.2)</position>
+        <scale>0.05:0.5 outExpo, 0.11:1.8</scale>
+        <opacity>0.05:0.6 outQuad, 0.15:0</opacity>
+      </li>
+      <li>
+        <name>what comes back</name>
+        <element>Glow_Soft</element>
+        <mode>Add</mode>
+        <time>0.5~0.85</time>
+        <color>#ff2a6a</color>
+        <scale>0.5:0.3 outExpo, 0.6:1.1, 0.85:1.3</scale>
+        <opacity>0.5:0, 0.58:0.6 outQuad, 0.85:0</opacity>
+      </li>
+      <li>
+        <name>frame ink</name>
+        <fromLevel>4</fromLevel>
+        <mode>Ink</mode>
+        <time>0.06~0.1</time>
+        <color>#16020a</color>
+      </li>
+      <li>
+        <name>frame paper</name>
+        <fromLevel>4</fromLevel>
+        <mode>Paper</mode>
+        <time>0.06~0.1</time>
+        <color>#fff1f3</color>
+      </li>
+      <li>
+        <name>ambient</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <color>#c00030</color>
+        <position>(0,1.0)</position>
+        <scale>0:0.5 outExpo, 0.06:1 outExpo, 0.14:1.8, 1:2</scale>
+        <opacity>0:0, 0.06:0.4 outQuad, 1:0</opacity>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+</Defs>

@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+  <!-- The Magic Council's three adulthoods, one for each rank (MagicCouncil.xml picks them; the childhood stays an Imperial
+       one). They exist so that every rank has a normal body (the user, 2026-11-06: "fais en sorte qu'ils aient tous un body
+       normal": a pawn's body type comes from its adulthood, and the Empire's soldiers' ones give hulks and fat bodies) and a
+       title that says what they are. Wording mine. -->
+
+  <BackstoryDef>
+    <defName>MO_Council_WardenAdult</defName>
+    <title>council warden</title>
+    <titleShort>warden</titleShort>
+    <description>[PAWN_nameDef] served the Magic Council as a warden, one of the mages who keep the Empire's order: trained in the spells that bring a mage down, and in the blade for the rest.</description>
+    <slot>Adulthood</slot>
+    <bodyTypeMale>Male</bodyTypeMale>
+    <bodyTypeFemale>Female</bodyTypeFemale>
+    <spawnCategories>
+      <li>MO_CouncilWarden</li>
+    </spawnCategories>
+    <skillGains>
+      <Melee>3</Melee>
+      <Shooting>3</Shooting>
+    </skillGains>
+    <requiredWorkTags>
+      <li>Violent</li>
+    </requiredWorkTags>
+  </BackstoryDef>
+
+  <BackstoryDef>
+    <defName>MO_Council_GeneralAdult</defName>
+    <title>council general</title>
+    <titleShort>general</titleShort>
+    <description>[PAWN_nameDef] is one of the five generals of the Magic Council, who lead its wardens into battle. Generals are chosen among the mages who have mastered their affinity whole.</description>
+    <slot>Adulthood</slot>
+    <bodyTypeMale>Male</bodyTypeMale>
+    <bodyTypeFemale>Female</bodyTypeFemale>
+    <spawnCategories>
+      <li>MO_CouncilGeneral</li>
+    </spawnCategories>
+    <skillGains>
+      <Melee>4</Melee>
+      <Shooting>4</Shooting>
+      <Social>3</Social>
+    </skillGains>
+    <requiredWorkTags>
+      <li>Violent</li>
+    </requiredWorkTags>
+  </BackstoryDef>
+
+  <BackstoryDef>
+    <defName>MO_Council_ElderAdult</defName>
+    <title>council elder</title>
+    <titleShort>elder</titleShort>
+    <description>[PAWN_nameDef] is one of the three elders of the Magic Council. No one in the Empire's service stands above them, and few have ever seen them fight.</description>
+    <slot>Adulthood</slot>
+    <bodyTypeMale>Male</bodyTypeMale>
+    <bodyTypeFemale>Female</bodyTypeFemale>
+    <spawnCategories>
+      <li>MO_CouncilElder</li>
+    </spawnCategories>
+    <skillGains>
+      <Intellectual>5</Intellectual>
+      <Social>5</Social>
+    </skillGains>
+    <requiredWorkTags>
+      <li>Violent</li>
+    </requiredWorkTags>
+  </BackstoryDef>
+
+</Defs>

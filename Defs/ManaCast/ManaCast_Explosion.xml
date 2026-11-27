@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  MANA CAST, Explosion: the Things, the hediff and the thought the Explosion spells leave behind
+  (Defs/Spells/Explosion/Spells_Explosion.xml). Every number is a first placeholder.
+
+    MO_Explosion_BlastMine    Blast Mine: a charge in the ground, set off by an enemy (the Cinder Mine's class)
+    MO_Explosion_Wisp         Blast Wisp: the spirit of explosion, to the game a turret-like building
+    MO_Explosion_Vapour       Ignition Mist: the mark the haze lays on the enemies who breathe it; the flashover that
+                              ends the spell hits whoever carries it harder
+    MO_Explosion_Fireworks    Firework: the mood memory of a good one
+-->
+<Defs>
+
+  <!-- Blast Mine: a charge that bursts under an enemy of its caster (the Cinder Mine's own class). Radius, damage and the -->
+  <!-- kind of damage come from the spell that buried it. It has no picture of its own: what shows is the spell's. -->
+  <ThingDef ParentName="EtherealThingBase">
+    <defName>MO_Explosion_BlastMine</defName>
+    <label>blast mine</label>
+    <thingClass>ManaOdyssey.CinderMine</thingClass>
+    <tickerType>Normal</tickerType>
+  </ThingDef>
+
+  <!-- Blast Wisp: the spirit of explosion. What it throws (the Blast Bead), how far it senses and how often are in the -->
+  <!-- spell that calls it. Built as the Salamander is: to the game a building, as a turret is, so that its summoner's -->
+  <!-- enemies attack it and can destroy it (MaxHitPoints is what it takes); not in the way (Standable); destroyed it -->
+  <!-- leaves nothing. No blast hurts a spirit that is born of one, its own bead included. It has no graphic: what shows -->
+  <!-- is its effect. It can be clicked, to read its hit points and the time it has left. -->
+  <ThingDef>
+    <defName>MO_Explosion_Wisp</defName>
+    <label>blast wisp</label>
+    <description>A spirit of explosion, called by a mage: a heart of white fire in a shell of char. It throws pearls of compressed fire at every enemy it can see around it, until its time is up or it is destroyed. No blast hurts it.</description>
+    <thingClass>ManaOdyssey.Spirit</thingClass>
+    <category>Building</category>
+    <tickerType>Normal</tickerType>
+    <drawerType>None</drawerType>
+    <altitudeLayer>Building</altitudeLayer>
+    <selectable>true</selectable>
+    <useHitPoints>true</useHitPoints>
+    <passability>Standable</passability>
+    <rotatable>false</rotatable>
+    <statBases>
+      <MaxHitPoints>120</MaxHitPoints>
+      <Flammability>0</Flammability>
+    </statBases>
+    <damageMultipliers>
+      <li>
+        <damageDef>Bomb</damageDef>
+        <multiplier>0</multiplier>
+      </li>
+      <li>
+        <damageDef>Flame</damageDef>
+        <multiplier>0</multiplier>
+      </li>
+    </damageMultipliers>
+    <building>
+      <isEdifice>false</isEdifice>
+      <neverBuildable>true</neverBuildable>
+      <deconstructible>false</deconstructible>
+      <claimable>false</claimable>
+      <repairable>false</repairable>
+      <expandHomeArea>false</expandHomeArea>
+      <artificialForMeditationPurposes>false</artificialForMeditationPurposes>
+      <ai_chillDestination>false</ai_chillDestination>
+    </building>
+  </ThingDef>
+
+  <!-- Ignition Mist: the vapour. A zone of the haze adds to it every half second while an enemy stands in it (0.4 each; it -->
+  <!-- starts at 0.4, so it is full in a second) and it fades a few seconds after they leave (150 a day: from full, about -->
+  <!-- seven seconds). The flashover that ends the spell deals a burst's bonus (x1.6) to a bearer of at least 0.95. -->
+  <HediffDef>
+    <defName>MO_Explosion_Vapour</defName>
+    <label>explosive vapour</label>
+    <description>Breathing a haze that a spell laid over the ground, ready to go off. It stings the eyes. If it goes off while this person is soaked in it, the blast hurts them far more. It fades a few seconds after they leave it.</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(0.9, 0.35, 0.3)</defaultLabelColor>
+    <isBad>true</isBad>
+    <initialSeverity>0.4</initialSeverity>
+    <maxSeverity>1</maxSeverity>
+    <comps>
+      <li Class="HediffCompProperties_SeverityPerDay">
+        <severityPerDay>-150</severityPerDay>
+      </li>
+    </comps>
+    <stages>
+      <li>
+        <capMods>
+          <li>
+            <capacity>Sight</capacity>
+            <offset>-0.1</offset>
+          </li>
+        </capMods>
+      </li>
+    </stages>
+  </HediffDef>
+
+  <!-- Firework: a good one is remembered for half a day. -->
+  <ThoughtDef>
+    <defName>MO_Explosion_Fireworks</defName>
+    <durationDays>0.5</durationDays>
+    <stackLimit>1</stackLimit>
+    <stages>
+      <li>
+        <label>fireworks</label>
+        <description>A mage sent a rocket up over the colony and it burst into flowers of light. Everyone stopped to look.</description>
+        <baseMoodEffect>5</baseMoodEffect>
+      </li>
+    </stages>
+  </ThoughtDef>
+
+</Defs>

@@ -1,0 +1,426 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  MANA CAST, Wind: what the Wind spells leave on people and in the world (the spell integration, 2026-10-24).
+  Those laid by a spell last the time the spell says (SpellEffect_Hediff sets it); the ones in stages are set to the
+  spell's level (severityByLevel: stage 1 is level 1). Every number is a placeholder, and the design is MINE,
+  unreviewed, not seen in game.
+
+  Wind is the MARKSMAN: what it leaves is mostly about SHOTS, its own side's and the enemy's.
+
+    MO_Wind_Tailwind        Tailwind, on an ally: their shots fly truer, and hold their line far further
+    MO_Wind_GaleMantle      Gale Mantle, on the caster: six shots in ten turned aside (the mod's Ward, rangedOnly,
+                            chance 0.6); whoever strikes them by hand is thrown two cells back (Retaliate's
+                            knockback, no damage)
+    MO_Wind_WhirlSnared     Whirl Snare, on an enemy: held up where they stand, cannot move or act (a Ward that is
+                            only immobile: chance 0, it takes no blow, so they are a plain target)
+    MO_Wind_Unbodied        One with the Wind, on the caster: gone into the wind for 3.1 s. Not drawn and not seen
+                            by their enemies (the game's invisibility), untouchable (a Ward with no points: it takes
+                            every blow), and FREE TO MOVE: they come back together wherever they have gone
+    MO_Wind_Buffeted        Gust, on whoever its wind hurts: aim spoiled for a moment
+    MO_Wind_AgainstTheWind  Headwind, on the caster's enemies in it: a third of their pace, aim spoiled
+    MO_Wind_WithTheWind     Headwind, on everyone else in it: a third faster
+    MO_Wind_Stormbound      Tempest, on whoever is in the storm: half pace, can hardly aim
+    MO_Wind_Galeswept       Hurricane, on whoever is under the storm while its eye closes: slow, can hardly aim
+
+  The zone hediffs (Buffeted is a blow's) run out on a short Disappears timer, which a zone keeps up for as long as
+  their bearer stands in it (SpellZone.Burn): they go a moment after they step out.
+
+  A mood memory: MO_Wind_Soothed (Soothing Breeze; laid by SpellEffect_Calm with every break it ends).
+
+  Three things:
+    MO_Wind_WallPost        Wind Wall: one cell of the wall. An invisible post that can be walked and seen through,
+                            carrying the GAME'S OWN projectile interceptor (CompProjectileInterceptor, Core, no
+                            DLC): a hostile shot that crosses into its circle (1.5 cells) is stopped there with the
+                            game's "blocked" spark, as a shield would stop it. Shots of the caster's own side pass
+                            (the interceptor asks the post's faction, which SpellEffect_Wall gives it), and so do
+                            shells that fly overhead. It has no hit points: nothing can break it; it goes when the
+                            spell's time is up (SpellEffect_Wall's duration).
+    MO_Wind_Sylph           Sylph: the spirit of wind. A Spirit, as the Salamander is (a building to the game, so
+                            that enemies attack it and can destroy it), with almost no strength of its own, and the
+                            same interceptor round it (3 cells, 60 points: it turns aside hostile shots near it until
+                            it has taken that much, then comes back a point every 4 s).
+    MO_Wind_CoolBreeze      Soothing Breeze: no picture, only cool air. It pulls heat out of the room it stands in
+                            (the game's own heat pusher, negative), never below 21 C.
+
+  The hediffs that name a Wind effect (Tailwind, GaleMantle, WhirlSnared) and the three things are copied for each
+  divergent affinity at load (Variants/PatchOperationVariants.cs); the others are shared by Wind and its divergents.
+-->
+<Defs>
+
+  <!-- ═══ Things ══════════════════════════════════════════════════════════════════════════════════════════════════ -->
+
+  <!-- One cell of a Wind Wall. A building to the game only so that it can belong to the caster's side (the interceptor
+       stops the shots of whoever is hostile to that side): it is no edifice, fills nothing, blocks nothing, is not
+       drawn, cannot be selected, damaged, repaired, claimed or taken down, and burns no more than air does. -->
+  <ThingDef>
+    <defName>MO_Wind_WallPost</defName>
+    <label>wind wall</label>
+    <description>One stretch of a wall of rising air that a Wind mage raised. It can be walked and seen through, but what an enemy shoots across it is torn off its line and lost. It falls still when its time is up.</description>
+    <thingClass>Building</thingClass>
+    <category>Building</category>
+    <tickerType>Never</tickerType>
+    <drawerType>None</drawerType>
+    <altitudeLayer>Building</altitudeLayer>
+    <selectable>false</selectable>
+    <useHitPoints>false</useHitPoints>
+    <passability>Standable</passability>
+    <rotatable>false</rotatable>
+    <statBases>
+      <Flammability>0</Flammability>
+    </statBases>
+    <building>
+      <isEdifice>false</isEdifice>
+      <isInert>true</isInert>
+      <neverBuildable>true</neverBuildable>
+      <deconstructible>false</deconstructible>
+      <claimable>false</claimable>
+      <repairable>false</repairable>
+      <expandHomeArea>false</expandHomeArea>
+      <artificialForMeditationPurposes>false</artificialForMeditationPurposes>
+      <ai_chillDestination>false</ai_chillDestination>
+    </building>
+    <comps>
+      <li Class="CompProperties_ProjectileInterceptor">
+        <radius>1.5</radius>
+        <interceptGroundProjectiles>true</interceptGroundProjectiles>
+        <color>(0.55, 1, 0.8)</color>
+      </li>
+    </comps>
+  </ThingDef>
+
+  <!-- Sylph: the spirit of wind, the HARRIER. What it throws (Air Shot), how far it senses and how often are in the
+       spell that calls it. Built as the Salamander is (ManaCast_Fire.xml): to the game it is a building, as a turret is,
+       so that its summoner's enemies attack it and can destroy it; destroyed, it leaves nothing. The <building> block
+       switches off the rest of what a building brings. Almost no hit points ("anything that hits it at all"), but the
+       wind round it turns aside the hostile shots that come near it (the interceptor), until that has taken 60 points.
+       No graphic: what shows is its effect. It can be clicked, to read its hit points and the time it has left. -->
+  <ThingDef>
+    <defName>MO_Wind_Sylph</defName>
+    <label>sylph</label>
+    <description>A spirit of wind, called by a mage. It throws knots of air at every enemy it can see around it, and the wind it is made of turns aside the shots that come near it, for a while. It has almost no strength of its own: what reaches it at all soon blows it apart.</description>
+    <thingClass>ManaOdyssey.Spirit</thingClass>
+    <category>Building</category>
+    <tickerType>Normal</tickerType>
+    <drawerType>None</drawerType>
+    <altitudeLayer>Building</altitudeLayer>
+    <selectable>true</selectable>
+    <useHitPoints>true</useHitPoints>
+    <passability>Standable</passability>
+    <rotatable>false</rotatable>
+    <statBases>
+      <MaxHitPoints>45</MaxHitPoints>
+      <Flammability>0</Flammability>
+    </statBases>
+    <building>
+      <isEdifice>false</isEdifice>
+      <neverBuildable>true</neverBuildable>
+      <deconstructible>false</deconstructible>
+      <claimable>false</claimable>
+      <repairable>false</repairable>
+      <expandHomeArea>false</expandHomeArea>
+      <artificialForMeditationPurposes>false</artificialForMeditationPurposes>
+      <ai_chillDestination>false</ai_chillDestination>
+    </building>
+    <comps>
+      <li Class="CompProperties_ProjectileInterceptor">
+        <radius>3</radius>
+        <interceptGroundProjectiles>true</interceptGroundProjectiles>
+        <hitPoints>60</hitPoints>
+        <color>(0.55, 1, 0.8)</color>
+      </li>
+    </comps>
+  </ThingDef>
+
+  <!-- Soothing Breeze's cool air, for a quarter of a day: the game's heat pusher, pulling heat out of the room it
+       stands in (as a passive cooler does), and never below a comfortable 21 C. Outdoors it changes little, as a cooler
+       would. It has no picture: the breeze itself plays once, when it is cast. -->
+  <ThingDef ParentName="EtherealThingBase">
+    <defName>MO_Wind_CoolBreeze</defName>
+    <label>soothing breeze</label>
+    <thingClass>ManaOdyssey.SpellThing</thingClass>
+    <tickerType>Normal</tickerType>
+    <comps>
+      <li Class="CompProperties_HeatPusher">
+        <heatPerSecond>-10</heatPerSecond>
+        <heatPushMinTemperature>21</heatPushMinTemperature>
+      </li>
+    </comps>
+  </ThingDef>
+
+  <!-- ═══ What a spell lays on someone ═══════════════════════════════════════════════════════════════════════════ -->
+
+  <!-- Tailwind, on an ally: a stage a level. Better aim (in shooting levels, before the game's curve), and better still
+       at range: the game's own accuracy factors at medium (25 cells) and long (40) range. "Farther" as such cannot be
+       had: a weapon's range is the weapon's, and no stat of the person changes it. Its picture (a ribbon of wind
+       winding up round them) stays on them while it lasts. -->
+  <HediffDef>
+    <defName>MO_Wind_Tailwind</defName>
+    <label>tailwind</label>
+    <description>Wind has got behind this person's shots. Until it drops they fly straighter, and they hold their line far further than they should: better aim, and much better at long range.</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(0.55, 0.95, 0.8)</defaultLabelColor>
+    <isBad>false</isBad>
+    <initialSeverity>1</initialSeverity>
+    <maxSeverity>5</maxSeverity>
+    <comps>
+      <li Class="HediffCompProperties_Disappears">
+        <disappearsAfterTicks>3600</disappearsAfterTicks>
+        <showRemainingTime>true</showRemainingTime>
+      </li>
+      <li Class="ManaOdyssey.HediffCompProperties_SpellFx">
+        <fx>MO_Wind_Tailwind</fx>
+      </li>
+    </comps>
+    <stages>
+      <li><minSeverity>1</minSeverity><statOffsets><ShootingAccuracyPawn>2</ShootingAccuracyPawn></statOffsets><statFactors><ShootingAccuracyFactor_Medium>1.10</ShootingAccuracyFactor_Medium><ShootingAccuracyFactor_Long>1.20</ShootingAccuracyFactor_Long></statFactors></li>
+      <li><minSeverity>2</minSeverity><statOffsets><ShootingAccuracyPawn>3</ShootingAccuracyPawn></statOffsets><statFactors><ShootingAccuracyFactor_Medium>1.15</ShootingAccuracyFactor_Medium><ShootingAccuracyFactor_Long>1.30</ShootingAccuracyFactor_Long></statFactors></li>
+      <li><minSeverity>3</minSeverity><statOffsets><ShootingAccuracyPawn>4</ShootingAccuracyPawn></statOffsets><statFactors><ShootingAccuracyFactor_Medium>1.20</ShootingAccuracyFactor_Medium><ShootingAccuracyFactor_Long>1.40</ShootingAccuracyFactor_Long></statFactors></li>
+      <li><minSeverity>4</minSeverity><statOffsets><ShootingAccuracyPawn>5</ShootingAccuracyPawn></statOffsets><statFactors><ShootingAccuracyFactor_Medium>1.25</ShootingAccuracyFactor_Medium><ShootingAccuracyFactor_Long>1.50</ShootingAccuracyFactor_Long></statFactors></li>
+      <li><minSeverity>5</minSeverity><statOffsets><ShootingAccuracyPawn>6</ShootingAccuracyPawn></statOffsets><statFactors><ShootingAccuracyFactor_Medium>1.30</ShootingAccuracyFactor_Medium><ShootingAccuracyFactor_Long>1.60</ShootingAccuracyFactor_Long></statFactors></li>
+    </stages>
+  </HediffDef>
+
+  <!-- Gale Mantle, on the caster. The Ward takes six shots in ten whole (rangedOnly: shots, shells, blasts and other
+       spells; no points, so it never breaks: it lasts its time). Retaliate answers a blow struck by hand by throwing the
+       attacker two cells back along the ground, a tick after their blow (damage 0: it hurts no one). Its picture (the
+       wind it wears) stays on the caster, and comes undone when it ends. -->
+  <HediffDef>
+    <defName>MO_Wind_GaleMantle</defName>
+    <label>gale mantle</label>
+    <description>This mage wears the wind. Most of what is shot at them is turned aside, and whoever strikes them by hand is thrown back.</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(0.55, 0.95, 0.8)</defaultLabelColor>
+    <isBad>false</isBad>
+    <comps>
+      <li Class="HediffCompProperties_Disappears">
+        <disappearsAfterTicks>2700</disappearsAfterTicks>
+        <showRemainingTime>true</showRemainingTime>
+      </li>
+      <li Class="ManaOdyssey.HediffCompProperties_SpellFx">
+        <fx>MO_Wind_GaleMantle</fx>
+      </li>
+      <li Class="ManaOdyssey.HediffCompProperties_Ward">
+        <rangedOnly>true</rangedOnly>
+        <chance>0.6</chance>
+      </li>
+      <li Class="ManaOdyssey.HediffCompProperties_Retaliate">
+        <damage>0</damage>
+        <knockback>2</knockback>
+      </li>
+    </comps>
+  </HediffDef>
+
+  <!-- Whirl Snare, on an enemy. The Ward is only IMMOBILE (it keeps them stunned for as long as the hediff lasts) and
+       takes no blow (chance 0): unlike Water Prison, nothing shields them. The rings of wind (its SpellFx) stay on them
+       for as long as it holds, and come undone outward when it ends. -->
+  <HediffDef>
+    <defName>MO_Wind_WhirlSnared</defName>
+    <label>whirl snare</label>
+    <description>Wind has wound itself around this one and holds them where they stand. Until it comes undone they can neither move nor act, and nothing of it stands between them and a shot.</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(0.55, 0.95, 0.8)</defaultLabelColor>
+    <isBad>true</isBad>
+    <comps>
+      <li Class="HediffCompProperties_Disappears">
+        <disappearsAfterTicks>270</disappearsAfterTicks>
+        <showRemainingTime>true</showRemainingTime>
+      </li>
+      <li Class="ManaOdyssey.HediffCompProperties_SpellFx">
+        <fx>MO_Wind_WhirlSnare</fx>
+      </li>
+      <li Class="ManaOdyssey.HediffCompProperties_Ward">
+        <immobile>true</immobile>
+        <chance>0</chance>
+      </li>
+    </comps>
+  </HediffDef>
+
+  <!-- One with the Wind, on the caster, from the cast to 3.1 s: the picture shows them coming apart, nowhere, and
+       back at 3.2 s. A Ward with neither points nor hits takes every blow; the game's invisibility, not visible to the
+       player either, leaves only the leaves going round to be seen, and their enemies lose sight of them. It is NOT
+       immobile: the mage may walk while they are wind, and comes back together where they are when it ends. -->
+  <HediffDef>
+    <defName>MO_Wind_Unbodied</defName>
+    <label>one with the wind</label>
+    <description>This mage has come apart into wind. For the moment it lasts nothing can see or touch them, and they can go where the wind goes; then they come back together, and the gust of it throws back whoever is close.</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(0.55, 0.95, 0.8)</defaultLabelColor>
+    <isBad>false</isBad>
+    <comps>
+      <li Class="HediffCompProperties_Disappears">
+        <disappearsAfterTicks>186</disappearsAfterTicks>
+        <showRemainingTime>true</showRemainingTime>
+      </li>
+      <li Class="ManaOdyssey.HediffCompProperties_Ward" />
+      <li Class="HediffCompProperties_Invisibility">
+        <recoverFromDisruptedTicks>300</recoverFromDisruptedTicks>   <!-- hurt or hurting with a spell, seen for 5 s (Reactions.Struck) -->
+        <visibleToPlayer>false</visibleToPlayer>
+        <fadeDurationTicks>18</fadeDurationTicks>
+      </li>
+      <li Class="HediffCompProperties_DisappearsOnDeath" />   <!-- an unseen corpse breaks the colonist bar -->
+    </comps>
+  </HediffDef>
+
+  <!-- ═══ What a blow leaves (SpellOnHit: struck again, it lasts from the new blow) ═══════════════════════════════ -->
+
+  <!-- Gust, on whoever its wind hurts (twice a second while it is held): they aim badly and slowly. Two seconds after
+       the last of it. Shooting levels are counted before the game's accuracy curve. -->
+  <HediffDef>
+    <defName>MO_Wind_Buffeted</defName>
+    <label>wind in the face</label>
+    <description>A mage's gust is blowing in this person's face. They aim badly and slowly while it lasts, and for a moment after.</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(0.55, 0.95, 0.8)</defaultLabelColor>
+    <isBad>true</isBad>
+    <initialSeverity>1</initialSeverity>
+    <maxSeverity>1</maxSeverity>
+    <comps>
+      <li Class="HediffCompProperties_Disappears">
+        <disappearsAfterTicks>120</disappearsAfterTicks>
+        <showRemainingTime>true</showRemainingTime>
+      </li>
+    </comps>
+    <stages>
+      <li>
+        <statOffsets>
+          <ShootingAccuracyPawn>-4</ShootingAccuracyPawn>
+        </statOffsets>
+        <statFactors>
+          <AimingDelayFactor>1.3</AimingDelayFactor>
+        </statFactors>
+      </li>
+    </stages>
+  </HediffDef>
+
+  <!-- ═══ What the air does to whoever stands in it (a zone lays it every interval and keeps its timer up) ════════ -->
+
+  <!-- Headwind, on the caster's enemies in it. The game has no speed that depends on the way someone walks, so it is
+       their pace in the area: what walks into the wind (the enemy, whom the caster points it at) is slowed, whatever
+       way they turn. -->
+  <HediffDef>
+    <defName>MO_Wind_AgainstTheWind</defName>
+    <label>walking into the wind</label>
+    <description>A mage's headwind is blowing straight at this person. They make headway at a third of their pace, and their shots are blown off their line, for as long as they are in it and a moment after.</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(0.55, 0.95, 0.8)</defaultLabelColor>
+    <isBad>true</isBad>
+    <initialSeverity>1</initialSeverity>
+    <maxSeverity>1</maxSeverity>
+    <comps>
+      <li Class="HediffCompProperties_Disappears">
+        <disappearsAfterTicks>90</disappearsAfterTicks>
+        <showRemainingTime>true</showRemainingTime>
+      </li>
+    </comps>
+    <stages>
+      <li>
+        <statFactors>
+          <MoveSpeed>0.35</MoveSpeed>
+        </statFactors>
+        <statOffsets>
+          <ShootingAccuracyPawn>-4</ShootingAccuracyPawn>
+        </statOffsets>
+      </li>
+    </stages>
+  </HediffDef>
+
+  <!-- Headwind, on everyone else in it: the wind is at their back. -->
+  <HediffDef>
+    <defName>MO_Wind_WithTheWind</defName>
+    <label>wind at their back</label>
+    <description>A mage's wind is blowing the way this person is going. While they are in it they move a third faster.</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(0.55, 0.95, 0.8)</defaultLabelColor>
+    <isBad>false</isBad>
+    <initialSeverity>1</initialSeverity>
+    <maxSeverity>1</maxSeverity>
+    <comps>
+      <li Class="HediffCompProperties_Disappears">
+        <disappearsAfterTicks>90</disappearsAfterTicks>
+        <showRemainingTime>true</showRemainingTime>
+      </li>
+    </comps>
+    <stages>
+      <li>
+        <statFactors>
+          <MoveSpeed>1.3</MoveSpeed>
+        </statFactors>
+      </li>
+    </stages>
+  </HediffDef>
+
+  <!-- Tempest, on whoever is in the storm, friend or foe. -->
+  <HediffDef>
+    <defName>MO_Wind_Stormbound</defName>
+    <label>caught in a tempest</label>
+    <description>Inside a storm a mage is holding. This person staggers about at half their pace and can hardly aim, for as long as they are in it and a moment after.</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(0.55, 0.95, 0.8)</defaultLabelColor>
+    <isBad>true</isBad>
+    <initialSeverity>1</initialSeverity>
+    <maxSeverity>1</maxSeverity>
+    <comps>
+      <li Class="HediffCompProperties_Disappears">
+        <disappearsAfterTicks>90</disappearsAfterTicks>
+        <showRemainingTime>true</showRemainingTime>
+      </li>
+    </comps>
+    <stages>
+      <li>
+        <statFactors>
+          <MoveSpeed>0.5</MoveSpeed>
+          <AimingDelayFactor>1.5</AimingDelayFactor>
+        </statFactors>
+        <statOffsets>
+          <ShootingAccuracyPawn>-8</ShootingAccuracyPawn>
+        </statOffsets>
+      </li>
+    </stages>
+  </HediffDef>
+
+  <!-- Hurricane, on whoever is under the storm while its eye closes (the 4.4 s from the cast to the eye shutting). -->
+  <HediffDef>
+    <defName>MO_Wind_Galeswept</defName>
+    <label>caught in a hurricane</label>
+    <description>Under a storm a mage has called. The wind tears at this person: they can barely walk and barely aim, for as long as they are under it and a moment after.</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(0.55, 0.95, 0.8)</defaultLabelColor>
+    <isBad>true</isBad>
+    <initialSeverity>1</initialSeverity>
+    <maxSeverity>1</maxSeverity>
+    <comps>
+      <li Class="HediffCompProperties_Disappears">
+        <disappearsAfterTicks>90</disappearsAfterTicks>
+        <showRemainingTime>true</showRemainingTime>
+      </li>
+    </comps>
+    <stages>
+      <li>
+        <statFactors>
+          <MoveSpeed>0.4</MoveSpeed>
+          <AimingDelayFactor>2</AimingDelayFactor>
+        </statFactors>
+        <statOffsets>
+          <ShootingAccuracyPawn>-10</ShootingAccuracyPawn>
+        </statOffsets>
+      </li>
+    </stages>
+  </HediffDef>
+
+  <!-- ═══ A mood memory ═════════════════════════════════════════════════════════════════════════════════════════════ -->
+
+  <!-- Soothing Breeze: half a day, and it does not stack (a second breeze only makes it last from then). -->
+  <ThoughtDef>
+    <defName>MO_Wind_Soothed</defName>
+    <durationDays>0.5</durationDays>
+    <stackLimit>1</stackLimit>
+    <stages>
+      <li>
+        <label>soothing breeze</label>
+        <description>A mage's breeze went by, easy and cool, with petals in it. Everything felt lighter for a while.</description>
+        <baseMoodEffect>4</baseMoodEffect>
+      </li>
+    </stages>
+  </ThoughtDef>
+
+</Defs>

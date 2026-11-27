@@ -1,0 +1,198 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+  <!-- The raw mana tree, AUTHORED, read by the game and by the page that designs the trees (first written by AManaOdyssey-Dev/UI/gen_tree_mana.py, hand-edited
+       after that). A node opens when it is linked to a learned node; the lowest are linked to the core.
+       x, y in pixels of the tree (y down, the core at 0, 336). Every number of every passive is a
+       PLACEHOLDER. -->
+
+  <ManaOdyssey.MagicTreeDef>
+    <defName>MO_Tree_Mana</defName>
+    <affinity>Mana</affinity>
+    <tierHeight>560</tierHeight>
+    <core>0,336</core>
+    <nav>
+      <li>Force</li>
+      <li>Motion</li>
+      <li>Ward</li>
+      <li>Mind</li>
+      <li>Weave</li>
+      <li>Body</li>
+    </nav>
+    <nodes>
+      <li><id>shield</id><spell>MO_Spell_Mana_ManaShield</spell><pos>-300,-98</pos></li>
+      <li><id>bolt</id><spell>MO_Spell_Mana_ManaBolt</spell><pos>300,-98</pos></li>
+      <li><id>transfer</id><spell>MO_Spell_Mana_ManaTransfer</spell><pos>-210,-294</pos></li>
+      <li><id>sense</id><spell>MO_Spell_Mana_ManaSense</spell><pos>45,-294</pos></li>
+      <li><id>push</id><spell>MO_Spell_Mana_ForcePush</spell><pos>300,-294</pos></li>
+      <li><id>arm</id><spell>MO_Spell_Mana_ArmReinforcement</spell><pos>525,-238</pos></li>
+      <li><id>hand</id><spell>MO_Spell_Mana_MageHand</spell><pos>150,-462</pos></li>
+      <li><id>leg</id><spell>MO_Spell_Mana_LegReinforcement</spell><pos>705,-406</pos></li>
+      <li><id>blink</id><spell>MO_Spell_Mana_Blink</spell><pos>900,-476</pos></li>
+      <li><id>empower</id><spell>MO_Spell_Mana_Empower</spell><pos>-360,-658</pos></li>
+      <li><id>blade</id><spell>MO_Spell_Mana_ManaBlade</spell><pos>-180,-812</pos></li>
+      <li><id>far</id><spell>MO_Spell_Mana_FarSight</spell><pos>0,-658</pos></li>
+      <li><id>seal</id><spell>MO_Spell_Mana_Seal</spell><pos>120,-854</pos></li>
+      <li><id>missiles</id><spell>MO_Spell_Mana_ManaMissiles</spell><pos>360,-686</pos></li>
+      <li><id>jump</id><spell>MO_Spell_Mana_ManaJump</spell><pos>630,-658</pos></li>
+      <li><id>body</id><spell>MO_Spell_Mana_BodyReinforcement</spell><pos>600,-896</pos></li>
+      <li><id>recall</id><spell>MO_Spell_Mana_Recall</spell><pos>930,-742</pos></li>
+      <li><id>armor</id><spell>MO_Spell_Mana_ManaArmor</spell><pos>-810,-1246</pos></li>
+      <li><id>dispel</id><spell>MO_Spell_Mana_Dispel</spell><pos>-540,-1330</pos></li>
+      <li><id>drain</id><spell>MO_Spell_Mana_ManaDrain</spell><pos>-270,-1246</pos></li>
+      <li><id>bind</id><spell>MO_Spell_Mana_Bind</spell><pos>60,-1246</pos></li>
+      <li><id>lance</id><spell>MO_Spell_Mana_ForceLance</spell><pos>360,-1274</pos></li>
+      <li><id>levitate</id><spell>MO_Spell_Mana_Levitate</spell><pos>750,-1302</pos></li>
+      <li><id>swap</id><spell>MO_Spell_Mana_Swap</spell><pos>990,-1358</pos></li>
+      <li><id>dome</id><spell>MO_Spell_Mana_ManaDome</spell><pos>-780,-1806</pos></li>
+      <li><id>servant</id><spell>MO_Spell_Mana_ArcaneServant</spell><pos>-360,-1806</pos></li>
+      <li><id>invis</id><spell>MO_Spell_Mana_Invisibility</spell><pos>30,-1806</pos></li>
+      <li><id>hurl</id><spell>MO_Spell_Mana_Hurl</spell><pos>270,-1778</pos></li>
+      <li><id>teleport</id><spell>MO_Spell_Mana_Teleport</spell><pos>900,-1806</pos></li>
+      <li><id>counter</id><spell>MO_Spell_Mana_Counterspell</spell><pos>-510,-2366</pos></li>
+      <li><id>burst</id><spell>MO_Spell_Mana_ManaBurst</spell><pos>390,-2366</pos></li>
+      <li><id>gate</id><spell>MO_Spell_Mana_Gate</spell><pos>780,-2926</pos></li>
+      <li><id>unbound</id><spell>MO_Spell_Mana_ManaUnbound</spell><pos>0,-3486</pos></li>
+      <li><id>steadfast</id><passive>Notable</passive><label>steadfast ward</label><path>Ward</path><pos>-810,-686</pos><effects><li><stat>Cost</stat><value>-15</value><path>Ward</path></li><li><stat>Duration</stat><value>10</value></li></effects></li>
+      <li><id>wellspring</id><passive>Notable</passive><label>wellspring</label><path>Weave</path><pos>-540,-840</pos><effects><li><stat>MaxMana</stat><value>20</value></li><li><stat>Regen</stat><value>10</value></li></effects></li>
+      <li><id>overflow</id><passive>Notable</passive><label>unbroken flow</label><path>Force</path><pos>300,-1008</pos><effects><li><stat>HeldCost</stat><value>-25</value></li></effects></li>
+      <li><id>tempered</id><passive>Notable</passive><label>tempered vessel</label><path>Body</path><pos>600,-1204</pos><effects><li><stat>CastTime</stat><value>-12</value></li></effects></li>
+      <li><id>focus</id><passive>Notable</passive><label>focused will</label><path>Mind</path><pos>-120,-1540</pos><effects><li><stat>Potency</stat><value>8</value></li></effects></li>
+      <li><id>stride</id><passive>Notable</passive><label>long stride</label><path>Motion</path><pos>930,-1568</pos><effects><li><stat>Cooldown</stat><value>-20</value><path>Motion</path></li><li><stat>Range</stat><value>10</value></li></effects></li>
+      <li><id>breaker</id><passive>Notable</passive><label>breaker</label><path>Force</path><pos>420,-2044</pos><effects><li><stat>Cost</stat><value>-15</value><path>Force</path></li><li><stat>Potency</stat><value>10</value><path>Force</path></li></effects></li>
+      <li><id>nullfield</id><passive>Notable</passive><label>null field</label><path>Ward</path><pos>-660,-2100</pos><effects><li><stat>Cooldown</stat><value>-20</value><path>Ward</path></li></effects></li>
+      <li><id>bottomless</id><passive>Notable</passive><label>bottomless</label><path>Weave</path><pos>-240,-3150</pos><effects><li><stat>MaxMana</stat><value>25</value></li></effects></li>
+      <li><id>ascendant</id><passive>Notable</passive><label>ascendant</label><path>Force</path><pos>270,-3150</pos><effects><li><stat>Potency</stat><value>10</value></li></effects></li>
+      <li><id>p_shield_steadfast_1</id><passive>Small</passive><path>Ward</path><pos>-470,-294</pos><effects><li><stat>MaxMana</stat><value>8</value></li></effects></li>
+      <li><id>p_shield_steadfast_2</id><passive>Small</passive><path>Ward</path><pos>-604,-449</pos><effects><li><stat>Cost</stat><value>-8</value><path>Ward</path></li></effects></li>
+      <li><id>p_transfer_empower_1</id><passive>Small</passive><path>Weave</path><pos>-280,-463</pos><effects><li><stat>Regen</stat><value>10</value></li></effects></li>
+      <li><id>p_push_missiles_1</id><passive>Small</passive><path>Force</path><pos>326,-463</pos><effects><li><stat>Cost</stat><value>-8</value><path>Force</path></li></effects></li>
+      <li><id>p_blink_recall_1</id><passive>Small</passive><path>Motion</path><pos>915,-609</pos><effects><li><stat>Cooldown</stat><value>-10</value><path>Motion</path></li></effects></li>
+      <li><id>p_missiles_overflow_1</id><passive>Small</passive><path>Force</path><pos>330,-847</pos><effects><li><stat>Potency</stat><value>4</value></li></effects></li>
+      <li><id>p_steadfast_armor_1</id><passive>Small</passive><path>Ward</path><pos>-810,-873</pos><effects><li><stat>Duration</stat><value>10</value></li></effects></li>
+      <li><id>p_steadfast_armor_2</id><passive>Small</passive><path>Ward</path><pos>-810,-1020</pos><effects><li><stat>MaxMana</stat><value>8</value></li></effects></li>
+      <li><id>p_wellspring_armor_1</id><passive>Small</passive><path>Ward</path><pos>-666,-1029</pos><effects><li><stat>Cost</stat><value>-8</value><path>Ward</path></li></effects></li>
+      <li><id>p_wellspring_dispel_1</id><passive>Small</passive><path>Weave</path><pos>-540,-1003</pos><effects><li><stat>HeldCost</stat><value>-10</value></li></effects></li>
+      <li><id>p_wellspring_dispel_2</id><passive>Small</passive><path>Weave</path><pos>-540,-1167</pos><effects><li><stat>MaxMana</stat><value>8</value></li></effects></li>
+      <li><id>p_blade_drain_1</id><passive>Small</passive><path>Weave</path><pos>-225,-1029</pos><effects><li><stat>Regen</stat><value>10</value></li></effects></li>
+      <li><id>p_seal_bind_1</id><passive>Small</passive><path>Mind</path><pos>94,-1023</pos><effects><li><stat>Range</stat><value>8</value></li></effects></li>
+      <li><id>p_body_tempered_1</id><passive>Small</passive><path>Body</path><pos>600,-1028</pos><effects><li><stat>MaxMana</stat><value>8</value></li></effects></li>
+      <li><id>p_recall_swap_1</id><passive>Small</passive><path>Motion</path><pos>950,-947</pos><effects><li><stat>Range</stat><value>8</value></li></effects></li>
+      <li><id>p_recall_swap_2</id><passive>Small</passive><path>Motion</path><pos>972,-1174</pos><effects><li><stat>CastTime</stat><value>-5</value></li></effects></li>
+      <li><id>p_armor_dome_1</id><passive>Small</passive><path>Ward</path><pos>-800,-1433</pos><effects><li><stat>Duration</stat><value>10</value></li></effects></li>
+      <li><id>p_armor_dome_2</id><passive>Small</passive><path>Ward</path><pos>-792,-1580</pos><effects><li><stat>MaxMana</stat><value>8</value></li></effects></li>
+      <li><id>p_dispel_servant_1</id><passive>Small</passive><path>Weave</path><pos>-450,-1568</pos><effects><li><stat>HeldCost</stat><value>-10</value></li></effects></li>
+      <li><id>p_lance_hurl_1</id><passive>Small</passive><path>Force</path><pos>315,-1526</pos><effects><li><stat>CastTime</stat><value>-5</value></li></effects></li>
+      <li><id>p_bind_hurl_1</id><passive>Small</passive><path>Mind</path><pos>165,-1512</pos><effects><li><stat>Duration</stat><value>8</value></li></effects></li>
+      <li><id>p_tempered_breaker_1</id><passive>Small</passive><path>Body</path><pos>540,-1484</pos><effects><li><stat>Duration</stat><value>10</value><path>Body</path></li></effects></li>
+      <li><id>p_tempered_breaker_2</id><passive>Small</passive><path>Body</path><pos>480,-1764</pos><effects><li><stat>Cooldown</stat><value>-5</value></li></effects></li>
+      <li><id>p_dome_nullfield_1</id><passive>Small</passive><path>Ward</path><pos>-720,-1953</pos><effects><li><stat>Cost</stat><value>-8</value><path>Ward</path></li></effects></li>
+      <li><id>p_servant_counter_1</id><passive>Small</passive><path>Weave</path><pos>-435,-2086</pos><effects><li><stat>MaxMana</stat><value>8</value></li></effects></li>
+      <li><id>p_teleport_gate_1</id><passive>Small</passive><path>Motion</path><pos>870,-2086</pos><effects><li><stat>Cooldown</stat><value>-10</value><path>Motion</path></li></effects></li>
+      <li><id>p_teleport_gate_2</id><passive>Small</passive><path>Motion</path><pos>840,-2366</pos><effects><li><stat>Range</stat><value>8</value></li></effects></li>
+      <li><id>p_teleport_gate_3</id><passive>Small</passive><path>Motion</path><pos>810,-2646</pos><effects><li><stat>CastTime</stat><value>-5</value></li></effects></li>
+      <li><id>p_counter_bottomless_1</id><passive>Small</passive><path>Ward</path><pos>-420,-2627</pos><effects><li><stat>Duration</stat><value>10</value></li></effects></li>
+      <li><id>p_counter_bottomless_2</id><passive>Small</passive><path>Ward</path><pos>-330,-2889</pos><effects><li><stat>MaxMana</stat><value>8</value></li></effects></li>
+      <li><id>p_invis_bottomless_1</id><passive>Small</passive><path>Mind</path><pos>-38,-2142</pos><effects><li><stat>CastTime</stat><value>-5</value></li></effects></li>
+      <li><id>p_invis_bottomless_2</id><passive>Small</passive><path>Mind</path><pos>-105,-2478</pos><effects><li><stat>Range</stat><value>8</value></li></effects></li>
+      <li><id>p_invis_bottomless_3</id><passive>Small</passive><path>Mind</path><pos>-182,-2861</pos><effects><li><stat>Duration</stat><value>8</value></li></effects></li>
+      <li><id>p_burst_ascendant_1</id><passive>Small</passive><path>Force</path><pos>350,-2627</pos><effects><li><stat>Cost</stat><value>-8</value><path>Force</path></li></effects></li>
+      <li><id>p_burst_ascendant_2</id><passive>Small</passive><path>Force</path><pos>310,-2889</pos><effects><li><stat>Potency</stat><value>4</value></li></effects></li>
+      <li><id>p_gate_ascendant_1</id><passive>Small</passive><path>Motion</path><pos>525,-3038</pos><effects><li><stat>Cooldown</stat><value>-10</value><path>Motion</path></li></effects></li>
+    </nodes>
+    <links>
+      <li>core shield</li>
+      <li>core bolt</li>
+      <li>shield transfer</li>
+      <li>shield sense</li>
+      <li>bolt sense</li>
+      <li>bolt push</li>
+      <li>bolt arm</li>
+      <li>sense hand</li>
+      <li>push hand</li>
+      <li>arm leg</li>
+      <li>leg blink</li>
+      <li>shield p_shield_steadfast_1</li>
+      <li>p_shield_steadfast_1 p_shield_steadfast_2</li>
+      <li>p_shield_steadfast_2 steadfast</li>
+      <li>transfer p_transfer_empower_1</li>
+      <li>p_transfer_empower_1 empower</li>
+      <li>empower wellspring</li>
+      <li>empower blade</li>
+      <li>hand far</li>
+      <li>far seal</li>
+      <li>push p_push_missiles_1</li>
+      <li>p_push_missiles_1 missiles</li>
+      <li>leg jump</li>
+      <li>jump body</li>
+      <li>blink p_blink_recall_1</li>
+      <li>p_blink_recall_1 recall</li>
+      <li>missiles p_missiles_overflow_1</li>
+      <li>p_missiles_overflow_1 overflow</li>
+      <li>steadfast p_steadfast_armor_1</li>
+      <li>p_steadfast_armor_1 p_steadfast_armor_2</li>
+      <li>p_steadfast_armor_2 armor</li>
+      <li>wellspring p_wellspring_armor_1</li>
+      <li>p_wellspring_armor_1 armor</li>
+      <li>wellspring p_wellspring_dispel_1</li>
+      <li>p_wellspring_dispel_1 p_wellspring_dispel_2</li>
+      <li>p_wellspring_dispel_2 dispel</li>
+      <li>blade p_blade_drain_1</li>
+      <li>p_blade_drain_1 drain</li>
+      <li>seal p_seal_bind_1</li>
+      <li>p_seal_bind_1 bind</li>
+      <li>overflow lance</li>
+      <li>body p_body_tempered_1</li>
+      <li>p_body_tempered_1 tempered</li>
+      <li>body levitate</li>
+      <li>recall p_recall_swap_1</li>
+      <li>p_recall_swap_1 p_recall_swap_2</li>
+      <li>p_recall_swap_2 swap</li>
+      <li>armor p_armor_dome_1</li>
+      <li>p_armor_dome_1 p_armor_dome_2</li>
+      <li>p_armor_dome_2 dome</li>
+      <li>drain focus</li>
+      <li>bind focus</li>
+      <li>focus servant</li>
+      <li>dispel p_dispel_servant_1</li>
+      <li>p_dispel_servant_1 servant</li>
+      <li>focus invis</li>
+      <li>lance p_lance_hurl_1</li>
+      <li>p_lance_hurl_1 hurl</li>
+      <li>bind p_bind_hurl_1</li>
+      <li>p_bind_hurl_1 hurl</li>
+      <li>levitate stride</li>
+      <li>swap stride</li>
+      <li>stride teleport</li>
+      <li>hurl breaker</li>
+      <li>tempered p_tempered_breaker_1</li>
+      <li>p_tempered_breaker_1 p_tempered_breaker_2</li>
+      <li>p_tempered_breaker_2 breaker</li>
+      <li>dome p_dome_nullfield_1</li>
+      <li>p_dome_nullfield_1 nullfield</li>
+      <li>nullfield counter</li>
+      <li>servant p_servant_counter_1</li>
+      <li>p_servant_counter_1 counter</li>
+      <li>breaker burst</li>
+      <li>teleport p_teleport_gate_1</li>
+      <li>p_teleport_gate_1 p_teleport_gate_2</li>
+      <li>p_teleport_gate_2 p_teleport_gate_3</li>
+      <li>p_teleport_gate_3 gate</li>
+      <li>counter p_counter_bottomless_1</li>
+      <li>p_counter_bottomless_1 p_counter_bottomless_2</li>
+      <li>p_counter_bottomless_2 bottomless</li>
+      <li>invis p_invis_bottomless_1</li>
+      <li>p_invis_bottomless_1 p_invis_bottomless_2</li>
+      <li>p_invis_bottomless_2 p_invis_bottomless_3</li>
+      <li>p_invis_bottomless_3 bottomless</li>
+      <li>burst p_burst_ascendant_1</li>
+      <li>p_burst_ascendant_1 p_burst_ascendant_2</li>
+      <li>p_burst_ascendant_2 ascendant</li>
+      <li>gate p_gate_ascendant_1</li>
+      <li>p_gate_ascendant_1 ascendant</li>
+      <li>bottomless unbound</li>
+      <li>ascendant unbound</li>
+    </links>
+  </ManaOdyssey.MagicTreeDef>
+
+</Defs>

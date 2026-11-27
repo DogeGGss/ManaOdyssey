@@ -1,0 +1,182 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+  <!-- The STAR affinity tree, AUTHORED (first written by AManaOdyssey-Dev/UI/gen_tree_star.py). A node opens
+       when it is linked to a learned node BELOW it; the two lowest (Orion's Belt, Stardust) are linked to the
+       core. x, y in pixels of the tree (y down, the core at 0, 336). Every number of every passive is a
+       PLACEHOLDER. Design notes: the head of gen_tree_star.py. -->
+
+  <ManaOdyssey.MagicTreeDef>
+    <defName>MO_Tree_Star</defName>
+    <affinity>Star</affinity>
+    <tierHeight>560</tierHeight>
+    <core>0,336</core>
+    <nav>
+      <li>Constellation</li>
+      <li>Starmark</li>
+      <li>Stellar</li>
+      <li>Firmament</li>
+    </nav>
+    <nodes>
+      <li><id>orion</id><spell>MO_Spell_Star_OrionsBelt</spell><pos>-210,-98</pos></li>
+      <li><id>stardust</id><spell>MO_Spell_Star_Stardust</spell><pos>240,-126</pos></li>
+      <li><id>starmark</id><spell>MO_Spell_Star_Starmark</spell><pos>30,-350</pos></li>
+      <li><id>guidingstar</id><spell>MO_Spell_Star_GuidingStar</spell><pos>-780,-364</pos></li>
+      <li><id>readstars</id><spell>MO_Spell_Star_ReadTheStars</spell><pos>-840,-784</pos></li>
+      <li><id>cygnus</id><spell>MO_Spell_Star_Cygnus</spell><pos>-450,-700</pos></li>
+      <li><id>starpalm</id><spell>MO_Spell_Star_StarPalm</spell><pos>-165,-826</pos></li>
+      <li><id>starbrand</id><spell>MO_Spell_Star_StarBrand</spell><pos>150,-728</pos></li>
+      <li><id>nebula</id><spell>MO_Spell_Star_Nebula</spell><pos>540,-672</pos></li>
+      <li><id>scorpius</id><spell>MO_Spell_Star_Scorpius</spell><pos>-390,-1316</pos></li>
+      <li><id>starwalk</id><spell>MO_Spell_Star_Starwalk</spell><pos>150,-1288</pos></li>
+      <li><id>protostar</id><spell>MO_Spell_Star_Protostar</spell><pos>630,-1316</pos></li>
+      <li><id>asteria</id><spell>MO_Spell_Star_Asteria</spell><pos>-870,-1876</pos></li>
+      <li><id>pleiades</id><spell>MO_Spell_Star_Pleiades</spell><pos>-450,-1834</pos></li>
+      <li><id>connect</id><spell>MO_Spell_Star_ConnectTheStars</spell><pos>30,-1876</pos></li>
+      <li><id>redgiant</id><spell>MO_Spell_Star_RedGiant</spell><pos>540,-1848</pos></li>
+      <li><id>starrynight</id><spell>MO_Spell_Star_StarryNight</spell><pos>-780,-2464</pos></li>
+      <li><id>hunter</id><spell>MO_Spell_Star_TheHunter</spell><pos>-390,-2408</pos></li>
+      <li><id>pulsar</id><spell>MO_Spell_Star_Pulsar</spell><pos>450,-2380</pos></li>
+      <li><id>draco</id><spell>MO_Spell_Star_Draco</spell><pos>-300,-2968</pos></li>
+      <li><id>binary</id><spell>MO_Spell_Star_BinaryStar</spell><pos>390,-2940</pos></li>
+      <li><id>lastconst</id><spell>MO_Spell_Star_TheLastConstellation</spell><pos>-210,-3486</pos></li>
+      <li><id>supernova</id><spell>MO_Spell_Star_Supernova</spell><pos>240,-3472</pos></li>
+      <li><id>belt</id><passive>Notable</passive><label>belt of three</label><path>Constellation</path><pos>-510,-196</pos><effects><li><stat>Area</stat><value>10</value><path>Constellation</path></li></effects></li>
+      <li><id>navigator</id><passive>Notable</passive><label>navigator</label><path>Firmament</path><pos>-690,-1036</pos><effects><li><stat>Duration</stat><value>15</value><path>Firmament</path></li><li><stat>Cost</stat><value>-15</value><path>Firmament</path></li></effects></li>
+      <li><id>asterism</id><passive>Notable</passive><label>asterism</label><path>Constellation</path><pos>-300,-1008</pos><effects><li><stat>Area</stat><value>12</value><path>Constellation</path></li><li><stat>Potency</stat><value>6</value><path>Constellation</path></li></effects></li>
+      <li><id>starchart</id><passive>Notable</passive><label>star chart</label><path>Starmark</path><pos>315,-1022</pos><effects><li><stat>Range</stat><value>15</value><path>Starmark</path></li><li><stat>CastTime</stat><value>-10</value><path>Starmark</path></li></effects></li>
+      <li><id>stellarwind</id><passive>Notable</passive><label>stellar wind</label><path>Stellar</path><pos>765,-966</pos><effects><li><stat>Potency</stat><value>8</value><path>Stellar</path></li><li><stat>Knockback</stat><value>15</value></li></effects></li>
+      <li><id>celestialsphere</id><passive>Notable</passive><label>celestial sphere</label><path>Firmament</path><pos>-750,-1512</pos><effects><li><stat>Duration</stat><value>20</value><path>Firmament</path></li><li><stat>Regen</stat><value>10</value></li></effects></li>
+      <li><id>zodiac</id><passive>Notable</passive><label>zodiac</label><path>Constellation</path><pos>-210,-1568</pos><effects><li><stat>Area</stat><value>15</value><path>Constellation</path></li><li><stat>Cooldown</stat><value>-10</value><path>Constellation</path></li></effects></li>
+      <li><id>gravity</id><passive>Notable</passive><label>gravity</label><path>Stellar</path><pos>420,-1540</pos><effects><li><stat>Potency</stat><value>12</value><path>Stellar</path></li><li><stat>Area</stat><value>8</value><path>Stellar</path></li></effects></li>
+      <li><id>nightsky</id><passive>Notable</passive><label>night sky</label><path>Firmament</path><pos>-600,-2716</pos><effects><li><stat>Duration</stat><value>15</value></li><li><stat>MaxMana</stat><value>10</value></li></effects></li>
+      <li><id>orbit</id><passive>Notable</passive><label>orbit</label><path>Stellar</path><pos>270,-2674</pos><effects><li><stat>HeldCost</stat><value>-15</value></li><li><stat>CastTime</stat><value>-10</value></li></effects></li>
+      <li><id>finalfigure</id><passive>Notable</passive><label>final figure</label><path>Starmark</path><pos>-180,-3206</pos><effects><li><stat>Area</stat><value>15</value></li><li><stat>Range</stat><value>10</value></li></effects></li>
+      <li><id>dyingstars</id><passive>Notable</passive><label>light of dying stars</label><path>Stellar</path><pos>240,-3192</pos><effects><li><stat>Potency</stat><value>10</value></li><li><stat>MaxMana</stat><value>10</value></li></effects></li>
+      <li><id>fixedstars</id><passive>Keystone</passive><label>fixed stars</label><path>Constellation</path><pos>-660,-2114</pos><effects><li><stat>Area</stat><value>40</value><path>Constellation</path></li><li><stat>Range</stat><value>-30</value></li></effects></li>
+      <li><id>shootingstar</id><passive>Keystone</passive><label>shooting star</label><path>Starmark</path><pos>-210,-2100</pos><effects><li><stat>CastTime</stat><value>-35</value></li><li><stat>Area</stat><value>-25</value></li></effects></li>
+      <li><id>collapse</id><passive>Keystone</passive><label>collapse</label><path>Stellar</path><pos>300,-2114</pos><effects><li><stat>Potency</stat><value>35</value><path>Stellar</path></li><li><stat>Cooldown</stat><value>35</value></li></effects></li>
+      <li><id>p_guidingstar_readstars_1</id><passive>Small</passive><path>Firmament</path><pos>-814,-603</pos><effects><li><stat>Duration</stat><value>10</value><path>Firmament</path></li></effects></li>
+      <li><id>p_belt_cygnus_1</id><passive>Small</passive><path>Constellation</path><pos>-480,-448</pos><effects><li><stat>Area</stat><value>6</value><path>Constellation</path></li></effects></li>
+      <li><id>p_orion_starpalm_1</id><passive>Small</passive><path>Constellation</path><pos>-188,-462</pos><effects><li><stat>Potency</stat><value>4</value><path>Constellation</path></li></effects></li>
+      <li><id>p_starmark_starbrand_1</id><passive>Small</passive><path>Starmark</path><pos>111,-605</pos><effects><li><stat>Range</stat><value>6</value><path>Starmark</path></li></effects></li>
+      <li><id>p_stardust_nebula_1</id><passive>Small</passive><path>Stellar</path><pos>390,-399</pos><effects><li><stat>Potency</stat><value>4</value><path>Stellar</path></li></effects></li>
+      <li><id>p_asterism_scorpius_1</id><passive>Small</passive><path>Constellation</path><pos>-345,-1162</pos><effects><li><stat>CastTime</stat><value>-5</value><path>Constellation</path></li></effects></li>
+      <li><id>p_starchart_starwalk_1</id><passive>Small</passive><path>Starmark</path><pos>232,-1155</pos><effects><li><stat>Duration</stat><value>8</value><path>Starmark</path></li></effects></li>
+      <li><id>p_starbrand_starwalk_1</id><passive>Small</passive><path>Starmark</path><pos>150,-1008</pos><effects><li><stat>Cooldown</stat><value>-6</value><path>Starmark</path></li></effects></li>
+      <li><id>p_stellarwind_protostar_1</id><passive>Small</passive><path>Stellar</path><pos>688,-1166</pos><effects><li><stat>Area</stat><value>6</value><path>Stellar</path></li></effects></li>
+      <li><id>p_nebula_protostar_1</id><passive>Small</passive><path>Stellar</path><pos>585,-994</pos><effects><li><stat>HeldCost</stat><value>-6</value></li></effects></li>
+      <li><id>p_navigator_celestialsphere_1</id><passive>Small</passive><path>Firmament</path><pos>-710,-1195</pos><effects><li><stat>Cost</stat><value>-8</value><path>Firmament</path></li></effects></li>
+      <li><id>p_navigator_celestialsphere_2</id><passive>Small</passive><path>Firmament</path><pos>-730,-1353</pos><effects><li><stat>Regen</stat><value>5</value></li></effects></li>
+      <li><id>p_starwalk_zodiac_1</id><passive>Small</passive><path>Starmark</path><pos>-30,-1428</pos><effects><li><stat>Range</stat><value>6</value><path>Starmark</path></li></effects></li>
+      <li><id>p_starwalk_gravity_1</id><passive>Small</passive><path>Starmark</path><pos>285,-1414</pos><effects><li><stat>Duration</stat><value>8</value><path>Starmark</path></li></effects></li>
+      <li><id>p_celestialsphere_asteria_1</id><passive>Small</passive><path>Firmament</path><pos>-818,-1719</pos><effects><li><stat>Duration</stat><value>10</value><path>Firmament</path></li></effects></li>
+      <li><id>p_scorpius_pleiades_1</id><passive>Small</passive><path>Constellation</path><pos>-410,-1489</pos><effects><li><stat>Area</stat><value>6</value><path>Constellation</path></li></effects></li>
+      <li><id>p_scorpius_pleiades_2</id><passive>Small</passive><path>Constellation</path><pos>-436,-1716</pos><effects><li><stat>Potency</stat><value>4</value><path>Constellation</path></li></effects></li>
+      <li><id>p_zodiac_connect_1</id><passive>Small</passive><path>Starmark</path><pos>-90,-1722</pos><effects><li><stat>Cooldown</stat><value>-6</value><path>Starmark</path></li></effects></li>
+      <li><id>p_starwalk_connect_1</id><passive>Small</passive><path>Starmark</path><pos>110,-1484</pos><effects><li><stat>Range</stat><value>6</value><path>Starmark</path></li></effects></li>
+      <li><id>p_starwalk_connect_2</id><passive>Small</passive><path>Starmark</path><pos>62,-1721</pos><effects><li><stat>Duration</stat><value>8</value><path>Starmark</path></li></effects></li>
+      <li><id>p_protostar_redgiant_1</id><passive>Small</passive><path>Stellar</path><pos>600,-1493</pos><effects><li><stat>Potency</stat><value>4</value><path>Stellar</path></li></effects></li>
+      <li><id>p_protostar_redgiant_2</id><passive>Small</passive><path>Stellar</path><pos>561,-1727</pos><effects><li><stat>Area</stat><value>6</value><path>Stellar</path></li></effects></li>
+      <li><id>p_asteria_starrynight_1</id><passive>Small</passive><path>Firmament</path><pos>-831,-2129</pos><effects><li><stat>Cost</stat><value>-8</value><path>Firmament</path></li></effects></li>
+      <li><id>p_pleiades_hunter_1</id><passive>Small</passive><path>Constellation</path><pos>-420,-2121</pos><effects><li><stat>CastTime</stat><value>-5</value><path>Constellation</path></li></effects></li>
+      <li><id>p_redgiant_pulsar_1</id><passive>Small</passive><path>Stellar</path><pos>495,-2114</pos><effects><li><stat>HeldCost</stat><value>-6</value></li></effects></li>
+      <li><id>p_connect_orbit_1</id><passive>Small</passive><path>Starmark</path><pos>158,-2303</pos><effects><li><stat>Cooldown</stat><value>-6</value><path>Starmark</path></li></effects></li>
+      <li><id>p_nightsky_draco_1</id><passive>Small</passive><path>Constellation</path><pos>-450,-2842</pos><effects><li><stat>Area</stat><value>6</value><path>Constellation</path></li></effects></li>
+      <li><id>p_hunter_draco_1</id><passive>Small</passive><path>Constellation</path><pos>-345,-2688</pos><effects><li><stat>Potency</stat><value>4</value><path>Constellation</path></li></effects></li>
+      <li><id>p_pulsar_binary_1</id><passive>Small</passive><path>Stellar</path><pos>420,-2660</pos><effects><li><stat>Potency</stat><value>4</value><path>Stellar</path></li></effects></li>
+      <li><id>p_connect_finalfigure_1</id><passive>Small</passive><path>Starmark</path><pos>-40,-2319</pos><effects><li><stat>Range</stat><value>6</value><path>Starmark</path></li></effects></li>
+      <li><id>p_connect_finalfigure_2</id><passive>Small</passive><path>Starmark</path><pos>-125,-2856</pos><effects><li><stat>Duration</stat><value>8</value><path>Starmark</path></li></effects></li>
+    </nodes>
+    <links>
+      <li>core orion</li>
+      <li>core stardust</li>
+      <li>orion starmark</li>
+      <li>stardust starmark</li>
+      <li>orion belt</li>
+      <li>belt guidingstar</li>
+      <li>guidingstar p_guidingstar_readstars_1</li>
+      <li>p_guidingstar_readstars_1 readstars</li>
+      <li>belt p_belt_cygnus_1</li>
+      <li>p_belt_cygnus_1 cygnus</li>
+      <li>orion p_orion_starpalm_1</li>
+      <li>p_orion_starpalm_1 starpalm</li>
+      <li>starmark p_starmark_starbrand_1</li>
+      <li>p_starmark_starbrand_1 starbrand</li>
+      <li>stardust p_stardust_nebula_1</li>
+      <li>p_stardust_nebula_1 nebula</li>
+      <li>starmark nebula</li>
+      <li>readstars navigator</li>
+      <li>cygnus asterism</li>
+      <li>starpalm asterism</li>
+      <li>starbrand starchart</li>
+      <li>nebula stellarwind</li>
+      <li>asterism p_asterism_scorpius_1</li>
+      <li>p_asterism_scorpius_1 scorpius</li>
+      <li>starchart p_starchart_starwalk_1</li>
+      <li>p_starchart_starwalk_1 starwalk</li>
+      <li>starbrand p_starbrand_starwalk_1</li>
+      <li>p_starbrand_starwalk_1 starwalk</li>
+      <li>stellarwind p_stellarwind_protostar_1</li>
+      <li>p_stellarwind_protostar_1 protostar</li>
+      <li>nebula p_nebula_protostar_1</li>
+      <li>p_nebula_protostar_1 protostar</li>
+      <li>navigator p_navigator_celestialsphere_1</li>
+      <li>p_navigator_celestialsphere_1 p_navigator_celestialsphere_2</li>
+      <li>p_navigator_celestialsphere_2 celestialsphere</li>
+      <li>scorpius zodiac</li>
+      <li>starwalk p_starwalk_zodiac_1</li>
+      <li>p_starwalk_zodiac_1 zodiac</li>
+      <li>protostar gravity</li>
+      <li>starwalk p_starwalk_gravity_1</li>
+      <li>p_starwalk_gravity_1 gravity</li>
+      <li>celestialsphere p_celestialsphere_asteria_1</li>
+      <li>p_celestialsphere_asteria_1 asteria</li>
+      <li>zodiac pleiades</li>
+      <li>scorpius p_scorpius_pleiades_1</li>
+      <li>p_scorpius_pleiades_1 p_scorpius_pleiades_2</li>
+      <li>p_scorpius_pleiades_2 pleiades</li>
+      <li>zodiac p_zodiac_connect_1</li>
+      <li>p_zodiac_connect_1 connect</li>
+      <li>starwalk p_starwalk_connect_1</li>
+      <li>p_starwalk_connect_1 p_starwalk_connect_2</li>
+      <li>p_starwalk_connect_2 connect</li>
+      <li>gravity redgiant</li>
+      <li>protostar p_protostar_redgiant_1</li>
+      <li>p_protostar_redgiant_1 p_protostar_redgiant_2</li>
+      <li>p_protostar_redgiant_2 redgiant</li>
+      <li>asteria fixedstars</li>
+      <li>pleiades fixedstars</li>
+      <li>pleiades shootingstar</li>
+      <li>connect shootingstar</li>
+      <li>connect collapse</li>
+      <li>redgiant collapse</li>
+      <li>asteria p_asteria_starrynight_1</li>
+      <li>p_asteria_starrynight_1 starrynight</li>
+      <li>pleiades p_pleiades_hunter_1</li>
+      <li>p_pleiades_hunter_1 hunter</li>
+      <li>redgiant p_redgiant_pulsar_1</li>
+      <li>p_redgiant_pulsar_1 pulsar</li>
+      <li>starrynight nightsky</li>
+      <li>hunter nightsky</li>
+      <li>pulsar orbit</li>
+      <li>connect p_connect_orbit_1</li>
+      <li>p_connect_orbit_1 orbit</li>
+      <li>nightsky p_nightsky_draco_1</li>
+      <li>p_nightsky_draco_1 draco</li>
+      <li>hunter p_hunter_draco_1</li>
+      <li>p_hunter_draco_1 draco</li>
+      <li>orbit binary</li>
+      <li>pulsar p_pulsar_binary_1</li>
+      <li>p_pulsar_binary_1 binary</li>
+      <li>draco finalfigure</li>
+      <li>connect p_connect_finalfigure_1</li>
+      <li>p_connect_finalfigure_1 p_connect_finalfigure_2</li>
+      <li>p_connect_finalfigure_2 finalfigure</li>
+      <li>binary dyingstars</li>
+      <li>finalfigure lastconst</li>
+      <li>dyingstars supernova</li>
+    </links>
+  </ManaOdyssey.MagicTreeDef>
+
+</Defs>

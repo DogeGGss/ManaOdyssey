@@ -1,0 +1,3761 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Wood, Thorn path: timber as a weapon.
+
+    Novice   Wood Stake            MO_Wood_WoodStake (projectile), MO_Wood_WoodStake_Hit
+    Adept    Seed Pod              MO_Wood_SeedPod (projectile), MO_Wood_SeedPod_Burst
+    Expert   Timber Lance          MO_Wood_TimberLance (beam), MO_Wood_TimberLance_Hit
+    Saint    Thornbloom            MO_Wood_Thornbloom (bursts at 1.03 s)
+    King     Wood Dragon           MO_Wood_WoodDragon (beam from the caster; bites at 0.52 s)
+    Emperor  Maneater              MO_Wood_Maneater (beam from the caster, held; bites at 0.7 s, chews from 0.9 s)
+    God      World Tree            MO_Wood_WorldTree (the roots strike at 1.2 s)
+
+  Sizes are for potency 1 at spell level 1. The game plays an effect larger
+  through its scale (potency, and 20% per spell level); <perLevel> on an
+  emitter throws that much more per level, and a layer with <fromLevel> only
+  exists from that level up.
+
+  Wood is Mokuton: living timber called out of the ground. Every spell has a
+  body made for it (VfxForge/elements/wood.mjs and wood_works.mjs), a
+  flipbook of bark-covered beams coming OUT of the ground, shaded in five
+  dithered tones. An effect plays that flipbook with a frame track: it
+  bursts out, stands, and sinks back into the ground (the track runs back to
+  0) instead of fading. Where it comes through the ground tears, and chips
+  of wood are thrown up that land and lie. Nothing marks a target and
+  nothing draws the edge of a zone.
+
+  Reading a layer:
+    <mode>   Lit  = alpha, darkened by night        (torn ground, chips, dust, stone)
+             Post = alpha, always full bright       (the timber; the default)
+             Add  = additive light                  (glows, flashes, sap light)
+             The game draws every Lit layer, then every Post, then every Add.
+    <plane>  Ground is under pawns and buildings, Overhead (default) above.
+    tracks   "time:value ease, time:value". The ease shapes the segment that
+             LEAVES its key.
+
+  First written by AManaOdyssey-Dev/VfxForge/tools/scaffold_wood.py, then
+  edited by hand. This file is the source of truth, not the script.
+-->
+<Defs>
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+       Wood Stake: a sharpened stake, thrown, spinning round its length (Wood_Stake).
+       Projectile, forward is +y; 0.08 to 0.3 loops in flight.
+       ══════════════════════════════════════════════════════════════════════ -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Wood_WoodStake</defName>
+    <label>wood stake</label>
+    <duration>0.5</duration>
+    <loop>0.08~0.3</loop>
+    <layers>
+      <li>
+        <name>stake</name>
+        <element>Wood_Stake</element>
+        <scale>0:0.4 overshoot, 0.06:1, 0.3:1 inQuad, 0.4:0.4</scale>
+        <opacity>0:1, 0.34:1, 0.4:0</opacity>
+        <frame>loop(26)</frame>
+      </li>
+      <li>
+        <name>shed bark</name>
+        <element>Wood_Chip</element>
+        <emitter>
+          <rate>12</rate>
+          <emitTime>0.03~0.3</emitTime>
+          <shape>circle(0.15)</shape>
+          <angle>150~210</angle>
+          <speed>0.5~1.5</speed>
+          <drag>2</drag>
+          <life>0.2~0.35</life>
+          <size>0.18~0.3</size>
+          <rotation>0~360</rotation>
+          <spin>-720~720</spin>
+          <opacityOverLife>0:1, 1:0</opacityOverLife>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>ambient</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <scale>0:0.3 outBack, 0.08:1, 0.3:1 outQuad, 0.42:0.3</scale>
+        <opacity>0:0, 0.04:0.09, 0.3:0.09, 0.42:0</opacity>
+        <color>#e8c27a</color>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+       Where the stake lands: it is driven in (seen standing, point down), splinters
+       fly, and chips land and lie.
+       ══════════════════════════════════════════════════════════════════════ -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Wood_WoodStake_Hit</defName>
+    <label>wood stake hit</label>
+    <duration>2.4</duration>
+    <layers>
+      <li>
+        <name>driven in</name>
+        <element>Wood_Stake</element>
+        <time>0~1.9</time>
+        <position>(0,-0.85)</position>
+        <scale>0:(1,0.6) outExpo, 0.05:(1,0.75)</scale>
+        <rotation>0</rotation>
+        <opacity>0:1, 1.5:1, 1.9:0</opacity>
+        <frame>hold(0)</frame>
+      </li>
+      <li>
+        <name>splinters</name>
+        <element>Wood_Burst</element>
+        <time>0~0.55</time>
+        <scale>0.7</scale>
+        <rotation>20</rotation>
+      </li>
+      <li>
+        <name>thrown chips</name>
+        <element>Wood_Chip</element>
+        <mode>Lit</mode>
+        <upright>true</upright>
+        <emitter>
+          <burst>7</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>0~0.03</emitTime>
+          <shape>circle(0.3)</shape>
+          <angle>-45~45</angle>
+          <speed>1.8~4.5</speed>
+          <accel>(0,-13)</accel>
+          <land>true</land>
+          <life>1.84~2.9</life>
+          <size>0.3~0.85</size>
+          <rotation>0~360</rotation>
+          <spin>-720~720</spin>
+          <opacityOverLife>0:1, 0.85:1, 1:0</opacityOverLife>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>thrown chips: clods</name>
+        <element>Wood_Clod</element>
+        <mode>Lit</mode>
+        <upright>true</upright>
+        <emitter>
+          <burst>3</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>0~0.04</emitTime>
+          <shape>ring(0.9)</shape>
+          <angle>-55~55</angle>
+          <speed>1.122~2.805</speed>
+          <accel>(0,-15)</accel>
+          <land>true</land>
+          <life>2.455~3.506</life>
+          <size>0.6~1.35</size>
+          <rotation>0~360</rotation>
+          <spin>-300~300</spin>
+          <opacityOverLife>0:1, 0.88:1, 1:0</opacityOverLife>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>thrown chips: grit</name>
+        <element>Earth_Pebble</element>
+        <mode>Lit</mode>
+        <upright>true</upright>
+        <color>#8a6a48</color>
+        <emitter>
+          <burst>8</burst>
+          <emitTime>0~0.05</emitTime>
+          <shape>circle(0.3)</shape>
+          <angle>-40~40</angle>
+          <speed>1.8~4.8</speed>
+          <accel>(0,-14)</accel>
+          <land>true</land>
+          <life>0.7~1.2</life>
+          <size>0.25~0.5</size>
+          <rotation>0~360</rotation>
+          <opacityOverLife>0:1, 0.75:1, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>ground dust</name>
+        <element>Earth_Dust</element>
+        <mode>Lit</mode>
+        <plane>Ground</plane>
+        <emitter>
+          <burst>7</burst>
+          <emitTime>0~0.06</emitTime>
+          <shape>ring(0.15)</shape>
+          <radial>true</radial>
+          <angle>-25~25</angle>
+          <speed>1.5~3</speed>
+          <drag>2</drag>
+          <life>0.8~1.3</life>
+          <size>1.0~1.9</size>
+          <rotation>0~360</rotation>
+          <opacityOverLife>0:0, 0.2:0.42, 0.7:0.32, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>ground dust: hanging</name>
+        <element>Earth_Dust</element>
+        <mode>Lit</mode>
+        <upright>true</upright>
+        <emitter>
+          <burst>3</burst>
+          <emitTime>0.05~0.25</emitTime>
+          <shape>circle(0.4)</shape>
+          <angle>-30~30</angle>
+          <speed>0.2~0.7</speed>
+          <drag>0.8</drag>
+          <accel>(0,0.25)</accel>
+          <life>1.4~2</life>
+          <size>1.6~2.6</size>
+          <rotation>0~360</rotation>
+          <spin>-20~20</spin>
+          <opacityOverLife>0:0, 0.15:0.36, 0.6:0.22, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>flash</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>0~0.12</time>
+        <scale>0:0.35 outExpo, 0.072:1.4</scale>
+        <opacity>0:1 outQuad, 0.12:0</opacity>
+        <color>#fff1c6</color>
+      </li>
+      <li>
+        <name>ambient</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <time>0~0.7</time>
+        <scale>0:0.5 outExpo, 0.12:1.6, 0.7:1.8</scale>
+        <opacity>0:0.175 outQuad, 0.7:0</opacity>
+        <color>#e8c27a</color>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+       Seed Pod: a hard seed of bark with thorns standing off it, thrown, spinning
+       (Wood_Pod). Projectile, forward is +y; 0.1 to 0.4 loops in flight.
+       ══════════════════════════════════════════════════════════════════════ -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Wood_SeedPod</defName>
+    <label>seed pod</label>
+    <duration>0.6</duration>
+    <loop>0.1~0.4</loop>
+    <layers>
+      <li>
+        <name>pod</name>
+        <element>Wood_Pod</element>
+        <scale>0:0.4 overshoot, 0.08:1, 0.4:1 inQuad, 0.5:0.5</scale>
+        <opacity>0:1, 0.44:1, 0.5:0</opacity>
+        <frame>loop(20)</frame>
+      </li>
+      <li>
+        <name>shed bark</name>
+        <element>Wood_Chip</element>
+        <emitter>
+          <rate>10</rate>
+          <emitTime>0.05~0.4</emitTime>
+          <shape>circle(0.2)</shape>
+          <angle>150~210</angle>
+          <speed>0.5~1.5</speed>
+          <drag>2</drag>
+          <life>0.2~0.35</life>
+          <size>0.2~0.32</size>
+          <rotation>0~360</rotation>
+          <spin>-720~720</spin>
+          <opacityOverLife>0:1, 1:0</opacityOverLife>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>ambient</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <scale>0:0.3 outBack, 0.1:1.1, 0.4:1.1 outQuad, 0.52:0.3</scale>
+        <opacity>0:0, 0.05:0.09, 0.4:0.09, 0.52:0</opacity>
+        <color>#e8c27a</color>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+       Where the pod lands it splits, and the seed in it is stakes: sharpened
+       stakes burst out of the ground at angles (Wood_Spikes), stand, and sink back
+       from 2 s.
+       ══════════════════════════════════════════════════════════════════════ -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Wood_SeedPod_Burst</defName>
+    <label>seed pod burst</label>
+    <duration>3</duration>
+    <shake>0:0.1:0.25</shake>
+    <layers>
+      <li>
+        <name>stakes</name>
+        <element>Wood_Spikes</element>
+        <time>0~2.7</time>
+        <frame>0:0, 0.45:0.999, 1.95:0.999, 2.7:0</frame>
+      </li>
+      <li>
+        <name>torn ground</name>
+        <element>Wood_Rupture</element>
+        <mode>Lit</mode>
+        <plane>Ground</plane>
+        <time>0.02~3.32</time>
+        <scale>0.6</scale>
+        <rotation>0</rotation>
+        <opacity>0.02:1, 2.52:1 inQuad, 3.32:0</opacity>
+        <frame>0.02:0, 0.32:0.999</frame>
+      </li>
+      <li>
+        <name>ground dust</name>
+        <element>Earth_Dust</element>
+        <mode>Lit</mode>
+        <plane>Ground</plane>
+        <emitter>
+          <burst>12</burst>
+          <emitTime>0.02~0.08</emitTime>
+          <shape>ring(0.35)</shape>
+          <radial>true</radial>
+          <angle>-25~25</angle>
+          <speed>2.5~5</speed>
+          <drag>2</drag>
+          <life>0.8~1.3</life>
+          <size>1.0~1.9</size>
+          <rotation>0~360</rotation>
+          <opacityOverLife>0:0, 0.2:0.42, 0.7:0.32, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>ground dust: hanging</name>
+        <element>Earth_Dust</element>
+        <mode>Lit</mode>
+        <upright>true</upright>
+        <emitter>
+          <burst>4</burst>
+          <emitTime>0.07~0.27</emitTime>
+          <shape>circle(0.6)</shape>
+          <angle>-30~30</angle>
+          <speed>0.2~0.7</speed>
+          <drag>0.8</drag>
+          <accel>(0,0.25)</accel>
+          <life>1.505~2.15</life>
+          <size>1.8~2.9</size>
+          <rotation>0~360</rotation>
+          <spin>-20~20</spin>
+          <opacityOverLife>0:0, 0.15:0.36, 0.6:0.22, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>thrown chips</name>
+        <element>Wood_Chip</element>
+        <mode>Lit</mode>
+        <upright>true</upright>
+        <emitter>
+          <burst>11</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>0.02~0.05</emitTime>
+          <shape>circle(0.3)</shape>
+          <angle>-45~45</angle>
+          <speed>2.7~6.75</speed>
+          <accel>(0,-13)</accel>
+          <land>true</land>
+          <life>1.96~3.05</life>
+          <size>0.3~0.85</size>
+          <rotation>0~360</rotation>
+          <spin>-720~720</spin>
+          <opacityOverLife>0:1, 0.85:1, 1:0</opacityOverLife>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>thrown chips: clods</name>
+        <element>Wood_Clod</element>
+        <mode>Lit</mode>
+        <upright>true</upright>
+        <emitter>
+          <burst>5</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>0.02~0.06</emitTime>
+          <shape>ring(0.9)</shape>
+          <angle>-55~55</angle>
+          <speed>1.683~4.207</speed>
+          <accel>(0,-15)</accel>
+          <land>true</land>
+          <life>2.583~3.659</life>
+          <size>0.6~1.35</size>
+          <rotation>0~360</rotation>
+          <spin>-300~300</spin>
+          <opacityOverLife>0:1, 0.88:1, 1:0</opacityOverLife>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>thrown chips: grit</name>
+        <element>Earth_Pebble</element>
+        <mode>Lit</mode>
+        <upright>true</upright>
+        <color>#8a6a48</color>
+        <emitter>
+          <burst>13</burst>
+          <emitTime>0.02~0.07</emitTime>
+          <shape>circle(0.3)</shape>
+          <angle>-40~40</angle>
+          <speed>2.7~7.2</speed>
+          <accel>(0,-14)</accel>
+          <land>true</land>
+          <life>0.7~1.2</life>
+          <size>0.25~0.5</size>
+          <rotation>0~360</rotation>
+          <opacityOverLife>0:1, 0.75:1, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>splinters</name>
+        <element>Wood_Burst</element>
+        <time>0.02~0.57</time>
+        <scale>0.6</scale>
+        <rotation>40</rotation>
+      </li>
+      <li>
+        <name>the pod splitting</name>
+        <element>Wood_Burst</element>
+        <time>0~0.55</time>
+        <scale>0.9</scale>
+        <rotation>200</rotation>
+      </li>
+      <li>
+        <name>flash</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>0.02~0.16</time>
+        <scale>0.02:0.55 outExpo, 0.104:2.2</scale>
+        <opacity>0.02:1 outQuad, 0.16:0</opacity>
+        <color>#fff1c6</color>
+      </li>
+      <li>
+        <name>glint rays</name>
+        <element>Impact_Rays</element>
+        <mode>Add</mode>
+        <time>0.02~0.18</time>
+        <fromLevel>3</fromLevel>
+        <scale>0.02:0.49 outExpo, 0.156:1.4</scale>
+        <rotation>25</rotation>
+        <opacity>0.02:1, 0.092:1 outQuad, 0.18:0</opacity>
+        <color>#fff4dc</color>
+        <frame>hold(2)</frame>
+      </li>
+      <li>
+        <name>frame ink</name>
+        <fromLevel>4</fromLevel>
+        <mode>Ink</mode>
+        <time>0.02~0.18</time>
+        <color>0.02:#1a0f07 hold, 0.08:#ffffff hold, 0.13:#1a0f07</color>
+      </li>
+      <li>
+        <name>frame paper</name>
+        <fromLevel>4</fromLevel>
+        <mode>Paper</mode>
+        <time>0.02~0.18</time>
+        <color>0.02:#ffffff hold, 0.08:#1a0f07 hold, 0.13:#d9a45e</color>
+      </li>
+      <li>
+        <name>frame tone</name>
+        <fromLevel>4</fromLevel>
+        <element>Ink_Halftone</element>
+        <mode>Over</mode>
+        <time>0.02~0.18</time>
+        <rotation>20</rotation>
+        <color>0.02:#1a0f07 hold, 0.08:#ffffff hold, 0.13:#1a0f07</color>
+        <scale>0.02:1.1 outExpo, 0.18:1.5</scale>
+      </li>
+      <li>
+        <name>frame lines</name>
+        <fromLevel>4</fromLevel>
+        <element>Ink_Wedge</element>
+        <mode>Over</mode>
+        <color>0.02:#1a0f07 hold, 0.08:#ffffff hold, 0.13:#1a0f07</color>
+        <emitter>
+          <burst>44</burst>
+          <emitTime>0.02~0.025</emitTime>
+          <shape>ring(9)</shape>
+          <radial>true</radial>
+          <angle>177~183</angle>
+          <speed>1~3</speed>
+          <life>0.16~0.16</life>
+          <size>0.12~0.288</size>
+          <align>true</align>
+          <stretch>1.229</stretch>
+        </emitter>
+      </li>
+      <li>
+        <name>frame burst</name>
+        <fromLevel>4</fromLevel>
+        <element>Ink_Wedge</element>
+        <mode>Over</mode>
+        <color>0.02:#1a0f07 hold, 0.08:#ffffff hold, 0.13:#1a0f07</color>
+        <emitter>
+          <burst>30</burst>
+          <emitTime>0.02~0.025</emitTime>
+          <shape>ring(0.12)</shape>
+          <radial>true</radial>
+          <angle>-4~4</angle>
+          <speed>1~5</speed>
+          <drag>3</drag>
+          <life>0.16~0.16</life>
+          <size>0.16~0.4</size>
+          <align>true</align>
+          <stretch>0.175</stretch>
+        </emitter>
+      </li>
+
+      <li>
+        <name>ambient</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <scale>0:0.6 outExpo, 0.1:2.2, 2.4:2.4</scale>
+        <opacity>0:0.2 outQuad, 1:0.09, 2.4:0</opacity>
+        <color>#e8c27a</color>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+       Timber Lance: a trunk shoots from the caster's hands to the target, two beams
+       wound round it (Wood_Lance). A beam: played with PlaySpan, its span layers run
+       the whole line. Out in a fifth of a second, it stands, and it draws back into
+       the caster's hands from 1.3 s.
+       ══════════════════════════════════════════════════════════════════════ -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Wood_TimberLance</defName>
+    <label>timber lance</label>
+    <duration>1.9</duration>
+    <shake>0:0.06:0.3</shake>
+    <reach>22</reach>
+    <layers>
+      <li>
+        <name>lance</name>
+        <element>Wood_Lance</element>
+        <time>0~1.75</time>
+        <span>true</span>
+        <frame>0:0, 0.2:0.5, 1.3:0.999, 1.75:0</frame>
+      </li>
+      <li>
+        <name>chips along it</name>
+        <element>Wood_Chip</element>
+        <mode>Lit</mode>
+        <span>true</span>
+        <emitter>
+          <burst>14</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>0.05~0.2</emitTime>
+          <shape>circle(0.2)</shape>
+          <angle>-90~90</angle>
+          <speed>1~3</speed>
+          <accel>(0,-8)</accel>
+          <life>0.6~1.0</life>
+          <size>0.25~0.45</size>
+          <rotation>0~360</rotation>
+          <spin>-720~720</spin>
+          <opacityOverLife>0:1, 0.8:1, 1:0</opacityOverLife>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>at the hands</name>
+        <element>Wood_Burst</element>
+        <time>0~0.55</time>
+        <scale>0.5</scale>
+        <rotation>0</rotation>
+      </li>
+      <li>
+        <name>ambient</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <scale>0:0.6 outExpo, 0.2:2, 1.3:2 outQuad, 1.8:1</scale>
+        <opacity>0:0, 0.15:0.1, 1.3:0.1 outQuad, 1.8:0</opacity>
+        <color>#e8c27a</color>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+       Where the lance's point lands: splinters, chips that land and lie, dust. From
+       level 4 it earns an impact frame.
+       ══════════════════════════════════════════════════════════════════════ -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Wood_TimberLance_Hit</defName>
+    <label>timber lance hit</label>
+    <duration>2.6</duration>
+    <shake>0:0.12:0.25</shake>
+    <layers>
+      <li>
+        <name>splinters</name>
+        <element>Wood_Burst</element>
+        <time>0~0.55</time>
+        <scale>1</scale>
+        <rotation>30</rotation>
+      </li>
+      <li>
+        <name>second splinters</name>
+        <element>Wood_Burst</element>
+        <time>0.05~0.6</time>
+        <fromLevel>3</fromLevel>
+        <scale>1.4</scale>
+        <rotation>200</rotation>
+      </li>
+      <li>
+        <name>thrown chips</name>
+        <element>Wood_Chip</element>
+        <mode>Lit</mode>
+        <upright>true</upright>
+        <emitter>
+          <burst>12</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>0~0.03</emitTime>
+          <shape>circle(0.3)</shape>
+          <angle>-45~45</angle>
+          <speed>2.7~6.75</speed>
+          <accel>(0,-13)</accel>
+          <land>true</land>
+          <life>1.96~3.05</life>
+          <size>0.3~0.85</size>
+          <rotation>0~360</rotation>
+          <spin>-720~720</spin>
+          <opacityOverLife>0:1, 0.85:1, 1:0</opacityOverLife>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>thrown chips: clods</name>
+        <element>Wood_Clod</element>
+        <mode>Lit</mode>
+        <upright>true</upright>
+        <emitter>
+          <burst>5</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>0~0.04</emitTime>
+          <shape>circle(0.3)</shape>
+          <angle>-55~55</angle>
+          <speed>1.683~4.208</speed>
+          <accel>(0,-15)</accel>
+          <land>true</land>
+          <life>2.583~3.659</life>
+          <size>0.6~1.35</size>
+          <rotation>0~360</rotation>
+          <spin>-300~300</spin>
+          <opacityOverLife>0:1, 0.88:1, 1:0</opacityOverLife>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>thrown chips: grit</name>
+        <element>Earth_Pebble</element>
+        <mode>Lit</mode>
+        <upright>true</upright>
+        <color>#8a6a48</color>
+        <emitter>
+          <burst>14</burst>
+          <emitTime>0~0.05</emitTime>
+          <shape>circle(0.3)</shape>
+          <angle>-40~40</angle>
+          <speed>2.7~7.2</speed>
+          <accel>(0,-14)</accel>
+          <land>true</land>
+          <life>0.7~1.2</life>
+          <size>0.25~0.5</size>
+          <rotation>0~360</rotation>
+          <opacityOverLife>0:1, 0.75:1, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>ground dust</name>
+        <element>Earth_Dust</element>
+        <mode>Lit</mode>
+        <plane>Ground</plane>
+        <emitter>
+          <burst>12</burst>
+          <emitTime>0~0.06</emitTime>
+          <shape>ring(0.3)</shape>
+          <radial>true</radial>
+          <angle>-25~25</angle>
+          <speed>2~5</speed>
+          <drag>2</drag>
+          <life>0.8~1.3</life>
+          <size>1.0~1.9</size>
+          <rotation>0~360</rotation>
+          <opacityOverLife>0:0, 0.2:0.6, 0.7:0.5, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>ground dust: hanging</name>
+        <element>Earth_Dust</element>
+        <mode>Lit</mode>
+        <upright>true</upright>
+        <emitter>
+          <burst>4</burst>
+          <emitTime>0.05~0.25</emitTime>
+          <shape>circle(0.55)</shape>
+          <angle>-30~30</angle>
+          <speed>0.2~0.7</speed>
+          <drag>0.8</drag>
+          <accel>(0,0.25)</accel>
+          <life>1.505~2.15</life>
+          <size>1.75~2.825</size>
+          <rotation>0~360</rotation>
+          <spin>-20~20</spin>
+          <opacityOverLife>0:0, 0.15:0.55, 0.6:0.35, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>torn ground</name>
+        <element>Wood_Rupture</element>
+        <mode>Lit</mode>
+        <plane>Ground</plane>
+        <time>0~2.4</time>
+        <scale>0.4</scale>
+        <rotation>0</rotation>
+        <opacity>0:1, 1.6:1 inQuad, 2.4:0</opacity>
+        <frame>0:0, 0.3:0.999</frame>
+      </li>
+      <li>
+        <name>flash</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>0~0.14</time>
+        <scale>0:0.6 outExpo, 0.084:2.4</scale>
+        <opacity>0:1 outQuad, 0.14:0</opacity>
+        <color>#fff1c6</color>
+      </li>
+      <li>
+        <name>frame ink</name>
+        <fromLevel>4</fromLevel>
+        <mode>Ink</mode>
+        <time>0~0.16</time>
+        <color>0:#1a0f07 hold, 0.06:#ffffff hold, 0.11:#1a0f07</color>
+      </li>
+      <li>
+        <name>frame paper</name>
+        <fromLevel>4</fromLevel>
+        <mode>Paper</mode>
+        <time>0~0.16</time>
+        <color>0:#ffffff hold, 0.06:#1a0f07 hold, 0.11:#d9a45e</color>
+      </li>
+      <li>
+        <name>frame tone</name>
+        <fromLevel>4</fromLevel>
+        <element>Ink_Halftone</element>
+        <mode>Over</mode>
+        <time>0~0.16</time>
+        <rotation>20</rotation>
+        <color>0:#1a0f07 hold, 0.06:#ffffff hold, 0.11:#1a0f07</color>
+        <scale>0:1.32 outExpo, 0.16:1.8</scale>
+      </li>
+      <li>
+        <name>frame lines</name>
+        <fromLevel>4</fromLevel>
+        <element>Ink_Wedge</element>
+        <mode>Over</mode>
+        <color>0:#1a0f07 hold, 0.06:#ffffff hold, 0.11:#1a0f07</color>
+        <emitter>
+          <burst>44</burst>
+          <emitTime>0~0.005</emitTime>
+          <shape>ring(10)</shape>
+          <radial>true</radial>
+          <angle>177~183</angle>
+          <speed>1~3</speed>
+          <life>0.16~0.16</life>
+          <size>0.131~0.315</size>
+          <align>true</align>
+          <stretch>1.252</stretch>
+        </emitter>
+      </li>
+      <li>
+        <name>frame burst</name>
+        <fromLevel>4</fromLevel>
+        <element>Ink_Wedge</element>
+        <mode>Over</mode>
+        <color>0:#1a0f07 hold, 0.06:#ffffff hold, 0.11:#1a0f07</color>
+        <emitter>
+          <burst>30</burst>
+          <emitTime>0~0.005</emitTime>
+          <shape>ring(0.12)</shape>
+          <radial>true</radial>
+          <angle>-4~4</angle>
+          <speed>1~5</speed>
+          <drag>3</drag>
+          <life>0.16~0.16</life>
+          <size>0.175~0.438</size>
+          <align>true</align>
+          <stretch>0.211</stretch>
+        </emitter>
+      </li>
+
+      <li>
+        <name>ambient</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <time>0~1</time>
+        <scale>0:0.8 outExpo, 0.12:2.6, 1:3</scale>
+        <opacity>0:0.25 outQuad, 1:0</opacity>
+        <color>#e8c27a</color>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+       Thornbloom: a bud of bark comes up out of the ground at the target and swells,
+       then splits (at 1.03 s): its husks fall open and a star of sharpened stakes
+       bursts out of it, crimson petals between them (Wood_Thornbloom). It stands,
+       and closes and sinks back from 3.6 s.
+       ══════════════════════════════════════════════════════════════════════ -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Wood_Thornbloom</defName>
+    <label>thornbloom</label>
+    <duration>4.6</duration>
+    <shake>0.1:0.04:0.3, 1.028:0.16:0.3</shake>
+    <layers>
+      <li>
+        <name>bloom</name>
+        <element>Wood_Thornbloom</element>
+        <time>0.1~4.4</time>
+        <scale>1</scale>
+        <glow>0.8</glow>
+        <frame>0.1:0, 1.7:0.999, 3.6:0.999, 4.4:0</frame>
+      </li>
+      <li>
+        <name>torn ground</name>
+        <element>Wood_Rupture</element>
+        <mode>Lit</mode>
+        <plane>Ground</plane>
+        <time>0.1~4.4</time>
+        <scale>0.5</scale>
+        <rotation>0</rotation>
+        <opacity>0.1:1, 3.6:1 inQuad, 4.4:0</opacity>
+        <frame>0.1:0, 0.4:0.999</frame>
+      </li>
+      <li>
+        <name>the ground giving</name>
+        <element>Earth_Dust</element>
+        <mode>Lit</mode>
+        <plane>Ground</plane>
+        <emitter>
+          <burst>7</burst>
+          <emitTime>0.1~0.16</emitTime>
+          <shape>ring(0.2)</shape>
+          <radial>true</radial>
+          <angle>-25~25</angle>
+          <speed>0.5~1.5</speed>
+          <drag>2</drag>
+          <life>0.8~1.3</life>
+          <size>1.0~1.9</size>
+          <rotation>0~360</rotation>
+          <opacityOverLife>0:0, 0.2:0.42, 0.7:0.32, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>the ground giving: hanging</name>
+        <element>Earth_Dust</element>
+        <mode>Lit</mode>
+        <upright>true</upright>
+        <emitter>
+          <burst>3</burst>
+          <emitTime>0.15~0.35</emitTime>
+          <shape>circle(0.45)</shape>
+          <angle>-30~30</angle>
+          <speed>0.2~0.7</speed>
+          <drag>0.8</drag>
+          <accel>(0,0.25)</accel>
+          <life>1.4~2</life>
+          <size>1.65~2.675</size>
+          <rotation>0~360</rotation>
+          <spin>-20~20</spin>
+          <opacityOverLife>0:0, 0.15:0.36, 0.6:0.22, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>swelling</name>
+        <element>Wood_Mote</element>
+        <mode>Add</mode>
+        <upright>true</upright>
+        <position>(0,0)</position>
+        <emitter>
+          <rate>14</rate>
+          <emitTime>0.5~1.028</emitTime>
+          <shape>circle(0.5)</shape>
+          <speed>0.2~0.6</speed>
+          <life>0.4~0.7</life>
+          <size>0.1~0.2</size>
+          <opacityOverLife>0:0, 0.3:1, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>bursting</name>
+        <element>Wood_Burst</element>
+        <time>1.028~1.578</time>
+        <scale>1.6</scale>
+        <rotation>15</rotation>
+      </li>
+      <li>
+        <name>thrown chips</name>
+        <element>Wood_Chip</element>
+        <mode>Lit</mode>
+        <upright>true</upright>
+        <emitter>
+          <burst>14</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>1.028~1.058</emitTime>
+          <shape>circle(0.4)</shape>
+          <angle>-45~45</angle>
+          <speed>3.6~9</speed>
+          <accel>(0,-13)</accel>
+          <land>true</land>
+          <life>2.08~3.2</life>
+          <size>0.3~0.85</size>
+          <rotation>0~360</rotation>
+          <spin>-720~720</spin>
+          <opacityOverLife>0:1, 0.85:1, 1:0</opacityOverLife>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>thrown chips: clods</name>
+        <element>Wood_Clod</element>
+        <mode>Lit</mode>
+        <upright>true</upright>
+        <emitter>
+          <burst>6</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>1.028~1.068</emitTime>
+          <shape>ring(1.2)</shape>
+          <angle>-55~55</angle>
+          <speed>2.244~5.61</speed>
+          <accel>(0,-15)</accel>
+          <land>true</land>
+          <life>2.71~3.812</life>
+          <size>0.6~1.35</size>
+          <rotation>0~360</rotation>
+          <spin>-300~300</spin>
+          <opacityOverLife>0:1, 0.88:1, 1:0</opacityOverLife>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>thrown chips: grit</name>
+        <element>Earth_Pebble</element>
+        <mode>Lit</mode>
+        <upright>true</upright>
+        <color>#8a6a48</color>
+        <emitter>
+          <burst>17</burst>
+          <emitTime>1.028~1.078</emitTime>
+          <shape>circle(0.4)</shape>
+          <angle>-40~40</angle>
+          <speed>3.6~9.6</speed>
+          <accel>(0,-14)</accel>
+          <land>true</land>
+          <life>0.7~1.2</life>
+          <size>0.25~0.5</size>
+          <rotation>0~360</rotation>
+          <opacityOverLife>0:1, 0.75:1, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>ground dust</name>
+        <element>Earth_Dust</element>
+        <mode>Lit</mode>
+        <plane>Ground</plane>
+        <emitter>
+          <burst>14</burst>
+          <emitTime>1.028~1.088</emitTime>
+          <shape>ring(0.5)</shape>
+          <radial>true</radial>
+          <angle>-25~25</angle>
+          <speed>2~5</speed>
+          <drag>2</drag>
+          <life>0.8~1.3</life>
+          <size>1.0~1.9</size>
+          <rotation>0~360</rotation>
+          <opacityOverLife>0:0, 0.2:0.42, 0.7:0.32, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>ground dust: hanging</name>
+        <element>Earth_Dust</element>
+        <mode>Lit</mode>
+        <upright>true</upright>
+        <emitter>
+          <burst>5</burst>
+          <emitTime>1.078~1.278</emitTime>
+          <shape>circle(0.75)</shape>
+          <angle>-30~30</angle>
+          <speed>0.2~0.7</speed>
+          <drag>0.8</drag>
+          <accel>(0,0.25)</accel>
+          <life>1.54~2.2</life>
+          <size>1.95~3.125</size>
+          <rotation>0~360</rotation>
+          <spin>-20~20</spin>
+          <opacityOverLife>0:0, 0.15:0.36, 0.6:0.22, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>flash</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>1.028~1.208</time>
+        <position>(0,0)</position>
+        <scale>1.028:1 outExpo, 1.136:4</scale>
+        <opacity>1.028:1 outQuad, 1.208:0</opacity>
+        <color>#fff1c6</color>
+      </li>
+      <li>
+        <name>glint rays</name>
+        <element>Impact_Rays</element>
+        <mode>Add</mode>
+        <time>1.028~1.188</time>
+        <position>(0,0)</position>
+        <scale>1.028:0.84 outExpo, 1.164:2.4</scale>
+        <rotation>30</rotation>
+        <opacity>1.028:1, 1.1:1 outQuad, 1.188:0</opacity>
+        <color>#fff4dc</color>
+        <frame>hold(1)</frame>
+      </li>
+      <li>
+        <name>frame ink</name>
+        <fromLevel>3</fromLevel>
+        <mode>Ink</mode>
+        <time>1.028~1.188</time>
+        <color>1.028:#1a0f07 hold, 1.088:#ffffff hold, 1.138:#1a0f07</color>
+      </li>
+      <li>
+        <name>frame paper</name>
+        <fromLevel>3</fromLevel>
+        <mode>Paper</mode>
+        <time>1.028~1.188</time>
+        <color>1.028:#ffffff hold, 1.088:#1a0f07 hold, 1.138:#d9a45e</color>
+      </li>
+      <li>
+        <name>frame tone</name>
+        <fromLevel>3</fromLevel>
+        <element>Ink_Halftone</element>
+        <mode>Over</mode>
+        <time>1.028~1.188</time>
+        <rotation>20</rotation>
+        <color>1.028:#1a0f07 hold, 1.088:#ffffff hold, 1.138:#1a0f07</color>
+        <scale>1.028:1.76 outExpo, 1.188:2.4</scale>
+      </li>
+      <li>
+        <name>frame lines</name>
+        <fromLevel>3</fromLevel>
+        <element>Ink_Wedge</element>
+        <mode>Over</mode>
+        <color>1.028:#1a0f07 hold, 1.088:#ffffff hold, 1.138:#1a0f07</color>
+        <emitter>
+          <burst>44</burst>
+          <emitTime>1.028~1.033</emitTime>
+          <shape>ring(12)</shape>
+          <radial>true</radial>
+          <angle>177~183</angle>
+          <speed>1~3</speed>
+          <life>0.16~0.16</life>
+          <size>0.152~0.364</size>
+          <align>true</align>
+          <stretch>1.314</stretch>
+        </emitter>
+      </li>
+      <li>
+        <name>frame burst</name>
+        <fromLevel>3</fromLevel>
+        <element>Ink_Wedge</element>
+        <mode>Over</mode>
+        <color>1.028:#1a0f07 hold, 1.088:#ffffff hold, 1.138:#1a0f07</color>
+        <emitter>
+          <burst>30</burst>
+          <emitTime>1.028~1.033</emitTime>
+          <shape>ring(0.12)</shape>
+          <radial>true</radial>
+          <angle>-4~4</angle>
+          <speed>1~5</speed>
+          <drag>3</drag>
+          <life>0.16~0.16</life>
+          <size>0.202~0.506</size>
+          <align>true</align>
+          <stretch>0.274</stretch>
+        </emitter>
+      </li>
+
+      <li>
+        <name>ambient</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <scale>0:0.6 outQuad, 1.028:1.8 outExpo, 1.178:4.5, 4:4</scale>
+        <opacity>0:0, 0.978:0.09, 1.028:0.275 outQuad, 2:0.125, 3.6:0.125 outQuad, 4.6:0</opacity>
+        <color>#e8c27a</color>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+       Wood Dragon: a dragon of living timber bursts out of the ground beside the
+       caster and lunges along the ground at the enemy, wherever it is. A beam:
+       played with PlaySpan from the caster to the target. Its body
+       (Wood_DragonBody) is a span layer that reaches out along the line (<along>)
+       and its head (Wood_DragonHead) rides the tip, jaws opening as it comes.
+         0.0  the ground tears beside the caster; the head bursts out of it
+         0.3  it lunges: body out along the line in a fifth of a second
+         0.52 the jaws snap shut on the target (impact frames): when it strikes
+         0.52 it worries its prey for a second, head shaking
+         1.6  it draws back down the line into the ground it came from
+       ══════════════════════════════════════════════════════════════════════ -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Wood_WoodDragon</defName>
+    <label>wood dragon</label>
+    <duration>3</duration>
+    <shake>0:0.06:0.3, 0.52:0.24:0.4, 2.3:0.06:0.2</shake>
+    <reach>22</reach>
+    <layers>
+      <li>
+        <name>torn ground at the caster</name>
+        <element>Wood_Rupture</element>
+        <mode>Lit</mode>
+        <plane>Ground</plane>
+        <time>0~3.2</time>
+        <scale>1</scale>
+        <rotation>0</rotation>
+        <opacity>0:1, 2.4:1 inQuad, 3.2:0</opacity>
+        <frame>0:0, 0.3:0.999</frame>
+      </li>
+      <li>
+        <name>dust at the caster</name>
+        <element>Earth_Dust</element>
+        <mode>Lit</mode>
+        <plane>Ground</plane>
+        <emitter>
+          <burst>14</burst>
+          <emitTime>0~0.06</emitTime>
+          <shape>ring(0.5)</shape>
+          <radial>true</radial>
+          <angle>-25~25</angle>
+          <speed>1~3</speed>
+          <drag>2</drag>
+          <life>0.8~1.3</life>
+          <size>1.0~1.9</size>
+          <rotation>0~360</rotation>
+          <opacityOverLife>0:0, 0.2:0.6, 0.7:0.5, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>dust at the caster: hanging</name>
+        <element>Earth_Dust</element>
+        <mode>Lit</mode>
+        <upright>true</upright>
+        <emitter>
+          <burst>5</burst>
+          <emitTime>0.05~0.25</emitTime>
+          <shape>circle(0.75)</shape>
+          <angle>-30~30</angle>
+          <speed>0.2~0.7</speed>
+          <drag>0.8</drag>
+          <accel>(0,0.25)</accel>
+          <life>1.54~2.2</life>
+          <size>1.95~3.125</size>
+          <rotation>0~360</rotation>
+          <spin>-20~20</spin>
+          <opacityOverLife>0:0, 0.15:0.55, 0.6:0.35, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>chips at the caster</name>
+        <element>Wood_Chip</element>
+        <mode>Lit</mode>
+        <upright>true</upright>
+        <emitter>
+          <burst>10</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>0~0.03</emitTime>
+          <shape>circle(0.3)</shape>
+          <angle>-45~45</angle>
+          <speed>2.4~6</speed>
+          <accel>(0,-13)</accel>
+          <land>true</land>
+          <life>1.92~3</life>
+          <size>0.3~0.85</size>
+          <rotation>0~360</rotation>
+          <spin>-720~720</spin>
+          <opacityOverLife>0:1, 0.85:1, 1:0</opacityOverLife>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>chips at the caster: clods</name>
+        <element>Wood_Clod</element>
+        <mode>Lit</mode>
+        <upright>true</upright>
+        <emitter>
+          <burst>4</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>0~0.04</emitTime>
+          <shape>circle(0.3)</shape>
+          <angle>-55~55</angle>
+          <speed>1.496~3.74</speed>
+          <accel>(0,-15)</accel>
+          <land>true</land>
+          <life>2.54~3.608</life>
+          <size>0.6~1.35</size>
+          <rotation>0~360</rotation>
+          <spin>-300~300</spin>
+          <opacityOverLife>0:1, 0.88:1, 1:0</opacityOverLife>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>chips at the caster: grit</name>
+        <element>Earth_Pebble</element>
+        <mode>Lit</mode>
+        <upright>true</upright>
+        <color>#8a6a48</color>
+        <emitter>
+          <burst>12</burst>
+          <emitTime>0~0.05</emitTime>
+          <shape>circle(0.3)</shape>
+          <angle>-40~40</angle>
+          <speed>2.4~6.4</speed>
+          <accel>(0,-14)</accel>
+          <land>true</land>
+          <life>0.7~1.2</life>
+          <size>0.25~0.5</size>
+          <rotation>0~360</rotation>
+          <opacityOverLife>0:1, 0.75:1, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>body</name>
+        <element>Wood_DragonBody</element>
+        <time>0~2.32</time>
+        <span>true</span>
+        <along>0:0.03, 0.3:0.1 inQuad, 0.52:1, 1.6:1 outQuad, 2.3:0.02</along>
+        <scale>(1.3,1)</scale>
+        <frame>loop(10)</frame>
+      </li>
+      <li>
+        <name>dust along it</name>
+        <element>Earth_Dust</element>
+        <mode>Lit</mode>
+        <plane>Ground</plane>
+        <span>true</span>
+        <along>0:0.03, 0.3:0.1 inQuad, 0.52:1, 1.6:1 outQuad, 2.3:0.02</along>
+        <emitter>
+          <rate>40</rate>
+          <emitTime>0.3~0.6</emitTime>
+          <shape>circle(0.6)</shape>
+          <speed>0.5~2</speed>
+          <life>0.6~1.0</life>
+          <size>0.8~1.4</size>
+          <rotation>0~360</rotation>
+          <opacityOverLife>0:0, 0.2:0.6, 0.7:0.5, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>chips along it</name>
+        <element>Wood_Chip</element>
+        <mode>Lit</mode>
+        <upright>true</upright>
+        <span>true</span>
+        <along>0:0.03, 0.3:0.1 inQuad, 0.52:1, 1.6:1 outQuad, 2.3:0.02</along>
+        <emitter>
+          <burst>16</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>0.32~0.55</emitTime>
+          <shape>circle(0.5)</shape>
+          <angle>-60~60</angle>
+          <speed>2~4</speed>
+          <accel>(0,-12)</accel>
+          <land>true</land>
+          <life>1.2~1.8</life>
+          <size>0.25~0.5</size>
+          <rotation>0~360</rotation>
+          <spin>-720~720</spin>
+          <opacityOverLife>0:1, 0.85:1, 1:0</opacityOverLife>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>head</name>
+        <element>Wood_DragonHead</element>
+        <time>0~2.32</time>
+        <along>0:0.03, 0.3:0.1 inQuad, 0.52:1, 1.6:1 outQuad, 2.3:0.02</along>
+        <position>0.3:(0,0), 0.52:(0,-1.7), 1.6:(0,-1.7), 2.1:(0,0)</position>
+        <scale>0:0.9 outExpo, 0.15:1.3, 2.1:1.3 inQuad, 2.32:0.6</scale>
+        <rotation>0.52:0, 0.68:10, 0.86:-10, 1.04:8, 1.22:-6, 1.4:3, 1.6:0</rotation>
+        <opacity>0:1, 2.18:1, 2.32:0</opacity>
+        <glow>1</glow>
+        <frame>0:0.062, 0.48:0.688, 0.5:0.812 hold, 2.32:0.938</frame>
+      </li>
+      <li>
+        <name>clods along it</name>
+        <element>Wood_Clod</element>
+        <mode>Lit</mode>
+        <upright>true</upright>
+        <span>true</span>
+        <along>0:0.03, 0.3:0.1 inQuad, 0.52:1, 1.6:1 outQuad, 2.3:0.02</along>
+        <emitter>
+          <burst>10</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>0.32~0.55</emitTime>
+          <shape>circle(0.6)</shape>
+          <angle>-55~55</angle>
+          <speed>2~4.5</speed>
+          <accel>(0,-15)</accel>
+          <land>true</land>
+          <life>2.2~3.0</life>
+          <size>0.4~0.9</size>
+          <rotation>0~360</rotation>
+          <spin>-300~300</spin>
+          <opacityOverLife>0:1, 0.88:1, 1:0</opacityOverLife>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>dust hanging along it</name>
+        <element>Earth_Dust</element>
+        <mode>Lit</mode>
+        <upright>true</upright>
+        <span>true</span>
+        <along>0:0.03, 0.3:0.1 inQuad, 0.52:1, 1.6:1 outQuad, 2.3:0.02</along>
+        <emitter>
+          <burst>12</burst>
+          <emitTime>0.35~0.6</emitTime>
+          <shape>circle(0.8)</shape>
+          <angle>-30~30</angle>
+          <speed>0.2~0.6</speed>
+          <drag>0.8</drag>
+          <accel>(0,0.25)</accel>
+          <life>1.6~2.4</life>
+          <size>1.6~2.8</size>
+          <rotation>0~360</rotation>
+          <opacityOverLife>0:0, 0.15:0.5, 0.6:0.3, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>the bite</name>
+        <element>Wood_Burst</element>
+        <time>0.52~1.07</time>
+        <along>1</along>
+        <scale>1.4</scale>
+        <rotation>20</rotation>
+      </li>
+      <li>
+        <name>bitten chips</name>
+        <element>Wood_Chip</element>
+        <mode>Lit</mode>
+        <upright>true</upright>
+        <along>1</along>
+        <emitter>
+          <burst>14</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>0.52~0.55</emitTime>
+          <shape>circle(0.3)</shape>
+          <angle>-45~45</angle>
+          <speed>3~7.5</speed>
+          <accel>(0,-13)</accel>
+          <land>true</land>
+          <life>2~3.1</life>
+          <size>0.3~0.85</size>
+          <rotation>0~360</rotation>
+          <spin>-720~720</spin>
+          <opacityOverLife>0:1, 0.85:1, 1:0</opacityOverLife>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>bitten chips: clods</name>
+        <element>Wood_Clod</element>
+        <mode>Lit</mode>
+        <upright>true</upright>
+        <along>1</along>
+        <emitter>
+          <burst>6</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>0.52~0.56</emitTime>
+          <shape>circle(0.3)</shape>
+          <angle>-55~55</angle>
+          <speed>1.87~4.675</speed>
+          <accel>(0,-15)</accel>
+          <land>true</land>
+          <life>2.625~3.71</life>
+          <size>0.6~1.35</size>
+          <rotation>0~360</rotation>
+          <spin>-300~300</spin>
+          <opacityOverLife>0:1, 0.88:1, 1:0</opacityOverLife>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>bitten chips: grit</name>
+        <element>Earth_Pebble</element>
+        <mode>Lit</mode>
+        <upright>true</upright>
+        <along>1</along>
+        <color>#8a6a48</color>
+        <emitter>
+          <burst>17</burst>
+          <emitTime>0.52~0.57</emitTime>
+          <shape>circle(0.3)</shape>
+          <angle>-40~40</angle>
+          <speed>3~8</speed>
+          <accel>(0,-14)</accel>
+          <land>true</land>
+          <life>0.7~1.2</life>
+          <size>0.25~0.5</size>
+          <rotation>0~360</rotation>
+          <opacityOverLife>0:1, 0.75:1, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>bite dust</name>
+        <element>Earth_Dust</element>
+        <mode>Lit</mode>
+        <plane>Ground</plane>
+        <along>1</along>
+        <emitter>
+          <burst>14</burst>
+          <emitTime>0.52~0.58</emitTime>
+          <shape>ring(0.4)</shape>
+          <radial>true</radial>
+          <angle>-25~25</angle>
+          <speed>2~5</speed>
+          <drag>2</drag>
+          <life>0.8~1.3</life>
+          <size>1.0~1.9</size>
+          <rotation>0~360</rotation>
+          <opacityOverLife>0:0, 0.2:0.6, 0.7:0.5, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>bite dust: hanging</name>
+        <element>Earth_Dust</element>
+        <mode>Lit</mode>
+        <upright>true</upright>
+        <along>1</along>
+        <emitter>
+          <burst>5</burst>
+          <emitTime>0.57~0.77</emitTime>
+          <shape>circle(0.65)</shape>
+          <angle>-30~30</angle>
+          <speed>0.2~0.7</speed>
+          <drag>0.8</drag>
+          <accel>(0,0.25)</accel>
+          <life>1.54~2.2</life>
+          <size>1.85~2.975</size>
+          <rotation>0~360</rotation>
+          <spin>-20~20</spin>
+          <opacityOverLife>0:0, 0.15:0.55, 0.6:0.35, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>torn ground at the target</name>
+        <element>Wood_Rupture</element>
+        <mode>Lit</mode>
+        <plane>Ground</plane>
+        <time>0.52~3.32</time>
+        <along>1</along>
+        <scale>0.6</scale>
+        <rotation>0</rotation>
+        <opacity>0.52:1, 2.52:1 inQuad, 3.32:0</opacity>
+        <frame>0.52:0, 0.82:0.999</frame>
+      </li>
+      <li>
+        <name>flash</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>0.52~0.7</time>
+        <along>1</along>
+        <scale>0.52:1.125 outExpo, 0.628:4.5</scale>
+        <opacity>0.52:1 outQuad, 0.7:0</opacity>
+        <color>#fff1c6</color>
+      </li>
+      <li>
+        <name>glint rays</name>
+        <element>Impact_Rays</element>
+        <mode>Add</mode>
+        <time>0.52~0.68</time>
+        <along>1</along>
+        <scale>0.52:0.91 outExpo, 0.656:2.6</scale>
+        <rotation>20</rotation>
+        <opacity>0.52:1, 0.592:1 outQuad, 0.68:0</opacity>
+        <color>#fff4dc</color>
+        <frame>hold(1)</frame>
+      </li>
+      <li>
+        <name>frame ink</name>
+        <mode>Ink</mode>
+        <time>0.52~0.68</time>
+        <color>0.52:#1a0f07 hold, 0.58:#ffffff hold, 0.63:#1a0f07</color>
+      </li>
+      <li>
+        <name>frame paper</name>
+        <mode>Paper</mode>
+        <time>0.52~0.68</time>
+        <color>0.52:#ffffff hold, 0.58:#1a0f07 hold, 0.63:#d9a45e</color>
+      </li>
+      <li>
+        <name>frame negative</name>
+        <mode>Invert</mode>
+        <time>0.68~0.73</time>
+      </li>
+      <li>
+        <name>frame tone</name>
+        <element>Ink_Halftone</element>
+        <mode>Over</mode>
+        <time>0.52~0.68</time>
+        <rotation>20</rotation>
+        <color>0.52:#1a0f07 hold, 0.58:#ffffff hold, 0.63:#1a0f07</color>
+        <scale>0.52:2.2 outExpo, 0.68:3</scale>
+      </li>
+      <li>
+        <name>frame lines</name>
+        <element>Ink_Wedge</element>
+        <mode>Over</mode>
+        <color>0.52:#1a0f07 hold, 0.58:#ffffff hold, 0.63:#1a0f07</color>
+        <emitter>
+          <burst>44</burst>
+          <emitTime>0.52~0.525</emitTime>
+          <shape>ring(14)</shape>
+          <radial>true</radial>
+          <angle>177~183</angle>
+          <speed>1~3</speed>
+          <life>0.16~0.16</life>
+          <size>0.17~0.407</size>
+          <align>true</align>
+          <stretch>1.385</stretch>
+        </emitter>
+      </li>
+      <li>
+        <name>frame burst</name>
+        <element>Ink_Wedge</element>
+        <mode>Over</mode>
+        <color>0.52:#1a0f07 hold, 0.58:#ffffff hold, 0.63:#1a0f07</color>
+        <emitter>
+          <burst>30</burst>
+          <emitTime>0.52~0.525</emitTime>
+          <shape>ring(0.12)</shape>
+          <radial>true</radial>
+          <angle>-4~4</angle>
+          <speed>1~5</speed>
+          <drag>3</drag>
+          <life>0.16~0.16</life>
+          <size>0.226~0.566</size>
+          <align>true</align>
+          <stretch>0.33</stretch>
+        </emitter>
+      </li>
+
+      <li>
+        <name>sinking back</name>
+        <element>Wood_Chip</element>
+        <mode>Lit</mode>
+        <fromLevel>1</fromLevel>
+        <upright>true</upright>
+        <emitter>
+          <burst>8</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>2.25~2.28</emitTime>
+          <shape>circle(0.3)</shape>
+          <angle>-45~45</angle>
+          <speed>1.8~4.5</speed>
+          <accel>(0,-13)</accel>
+          <land>true</land>
+          <life>1.84~2.9</life>
+          <size>0.3~0.85</size>
+          <rotation>0~360</rotation>
+          <spin>-720~720</spin>
+          <opacityOverLife>0:1, 0.85:1, 1:0</opacityOverLife>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>sinking back: clods</name>
+        <element>Wood_Clod</element>
+        <mode>Lit</mode>
+        <fromLevel>1</fromLevel>
+        <upright>true</upright>
+        <emitter>
+          <burst>4</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>2.25~2.29</emitTime>
+          <shape>circle(0.3)</shape>
+          <angle>-55~55</angle>
+          <speed>1.122~2.805</speed>
+          <accel>(0,-15)</accel>
+          <land>true</land>
+          <life>2.455~3.506</life>
+          <size>0.6~1.35</size>
+          <rotation>0~360</rotation>
+          <spin>-300~300</spin>
+          <opacityOverLife>0:1, 0.88:1, 1:0</opacityOverLife>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>sinking back: grit</name>
+        <element>Earth_Pebble</element>
+        <mode>Lit</mode>
+        <fromLevel>1</fromLevel>
+        <upright>true</upright>
+        <color>#8a6a48</color>
+        <emitter>
+          <burst>10</burst>
+          <emitTime>2.25~2.3</emitTime>
+          <shape>circle(0.3)</shape>
+          <angle>-40~40</angle>
+          <speed>1.8~4.8</speed>
+          <accel>(0,-14)</accel>
+          <land>true</land>
+          <life>0.7~1.2</life>
+          <size>0.25~0.5</size>
+          <rotation>0~360</rotation>
+          <opacityOverLife>0:1, 0.75:1, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>ambient</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <along>0.5</along>
+        <scale>0:1.5 outExpo, 0.52:3 outExpo, 0.7:5, 2.3:4 outQuad, 3:3</scale>
+        <opacity>0:0.15 outQuad, 0.5:0.125, 0.52:0.3 outQuad, 1.2:0.125, 2.3:0.1 outQuad, 3:0</opacity>
+        <color>#e8c27a</color>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+       Maneater: a great flytrap bursts out of the ground beside the caster
+       (Wood_ManeaterRoot), reaches along the ground on its stalk to the enemy
+       wherever it is (Wood_ManeaterStalk, a span layer that reaches out with
+       <along>), snaps its jaws shut on them (Wood_ManeaterHead) and CHEWS them for
+       as long as the caster holds it (0.9 to 2.5 loops). A beam: played with
+       PlaySpan from the caster to the target. On release it lets go and draws back.
+         0.2  the root bursts up beside the caster, leaves unfolding
+         0.45 it reaches out, jaws opening as it comes
+         0.7  they snap shut on the target (when it strikes)
+         0.9  it chews: lobes swollen with what they hold, working, shaking it
+       ══════════════════════════════════════════════════════════════════════ -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Wood_Maneater</defName>
+    <label>maneater</label>
+    <duration>3.8</duration>
+    <loop>0.9~2.5</loop>
+    <shake>0.2:0.08:0.3, 0.7:0.16:0.3</shake>
+    <reach>20</reach>
+    <layers>
+      <li>
+        <name>torn ground at the caster</name>
+        <element>Wood_Rupture</element>
+        <mode>Lit</mode>
+        <plane>Ground</plane>
+        <time>0.15~4.15</time>
+        <scale>1</scale>
+        <rotation>0</rotation>
+        <opacity>0.15:1, 3.35:1 inQuad, 4.15:0</opacity>
+        <frame>0.15:0, 0.45:0.999</frame>
+      </li>
+      <li>
+        <name>root</name>
+        <element>Wood_ManeaterRoot</element>
+        <time>0.15~3.8</time>
+        <scale>1.25</scale>
+        <opacity>0.15:1, 3.3:1, 3.8:0</opacity>
+        <frame>0.15:0, 0.55:0.999</frame>
+      </li>
+      <li>
+        <name>torn ground</name>
+        <element>Wood_Rupture</element>
+        <mode>Lit</mode>
+        <plane>Ground</plane>
+        <time>0.15~3.35</time>
+        <scale>0.54</scale>
+        <rotation>0</rotation>
+        <opacity>0.15:1, 2.55:1 inQuad, 3.35:0</opacity>
+        <frame>0.15:0, 0.45:0.999</frame>
+      </li>
+      <li>
+        <name>ground dust</name>
+        <element>Earth_Dust</element>
+        <mode>Lit</mode>
+        <plane>Ground</plane>
+        <emitter>
+          <burst>10</burst>
+          <emitTime>0.15~0.21</emitTime>
+          <shape>ring(0.315)</shape>
+          <radial>true</radial>
+          <angle>-25~25</angle>
+          <speed>2.4~4.85</speed>
+          <drag>2</drag>
+          <life>0.8~1.3</life>
+          <size>1.0~1.9</size>
+          <rotation>0~360</rotation>
+          <opacityOverLife>0:0, 0.2:0.6, 0.7:0.5, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>ground dust: hanging</name>
+        <element>Earth_Dust</element>
+        <mode>Lit</mode>
+        <upright>true</upright>
+        <emitter>
+          <burst>4</burst>
+          <emitTime>0.2~0.4</emitTime>
+          <shape>circle(0.565)</shape>
+          <angle>-30~30</angle>
+          <speed>0.2~0.7</speed>
+          <drag>0.8</drag>
+          <accel>(0,0.25)</accel>
+          <life>1.47~2.1</life>
+          <size>1.765~2.848</size>
+          <rotation>0~360</rotation>
+          <spin>-20~20</spin>
+          <opacityOverLife>0:0, 0.15:0.55, 0.6:0.35, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>thrown chips</name>
+        <element>Wood_Chip</element>
+        <mode>Lit</mode>
+        <upright>true</upright>
+        <emitter>
+          <burst>10</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>0.15~0.18</emitTime>
+          <shape>circle(0.27)</shape>
+          <angle>-45~45</angle>
+          <speed>2.61~6.525</speed>
+          <accel>(0,-13)</accel>
+          <land>true</land>
+          <life>1.948~3.035</life>
+          <size>0.3~0.85</size>
+          <rotation>0~360</rotation>
+          <spin>-720~720</spin>
+          <opacityOverLife>0:1, 0.85:1, 1:0</opacityOverLife>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>thrown chips: clods</name>
+        <element>Wood_Clod</element>
+        <mode>Lit</mode>
+        <upright>true</upright>
+        <emitter>
+          <burst>4</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>0.15~0.19</emitTime>
+          <shape>circle(0.27)</shape>
+          <angle>-55~55</angle>
+          <speed>1.627~4.067</speed>
+          <accel>(0,-15)</accel>
+          <land>true</land>
+          <life>2.57~3.644</life>
+          <size>0.6~1.35</size>
+          <rotation>0~360</rotation>
+          <spin>-300~300</spin>
+          <opacityOverLife>0:1, 0.88:1, 1:0</opacityOverLife>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>thrown chips: grit</name>
+        <element>Earth_Pebble</element>
+        <mode>Lit</mode>
+        <upright>true</upright>
+        <color>#8a6a48</color>
+        <emitter>
+          <burst>12</burst>
+          <emitTime>0.15~0.2</emitTime>
+          <shape>circle(0.27)</shape>
+          <angle>-40~40</angle>
+          <speed>2.61~6.96</speed>
+          <accel>(0,-14)</accel>
+          <land>true</land>
+          <life>0.7~1.2</life>
+          <size>0.25~0.5</size>
+          <rotation>0~360</rotation>
+          <opacityOverLife>0:1, 0.75:1, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>splinters</name>
+        <element>Wood_Burst</element>
+        <time>0.15~0.7</time>
+        <scale>0.54</scale>
+        <rotation>40</rotation>
+      </li>
+      <li>
+        <name>stalk</name>
+        <element>Wood_ManeaterStalk</element>
+        <time>0.2~3.12</time>
+        <span>true</span>
+        <along>0.2:0.03, 0.45:0.1 inQuad, 0.7:1, 2.5:1 outQuad, 3.1:0.02</along>
+        <scale>(1.3,1)</scale>
+        <frame>loop(8)</frame>
+      </li>
+      <li>
+        <name>leaves torn along it</name>
+        <element>Wood_Leaf</element>
+        <span>true</span>
+        <along>0.2:0.03, 0.45:0.1 inQuad, 0.7:1, 2.5:1 outQuad, 3.1:0.02</along>
+        <emitter>
+          <burst>10</burst>
+          <emitTime>0.45~0.7</emitTime>
+          <shape>circle(0.4)</shape>
+          <speed>0.5~1.5</speed>
+          <drag>2</drag>
+          <life>0.6~1.0</life>
+          <size>0.3~0.5</size>
+          <rotation>0~360</rotation>
+          <spin>-400~400</spin>
+          <opacityOverLife>0:1, 0.8:1, 1:0</opacityOverLife>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>striking</name>
+        <element>Wood_ManeaterHead</element>
+        <time>0.2~0.9</time>
+        <along>0.2:0.03, 0.45:0.1 inQuad, 0.7:1, 2.5:1 outQuad, 3.1:0.02</along>
+        <position>0.45:(0,0), 0.7:(0,-1.45)</position>
+        <scale>0.2:0.9 outExpo, 0.4:1.3</scale>
+        <frame>0.2:0.031, 0.66:0.344, 0.7:0.406 hold, 0.9:0.469</frame>
+      </li>
+      <li>
+        <name>chewing</name>
+        <element>Wood_ManeaterHead</element>
+        <time>0.9~2.52</time>
+        <along>0.2:0.03, 0.45:0.1 inQuad, 0.7:1, 2.5:1 outQuad, 3.1:0.02</along>
+        <position>(0,-1.45)</position>
+        <scale>1.3</scale>
+        <frame>0.9:0.531, 2.5:0.994</frame>
+      </li>
+      <li>
+        <name>letting go</name>
+        <element>Wood_ManeaterHead</element>
+        <time>2.5~3.12</time>
+        <along>0.2:0.03, 0.45:0.1 inQuad, 0.7:1, 2.5:1 outQuad, 3.1:0.02</along>
+        <position>2.5:(0,-1.45), 3.0:(0,0)</position>
+        <scale>2.5:1.3, 2.9:1.3 inQuad, 3.12:0.6</scale>
+        <opacity>2.5:1, 3.0:1, 3.12:0</opacity>
+        <frame>hold(5)</frame>
+      </li>
+      <li>
+        <name>the bite</name>
+        <element>Wood_Burst</element>
+        <time>0.7~1.25</time>
+        <along>1</along>
+        <scale>1</scale>
+        <rotation>40</rotation>
+      </li>
+      <li>
+        <name>bitten clods</name>
+        <element>Wood_Clod</element>
+        <mode>Lit</mode>
+        <upright>true</upright>
+        <along>1</along>
+        <emitter>
+          <burst>6</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>0.7~0.74</emitTime>
+          <shape>circle(0.3)</shape>
+          <angle>-55~55</angle>
+          <speed>1.98~4.95</speed>
+          <accel>(0,-15)</accel>
+          <land>true</land>
+          <life>2.65~3.74</life>
+          <size>0.6~1.35</size>
+          <rotation>0~360</rotation>
+          <spin>-300~300</spin>
+          <opacityOverLife>0:1, 0.88:1, 1:0</opacityOverLife>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>bite dust hanging</name>
+        <element>Earth_Dust</element>
+        <mode>Lit</mode>
+        <upright>true</upright>
+        <along>1</along>
+        <emitter>
+          <burst>5</burst>
+          <emitTime>0.75~0.95</emitTime>
+          <shape>circle(0.7)</shape>
+          <angle>-30~30</angle>
+          <speed>0.2~0.7</speed>
+          <drag>0.8</drag>
+          <accel>(0,0.25)</accel>
+          <life>1.4~2</life>
+          <size>1.9~3.05</size>
+          <rotation>0~360</rotation>
+          <spin>-20~20</spin>
+          <opacityOverLife>0:0, 0.15:0.55, 0.6:0.35, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>clods along it</name>
+        <element>Wood_Clod</element>
+        <mode>Lit</mode>
+        <upright>true</upright>
+        <span>true</span>
+        <along>0.2:0.03, 0.45:0.1 inQuad, 0.7:1, 2.5:1 outQuad, 3.1:0.02</along>
+        <emitter>
+          <burst>8</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>0.48~0.7</emitTime>
+          <shape>circle(0.5)</shape>
+          <angle>-55~55</angle>
+          <speed>2~4</speed>
+          <accel>(0,-15)</accel>
+          <land>true</land>
+          <life>2.2~3.0</life>
+          <size>0.35~0.8</size>
+          <rotation>0~360</rotation>
+          <spin>-300~300</spin>
+          <opacityOverLife>0:1, 0.88:1, 1:0</opacityOverLife>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>bite flash</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>0.7~0.84</time>
+        <along>1</along>
+        <scale>0.7:0.75 outExpo, 0.784:3</scale>
+        <opacity>0.7:1 outQuad, 0.84:0</opacity>
+        <color>#fff1c6</color>
+      </li>
+      <li>
+        <name>juice</name>
+        <element>Water_Drop</element>
+        <mode>Lit</mode>
+        <upright>true</upright>
+        <along>1</along>
+        <color>#7a1420</color>
+        <emitter>
+          <rate>14</rate>
+          <emitTime>0.9~2.5</emitTime>
+          <shape>circle(0.5)</shape>
+          <angle>-60~60</angle>
+          <speed>1~2.5</speed>
+          <accel>(0,-10)</accel>
+          <land>true</land>
+          <life>0.8~1.2</life>
+          <size>0.2~0.35</size>
+          <opacityOverLife>0:1, 0.8:1, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>chewed chips</name>
+        <element>Wood_Chip</element>
+        <mode>Lit</mode>
+        <upright>true</upright>
+        <along>1</along>
+        <emitter>
+          <rate>6</rate>
+          <emitTime>0.9~2.5</emitTime>
+          <shape>circle(0.4)</shape>
+          <angle>-60~60</angle>
+          <speed>1.5~3</speed>
+          <accel>(0,-12)</accel>
+          <land>true</land>
+          <life>1.0~1.4</life>
+          <size>0.2~0.4</size>
+          <rotation>0~360</rotation>
+          <spin>-720~720</spin>
+          <opacityOverLife>0:1, 0.85:1, 1:0</opacityOverLife>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>maw light</name>
+        <element>Glow_Soft</element>
+        <mode>Add</mode>
+        <time>0.7~2.6</time>
+        <along>1</along>
+        <scale>0.7:0.5, 0.9:2.2, 2.5:2.2 outQuad, 2.6:1</scale>
+        <opacity>0.7:0, 0.9:0.2, 2.5:0.2, 2.6:0</opacity>
+        <color>#e06a5a</color>
+      </li>
+      <li>
+        <name>frame ink</name>
+        <fromLevel>3</fromLevel>
+        <mode>Ink</mode>
+        <time>0.7~0.86</time>
+        <color>0.7:#1a0f07 hold, 0.76:#ffffff hold, 0.81:#1a0f07</color>
+      </li>
+      <li>
+        <name>frame paper</name>
+        <fromLevel>3</fromLevel>
+        <mode>Paper</mode>
+        <time>0.7~0.86</time>
+        <color>0.7:#ffffff hold, 0.76:#1a0f07 hold, 0.81:#d9a45e</color>
+      </li>
+      <li>
+        <name>frame tone</name>
+        <fromLevel>3</fromLevel>
+        <element>Ink_Halftone</element>
+        <mode>Over</mode>
+        <time>0.7~0.86</time>
+        <rotation>20</rotation>
+        <color>0.7:#1a0f07 hold, 0.76:#ffffff hold, 0.81:#1a0f07</color>
+        <scale>0.7:1.65 outExpo, 0.86:2.25</scale>
+      </li>
+      <li>
+        <name>frame lines</name>
+        <fromLevel>3</fromLevel>
+        <element>Ink_Wedge</element>
+        <mode>Over</mode>
+        <color>0.7:#1a0f07 hold, 0.76:#ffffff hold, 0.81:#1a0f07</color>
+        <emitter>
+          <burst>44</burst>
+          <emitTime>0.7~0.705</emitTime>
+          <shape>ring(11.5)</shape>
+          <radial>true</radial>
+          <angle>177~183</angle>
+          <speed>1~3</speed>
+          <life>0.16~0.16</life>
+          <size>0.147~0.353</size>
+          <align>true</align>
+          <stretch>1.297</stretch>
+        </emitter>
+      </li>
+      <li>
+        <name>frame burst</name>
+        <fromLevel>3</fromLevel>
+        <element>Ink_Wedge</element>
+        <mode>Over</mode>
+        <color>0.7:#1a0f07 hold, 0.76:#ffffff hold, 0.81:#1a0f07</color>
+        <emitter>
+          <burst>30</burst>
+          <emitTime>0.7~0.705</emitTime>
+          <shape>ring(0.12)</shape>
+          <radial>true</radial>
+          <angle>-4~4</angle>
+          <speed>1~5</speed>
+          <drag>3</drag>
+          <life>0.16~0.16</life>
+          <size>0.196~0.49</size>
+          <align>true</align>
+          <stretch>0.259</stretch>
+        </emitter>
+      </li>
+
+      <li>
+        <name>ambient</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <along>0.5</along>
+        <scale>0:1 outQuad, 0.7:4, 2.5:4 outQuad, 3.8:3</scale>
+        <opacity>0:0, 0.2:0.15 outQuad, 0.7:0.2 outQuad, 1.0:0.1, 2.5:0.1 outQuad, 3.8:0</opacity>
+        <color>#e8c27a</color>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+       World Tree: a tree the size of a hill comes up on the target in seconds, and
+       its roots come up through everything within a dozen cells. One effect,
+       played at the target.
+         0.0  the light goes; the ground heaves over a dozen cells, sap light rising
+         1.2  ROOTS: arches of root burst up out of the ground all round, through
+              whoever stands there (impact frames; this is when it strikes)
+         1.4  the tree comes up out of the middle (Wood_WorldTree, fourteen cells
+              across): five trunks wound round each other, buttress roots, seven
+              great limbs, hanging vines
+         4.6  its canopy closes over everything; light comes down through it in
+              shafts, leaves fall like rain, sap light hangs in the air
+        10.5  it sinks back into the ground, roots and all
+       It is one idea: the tree.
+       ══════════════════════════════════════════════════════════════════════ -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Wood_WorldTree</defName>
+    <label>world tree</label>
+    <duration>13</duration>
+    <shake>0.2:0.03:1.0, 1.2:0.26:0.5, 1.6:0.06:3.0, 4.6:0.14:0.4</shake>
+    <reach>40</reach>
+    <layers>
+      <li>
+        <name>dusk</name>
+        <element>Shadow_Blob</element>
+        <mode>Lit</mode>
+        <scale>0:10 outQuad, 1.2:30</scale>
+        <opacity>0:0, 1.0:0.75, 9.8:0.75 outQuad, 12:0</opacity>
+      </li>
+      <li>
+        <name>the ground heaving</name>
+        <element>Earth_Dust</element>
+        <mode>Lit</mode>
+        <plane>Ground</plane>
+        <emitter>
+          <rate>50</rate>
+          <emitTime>0~1.2</emitTime>
+          <shape>circle(11)</shape>
+          <angle>0~360</angle>
+          <speed>0.3~1</speed>
+          <life>0.6~1.0</life>
+          <size>1~1.8</size>
+          <rotation>0~360</rotation>
+          <opacityOverLife>0:0, 0.2:0.42, 0.7:0.32, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>sap light rising</name>
+        <element>Wood_Mote</element>
+        <mode>Add</mode>
+        <upright>true</upright>
+        <emitter>
+          <rate>40</rate>
+          <perLevel>0.25</perLevel>
+          <emitTime>0.2~1.2</emitTime>
+          <shape>circle(10)</shape>
+          <angle>-30~30</angle>
+          <speed>0.1~0.4</speed>
+          <accel>(0,1.6)</accel>
+          <life>1.0~1.8</life>
+          <size>0.1~0.24</size>
+          <opacityOverLife>0:0, 0.3:1, 0.5:0.4, 0.7:1, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>root 1</name>
+        <element>Wood_WorldRoot</element>
+        <time>1.09~12.4</time>
+        <fromLevel>1</fromLevel>
+        <position>(0.292,2.382)</position>
+        <scale>0.95</scale>
+        <rotation>7.0</rotation>
+        <frame>1.09:0, 1.490:0.999, 11.4:0.999, 12.4:0</frame>
+      </li>
+      <li>
+        <name>root 1 ground</name>
+        <element>Wood_Rupture</element>
+        <mode>Lit</mode>
+        <plane>Ground</plane>
+        <time>1.270~12.8</time>
+        <fromLevel>1</fromLevel>
+        <position>(1.219,9.925)</position>
+        <scale>1.2</scale>
+        <rotation>0</rotation>
+        <opacity>1.270:1, 12:1 inQuad, 12.8:0</opacity>
+        <frame>1.270:0, 1.570:0.999</frame>
+      </li>
+      <li>
+        <name>root 1 chips</name>
+        <element>Wood_Chip</element>
+        <mode>Lit</mode>
+        <fromLevel>1</fromLevel>
+        <upright>true</upright>
+        <position>(1.219,9.925)</position>
+        <emitter>
+          <burst>6</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>1.270~1.300</emitTime>
+          <shape>circle(0.3)</shape>
+          <angle>-45~45</angle>
+          <speed>2.7~6.75</speed>
+          <accel>(0,-13)</accel>
+          <land>true</land>
+          <life>1.96~3.05</life>
+          <size>0.3~0.85</size>
+          <rotation>0~360</rotation>
+          <spin>-720~720</spin>
+          <opacityOverLife>0:1, 0.85:1, 1:0</opacityOverLife>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>root 1 chips: clods</name>
+        <element>Wood_Clod</element>
+        <mode>Lit</mode>
+        <fromLevel>1</fromLevel>
+        <upright>true</upright>
+        <position>(1.219,9.925)</position>
+        <emitter>
+          <burst>3</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>1.270~1.310</emitTime>
+          <shape>circle(0.3)</shape>
+          <angle>-55~55</angle>
+          <speed>1.683~4.208</speed>
+          <accel>(0,-15)</accel>
+          <land>true</land>
+          <life>2.583~3.659</life>
+          <size>0.6~1.35</size>
+          <rotation>0~360</rotation>
+          <spin>-300~300</spin>
+          <opacityOverLife>0:1, 0.88:1, 1:0</opacityOverLife>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>root 1 chips: grit</name>
+        <element>Earth_Pebble</element>
+        <mode>Lit</mode>
+        <fromLevel>1</fromLevel>
+        <upright>true</upright>
+        <position>(1.219,9.925)</position>
+        <color>#8a6a48</color>
+        <emitter>
+          <burst>7</burst>
+          <emitTime>1.270~1.320</emitTime>
+          <shape>circle(0.3)</shape>
+          <angle>-40~40</angle>
+          <speed>2.7~7.2</speed>
+          <accel>(0,-14)</accel>
+          <land>true</land>
+          <life>0.7~1.2</life>
+          <size>0.25~0.5</size>
+          <rotation>0~360</rotation>
+          <opacityOverLife>0:1, 0.75:1, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>root 2</name>
+        <element>Wood_WorldRoot</element>
+        <time>1.192~12.4</time>
+        <fromLevel>1</fromLevel>
+        <position>(0.690,2.299)</position>
+        <scale>1.05</scale>
+        <rotation>16.7</rotation>
+        <frame>1.192:0, 1.592:0.999, 11.4:0.999, 12.4:0</frame>
+      </li>
+      <li>
+        <name>root 2 ground</name>
+        <element>Wood_Rupture</element>
+        <mode>Lit</mode>
+        <plane>Ground</plane>
+        <time>1.372~12.8</time>
+        <fromLevel>1</fromLevel>
+        <position>(3.106,10.344)</position>
+        <scale>1.2</scale>
+        <rotation>0</rotation>
+        <opacity>1.372:1, 12:1 inQuad, 12.8:0</opacity>
+        <frame>1.372:0, 1.672:0.999</frame>
+      </li>
+      <li>
+        <name>root 2 chips</name>
+        <element>Wood_Chip</element>
+        <mode>Lit</mode>
+        <fromLevel>1</fromLevel>
+        <upright>true</upright>
+        <position>(3.106,10.344)</position>
+        <emitter>
+          <burst>6</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>1.372~1.402</emitTime>
+          <shape>circle(0.3)</shape>
+          <angle>-45~45</angle>
+          <speed>2.7~6.75</speed>
+          <accel>(0,-13)</accel>
+          <land>true</land>
+          <life>1.96~3.05</life>
+          <size>0.3~0.85</size>
+          <rotation>0~360</rotation>
+          <spin>-720~720</spin>
+          <opacityOverLife>0:1, 0.85:1, 1:0</opacityOverLife>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>root 2 chips: clods</name>
+        <element>Wood_Clod</element>
+        <mode>Lit</mode>
+        <fromLevel>1</fromLevel>
+        <upright>true</upright>
+        <position>(3.106,10.344)</position>
+        <emitter>
+          <burst>3</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>1.372~1.412</emitTime>
+          <shape>circle(0.3)</shape>
+          <angle>-55~55</angle>
+          <speed>1.683~4.208</speed>
+          <accel>(0,-15)</accel>
+          <land>true</land>
+          <life>2.583~3.659</life>
+          <size>0.6~1.35</size>
+          <rotation>0~360</rotation>
+          <spin>-300~300</spin>
+          <opacityOverLife>0:1, 0.88:1, 1:0</opacityOverLife>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>root 2 chips: grit</name>
+        <element>Earth_Pebble</element>
+        <mode>Lit</mode>
+        <fromLevel>1</fromLevel>
+        <upright>true</upright>
+        <position>(3.106,10.344)</position>
+        <color>#8a6a48</color>
+        <emitter>
+          <burst>7</burst>
+          <emitTime>1.372~1.422</emitTime>
+          <shape>circle(0.3)</shape>
+          <angle>-40~40</angle>
+          <speed>2.7~7.2</speed>
+          <accel>(0,-14)</accel>
+          <land>true</land>
+          <life>0.7~1.2</life>
+          <size>0.25~0.5</size>
+          <rotation>0~360</rotation>
+          <opacityOverLife>0:1, 0.75:1, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>root 3</name>
+        <element>Wood_WorldRoot</element>
+        <time>1.294~12.4</time>
+        <fromLevel>1</fromLevel>
+        <position>(1.976,1.362)</position>
+        <scale>1.15</scale>
+        <rotation>55.4</rotation>
+        <frame>1.294:0, 1.694:0.999, 11.4:0.999, 12.4:0</frame>
+      </li>
+      <li>
+        <name>root 3 ground</name>
+        <element>Wood_Rupture</element>
+        <mode>Lit</mode>
+        <plane>Ground</plane>
+        <time>1.474~12.8</time>
+        <fromLevel>1</fromLevel>
+        <position>(9.552,6.582)</position>
+        <scale>1.2</scale>
+        <rotation>0</rotation>
+        <opacity>1.474:1, 12:1 inQuad, 12.8:0</opacity>
+        <frame>1.474:0, 1.774:0.999</frame>
+      </li>
+      <li>
+        <name>root 3 chips</name>
+        <element>Wood_Chip</element>
+        <mode>Lit</mode>
+        <fromLevel>1</fromLevel>
+        <upright>true</upright>
+        <position>(9.552,6.582)</position>
+        <emitter>
+          <burst>6</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>1.474~1.504</emitTime>
+          <shape>circle(0.3)</shape>
+          <angle>-45~45</angle>
+          <speed>2.7~6.75</speed>
+          <accel>(0,-13)</accel>
+          <land>true</land>
+          <life>1.96~3.05</life>
+          <size>0.3~0.85</size>
+          <rotation>0~360</rotation>
+          <spin>-720~720</spin>
+          <opacityOverLife>0:1, 0.85:1, 1:0</opacityOverLife>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>root 3 chips: clods</name>
+        <element>Wood_Clod</element>
+        <mode>Lit</mode>
+        <fromLevel>1</fromLevel>
+        <upright>true</upright>
+        <position>(9.552,6.582)</position>
+        <emitter>
+          <burst>3</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>1.474~1.514</emitTime>
+          <shape>circle(0.3)</shape>
+          <angle>-55~55</angle>
+          <speed>1.683~4.208</speed>
+          <accel>(0,-15)</accel>
+          <land>true</land>
+          <life>2.583~3.659</life>
+          <size>0.6~1.35</size>
+          <rotation>0~360</rotation>
+          <spin>-300~300</spin>
+          <opacityOverLife>0:1, 0.88:1, 1:0</opacityOverLife>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>root 3 chips: grit</name>
+        <element>Earth_Pebble</element>
+        <mode>Lit</mode>
+        <fromLevel>1</fromLevel>
+        <upright>true</upright>
+        <position>(9.552,6.582)</position>
+        <color>#8a6a48</color>
+        <emitter>
+          <burst>7</burst>
+          <emitTime>1.474~1.524</emitTime>
+          <shape>circle(0.3)</shape>
+          <angle>-40~40</angle>
+          <speed>2.7~7.2</speed>
+          <accel>(0,-14)</accel>
+          <land>true</land>
+          <life>0.7~1.2</life>
+          <size>0.25~0.5</size>
+          <rotation>0~360</rotation>
+          <opacityOverLife>0:1, 0.75:1, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>root 4</name>
+        <element>Wood_WorldRoot</element>
+        <time>1.396~12.4</time>
+        <fromLevel>1</fromLevel>
+        <position>(2.284,0.736)</position>
+        <scale>0.95</scale>
+        <rotation>72.1</rotation>
+        <frame>1.396:0, 1.796:0.999, 11.4:0.999, 12.4:0</frame>
+      </li>
+      <li>
+        <name>root 4 ground</name>
+        <element>Wood_Rupture</element>
+        <mode>Lit</mode>
+        <plane>Ground</plane>
+        <time>1.576~12.8</time>
+        <fromLevel>1</fromLevel>
+        <position>(9.518,3.066)</position>
+        <scale>1.2</scale>
+        <rotation>0</rotation>
+        <opacity>1.576:1, 12:1 inQuad, 12.8:0</opacity>
+        <frame>1.576:0, 1.876:0.999</frame>
+      </li>
+      <li>
+        <name>root 4 chips</name>
+        <element>Wood_Chip</element>
+        <mode>Lit</mode>
+        <fromLevel>1</fromLevel>
+        <upright>true</upright>
+        <position>(9.518,3.066)</position>
+        <emitter>
+          <burst>6</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>1.576~1.606</emitTime>
+          <shape>circle(0.3)</shape>
+          <angle>-45~45</angle>
+          <speed>2.7~6.75</speed>
+          <accel>(0,-13)</accel>
+          <land>true</land>
+          <life>1.96~3.05</life>
+          <size>0.3~0.85</size>
+          <rotation>0~360</rotation>
+          <spin>-720~720</spin>
+          <opacityOverLife>0:1, 0.85:1, 1:0</opacityOverLife>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>root 4 chips: clods</name>
+        <element>Wood_Clod</element>
+        <mode>Lit</mode>
+        <fromLevel>1</fromLevel>
+        <upright>true</upright>
+        <position>(9.518,3.066)</position>
+        <emitter>
+          <burst>3</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>1.576~1.616</emitTime>
+          <shape>circle(0.3)</shape>
+          <angle>-55~55</angle>
+          <speed>1.683~4.208</speed>
+          <accel>(0,-15)</accel>
+          <land>true</land>
+          <life>2.583~3.659</life>
+          <size>0.6~1.35</size>
+          <rotation>0~360</rotation>
+          <spin>-300~300</spin>
+          <opacityOverLife>0:1, 0.88:1, 1:0</opacityOverLife>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>root 4 chips: grit</name>
+        <element>Earth_Pebble</element>
+        <mode>Lit</mode>
+        <fromLevel>1</fromLevel>
+        <upright>true</upright>
+        <position>(9.518,3.066)</position>
+        <color>#8a6a48</color>
+        <emitter>
+          <burst>7</burst>
+          <emitTime>1.576~1.626</emitTime>
+          <shape>circle(0.3)</shape>
+          <angle>-40~40</angle>
+          <speed>2.7~7.2</speed>
+          <accel>(0,-14)</accel>
+          <land>true</land>
+          <life>0.7~1.2</life>
+          <size>0.25~0.5</size>
+          <rotation>0~360</rotation>
+          <opacityOverLife>0:1, 0.75:1, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>root 5</name>
+        <element>Wood_WorldRoot</element>
+        <time>1.29~12.4</time>
+        <fromLevel>1</fromLevel>
+        <position>(2.227,-0.894)</position>
+        <scale>1.05</scale>
+        <rotation>111.9</rotation>
+        <frame>1.29:0, 1.690:0.999, 11.4:0.999, 12.4:0</frame>
+      </li>
+      <li>
+        <name>root 5 ground</name>
+        <element>Wood_Rupture</element>
+        <mode>Lit</mode>
+        <plane>Ground</plane>
+        <time>1.470~12.8</time>
+        <fromLevel>1</fromLevel>
+        <position>(10.024,-4.021)</position>
+        <scale>1.2</scale>
+        <rotation>0</rotation>
+        <opacity>1.470:1, 12:1 inQuad, 12.8:0</opacity>
+        <frame>1.470:0, 1.770:0.999</frame>
+      </li>
+      <li>
+        <name>root 5 chips</name>
+        <element>Wood_Chip</element>
+        <mode>Lit</mode>
+        <fromLevel>1</fromLevel>
+        <upright>true</upright>
+        <position>(10.024,-4.021)</position>
+        <emitter>
+          <burst>6</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>1.470~1.500</emitTime>
+          <shape>circle(0.3)</shape>
+          <angle>-45~45</angle>
+          <speed>2.7~6.75</speed>
+          <accel>(0,-13)</accel>
+          <land>true</land>
+          <life>1.96~3.05</life>
+          <size>0.3~0.85</size>
+          <rotation>0~360</rotation>
+          <spin>-720~720</spin>
+          <opacityOverLife>0:1, 0.85:1, 1:0</opacityOverLife>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>root 5 chips: clods</name>
+        <element>Wood_Clod</element>
+        <mode>Lit</mode>
+        <fromLevel>1</fromLevel>
+        <upright>true</upright>
+        <position>(10.024,-4.021)</position>
+        <emitter>
+          <burst>3</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>1.470~1.510</emitTime>
+          <shape>circle(0.3)</shape>
+          <angle>-55~55</angle>
+          <speed>1.683~4.208</speed>
+          <accel>(0,-15)</accel>
+          <land>true</land>
+          <life>2.583~3.659</life>
+          <size>0.6~1.35</size>
+          <rotation>0~360</rotation>
+          <spin>-300~300</spin>
+          <opacityOverLife>0:1, 0.88:1, 1:0</opacityOverLife>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>root 5 chips: grit</name>
+        <element>Earth_Pebble</element>
+        <mode>Lit</mode>
+        <fromLevel>1</fromLevel>
+        <upright>true</upright>
+        <position>(10.024,-4.021)</position>
+        <color>#8a6a48</color>
+        <emitter>
+          <burst>7</burst>
+          <emitTime>1.470~1.520</emitTime>
+          <shape>circle(0.3)</shape>
+          <angle>-40~40</angle>
+          <speed>2.7~7.2</speed>
+          <accel>(0,-14)</accel>
+          <land>true</land>
+          <life>0.7~1.2</life>
+          <size>0.25~0.5</size>
+          <rotation>0~360</rotation>
+          <opacityOverLife>0:1, 0.75:1, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>root 6</name>
+        <element>Wood_WorldRoot</element>
+        <time>1.142~12.4</time>
+        <fromLevel>1</fromLevel>
+        <position>(1.952,-1.396)</position>
+        <scale>1.15</scale>
+        <rotation>125.6</rotation>
+        <frame>1.142:0, 1.542:0.999, 11.4:0.999, 12.4:0</frame>
+      </li>
+      <li>
+        <name>root 6 ground</name>
+        <element>Wood_Rupture</element>
+        <mode>Lit</mode>
+        <plane>Ground</plane>
+        <time>1.322~12.8</time>
+        <fromLevel>1</fromLevel>
+        <position>(9.435,-6.748)</position>
+        <scale>1.2</scale>
+        <rotation>0</rotation>
+        <opacity>1.322:1, 12:1 inQuad, 12.8:0</opacity>
+        <frame>1.322:0, 1.622:0.999</frame>
+      </li>
+      <li>
+        <name>root 6 chips</name>
+        <element>Wood_Chip</element>
+        <mode>Lit</mode>
+        <fromLevel>1</fromLevel>
+        <upright>true</upright>
+        <position>(9.435,-6.748)</position>
+        <emitter>
+          <burst>6</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>1.322~1.352</emitTime>
+          <shape>circle(0.3)</shape>
+          <angle>-45~45</angle>
+          <speed>2.7~6.75</speed>
+          <accel>(0,-13)</accel>
+          <land>true</land>
+          <life>1.96~3.05</life>
+          <size>0.3~0.85</size>
+          <rotation>0~360</rotation>
+          <spin>-720~720</spin>
+          <opacityOverLife>0:1, 0.85:1, 1:0</opacityOverLife>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>root 6 chips: clods</name>
+        <element>Wood_Clod</element>
+        <mode>Lit</mode>
+        <fromLevel>1</fromLevel>
+        <upright>true</upright>
+        <position>(9.435,-6.748)</position>
+        <emitter>
+          <burst>3</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>1.322~1.362</emitTime>
+          <shape>circle(0.3)</shape>
+          <angle>-55~55</angle>
+          <speed>1.683~4.208</speed>
+          <accel>(0,-15)</accel>
+          <land>true</land>
+          <life>2.583~3.659</life>
+          <size>0.6~1.35</size>
+          <rotation>0~360</rotation>
+          <spin>-300~300</spin>
+          <opacityOverLife>0:1, 0.88:1, 1:0</opacityOverLife>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>root 6 chips: grit</name>
+        <element>Earth_Pebble</element>
+        <mode>Lit</mode>
+        <fromLevel>1</fromLevel>
+        <upright>true</upright>
+        <position>(9.435,-6.748)</position>
+        <color>#8a6a48</color>
+        <emitter>
+          <burst>7</burst>
+          <emitTime>1.322~1.372</emitTime>
+          <shape>circle(0.3)</shape>
+          <angle>-40~40</angle>
+          <speed>2.7~7.2</speed>
+          <accel>(0,-14)</accel>
+          <land>true</land>
+          <life>0.7~1.2</life>
+          <size>0.25~0.5</size>
+          <rotation>0~360</rotation>
+          <opacityOverLife>0:1, 0.75:1, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>root 7</name>
+        <element>Wood_WorldRoot</element>
+        <time>1.244~12.4</time>
+        <fromLevel>1</fromLevel>
+        <position>(0.810,-2.259)</position>
+        <scale>0.95</scale>
+        <rotation>160.3</rotation>
+        <frame>1.244:0, 1.644:0.999, 11.4:0.999, 12.4:0</frame>
+      </li>
+      <li>
+        <name>root 7 ground</name>
+        <element>Wood_Rupture</element>
+        <mode>Lit</mode>
+        <plane>Ground</plane>
+        <time>1.424~12.8</time>
+        <fromLevel>1</fromLevel>
+        <position>(3.373,-9.414)</position>
+        <scale>1.2</scale>
+        <rotation>0</rotation>
+        <opacity>1.424:1, 12:1 inQuad, 12.8:0</opacity>
+        <frame>1.424:0, 1.724:0.999</frame>
+      </li>
+      <li>
+        <name>root 7 chips</name>
+        <element>Wood_Chip</element>
+        <mode>Lit</mode>
+        <fromLevel>1</fromLevel>
+        <upright>true</upright>
+        <position>(3.373,-9.414)</position>
+        <emitter>
+          <burst>6</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>1.424~1.454</emitTime>
+          <shape>circle(0.3)</shape>
+          <angle>-45~45</angle>
+          <speed>2.7~6.75</speed>
+          <accel>(0,-13)</accel>
+          <land>true</land>
+          <life>1.96~3.05</life>
+          <size>0.3~0.85</size>
+          <rotation>0~360</rotation>
+          <spin>-720~720</spin>
+          <opacityOverLife>0:1, 0.85:1, 1:0</opacityOverLife>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>root 7 chips: clods</name>
+        <element>Wood_Clod</element>
+        <mode>Lit</mode>
+        <fromLevel>1</fromLevel>
+        <upright>true</upright>
+        <position>(3.373,-9.414)</position>
+        <emitter>
+          <burst>3</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>1.424~1.464</emitTime>
+          <shape>circle(0.3)</shape>
+          <angle>-55~55</angle>
+          <speed>1.683~4.208</speed>
+          <accel>(0,-15)</accel>
+          <land>true</land>
+          <life>2.583~3.659</life>
+          <size>0.6~1.35</size>
+          <rotation>0~360</rotation>
+          <spin>-300~300</spin>
+          <opacityOverLife>0:1, 0.88:1, 1:0</opacityOverLife>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>root 7 chips: grit</name>
+        <element>Earth_Pebble</element>
+        <mode>Lit</mode>
+        <fromLevel>1</fromLevel>
+        <upright>true</upright>
+        <position>(3.373,-9.414)</position>
+        <color>#8a6a48</color>
+        <emitter>
+          <burst>7</burst>
+          <emitTime>1.424~1.474</emitTime>
+          <shape>circle(0.3)</shape>
+          <angle>-40~40</angle>
+          <speed>2.7~7.2</speed>
+          <accel>(0,-14)</accel>
+          <land>true</land>
+          <life>0.7~1.2</life>
+          <size>0.25~0.5</size>
+          <rotation>0~360</rotation>
+          <opacityOverLife>0:1, 0.75:1, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>root 8</name>
+        <element>Wood_WorldRoot</element>
+        <time>1.346~12.4</time>
+        <fromLevel>1</fromLevel>
+        <position>(0.334,-2.377)</position>
+        <scale>1.05</scale>
+        <rotation>172.0</rotation>
+        <frame>1.346:0, 1.746:0.999, 11.4:0.999, 12.4:0</frame>
+      </li>
+      <li>
+        <name>root 8 ground</name>
+        <element>Wood_Rupture</element>
+        <mode>Lit</mode>
+        <plane>Ground</plane>
+        <time>1.526~12.8</time>
+        <fromLevel>1</fromLevel>
+        <position>(1.503,-10.695)</position>
+        <scale>1.2</scale>
+        <rotation>0</rotation>
+        <opacity>1.526:1, 12:1 inQuad, 12.8:0</opacity>
+        <frame>1.526:0, 1.826:0.999</frame>
+      </li>
+      <li>
+        <name>root 8 chips</name>
+        <element>Wood_Chip</element>
+        <mode>Lit</mode>
+        <fromLevel>1</fromLevel>
+        <upright>true</upright>
+        <position>(1.503,-10.695)</position>
+        <emitter>
+          <burst>6</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>1.526~1.556</emitTime>
+          <shape>circle(0.3)</shape>
+          <angle>-45~45</angle>
+          <speed>2.7~6.75</speed>
+          <accel>(0,-13)</accel>
+          <land>true</land>
+          <life>1.96~3.05</life>
+          <size>0.3~0.85</size>
+          <rotation>0~360</rotation>
+          <spin>-720~720</spin>
+          <opacityOverLife>0:1, 0.85:1, 1:0</opacityOverLife>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>root 8 chips: clods</name>
+        <element>Wood_Clod</element>
+        <mode>Lit</mode>
+        <fromLevel>1</fromLevel>
+        <upright>true</upright>
+        <position>(1.503,-10.695)</position>
+        <emitter>
+          <burst>3</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>1.526~1.566</emitTime>
+          <shape>circle(0.3)</shape>
+          <angle>-55~55</angle>
+          <speed>1.683~4.208</speed>
+          <accel>(0,-15)</accel>
+          <land>true</land>
+          <life>2.583~3.659</life>
+          <size>0.6~1.35</size>
+          <rotation>0~360</rotation>
+          <spin>-300~300</spin>
+          <opacityOverLife>0:1, 0.88:1, 1:0</opacityOverLife>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>root 8 chips: grit</name>
+        <element>Earth_Pebble</element>
+        <mode>Lit</mode>
+        <fromLevel>1</fromLevel>
+        <upright>true</upright>
+        <position>(1.503,-10.695)</position>
+        <color>#8a6a48</color>
+        <emitter>
+          <burst>7</burst>
+          <emitTime>1.526~1.576</emitTime>
+          <shape>circle(0.3)</shape>
+          <angle>-40~40</angle>
+          <speed>2.7~7.2</speed>
+          <accel>(0,-14)</accel>
+          <land>true</land>
+          <life>0.7~1.2</life>
+          <size>0.25~0.5</size>
+          <rotation>0~360</rotation>
+          <opacityOverLife>0:1, 0.75:1, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>root 9</name>
+        <element>Wood_WorldRoot</element>
+        <time>1.24~12.4</time>
+        <fromLevel>1</fromLevel>
+        <position>(-1.116,-2.125)</position>
+        <scale>1.15</scale>
+        <rotation>207.7</rotation>
+        <frame>1.24:0, 1.640:0.999, 11.4:0.999, 12.4:0</frame>
+      </li>
+      <li>
+        <name>root 9 ground</name>
+        <element>Wood_Rupture</element>
+        <mode>Lit</mode>
+        <plane>Ground</plane>
+        <time>1.420~12.8</time>
+        <fromLevel>1</fromLevel>
+        <position>(-5.395,-10.269)</position>
+        <scale>1.2</scale>
+        <rotation>0</rotation>
+        <opacity>1.420:1, 12:1 inQuad, 12.8:0</opacity>
+        <frame>1.420:0, 1.720:0.999</frame>
+      </li>
+      <li>
+        <name>root 9 chips</name>
+        <element>Wood_Chip</element>
+        <mode>Lit</mode>
+        <fromLevel>1</fromLevel>
+        <upright>true</upright>
+        <position>(-5.395,-10.269)</position>
+        <emitter>
+          <burst>6</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>1.420~1.450</emitTime>
+          <shape>circle(0.3)</shape>
+          <angle>-45~45</angle>
+          <speed>2.7~6.75</speed>
+          <accel>(0,-13)</accel>
+          <land>true</land>
+          <life>1.96~3.05</life>
+          <size>0.3~0.85</size>
+          <rotation>0~360</rotation>
+          <spin>-720~720</spin>
+          <opacityOverLife>0:1, 0.85:1, 1:0</opacityOverLife>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>root 9 chips: clods</name>
+        <element>Wood_Clod</element>
+        <mode>Lit</mode>
+        <fromLevel>1</fromLevel>
+        <upright>true</upright>
+        <position>(-5.395,-10.269)</position>
+        <emitter>
+          <burst>3</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>1.420~1.460</emitTime>
+          <shape>circle(0.3)</shape>
+          <angle>-55~55</angle>
+          <speed>1.683~4.208</speed>
+          <accel>(0,-15)</accel>
+          <land>true</land>
+          <life>2.583~3.659</life>
+          <size>0.6~1.35</size>
+          <rotation>0~360</rotation>
+          <spin>-300~300</spin>
+          <opacityOverLife>0:1, 0.88:1, 1:0</opacityOverLife>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>root 9 chips: grit</name>
+        <element>Earth_Pebble</element>
+        <mode>Lit</mode>
+        <fromLevel>1</fromLevel>
+        <upright>true</upright>
+        <position>(-5.395,-10.269)</position>
+        <color>#8a6a48</color>
+        <emitter>
+          <burst>7</burst>
+          <emitTime>1.420~1.470</emitTime>
+          <shape>circle(0.3)</shape>
+          <angle>-40~40</angle>
+          <speed>2.7~7.2</speed>
+          <accel>(0,-14)</accel>
+          <land>true</land>
+          <life>0.7~1.2</life>
+          <size>0.25~0.5</size>
+          <rotation>0~360</rotation>
+          <opacityOverLife>0:1, 0.75:1, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>root 10</name>
+        <element>Wood_WorldRoot</element>
+        <time>1.342~12.4</time>
+        <fromLevel>1</fromLevel>
+        <position>(-1.710,-1.684)</position>
+        <scale>0.95</scale>
+        <rotation>225.4</rotation>
+        <frame>1.342:0, 1.742:0.999, 11.4:0.999, 12.4:0</frame>
+      </li>
+      <li>
+        <name>root 10 ground</name>
+        <element>Wood_Rupture</element>
+        <mode>Lit</mode>
+        <plane>Ground</plane>
+        <time>1.522~12.8</time>
+        <fromLevel>1</fromLevel>
+        <position>(-7.124,-7.018)</position>
+        <scale>1.2</scale>
+        <rotation>0</rotation>
+        <opacity>1.522:1, 12:1 inQuad, 12.8:0</opacity>
+        <frame>1.522:0, 1.822:0.999</frame>
+      </li>
+      <li>
+        <name>root 10 chips</name>
+        <element>Wood_Chip</element>
+        <mode>Lit</mode>
+        <fromLevel>1</fromLevel>
+        <upright>true</upright>
+        <position>(-7.124,-7.018)</position>
+        <emitter>
+          <burst>6</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>1.522~1.552</emitTime>
+          <shape>circle(0.3)</shape>
+          <angle>-45~45</angle>
+          <speed>2.7~6.75</speed>
+          <accel>(0,-13)</accel>
+          <land>true</land>
+          <life>1.96~3.05</life>
+          <size>0.3~0.85</size>
+          <rotation>0~360</rotation>
+          <spin>-720~720</spin>
+          <opacityOverLife>0:1, 0.85:1, 1:0</opacityOverLife>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>root 10 chips: clods</name>
+        <element>Wood_Clod</element>
+        <mode>Lit</mode>
+        <fromLevel>1</fromLevel>
+        <upright>true</upright>
+        <position>(-7.124,-7.018)</position>
+        <emitter>
+          <burst>3</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>1.522~1.562</emitTime>
+          <shape>circle(0.3)</shape>
+          <angle>-55~55</angle>
+          <speed>1.683~4.208</speed>
+          <accel>(0,-15)</accel>
+          <land>true</land>
+          <life>2.583~3.659</life>
+          <size>0.6~1.35</size>
+          <rotation>0~360</rotation>
+          <spin>-300~300</spin>
+          <opacityOverLife>0:1, 0.88:1, 1:0</opacityOverLife>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>root 10 chips: grit</name>
+        <element>Earth_Pebble</element>
+        <mode>Lit</mode>
+        <fromLevel>1</fromLevel>
+        <upright>true</upright>
+        <position>(-7.124,-7.018)</position>
+        <color>#8a6a48</color>
+        <emitter>
+          <burst>7</burst>
+          <emitTime>1.522~1.572</emitTime>
+          <shape>circle(0.3)</shape>
+          <angle>-40~40</angle>
+          <speed>2.7~7.2</speed>
+          <accel>(0,-14)</accel>
+          <land>true</land>
+          <life>0.7~1.2</life>
+          <size>0.25~0.5</size>
+          <rotation>0~360</rotation>
+          <opacityOverLife>0:1, 0.75:1, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>root 11</name>
+        <element>Wood_WorldRoot</element>
+        <time>1.194~12.4</time>
+        <fromLevel>3</fromLevel>
+        <position>(-2.391,-0.203)</position>
+        <scale>1.05</scale>
+        <rotation>265.1</rotation>
+        <frame>1.194:0, 1.594:0.999, 11.4:0.999, 12.4:0</frame>
+      </li>
+      <li>
+        <name>root 11 ground</name>
+        <element>Wood_Rupture</element>
+        <mode>Lit</mode>
+        <plane>Ground</plane>
+        <time>1.374~12.8</time>
+        <fromLevel>3</fromLevel>
+        <position>(-10.761,-0.914)</position>
+        <scale>1.2</scale>
+        <rotation>0</rotation>
+        <opacity>1.374:1, 12:1 inQuad, 12.8:0</opacity>
+        <frame>1.374:0, 1.674:0.999</frame>
+      </li>
+      <li>
+        <name>root 11 chips</name>
+        <element>Wood_Chip</element>
+        <mode>Lit</mode>
+        <fromLevel>3</fromLevel>
+        <upright>true</upright>
+        <position>(-10.761,-0.914)</position>
+        <emitter>
+          <burst>6</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>1.374~1.404</emitTime>
+          <shape>circle(0.3)</shape>
+          <angle>-45~45</angle>
+          <speed>2.7~6.75</speed>
+          <accel>(0,-13)</accel>
+          <land>true</land>
+          <life>1.96~3.05</life>
+          <size>0.3~0.85</size>
+          <rotation>0~360</rotation>
+          <spin>-720~720</spin>
+          <opacityOverLife>0:1, 0.85:1, 1:0</opacityOverLife>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>root 11 chips: clods</name>
+        <element>Wood_Clod</element>
+        <mode>Lit</mode>
+        <fromLevel>3</fromLevel>
+        <upright>true</upright>
+        <position>(-10.761,-0.914)</position>
+        <emitter>
+          <burst>3</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>1.374~1.414</emitTime>
+          <shape>circle(0.3)</shape>
+          <angle>-55~55</angle>
+          <speed>1.683~4.208</speed>
+          <accel>(0,-15)</accel>
+          <land>true</land>
+          <life>2.583~3.659</life>
+          <size>0.6~1.35</size>
+          <rotation>0~360</rotation>
+          <spin>-300~300</spin>
+          <opacityOverLife>0:1, 0.88:1, 1:0</opacityOverLife>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>root 11 chips: grit</name>
+        <element>Earth_Pebble</element>
+        <mode>Lit</mode>
+        <fromLevel>3</fromLevel>
+        <upright>true</upright>
+        <position>(-10.761,-0.914)</position>
+        <color>#8a6a48</color>
+        <emitter>
+          <burst>7</burst>
+          <emitTime>1.374~1.424</emitTime>
+          <shape>circle(0.3)</shape>
+          <angle>-40~40</angle>
+          <speed>2.7~7.2</speed>
+          <accel>(0,-14)</accel>
+          <land>true</land>
+          <life>0.7~1.2</life>
+          <size>0.25~0.5</size>
+          <rotation>0~360</rotation>
+          <opacityOverLife>0:1, 0.75:1, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>root 12</name>
+        <element>Wood_WorldRoot</element>
+        <time>1.296~12.4</time>
+        <fromLevel>3</fromLevel>
+        <position>(-2.371,0.370)</position>
+        <scale>1.15</scale>
+        <rotation>278.9</rotation>
+        <frame>1.296:0, 1.696:0.999, 11.4:0.999, 12.4:0</frame>
+      </li>
+      <li>
+        <name>root 12 ground</name>
+        <element>Wood_Rupture</element>
+        <mode>Lit</mode>
+        <plane>Ground</plane>
+        <time>1.476~12.8</time>
+        <fromLevel>3</fromLevel>
+        <position>(-11.462,1.786)</position>
+        <scale>1.2</scale>
+        <rotation>0</rotation>
+        <opacity>1.476:1, 12:1 inQuad, 12.8:0</opacity>
+        <frame>1.476:0, 1.776:0.999</frame>
+      </li>
+      <li>
+        <name>root 12 chips</name>
+        <element>Wood_Chip</element>
+        <mode>Lit</mode>
+        <fromLevel>3</fromLevel>
+        <upright>true</upright>
+        <position>(-11.462,1.786)</position>
+        <emitter>
+          <burst>6</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>1.476~1.506</emitTime>
+          <shape>circle(0.3)</shape>
+          <angle>-45~45</angle>
+          <speed>2.7~6.75</speed>
+          <accel>(0,-13)</accel>
+          <land>true</land>
+          <life>1.96~3.05</life>
+          <size>0.3~0.85</size>
+          <rotation>0~360</rotation>
+          <spin>-720~720</spin>
+          <opacityOverLife>0:1, 0.85:1, 1:0</opacityOverLife>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>root 12 chips: clods</name>
+        <element>Wood_Clod</element>
+        <mode>Lit</mode>
+        <fromLevel>3</fromLevel>
+        <upright>true</upright>
+        <position>(-11.462,1.786)</position>
+        <emitter>
+          <burst>3</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>1.476~1.516</emitTime>
+          <shape>circle(0.3)</shape>
+          <angle>-55~55</angle>
+          <speed>1.683~4.208</speed>
+          <accel>(0,-15)</accel>
+          <land>true</land>
+          <life>2.583~3.659</life>
+          <size>0.6~1.35</size>
+          <rotation>0~360</rotation>
+          <spin>-300~300</spin>
+          <opacityOverLife>0:1, 0.88:1, 1:0</opacityOverLife>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>root 12 chips: grit</name>
+        <element>Earth_Pebble</element>
+        <mode>Lit</mode>
+        <fromLevel>3</fromLevel>
+        <upright>true</upright>
+        <position>(-11.462,1.786)</position>
+        <color>#8a6a48</color>
+        <emitter>
+          <burst>7</burst>
+          <emitTime>1.476~1.526</emitTime>
+          <shape>circle(0.3)</shape>
+          <angle>-40~40</angle>
+          <speed>2.7~7.2</speed>
+          <accel>(0,-14)</accel>
+          <land>true</land>
+          <life>0.7~1.2</life>
+          <size>0.25~0.5</size>
+          <rotation>0~360</rotation>
+          <opacityOverLife>0:1, 0.75:1, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>root 13</name>
+        <element>Wood_WorldRoot</element>
+        <time>1.19~12.4</time>
+        <fromLevel>3</fromLevel>
+        <position>(-1.739,1.654)</position>
+        <scale>0.95</scale>
+        <rotation>313.6</rotation>
+        <frame>1.19:0, 1.590:0.999, 11.4:0.999, 12.4:0</frame>
+      </li>
+      <li>
+        <name>root 13 ground</name>
+        <element>Wood_Rupture</element>
+        <mode>Lit</mode>
+        <plane>Ground</plane>
+        <time>1.370~12.8</time>
+        <fromLevel>3</fromLevel>
+        <position>(-7.245,6.893)</position>
+        <scale>1.2</scale>
+        <rotation>0</rotation>
+        <opacity>1.370:1, 12:1 inQuad, 12.8:0</opacity>
+        <frame>1.370:0, 1.670:0.999</frame>
+      </li>
+      <li>
+        <name>root 13 chips</name>
+        <element>Wood_Chip</element>
+        <mode>Lit</mode>
+        <fromLevel>3</fromLevel>
+        <upright>true</upright>
+        <position>(-7.245,6.893)</position>
+        <emitter>
+          <burst>6</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>1.370~1.400</emitTime>
+          <shape>circle(0.3)</shape>
+          <angle>-45~45</angle>
+          <speed>2.7~6.75</speed>
+          <accel>(0,-13)</accel>
+          <land>true</land>
+          <life>1.96~3.05</life>
+          <size>0.3~0.85</size>
+          <rotation>0~360</rotation>
+          <spin>-720~720</spin>
+          <opacityOverLife>0:1, 0.85:1, 1:0</opacityOverLife>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>root 13 chips: clods</name>
+        <element>Wood_Clod</element>
+        <mode>Lit</mode>
+        <fromLevel>3</fromLevel>
+        <upright>true</upright>
+        <position>(-7.245,6.893)</position>
+        <emitter>
+          <burst>3</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>1.370~1.410</emitTime>
+          <shape>circle(0.3)</shape>
+          <angle>-55~55</angle>
+          <speed>1.683~4.208</speed>
+          <accel>(0,-15)</accel>
+          <land>true</land>
+          <life>2.583~3.659</life>
+          <size>0.6~1.35</size>
+          <rotation>0~360</rotation>
+          <spin>-300~300</spin>
+          <opacityOverLife>0:1, 0.88:1, 1:0</opacityOverLife>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>root 13 chips: grit</name>
+        <element>Earth_Pebble</element>
+        <mode>Lit</mode>
+        <fromLevel>3</fromLevel>
+        <upright>true</upright>
+        <position>(-7.245,6.893)</position>
+        <color>#8a6a48</color>
+        <emitter>
+          <burst>7</burst>
+          <emitTime>1.370~1.420</emitTime>
+          <shape>circle(0.3)</shape>
+          <angle>-40~40</angle>
+          <speed>2.7~7.2</speed>
+          <accel>(0,-14)</accel>
+          <land>true</land>
+          <life>0.7~1.2</life>
+          <size>0.25~0.5</size>
+          <rotation>0~360</rotation>
+          <opacityOverLife>0:1, 0.75:1, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>root 14</name>
+        <element>Wood_WorldRoot</element>
+        <time>1.292~12.4</time>
+        <fromLevel>3</fromLevel>
+        <position>(-1.297,2.019)</position>
+        <scale>1.05</scale>
+        <rotation>327.3</rotation>
+        <frame>1.292:0, 1.692:0.999, 11.4:0.999, 12.4:0</frame>
+      </li>
+      <li>
+        <name>root 14 ground</name>
+        <element>Wood_Rupture</element>
+        <mode>Lit</mode>
+        <plane>Ground</plane>
+        <time>1.472~12.8</time>
+        <fromLevel>3</fromLevel>
+        <position>(-5.837,9.087)</position>
+        <scale>1.2</scale>
+        <rotation>0</rotation>
+        <opacity>1.472:1, 12:1 inQuad, 12.8:0</opacity>
+        <frame>1.472:0, 1.772:0.999</frame>
+      </li>
+      <li>
+        <name>root 14 chips</name>
+        <element>Wood_Chip</element>
+        <mode>Lit</mode>
+        <fromLevel>3</fromLevel>
+        <upright>true</upright>
+        <position>(-5.837,9.087)</position>
+        <emitter>
+          <burst>6</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>1.472~1.502</emitTime>
+          <shape>circle(0.3)</shape>
+          <angle>-45~45</angle>
+          <speed>2.7~6.75</speed>
+          <accel>(0,-13)</accel>
+          <land>true</land>
+          <life>1.96~3.05</life>
+          <size>0.3~0.85</size>
+          <rotation>0~360</rotation>
+          <spin>-720~720</spin>
+          <opacityOverLife>0:1, 0.85:1, 1:0</opacityOverLife>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>root 14 chips: clods</name>
+        <element>Wood_Clod</element>
+        <mode>Lit</mode>
+        <fromLevel>3</fromLevel>
+        <upright>true</upright>
+        <position>(-5.837,9.087)</position>
+        <emitter>
+          <burst>3</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>1.472~1.512</emitTime>
+          <shape>circle(0.3)</shape>
+          <angle>-55~55</angle>
+          <speed>1.683~4.208</speed>
+          <accel>(0,-15)</accel>
+          <land>true</land>
+          <life>2.583~3.659</life>
+          <size>0.6~1.35</size>
+          <rotation>0~360</rotation>
+          <spin>-300~300</spin>
+          <opacityOverLife>0:1, 0.88:1, 1:0</opacityOverLife>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>root 14 chips: grit</name>
+        <element>Earth_Pebble</element>
+        <mode>Lit</mode>
+        <fromLevel>3</fromLevel>
+        <upright>true</upright>
+        <position>(-5.837,9.087)</position>
+        <color>#8a6a48</color>
+        <emitter>
+          <burst>7</burst>
+          <emitTime>1.472~1.522</emitTime>
+          <shape>circle(0.3)</shape>
+          <angle>-40~40</angle>
+          <speed>2.7~7.2</speed>
+          <accel>(0,-14)</accel>
+          <land>true</land>
+          <life>0.7~1.2</life>
+          <size>0.25~0.5</size>
+          <rotation>0~360</rotation>
+          <opacityOverLife>0:1, 0.75:1, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>torn ground at its foot</name>
+        <element>Wood_Rupture</element>
+        <mode>Lit</mode>
+        <plane>Ground</plane>
+        <time>1.3~11.1</time>
+        <scale>5</scale>
+        <rotation>0</rotation>
+        <opacity>1.3:1, 10.3:1 inQuad, 11.1:0</opacity>
+        <frame>1.3:0, 1.6:0.999</frame>
+      </li>
+      <li>
+        <name>the tree</name>
+        <element>Wood_WorldTree</element>
+        <time>1.4~12.3</time>
+        <scale>1</scale>
+        <frame>1.4:0, 5:0.999, 10.5:0.999, 12.3:0</frame>
+      </li>
+      <li>
+        <name>at its foot torn ground</name>
+        <element>Wood_Rupture</element>
+        <mode>Lit</mode>
+        <plane>Ground</plane>
+        <time>1.35~8.65</time>
+        <scale>3</scale>
+        <rotation>0</rotation>
+        <opacity>1.35:1, 7.85:1 inQuad, 8.65:0</opacity>
+        <frame>1.35:0, 1.65:0.999</frame>
+      </li>
+      <li>
+        <name>at its foot ground dust</name>
+        <element>Earth_Dust</element>
+        <mode>Lit</mode>
+        <plane>Ground</plane>
+        <emitter>
+          <burst>46</burst>
+          <emitTime>1.35~1.41</emitTime>
+          <shape>ring(1.75)</shape>
+          <radial>true</radial>
+          <angle>-25~25</angle>
+          <speed>6.5~11</speed>
+          <drag>2</drag>
+          <life>0.8~1.3</life>
+          <size>1.0~1.9</size>
+          <rotation>0~360</rotation>
+          <opacityOverLife>0:0, 0.2:0.42, 0.7:0.32, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>at its foot ground dust: hanging</name>
+        <element>Earth_Dust</element>
+        <mode>Lit</mode>
+        <upright>true</upright>
+        <emitter>
+          <burst>16</burst>
+          <emitTime>1.4~1.6</emitTime>
+          <shape>circle(2)</shape>
+          <angle>-30~30</angle>
+          <speed>0.2~0.7</speed>
+          <drag>0.8</drag>
+          <accel>(0,0.25)</accel>
+          <life>1.68~2.4</life>
+          <size>3.2~5</size>
+          <rotation>0~360</rotation>
+          <spin>-20~20</spin>
+          <opacityOverLife>0:0, 0.15:0.36, 0.6:0.22, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>at its foot thrown chips</name>
+        <element>Wood_Chip</element>
+        <mode>Lit</mode>
+        <upright>true</upright>
+        <emitter>
+          <burst>43</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>1.35~1.38</emitTime>
+          <shape>circle(1.5)</shape>
+          <angle>-45~45</angle>
+          <speed>6.3~15.75</speed>
+          <accel>(0,-13)</accel>
+          <land>true</land>
+          <life>2.44~3.65</life>
+          <size>0.3~0.85</size>
+          <rotation>0~360</rotation>
+          <spin>-720~720</spin>
+          <opacityOverLife>0:1, 0.85:1, 1:0</opacityOverLife>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>at its foot thrown chips: clods</name>
+        <element>Wood_Clod</element>
+        <mode>Lit</mode>
+        <upright>true</upright>
+        <emitter>
+          <burst>19</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>1.35~1.39</emitTime>
+          <shape>circle(1.5)</shape>
+          <angle>-55~55</angle>
+          <speed>3.927~9.817</speed>
+          <accel>(0,-15)</accel>
+          <land>true</land>
+          <life>3.093~4.271</life>
+          <size>0.6~1.35</size>
+          <rotation>0~360</rotation>
+          <spin>-300~300</spin>
+          <opacityOverLife>0:1, 0.88:1, 1:0</opacityOverLife>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>at its foot thrown chips: grit</name>
+        <element>Earth_Pebble</element>
+        <mode>Lit</mode>
+        <upright>true</upright>
+        <color>#8a6a48</color>
+        <emitter>
+          <burst>52</burst>
+          <emitTime>1.35~1.4</emitTime>
+          <shape>circle(1.5)</shape>
+          <angle>-40~40</angle>
+          <speed>6.3~16.8</speed>
+          <accel>(0,-14)</accel>
+          <land>true</land>
+          <life>0.7~1.2</life>
+          <size>0.25~0.5</size>
+          <rotation>0~360</rotation>
+          <opacityOverLife>0:1, 0.75:1, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>at its foot splinters</name>
+        <element>Wood_Burst</element>
+        <time>1.35~1.9</time>
+        <scale>3</scale>
+        <rotation>40</rotation>
+      </li>
+      <li>
+        <name>thrown stone</name>
+        <element>Rock_Debris</element>
+        <mode>Lit</mode>
+        <emitter>
+          <burst>30</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>1.2~1.24</emitTime>
+          <shape>ring(6)</shape>
+          <radial>true</radial>
+          <angle>-24~24</angle>
+          <speed>5~12</speed>
+          <drag>2.4</drag>
+          <life>2.6~3.6</life>
+          <size>0.25~0.55</size>
+          <rotation>0~360</rotation>
+          <spin>-420~420</spin>
+          <opacityOverLife>0:1, 0.88:1, 1:0</opacityOverLife>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>dust wall</name>
+        <element>Earth_Dust</element>
+        <mode>Lit</mode>
+        <plane>Ground</plane>
+        <emitter>
+          <burst>40</burst>
+          <emitTime>1.2~1.26</emitTime>
+          <shape>ring(4)</shape>
+          <radial>true</radial>
+          <angle>-15~15</angle>
+          <speed>6~11</speed>
+          <drag>1.6</drag>
+          <life>1~1.5</life>
+          <size>1.4~2.4</size>
+          <rotation>0~360</rotation>
+          <opacityOverLife>0:0, 0.2:0.42, 0.7:0.32, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>flash</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>1.2~1.46</time>
+        <scale>1.2:3 outExpo, 1.356:12</scale>
+        <opacity>1.2:1 outQuad, 1.46:0</opacity>
+        <color>#fff1c6</color>
+      </li>
+      <li>
+        <name>glint rays</name>
+        <element>Impact_Rays</element>
+        <mode>Add</mode>
+        <time>1.2~1.36</time>
+        <scale>1.2:2.45 outExpo, 1.336:7</scale>
+        <rotation>15</rotation>
+        <opacity>1.2:1, 1.272:1 outQuad, 1.36:0</opacity>
+        <color>#fff4dc</color>
+        <frame>hold(0)</frame>
+      </li>
+      <li>
+        <name>frame ink</name>
+        <mode>Ink</mode>
+        <time>1.2~1.36</time>
+        <color>1.2:#1a0f07 hold, 1.26:#ffffff hold, 1.31:#1a0f07</color>
+      </li>
+      <li>
+        <name>frame paper</name>
+        <mode>Paper</mode>
+        <time>1.2~1.36</time>
+        <color>1.2:#ffffff hold, 1.26:#1a0f07 hold, 1.31:#d9a45e</color>
+      </li>
+      <li>
+        <name>frame negative</name>
+        <mode>Invert</mode>
+        <time>1.36~1.44</time>
+      </li>
+      <li>
+        <name>frame tone</name>
+        <element>Ink_Halftone</element>
+        <mode>Over</mode>
+        <time>1.2~1.36</time>
+        <rotation>20</rotation>
+        <color>1.2:#1a0f07 hold, 1.26:#ffffff hold, 1.31:#1a0f07</color>
+        <scale>1.2:4.4 outExpo, 1.36:6</scale>
+      </li>
+      <li>
+        <name>frame lines</name>
+        <element>Ink_Wedge</element>
+        <mode>Over</mode>
+        <color>1.2:#1a0f07 hold, 1.26:#ffffff hold, 1.31:#1a0f07</color>
+        <emitter>
+          <burst>44</burst>
+          <emitTime>1.2~1.205</emitTime>
+          <shape>ring(24)</shape>
+          <radial>true</radial>
+          <angle>177~183</angle>
+          <speed>1~3</speed>
+          <life>0.16~0.16</life>
+          <size>0.24~0.576</size>
+          <align>true</align>
+          <stretch>1.75</stretch>
+        </emitter>
+      </li>
+      <li>
+        <name>frame burst</name>
+        <element>Ink_Wedge</element>
+        <mode>Over</mode>
+        <color>1.2:#1a0f07 hold, 1.26:#ffffff hold, 1.31:#1a0f07</color>
+        <emitter>
+          <burst>30</burst>
+          <emitTime>1.2~1.205</emitTime>
+          <shape>ring(0.12)</shape>
+          <radial>true</radial>
+          <angle>-4~4</angle>
+          <speed>1~5</speed>
+          <drag>3</drag>
+          <life>0.16~0.16</life>
+          <size>0.32~0.8</size>
+          <align>true</align>
+          <stretch>0.55</stretch>
+        </emitter>
+      </li>
+
+      <li>
+        <name>canopy light</name>
+        <element>Glow_Soft</element>
+        <mode>Add</mode>
+        <time>4.4~10.8</time>
+        <scale>4.4:4 outQuad, 5.4:16, 10:18</scale>
+        <opacity>4.4:0, 5.4:0.06, 9.6:0.06 outQuad, 10.8:0</opacity>
+        <color>#ffe6a8</color>
+      </li>
+      <li>
+        <name>leaves like rain</name>
+        <element>Wood_Leaf</element>
+        <upright>true</upright>
+        <position>(0,0)</position>
+        <emitter>
+          <rate>90</rate>
+          <emitTime>4.6~10</emitTime>
+          <shape>circle(14)</shape>
+          <angle>150~210</angle>
+          <speed>0.3~0.9</speed>
+          <accel>(0,-0.4)</accel>
+          <life>1.6~2.4</life>
+          <size>0.3~0.5</size>
+          <rotation>0~360</rotation>
+          <spin>-160~160</spin>
+          <opacityOverLife>0:0, 0.15:1, 0.8:1, 1:0</opacityOverLife>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>sap light hanging</name>
+        <element>Wood_Mote</element>
+        <mode>Add</mode>
+        <upright>true</upright>
+        <emitter>
+          <rate>40</rate>
+          <perLevel>0.25</perLevel>
+          <emitTime>4.6~10</emitTime>
+          <shape>circle(12)</shape>
+          <angle>-30~30</angle>
+          <speed>0.1~0.4</speed>
+          <accel>(0,0.3)</accel>
+          <life>1.0~1.8</life>
+          <size>0.1~0.24</size>
+          <opacityOverLife>0:0, 0.3:1, 0.5:0.4, 0.7:1, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>the canopy closing</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>4.6~4.9</time>
+        <position>(0,0)</position>
+        <scale>4.6:4 outExpo, 4.78:16</scale>
+        <opacity>4.6:1 outQuad, 4.9:0</opacity>
+        <color>#ffe6a8</color>
+      </li>
+      <li>
+        <name>ambient</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <scale>0:4 outQuad, 1.2:8 outExpo, 1.4:14, 4.6:15 outQuad, 10:15, 12.5:9</scale>
+        <opacity>0:0, 1.1:0.1, 1.2:0.45 outQuad, 2:0.175, 4.6:0.14, 4.7:0.3 outQuad, 6:0.08, 10:0.08 outQuad, 12.5:0</opacity>
+        <color>#e8c27a</color>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+</Defs>

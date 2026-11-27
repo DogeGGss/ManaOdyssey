@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The game's thunderstorms strike with Mana Odyssey's own strike (ManaOdyssey.WeatherEvent_RodLightning): the
+     same strike, drawn to a STORM ROD (a thing whose Def carries ManaOdyssey.StormRodExtension, Lightning's Lightning
+     Rod) within its reach of where it would have fallen. With no rod on the map it is the game's own strike. -->
+<Patch>
+  <Operation Class="PatchOperationReplace">
+    <success>Always</success>
+    <xpath>/Defs/WeatherDef/eventMakers/li[eventClass="WeatherEvent_LightningStrike"]/eventClass</xpath>
+    <value><eventClass>ManaOdyssey.WeatherEvent_RodLightning</eventClass></value>
+  </Operation>
+</Patch>

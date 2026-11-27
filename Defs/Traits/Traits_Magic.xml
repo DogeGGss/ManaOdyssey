@@ -1,0 +1,1132 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- WRITTEN by AManaOdyssey-Dev/Traits/make_traits.py: run it again, never hand-edit. -->
+<Defs>
+
+  <TraitDef>
+    <defName>MO_Mage</defName>
+    <commonality>0</commonality>
+    <exclusionTags><li>MO_MagicOrigin</li></exclusionTags>
+    <degreeDatas>
+      <li>
+        <label>mage</label>
+        <description>[PAWN_nameDef] was born a mage with no affinity: their magic is raw mana, which every mage can learn. They can still unlock one affinity later.</description>
+      </li>
+    </degreeDatas>
+  </TraitDef>
+
+  <TraitDef>
+    <defName>MO_Mage_Fire</defName>
+    <commonality>0</commonality>
+    <exclusionTags><li>MO_MagicOrigin</li></exclusionTags>
+    <degreeDatas>
+      <li>
+        <label>fire mage</label>
+        <description>[PAWN_nameDef] was born a mage with a fire affinity, and can learn fire spells as well as raw mana. Also comfortable in heat.</description>
+        <statOffsets>
+          <ComfyTemperatureMax>8</ComfyTemperatureMax>
+        </statOffsets>
+      </li>
+    </degreeDatas>
+  </TraitDef>
+
+  <TraitDef>
+    <defName>MO_Mage_Water</defName>
+    <commonality>0</commonality>
+    <exclusionTags><li>MO_MagicOrigin</li></exclusionTags>
+    <degreeDatas>
+      <li>
+        <label>water mage</label>
+        <description>[PAWN_nameDef] was born a mage with a water affinity, and can learn water spells as well as raw mana. Also a gentle hand with wounds.</description>
+        <statOffsets>
+          <MedicalTendQuality>0.1</MedicalTendQuality>
+        </statOffsets>
+      </li>
+    </degreeDatas>
+  </TraitDef>
+
+  <TraitDef>
+    <defName>MO_Mage_Earth</defName>
+    <commonality>0</commonality>
+    <exclusionTags><li>MO_MagicOrigin</li></exclusionTags>
+    <degreeDatas>
+      <li>
+        <label>earth mage</label>
+        <description>[PAWN_nameDef] was born a mage with an earth affinity, and can learn earth spells as well as raw mana. Also a quick builder.</description>
+        <statOffsets>
+          <ConstructionSpeed>0.15</ConstructionSpeed>
+        </statOffsets>
+      </li>
+    </degreeDatas>
+  </TraitDef>
+
+  <TraitDef>
+    <defName>MO_Mage_Wind</defName>
+    <commonality>0</commonality>
+    <exclusionTags><li>MO_MagicOrigin</li></exclusionTags>
+    <degreeDatas>
+      <li>
+        <label>wind mage</label>
+        <description>[PAWN_nameDef] was born a mage with a wind affinity, and can learn wind spells as well as raw mana. Also quick to aim.</description>
+        <statOffsets>
+          <AimingDelayFactor>-0.1</AimingDelayFactor>
+        </statOffsets>
+      </li>
+    </degreeDatas>
+  </TraitDef>
+
+  <TraitDef>
+    <defName>MO_Mage_Wood</defName>
+    <commonality>0</commonality>
+    <exclusionTags><li>MO_MagicOrigin</li></exclusionTags>
+    <degreeDatas>
+      <li>
+        <label>wood mage</label>
+        <description>[PAWN_nameDef] was born a mage with a wood affinity, and can learn wood spells as well as raw mana. Also quick with plants.</description>
+        <statOffsets>
+          <PlantWorkSpeed>0.15</PlantWorkSpeed>
+        </statOffsets>
+      </li>
+    </degreeDatas>
+  </TraitDef>
+
+  <TraitDef>
+    <defName>MO_Mage_Lightning</defName>
+    <commonality>0</commonality>
+    <exclusionTags><li>MO_MagicOrigin</li></exclusionTags>
+    <degreeDatas>
+      <li>
+        <label>lightning mage</label>
+        <description>[PAWN_nameDef] was born a mage with a lightning affinity, and can learn lightning spells as well as raw mana. Also quick on their feet.</description>
+        <statOffsets>
+          <MoveSpeed>0.3</MoveSpeed>
+        </statOffsets>
+      </li>
+    </degreeDatas>
+  </TraitDef>
+
+  <TraitDef>
+    <defName>MO_Mage_Cloud</defName>
+    <commonality>0</commonality>
+    <exclusionTags><li>MO_MagicOrigin</li></exclusionTags>
+    <degreeDatas>
+      <li>
+        <label>cloud mage</label>
+        <description>[PAWN_nameDef] was born a mage with a cloud affinity, and can learn cloud spells as well as raw mana. Also rests well.</description>
+        <statOffsets>
+          <RestRateMultiplier>0.1</RestRateMultiplier>
+        </statOffsets>
+      </li>
+    </degreeDatas>
+  </TraitDef>
+
+  <TraitDef>
+    <defName>MO_Mage_Explosion</defName>
+    <commonality>0</commonality>
+    <exclusionTags><li>MO_MagicOrigin</li></exclusionTags>
+    <degreeDatas>
+      <li>
+        <label>explosion mage</label>
+        <description>[PAWN_nameDef] was born a mage with an explosion affinity, and can learn explosion spells as well as raw mana. Also a quick miner.</description>
+        <statOffsets>
+          <MiningSpeed>0.15</MiningSpeed>
+        </statOffsets>
+      </li>
+    </degreeDatas>
+  </TraitDef>
+
+  <TraitDef>
+    <defName>MO_Mage_Metal</defName>
+    <commonality>0</commonality>
+    <exclusionTags><li>MO_MagicOrigin</li></exclusionTags>
+    <degreeDatas>
+      <li>
+        <label>metal mage</label>
+        <description>[PAWN_nameDef] was born a mage with a metal affinity, and can learn metal spells as well as raw mana. Also quick at smithing and labour.</description>
+        <statOffsets>
+          <GeneralLaborSpeed>0.15</GeneralLaborSpeed>
+        </statOffsets>
+      </li>
+    </degreeDatas>
+  </TraitDef>
+
+  <TraitDef>
+    <defName>MO_Mage_Ice</defName>
+    <commonality>0</commonality>
+    <exclusionTags><li>MO_MagicOrigin</li></exclusionTags>
+    <degreeDatas>
+      <li>
+        <label>ice mage</label>
+        <description>[PAWN_nameDef] was born a mage with an ice affinity, and can learn ice spells as well as raw mana. Also comfortable in the cold.</description>
+        <statOffsets>
+          <ComfyTemperatureMin>-8</ComfyTemperatureMin>
+        </statOffsets>
+      </li>
+    </degreeDatas>
+  </TraitDef>
+
+  <TraitDef>
+    <defName>MO_Mage_Blood</defName>
+    <commonality>0</commonality>
+    <exclusionTags><li>MO_MagicOrigin</li></exclusionTags>
+    <degreeDatas>
+      <li>
+        <label>blood mage</label>
+        <description>[PAWN_nameDef] was born a mage with a blood affinity, and can learn blood spells as well as raw mana. Also heals quickly.</description>
+        <statOffsets>
+          <InjuryHealingFactor>0.15</InjuryHealingFactor>
+        </statOffsets>
+      </li>
+    </degreeDatas>
+  </TraitDef>
+
+  <TraitDef>
+    <defName>MO_Mage_Light</defName>
+    <commonality>0</commonality>
+    <exclusionTags><li>MO_MagicOrigin</li></exclusionTags>
+    <degreeDatas>
+      <li>
+        <label>light mage</label>
+        <description>[PAWN_nameDef] was born a mage with a light affinity, and can learn light spells as well as raw mana. Also steady of mind.</description>
+        <statOffsets>
+          <MentalBreakThreshold>-0.04</MentalBreakThreshold>
+        </statOffsets>
+      </li>
+    </degreeDatas>
+  </TraitDef>
+
+  <TraitDef>
+    <defName>MO_Mage_Dark</defName>
+    <commonality>0</commonality>
+    <exclusionTags><li>MO_MagicOrigin</li></exclusionTags>
+    <degreeDatas>
+      <li>
+        <label>dark mage</label>
+        <description>[PAWN_nameDef] was born a mage with a dark affinity, and can learn dark spells as well as raw mana. Also hard to notice.</description>
+        <statOffsets>
+          <HuntingStealth>0.2</HuntingStealth>
+        </statOffsets>
+      </li>
+    </degreeDatas>
+  </TraitDef>
+
+  <TraitDef>
+    <defName>MO_Mage_Star</defName>
+    <commonality>0</commonality>
+    <exclusionTags><li>MO_MagicOrigin</li></exclusionTags>
+    <degreeDatas>
+      <li>
+        <label>star mage</label>
+        <description>[PAWN_nameDef] was born a mage with a star affinity, and can learn star spells as well as raw mana. Also a quick researcher.</description>
+        <statOffsets>
+          <ResearchSpeed>0.1</ResearchSpeed>
+        </statOffsets>
+      </li>
+    </degreeDatas>
+  </TraitDef>
+
+  <TraitDef>
+    <defName>MO_Mage_Time</defName>
+    <commonality>0</commonality>
+    <exclusionTags><li>MO_MagicOrigin</li></exclusionTags>
+    <degreeDatas>
+      <li>
+        <label>time mage</label>
+        <description>[PAWN_nameDef] was born a mage with a time affinity, and can learn time spells as well as raw mana. Also a quick learner.</description>
+        <statOffsets>
+          <GlobalLearningFactor>0.1</GlobalLearningFactor>
+        </statOffsets>
+      </li>
+    </degreeDatas>
+  </TraitDef>
+
+  <TraitDef>
+    <defName>MO_Mage_Death</defName>
+    <commonality>0</commonality>
+    <exclusionTags><li>MO_MagicOrigin</li></exclusionTags>
+    <degreeDatas>
+      <li>
+        <label>death mage</label>
+        <description>[PAWN_nameDef] was born a mage with a death affinity, and can learn death spells as well as raw mana. Also hard to put down by pain.</description>
+        <statOffsets>
+          <PainShockThreshold>0.1</PainShockThreshold>
+        </statOffsets>
+      </li>
+    </degreeDatas>
+  </TraitDef>
+
+  <TraitDef>
+    <defName>MO_Mage_AntiMagic</defName>
+    <commonality>0</commonality>
+    <exclusionTags><li>MO_MagicOrigin</li></exclusionTags>
+    <degreeDatas>
+      <li>
+        <label>anti-magic mage</label>
+        <description>[PAWN_nameDef] was born a mage with an anti-magic affinity, and can learn anti-magic spells as well as raw mana. Also strong with their bare hands.</description>
+        <statOffsets>
+          <MeleeDamageFactor>0.1</MeleeDamageFactor>
+        </statOffsets>
+      </li>
+    </degreeDatas>
+  </TraitDef>
+
+  <TraitDef>
+    <defName>MO_Mage_Ichor</defName>
+    <commonality>0</commonality>
+    <exclusionTags><li>MO_MagicOrigin</li></exclusionTags>
+    <degreeDatas>
+      <li>
+        <label>ichor mage</label>
+        <description>[PAWN_nameDef] was born a mage with the ichor affinity, a rare divergent of blood, and can learn ichor spells as well as raw mana. Also heals quickly.</description>
+        <statOffsets>
+          <InjuryHealingFactor>0.15</InjuryHealingFactor>
+        </statOffsets>
+      </li>
+    </degreeDatas>
+  </TraitDef>
+
+  <TraitDef>
+    <defName>MO_Mage_BlackBlood</defName>
+    <commonality>0</commonality>
+    <exclusionTags><li>MO_MagicOrigin</li></exclusionTags>
+    <degreeDatas>
+      <li>
+        <label>black blood mage</label>
+        <description>[PAWN_nameDef] was born a mage with the black blood affinity, a rare divergent of blood, and can learn black blood spells as well as raw mana. Also heals quickly.</description>
+        <statOffsets>
+          <InjuryHealingFactor>0.15</InjuryHealingFactor>
+        </statOffsets>
+      </li>
+    </degreeDatas>
+  </TraitDef>
+
+  <TraitDef>
+    <defName>MO_Mage_Vampiric</defName>
+    <commonality>0</commonality>
+    <exclusionTags><li>MO_MagicOrigin</li></exclusionTags>
+    <degreeDatas>
+      <li>
+        <label>vampiric mage</label>
+        <description>[PAWN_nameDef] was born a mage with the vampiric affinity, a rare divergent of blood, and can learn vampiric spells as well as raw mana. Also heals quickly.</description>
+        <statOffsets>
+          <InjuryHealingFactor>0.15</InjuryHealingFactor>
+        </statOffsets>
+      </li>
+    </degreeDatas>
+  </TraitDef>
+
+  <TraitDef>
+    <defName>MO_Mage_Smog</defName>
+    <commonality>0</commonality>
+    <exclusionTags><li>MO_MagicOrigin</li></exclusionTags>
+    <degreeDatas>
+      <li>
+        <label>smog mage</label>
+        <description>[PAWN_nameDef] was born a mage with the smog affinity, a rare divergent of cloud, and can learn smog spells as well as raw mana. Also rests well.</description>
+        <statOffsets>
+          <RestRateMultiplier>0.1</RestRateMultiplier>
+        </statOffsets>
+      </li>
+    </degreeDatas>
+  </TraitDef>
+
+  <TraitDef>
+    <defName>MO_Mage_Thunderhead</defName>
+    <commonality>0</commonality>
+    <exclusionTags><li>MO_MagicOrigin</li></exclusionTags>
+    <degreeDatas>
+      <li>
+        <label>thunderhead mage</label>
+        <description>[PAWN_nameDef] was born a mage with the thunderhead affinity, a rare divergent of cloud, and can learn thunderhead spells as well as raw mana. Also rests well.</description>
+        <statOffsets>
+          <RestRateMultiplier>0.1</RestRateMultiplier>
+        </statOffsets>
+      </li>
+    </degreeDatas>
+  </TraitDef>
+
+  <TraitDef>
+    <defName>MO_Mage_DawnCloud</defName>
+    <commonality>0</commonality>
+    <exclusionTags><li>MO_MagicOrigin</li></exclusionTags>
+    <degreeDatas>
+      <li>
+        <label>dawn cloud mage</label>
+        <description>[PAWN_nameDef] was born a mage with the dawn cloud affinity, a rare divergent of cloud, and can learn dawn cloud spells as well as raw mana. Also rests well.</description>
+        <statOffsets>
+          <RestRateMultiplier>0.1</RestRateMultiplier>
+        </statOffsets>
+      </li>
+    </degreeDatas>
+  </TraitDef>
+
+  <TraitDef>
+    <defName>MO_Mage_Void</defName>
+    <commonality>0</commonality>
+    <exclusionTags><li>MO_MagicOrigin</li></exclusionTags>
+    <degreeDatas>
+      <li>
+        <label>void mage</label>
+        <description>[PAWN_nameDef] was born a mage with the void affinity, a rare divergent of dark, and can learn void spells as well as raw mana. Also hard to notice.</description>
+        <statOffsets>
+          <HuntingStealth>0.2</HuntingStealth>
+        </statOffsets>
+      </li>
+    </degreeDatas>
+  </TraitDef>
+
+  <TraitDef>
+    <defName>MO_Mage_Penumbra</defName>
+    <commonality>0</commonality>
+    <exclusionTags><li>MO_MagicOrigin</li></exclusionTags>
+    <degreeDatas>
+      <li>
+        <label>penumbra mage</label>
+        <description>[PAWN_nameDef] was born a mage with the penumbra affinity, a rare divergent of dark, and can learn penumbra spells as well as raw mana. Also hard to notice.</description>
+        <statOffsets>
+          <HuntingStealth>0.2</HuntingStealth>
+        </statOffsets>
+      </li>
+    </degreeDatas>
+  </TraitDef>
+
+  <TraitDef>
+    <defName>MO_Mage_Necrotic</defName>
+    <commonality>0</commonality>
+    <exclusionTags><li>MO_MagicOrigin</li></exclusionTags>
+    <degreeDatas>
+      <li>
+        <label>necrotic mage</label>
+        <description>[PAWN_nameDef] was born a mage with the necrotic affinity, a rare divergent of dark, and can learn necrotic spells as well as raw mana. Also hard to notice.</description>
+        <statOffsets>
+          <HuntingStealth>0.2</HuntingStealth>
+        </statOffsets>
+      </li>
+    </degreeDatas>
+  </TraitDef>
+
+  <TraitDef>
+    <defName>MO_Mage_Monarch</defName>
+    <commonality>0</commonality>
+    <exclusionTags><li>MO_MagicOrigin</li></exclusionTags>
+    <degreeDatas>
+      <li>
+        <label>monarch mage</label>
+        <description>[PAWN_nameDef] was born a mage with the monarch affinity, a rare divergent of death, and can learn monarch spells as well as raw mana. Also hard to put down by pain.</description>
+        <statOffsets>
+          <PainShockThreshold>0.1</PainShockThreshold>
+        </statOffsets>
+      </li>
+    </degreeDatas>
+  </TraitDef>
+
+  <TraitDef>
+    <defName>MO_Mage_Pestilence</defName>
+    <commonality>0</commonality>
+    <exclusionTags><li>MO_MagicOrigin</li></exclusionTags>
+    <degreeDatas>
+      <li>
+        <label>pestilence mage</label>
+        <description>[PAWN_nameDef] was born a mage with the pestilence affinity, a rare divergent of death, and can learn pestilence spells as well as raw mana. Also hard to put down by pain.</description>
+        <statOffsets>
+          <PainShockThreshold>0.1</PainShockThreshold>
+        </statOffsets>
+      </li>
+    </degreeDatas>
+  </TraitDef>
+
+  <TraitDef>
+    <defName>MO_Mage_Duat</defName>
+    <commonality>0</commonality>
+    <exclusionTags><li>MO_MagicOrigin</li></exclusionTags>
+    <degreeDatas>
+      <li>
+        <label>duat mage</label>
+        <description>[PAWN_nameDef] was born a mage with the duat affinity, a rare divergent of death, and can learn duat spells as well as raw mana. Also hard to put down by pain.</description>
+        <statOffsets>
+          <PainShockThreshold>0.1</PainShockThreshold>
+        </statOffsets>
+      </li>
+    </degreeDatas>
+  </TraitDef>
+
+  <TraitDef>
+    <defName>MO_Mage_Magma</defName>
+    <commonality>0</commonality>
+    <exclusionTags><li>MO_MagicOrigin</li></exclusionTags>
+    <degreeDatas>
+      <li>
+        <label>magma mage</label>
+        <description>[PAWN_nameDef] was born a mage with the magma affinity, a rare divergent of earth, and can learn magma spells as well as raw mana. Also a quick builder.</description>
+        <statOffsets>
+          <ConstructionSpeed>0.15</ConstructionSpeed>
+        </statOffsets>
+      </li>
+    </degreeDatas>
+  </TraitDef>
+
+  <TraitDef>
+    <defName>MO_Mage_Amethyst</defName>
+    <commonality>0</commonality>
+    <exclusionTags><li>MO_MagicOrigin</li></exclusionTags>
+    <degreeDatas>
+      <li>
+        <label>amethyst mage</label>
+        <description>[PAWN_nameDef] was born a mage with the amethyst affinity, a rare divergent of earth, and can learn amethyst spells as well as raw mana. Also a quick builder.</description>
+        <statOffsets>
+          <ConstructionSpeed>0.15</ConstructionSpeed>
+        </statOffsets>
+      </li>
+    </degreeDatas>
+  </TraitDef>
+
+  <TraitDef>
+    <defName>MO_Mage_RedSands</defName>
+    <commonality>0</commonality>
+    <exclusionTags><li>MO_MagicOrigin</li></exclusionTags>
+    <degreeDatas>
+      <li>
+        <label>red sands mage</label>
+        <description>[PAWN_nameDef] was born a mage with the red sands affinity, a rare divergent of earth, and can learn red sands spells as well as raw mana. Also a quick builder.</description>
+        <statOffsets>
+          <ConstructionSpeed>0.15</ConstructionSpeed>
+        </statOffsets>
+      </li>
+    </degreeDatas>
+  </TraitDef>
+
+  <TraitDef>
+    <defName>MO_Mage_Hanabi</defName>
+    <commonality>0</commonality>
+    <exclusionTags><li>MO_MagicOrigin</li></exclusionTags>
+    <degreeDatas>
+      <li>
+        <label>hanabi mage</label>
+        <description>[PAWN_nameDef] was born a mage with the hanabi affinity, a rare divergent of explosion, and can learn hanabi spells as well as raw mana. Also a quick miner.</description>
+        <statOffsets>
+          <MiningSpeed>0.15</MiningSpeed>
+        </statOffsets>
+      </li>
+    </degreeDatas>
+  </TraitDef>
+
+  <TraitDef>
+    <defName>MO_Mage_BlackPowder</defName>
+    <commonality>0</commonality>
+    <exclusionTags><li>MO_MagicOrigin</li></exclusionTags>
+    <degreeDatas>
+      <li>
+        <label>black powder mage</label>
+        <description>[PAWN_nameDef] was born a mage with the black powder affinity, a rare divergent of explosion, and can learn black powder spells as well as raw mana. Also a quick miner.</description>
+        <statOffsets>
+          <MiningSpeed>0.15</MiningSpeed>
+        </statOffsets>
+      </li>
+    </degreeDatas>
+  </TraitDef>
+
+  <TraitDef>
+    <defName>MO_Mage_Ion</defName>
+    <commonality>0</commonality>
+    <exclusionTags><li>MO_MagicOrigin</li></exclusionTags>
+    <degreeDatas>
+      <li>
+        <label>ion mage</label>
+        <description>[PAWN_nameDef] was born a mage with the ion affinity, a rare divergent of explosion, and can learn ion spells as well as raw mana. Also a quick miner.</description>
+        <statOffsets>
+          <MiningSpeed>0.15</MiningSpeed>
+        </statOffsets>
+      </li>
+    </degreeDatas>
+  </TraitDef>
+
+  <TraitDef>
+    <defName>MO_Mage_FrozenFire</defName>
+    <commonality>0</commonality>
+    <exclusionTags><li>MO_MagicOrigin</li></exclusionTags>
+    <degreeDatas>
+      <li>
+        <label>frozen fire mage</label>
+        <description>[PAWN_nameDef] was born a mage with the frozen fire affinity, a rare divergent of fire, and can learn frozen fire spells as well as raw mana. Also comfortable in heat.</description>
+        <statOffsets>
+          <ComfyTemperatureMax>8</ComfyTemperatureMax>
+        </statOffsets>
+      </li>
+    </degreeDatas>
+  </TraitDef>
+
+  <TraitDef>
+    <defName>MO_Mage_Amaterasu</defName>
+    <commonality>0</commonality>
+    <exclusionTags><li>MO_MagicOrigin</li></exclusionTags>
+    <degreeDatas>
+      <li>
+        <label>amaterasu mage</label>
+        <description>[PAWN_nameDef] was born a mage with the amaterasu affinity, a rare divergent of fire, and can learn amaterasu spells as well as raw mana. Also comfortable in heat.</description>
+        <statOffsets>
+          <ComfyTemperatureMax>8</ComfyTemperatureMax>
+        </statOffsets>
+      </li>
+    </degreeDatas>
+  </TraitDef>
+
+  <TraitDef>
+    <defName>MO_Mage_Ghostfire</defName>
+    <commonality>0</commonality>
+    <exclusionTags><li>MO_MagicOrigin</li></exclusionTags>
+    <degreeDatas>
+      <li>
+        <label>ghostfire mage</label>
+        <description>[PAWN_nameDef] was born a mage with the ghostfire affinity, a rare divergent of fire, and can learn ghostfire spells as well as raw mana. Also comfortable in heat.</description>
+        <statOffsets>
+          <ComfyTemperatureMax>8</ComfyTemperatureMax>
+        </statOffsets>
+      </li>
+    </degreeDatas>
+  </TraitDef>
+
+  <TraitDef>
+    <defName>MO_Mage_BlackIce</defName>
+    <commonality>0</commonality>
+    <exclusionTags><li>MO_MagicOrigin</li></exclusionTags>
+    <degreeDatas>
+      <li>
+        <label>black ice mage</label>
+        <description>[PAWN_nameDef] was born a mage with the black ice affinity, a rare divergent of ice, and can learn black ice spells as well as raw mana. Also comfortable in the cold.</description>
+        <statOffsets>
+          <ComfyTemperatureMin>-8</ComfyTemperatureMin>
+        </statOffsets>
+      </li>
+    </degreeDatas>
+  </TraitDef>
+
+  <TraitDef>
+    <defName>MO_Mage_AncientIce</defName>
+    <commonality>0</commonality>
+    <exclusionTags><li>MO_MagicOrigin</li></exclusionTags>
+    <degreeDatas>
+      <li>
+        <label>ancient ice mage</label>
+        <description>[PAWN_nameDef] was born a mage with the ancient ice affinity, a rare divergent of ice, and can learn ancient ice spells as well as raw mana. Also comfortable in the cold.</description>
+        <statOffsets>
+          <ComfyTemperatureMin>-8</ComfyTemperatureMin>
+        </statOffsets>
+      </li>
+    </degreeDatas>
+  </TraitDef>
+
+  <TraitDef>
+    <defName>MO_Mage_DiamondDust</defName>
+    <commonality>0</commonality>
+    <exclusionTags><li>MO_MagicOrigin</li></exclusionTags>
+    <degreeDatas>
+      <li>
+        <label>diamond dust mage</label>
+        <description>[PAWN_nameDef] was born a mage with the diamond dust affinity, a rare divergent of ice, and can learn diamond dust spells as well as raw mana. Also comfortable in the cold.</description>
+        <statOffsets>
+          <ComfyTemperatureMin>-8</ComfyTemperatureMin>
+        </statOffsets>
+      </li>
+    </degreeDatas>
+  </TraitDef>
+
+  <TraitDef>
+    <defName>MO_Mage_Moonlight</defName>
+    <commonality>0</commonality>
+    <exclusionTags><li>MO_MagicOrigin</li></exclusionTags>
+    <degreeDatas>
+      <li>
+        <label>moonlight mage</label>
+        <description>[PAWN_nameDef] was born a mage with the moonlight affinity, a rare divergent of light, and can learn moonlight spells as well as raw mana. Also steady of mind.</description>
+        <statOffsets>
+          <MentalBreakThreshold>-0.04</MentalBreakThreshold>
+        </statOffsets>
+      </li>
+    </degreeDatas>
+  </TraitDef>
+
+  <TraitDef>
+    <defName>MO_Mage_Prismatic</defName>
+    <commonality>0</commonality>
+    <exclusionTags><li>MO_MagicOrigin</li></exclusionTags>
+    <degreeDatas>
+      <li>
+        <label>prismatic mage</label>
+        <description>[PAWN_nameDef] was born a mage with the prismatic affinity, a rare divergent of light, and can learn prismatic spells as well as raw mana. Also steady of mind.</description>
+        <statOffsets>
+          <MentalBreakThreshold>-0.04</MentalBreakThreshold>
+        </statOffsets>
+      </li>
+    </degreeDatas>
+  </TraitDef>
+
+  <TraitDef>
+    <defName>MO_Mage_SolarFlare</defName>
+    <commonality>0</commonality>
+    <exclusionTags><li>MO_MagicOrigin</li></exclusionTags>
+    <degreeDatas>
+      <li>
+        <label>solar flare mage</label>
+        <description>[PAWN_nameDef] was born a mage with the solar flare affinity, a rare divergent of light, and can learn solar flare spells as well as raw mana. Also steady of mind.</description>
+        <statOffsets>
+          <MentalBreakThreshold>-0.04</MentalBreakThreshold>
+        </statOffsets>
+      </li>
+    </degreeDatas>
+  </TraitDef>
+
+  <TraitDef>
+    <defName>MO_Mage_BlackFlash</defName>
+    <commonality>0</commonality>
+    <exclusionTags><li>MO_MagicOrigin</li></exclusionTags>
+    <degreeDatas>
+      <li>
+        <label>black flash mage</label>
+        <description>[PAWN_nameDef] was born a mage with the black flash affinity, a rare divergent of lightning, and can learn black flash spells as well as raw mana. Also quick on their feet.</description>
+        <statOffsets>
+          <MoveSpeed>0.3</MoveSpeed>
+        </statOffsets>
+      </li>
+    </degreeDatas>
+  </TraitDef>
+
+  <TraitDef>
+    <defName>MO_Mage_Plasma</defName>
+    <commonality>0</commonality>
+    <exclusionTags><li>MO_MagicOrigin</li></exclusionTags>
+    <degreeDatas>
+      <li>
+        <label>plasma mage</label>
+        <description>[PAWN_nameDef] was born a mage with the plasma affinity, a rare divergent of lightning, and can learn plasma spells as well as raw mana. Also quick on their feet.</description>
+        <statOffsets>
+          <MoveSpeed>0.3</MoveSpeed>
+        </statOffsets>
+      </li>
+    </degreeDatas>
+  </TraitDef>
+
+  <TraitDef>
+    <defName>MO_Mage_CobaltLightning</defName>
+    <commonality>0</commonality>
+    <exclusionTags><li>MO_MagicOrigin</li></exclusionTags>
+    <degreeDatas>
+      <li>
+        <label>cobalt lightning mage</label>
+        <description>[PAWN_nameDef] was born a mage with the cobalt lightning affinity, a rare divergent of lightning, and can learn cobalt lightning spells as well as raw mana. Also quick on their feet.</description>
+        <statOffsets>
+          <MoveSpeed>0.3</MoveSpeed>
+        </statOffsets>
+      </li>
+    </degreeDatas>
+  </TraitDef>
+
+  <TraitDef>
+    <defName>MO_Mage_Rust</defName>
+    <commonality>0</commonality>
+    <exclusionTags><li>MO_MagicOrigin</li></exclusionTags>
+    <degreeDatas>
+      <li>
+        <label>rust mage</label>
+        <description>[PAWN_nameDef] was born a mage with the rust affinity, a rare divergent of metal, and can learn rust spells as well as raw mana. Also quick at smithing and labour.</description>
+        <statOffsets>
+          <GeneralLaborSpeed>0.15</GeneralLaborSpeed>
+        </statOffsets>
+      </li>
+    </degreeDatas>
+  </TraitDef>
+
+  <TraitDef>
+    <defName>MO_Mage_Gold</defName>
+    <commonality>0</commonality>
+    <exclusionTags><li>MO_MagicOrigin</li></exclusionTags>
+    <degreeDatas>
+      <li>
+        <label>gold mage</label>
+        <description>[PAWN_nameDef] was born a mage with the gold affinity, a rare divergent of metal, and can learn gold spells as well as raw mana. Also quick at smithing and labour.</description>
+        <statOffsets>
+          <GeneralLaborSpeed>0.15</GeneralLaborSpeed>
+        </statOffsets>
+      </li>
+    </degreeDatas>
+  </TraitDef>
+
+  <TraitDef>
+    <defName>MO_Mage_Damascus</defName>
+    <commonality>0</commonality>
+    <exclusionTags><li>MO_MagicOrigin</li></exclusionTags>
+    <degreeDatas>
+      <li>
+        <label>damascus mage</label>
+        <description>[PAWN_nameDef] was born a mage with the damascus affinity, a rare divergent of metal, and can learn damascus spells as well as raw mana. Also quick at smithing and labour.</description>
+        <statOffsets>
+          <GeneralLaborSpeed>0.15</GeneralLaborSpeed>
+        </statOffsets>
+      </li>
+    </degreeDatas>
+  </TraitDef>
+
+  <TraitDef>
+    <defName>MO_Mage_RedDwarf</defName>
+    <commonality>0</commonality>
+    <exclusionTags><li>MO_MagicOrigin</li></exclusionTags>
+    <degreeDatas>
+      <li>
+        <label>red dwarf mage</label>
+        <description>[PAWN_nameDef] was born a mage with the red dwarf affinity, a rare divergent of star, and can learn red dwarf spells as well as raw mana. Also a quick researcher.</description>
+        <statOffsets>
+          <ResearchSpeed>0.1</ResearchSpeed>
+        </statOffsets>
+      </li>
+    </degreeDatas>
+  </TraitDef>
+
+  <TraitDef>
+    <defName>MO_Mage_Zodiac</defName>
+    <commonality>0</commonality>
+    <exclusionTags><li>MO_MagicOrigin</li></exclusionTags>
+    <degreeDatas>
+      <li>
+        <label>zodiac mage</label>
+        <description>[PAWN_nameDef] was born a mage with the zodiac affinity, a rare divergent of star, and can learn zodiac spells as well as raw mana. Also a quick researcher.</description>
+        <statOffsets>
+          <ResearchSpeed>0.1</ResearchSpeed>
+        </statOffsets>
+      </li>
+    </degreeDatas>
+  </TraitDef>
+
+  <TraitDef>
+    <defName>MO_Mage_Starcloud</defName>
+    <commonality>0</commonality>
+    <exclusionTags><li>MO_MagicOrigin</li></exclusionTags>
+    <degreeDatas>
+      <li>
+        <label>starcloud mage</label>
+        <description>[PAWN_nameDef] was born a mage with the starcloud affinity, a rare divergent of star, and can learn starcloud spells as well as raw mana. Also a quick researcher.</description>
+        <statOffsets>
+          <ResearchSpeed>0.1</ResearchSpeed>
+        </statOffsets>
+      </li>
+    </degreeDatas>
+  </TraitDef>
+
+  <TraitDef>
+    <defName>MO_Mage_SilverHours</defName>
+    <commonality>0</commonality>
+    <exclusionTags><li>MO_MagicOrigin</li></exclusionTags>
+    <degreeDatas>
+      <li>
+        <label>silver hours mage</label>
+        <description>[PAWN_nameDef] was born a mage with the silver hours affinity, a rare divergent of time, and can learn silver hours spells as well as raw mana. Also a quick learner.</description>
+        <statOffsets>
+          <GlobalLearningFactor>0.1</GlobalLearningFactor>
+        </statOffsets>
+      </li>
+    </degreeDatas>
+  </TraitDef>
+
+  <TraitDef>
+    <defName>MO_Mage_Verdigris</defName>
+    <commonality>0</commonality>
+    <exclusionTags><li>MO_MagicOrigin</li></exclusionTags>
+    <degreeDatas>
+      <li>
+        <label>verdigris mage</label>
+        <description>[PAWN_nameDef] was born a mage with the verdigris affinity, a rare divergent of time, and can learn verdigris spells as well as raw mana. Also a quick learner.</description>
+        <statOffsets>
+          <GlobalLearningFactor>0.1</GlobalLearningFactor>
+        </statOffsets>
+      </li>
+    </degreeDatas>
+  </TraitDef>
+
+  <TraitDef>
+    <defName>MO_Mage_ObsidianHours</defName>
+    <commonality>0</commonality>
+    <exclusionTags><li>MO_MagicOrigin</li></exclusionTags>
+    <degreeDatas>
+      <li>
+        <label>obsidian hours mage</label>
+        <description>[PAWN_nameDef] was born a mage with the obsidian hours affinity, a rare divergent of time, and can learn obsidian hours spells as well as raw mana. Also a quick learner.</description>
+        <statOffsets>
+          <GlobalLearningFactor>0.1</GlobalLearningFactor>
+        </statOffsets>
+      </li>
+    </degreeDatas>
+  </TraitDef>
+
+  <TraitDef>
+    <defName>MO_Mage_Acid</defName>
+    <commonality>0</commonality>
+    <exclusionTags><li>MO_MagicOrigin</li></exclusionTags>
+    <degreeDatas>
+      <li>
+        <label>acid mage</label>
+        <description>[PAWN_nameDef] was born a mage with the acid affinity, a rare divergent of water, and can learn acid spells as well as raw mana. Also a gentle hand with wounds.</description>
+        <statOffsets>
+          <MedicalTendQuality>0.1</MedicalTendQuality>
+        </statOffsets>
+      </li>
+    </degreeDatas>
+  </TraitDef>
+
+  <TraitDef>
+    <defName>MO_Mage_HadalWater</defName>
+    <commonality>0</commonality>
+    <exclusionTags><li>MO_MagicOrigin</li></exclusionTags>
+    <degreeDatas>
+      <li>
+        <label>hadal water mage</label>
+        <description>[PAWN_nameDef] was born a mage with the hadal water affinity, a rare divergent of water, and can learn hadal water spells as well as raw mana. Also a gentle hand with wounds.</description>
+        <statOffsets>
+          <MedicalTendQuality>0.1</MedicalTendQuality>
+        </statOffsets>
+      </li>
+    </degreeDatas>
+  </TraitDef>
+
+  <TraitDef>
+    <defName>MO_Mage_HolyWater</defName>
+    <commonality>0</commonality>
+    <exclusionTags><li>MO_MagicOrigin</li></exclusionTags>
+    <degreeDatas>
+      <li>
+        <label>holy water mage</label>
+        <description>[PAWN_nameDef] was born a mage with the holy water affinity, a rare divergent of water, and can learn holy water spells as well as raw mana. Also a gentle hand with wounds.</description>
+        <statOffsets>
+          <MedicalTendQuality>0.1</MedicalTendQuality>
+        </statOffsets>
+      </li>
+    </degreeDatas>
+  </TraitDef>
+
+  <TraitDef>
+    <defName>MO_Mage_SakuraWind</defName>
+    <commonality>0</commonality>
+    <exclusionTags><li>MO_MagicOrigin</li></exclusionTags>
+    <degreeDatas>
+      <li>
+        <label>sakura wind mage</label>
+        <description>[PAWN_nameDef] was born a mage with the sakura wind affinity, a rare divergent of wind, and can learn sakura wind spells as well as raw mana. Also quick to aim.</description>
+        <statOffsets>
+          <AimingDelayFactor>-0.1</AimingDelayFactor>
+        </statOffsets>
+      </li>
+    </degreeDatas>
+  </TraitDef>
+
+  <TraitDef>
+    <defName>MO_Mage_Miasma</defName>
+    <commonality>0</commonality>
+    <exclusionTags><li>MO_MagicOrigin</li></exclusionTags>
+    <degreeDatas>
+      <li>
+        <label>miasma mage</label>
+        <description>[PAWN_nameDef] was born a mage with the miasma affinity, a rare divergent of wind, and can learn miasma spells as well as raw mana. Also quick to aim.</description>
+        <statOffsets>
+          <AimingDelayFactor>-0.1</AimingDelayFactor>
+        </statOffsets>
+      </li>
+    </degreeDatas>
+  </TraitDef>
+
+  <TraitDef>
+    <defName>MO_Mage_Vacuum</defName>
+    <commonality>0</commonality>
+    <exclusionTags><li>MO_MagicOrigin</li></exclusionTags>
+    <degreeDatas>
+      <li>
+        <label>vacuum mage</label>
+        <description>[PAWN_nameDef] was born a mage with the vacuum affinity, a rare divergent of wind, and can learn vacuum spells as well as raw mana. Also quick to aim.</description>
+        <statOffsets>
+          <AimingDelayFactor>-0.1</AimingDelayFactor>
+        </statOffsets>
+      </li>
+    </degreeDatas>
+  </TraitDef>
+
+  <TraitDef>
+    <defName>MO_Mage_PetrifiedWood</defName>
+    <commonality>0</commonality>
+    <exclusionTags><li>MO_MagicOrigin</li></exclusionTags>
+    <degreeDatas>
+      <li>
+        <label>petrified wood mage</label>
+        <description>[PAWN_nameDef] was born a mage with the petrified wood affinity, a rare divergent of wood, and can learn petrified wood spells as well as raw mana. Also quick with plants.</description>
+        <statOffsets>
+          <PlantWorkSpeed>0.15</PlantWorkSpeed>
+        </statOffsets>
+      </li>
+    </degreeDatas>
+  </TraitDef>
+
+  <TraitDef>
+    <defName>MO_Mage_Mycelium</defName>
+    <commonality>0</commonality>
+    <exclusionTags><li>MO_MagicOrigin</li></exclusionTags>
+    <degreeDatas>
+      <li>
+        <label>mycelium mage</label>
+        <description>[PAWN_nameDef] was born a mage with the mycelium affinity, a rare divergent of wood, and can learn mycelium spells as well as raw mana. Also quick with plants.</description>
+        <statOffsets>
+          <PlantWorkSpeed>0.15</PlantWorkSpeed>
+        </statOffsets>
+      </li>
+    </degreeDatas>
+  </TraitDef>
+
+  <TraitDef>
+    <defName>MO_Mage_Blossom</defName>
+    <commonality>0</commonality>
+    <exclusionTags><li>MO_MagicOrigin</li></exclusionTags>
+    <degreeDatas>
+      <li>
+        <label>blossom mage</label>
+        <description>[PAWN_nameDef] was born a mage with the blossom affinity, a rare divergent of wood, and can learn blossom spells as well as raw mana. Also quick with plants.</description>
+        <statOffsets>
+          <PlantWorkSpeed>0.15</PlantWorkSpeed>
+        </statOffsets>
+      </li>
+    </degreeDatas>
+  </TraitDef>
+
+  <TraitDef>
+    <defName>MO_Unattuned</defName>
+    <commonality>0</commonality>
+    <exclusionTags><li>MO_AttuneSlots</li></exclusionTags>
+    <degreeDatas>
+      <li>
+        <label>unattuned</label>
+        <description>[PAWN_nameDef]'s mana answers to no affinity: [PAWN_pronoun] can never unlock one, but can learn any spell from a grimoire, whatever its affinity.</description>
+      </li>
+    </degreeDatas>
+  </TraitDef>
+
+  <TraitDef>
+    <defName>MO_DualAttuned</defName>
+    <commonality>0</commonality>
+    <exclusionTags><li>MO_AttuneSlots</li></exclusionTags>
+    <degreeDatas>
+      <li>
+        <label>dual-attuned</label>
+        <description>[PAWN_nameDef]'s core can hold two affinities, where most hold one.</description>
+      </li>
+    </degreeDatas>
+  </TraitDef>
+
+  <TraitDef>
+    <defName>MO_TriAttuned</defName>
+    <commonality>0</commonality>
+    <exclusionTags><li>MO_AttuneSlots</li></exclusionTags>
+    <degreeDatas>
+      <li>
+        <label>tri-attuned</label>
+        <description>[PAWN_nameDef]'s core can hold three affinities, where most hold one.</description>
+      </li>
+    </degreeDatas>
+  </TraitDef>
+
+  <TraitDef>
+    <defName>MO_QuadraAttuned</defName>
+    <commonality>0</commonality>
+    <exclusionTags><li>MO_AttuneSlots</li></exclusionTags>
+    <degreeDatas>
+      <li>
+        <label>quadra-attuned</label>
+        <description>[PAWN_nameDef]'s core can hold four affinities, a gift seen once in a generation.</description>
+      </li>
+    </degreeDatas>
+  </TraitDef>
+
+  <TraitDef>
+    <defName>MO_Trait_ManaProdigy</defName>
+    <commonality>0</commonality>
+    <conflictingTraits><li>MO_Trait_ManaDeaf</li></conflictingTraits>
+    <degreeDatas>
+      <li>
+        <label>mana prodigy</label>
+        <description>[PAWN_nameDef] feels mana far more keenly than most. Mana sensitivity +0.35.</description>
+      </li>
+    </degreeDatas>
+  </TraitDef>
+
+  <TraitDef>
+    <defName>MO_Trait_DeepWell</defName>
+    <commonality>0</commonality>
+    <conflictingTraits><li>MO_Trait_ShallowWell</li></conflictingTraits>
+    <degreeDatas>
+      <li>
+        <label>deep well</label>
+        <description>[PAWN_nameDef]'s mana core holds far more than it should. Maximum mana +35%.</description>
+      </li>
+    </degreeDatas>
+  </TraitDef>
+
+  <TraitDef>
+    <defName>MO_Trait_SwiftFlow</defName>
+    <commonality>0</commonality>
+    <conflictingTraits><li>MO_Trait_SluggishFlow</li></conflictingTraits>
+    <degreeDatas>
+      <li>
+        <label>swift flow</label>
+        <description>[PAWN_nameDef]'s mana comes back quickly. Mana regeneration +40%.</description>
+      </li>
+    </degreeDatas>
+  </TraitDef>
+
+  <TraitDef>
+    <defName>MO_Trait_StillMind</defName>
+    <commonality>0</commonality>
+    <conflictingTraits><li>MO_Trait_RestlessCore</li></conflictingTraits>
+    <degreeDatas>
+      <li>
+        <label>still mind</label>
+        <description>[PAWN_nameDef] sinks into meditation easily. Core refinement +40%.</description>
+      </li>
+    </degreeDatas>
+  </TraitDef>
+
+  <TraitDef>
+    <defName>MO_Trait_ManaDeaf</defName>
+    <commonality>0</commonality>
+    <degreeDatas>
+      <li>
+        <label>dim core</label>
+        <description>[PAWN_nameDef] feels mana as if through a wall. Mana sensitivity -0.25.</description>
+      </li>
+    </degreeDatas>
+  </TraitDef>
+
+  <TraitDef>
+    <defName>MO_Trait_ShallowWell</defName>
+    <commonality>0</commonality>
+    <degreeDatas>
+      <li>
+        <label>shallow well</label>
+        <description>[PAWN_nameDef]'s mana core fills quickly and holds little. Maximum mana -25%.</description>
+      </li>
+    </degreeDatas>
+  </TraitDef>
+
+  <TraitDef>
+    <defName>MO_Trait_SluggishFlow</defName>
+    <commonality>0</commonality>
+    <degreeDatas>
+      <li>
+        <label>sluggish flow</label>
+        <description>[PAWN_nameDef]'s mana is slow to come back. Mana regeneration -30%.</description>
+      </li>
+    </degreeDatas>
+  </TraitDef>
+
+  <TraitDef>
+    <defName>MO_Trait_RestlessCore</defName>
+    <commonality>0</commonality>
+    <degreeDatas>
+      <li>
+        <label>restless core</label>
+        <description>[PAWN_nameDef] can't keep still long enough to refine. Core refinement -35%.</description>
+      </li>
+    </degreeDatas>
+  </TraitDef>
+
+</Defs>

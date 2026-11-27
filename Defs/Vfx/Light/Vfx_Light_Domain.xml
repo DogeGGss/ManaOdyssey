@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+  <!-- THE MANA DOMAIN of Light's picture (2026-11-22), WRITTEN by AManaOdyssey-Dev/Domains/make_domains.py. The affinity's
+       own cast circle drawn as a ring 16 cells in radius at scale 1 (HediffComp_ManaDomain plays it at the
+       domain's radius over 16), its runes turning the other way, its sigil under the mage; and the GROUND under it
+       all turned into the place (<ground>: Vfx/VfxGround.cs, tiles from VfxForge/elements/domains.mjs), spreading out from
+       the mage behind a wave of its light as it opens, drawing back when it ends. It holds while the domain lasts. -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Light_ManaDomain</defName>
+    <label>light mana domain</label>
+    <duration>4</duration>
+    <loop>1.5~3</loop>
+    <reach>60</reach>
+    <ground>
+      <element>Light_DomainGround</element>
+      <lightElement>Light_DomainLight</lightElement>
+      <tile>8</tile>
+      <radius>16</radius>
+      <edge>2.5</edge>
+      <rough>0.07</rough>
+      <open>0.9</open>
+      <close>0.8</close>
+      <lightPulse>3.0</lightPulse>
+    </ground>
+    <layers>
+      <li>
+        <name>opening wave</name>
+        <element>Ring_Shock</element>
+        <mode>Add</mode>
+        <plane>Ground</plane>
+        <time>0~1.1</time>
+        <color>#ffe9a8</color>
+        <scale>0:0.533 outCubic, 0.9:10.880, 1.1:11.307</scale>
+        <opacity>0:1, 0.7:0.8, 1.1:0</opacity>
+      </li>
+      <li>
+        <name>rim</name>
+        <element>Light_CircleOuter</element>
+        <plane>Ground</plane>
+        <scale>0:3.200 outExpo, 1:10.667, 3:10.667 outExpo, 4:11.520</scale>
+        <spin>4</spin>
+        <opacity>0:0, 0.5:0.85, 3:0.85 outQuad, 4:0</opacity>
+        <glow>0:0, 0.6:0.7, 3:0.7 outQuad, 4:0</glow>
+      </li>
+      <li>
+        <name>runes</name>
+        <element>Light_CircleRunes</element>
+        <plane>Ground</plane>
+        <scale>0:2.667 outExpo, 1.1:9.600, 3:9.600 outExpo, 4:10.240</scale>
+        <spin>-6</spin>
+        <opacity>0:0, 0.7:0.7, 3:0.7 outQuad, 4:0</opacity>
+        <glow>0:0, 0.7:0.6, 3:0.6 outQuad, 4:0</glow>
+      </li>
+      <li>
+        <name>sigil</name>
+        <element>Light_Sigil</element>
+        <plane>Ground</plane>
+        <scale>0:0 spring(1.3), 0.8:2.6, 3:2.6 outExpo, 4:3.2</scale>
+        <spin>-10</spin>
+        <opacity>0:0.9, 3:0.9 outQuad, 4:0</opacity>
+        <glow>0:0, 0.4:0.8, 3:0.8 outQuad, 4:0</glow>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+</Defs>

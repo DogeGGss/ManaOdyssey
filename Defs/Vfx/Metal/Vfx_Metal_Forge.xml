@@ -1,0 +1,505 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Metal, Forge path: metal for the colony.
+
+    Novice   Mend Metal     MO_Metal_MendMetal
+    Novice   Smelt          MO_Metal_Smelt
+    Adept    Reinforce      MO_Metal_Reinforce
+    Expert   Conjure Blade  MO_Metal_ConjureBlade (on the caster)
+    Saint    Scrap Harvest  MO_Metal_ScrapHarvest
+
+  Sizes are for potency 1 at spell level 1. The game plays an effect larger
+  through its scale (potency, and 20% per spell level); <perLevel> on an
+  emitter throws that much more per level, and a layer with <fromLevel> only
+  exists from that level up.
+
+  Metal is Earth made specific: ore refined into steel. Every body is shaded
+  as chrome (VfxForge/elements/lib/metal_palette.mjs): a bevelled shape that
+  reflects a toy horizon, hard bands, a hard specular point, never dithered.
+  Its flipbooks mostly move the HORIZON, not the shape: the steel holds
+  still and a glint runs over it. Metal is forged in front of you (liquid
+  metal runs together, the thing snaps into shape and cools), it clangs
+  where it meets (Metal_Clang, grinding sparks, slivers), and it glints on
+  every beat (Metal_Glint). Nothing marks a target or the edge of a zone.
+
+  Reading a layer:
+    <mode>   Lit  = alpha, darkened by night        (dust, stone, cracks)
+             Post = alpha, always full bright       (the metal; the default)
+             Add  = additive light                  (glints, sparks, the field)
+             The game draws every Lit layer, then every Post, then every Add.
+    <plane>  Ground is under pawns and buildings, Overhead (default) above.
+    <along>  on a beam (PlaySpan), where on the line from caster to target a
+             layer sits (0 to 1).
+
+  First written by AManaOdyssey-Dev/VfxForge/tools/scaffold_metal.py, then
+  edited by hand. This file is the source of truth, not the script.
+-->
+<Defs>
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+       Mend Metal: white-hot metal runs into the cracks of a broken thing from the
+       middle out (Metal_Mend), cools behind the front to bright silver seams, and
+       one glint when it is whole.
+       ══════════════════════════════════════════════════════════════════════ -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Metal_MendMetal</defName>
+    <label>mend metal</label>
+    <duration>2.6</duration>
+    <layers>
+      <li>
+        <name>forge light</name>
+        <element>Glow_Soft</element>
+        <mode>Add</mode>
+        <time>0~1.6</time>
+        <scale>0:0.8 outExpo, 0.2:2</scale>
+        <opacity>0:0.7, 1.6:0</opacity>
+        <color>#ff8a2a</color>
+      </li>
+      <li>
+        <name>mending</name>
+        <element>Metal_Mend</element>
+        <time>0~2.4</time>
+        <opacity>0:1, 2:1, 2.4:0</opacity>
+        <glow>0.9</glow>
+        <frame>0:0, 1.8:0.999</frame>
+      </li>
+      <li>
+        <name>sparks</name>
+        <element>Metal_Spark</element>
+        <mode>Add</mode>
+        <upright>true</upright>
+        <emitter>
+          <burst>6</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>0.1~0.12</emitTime>
+          <shape>circle(0.1)</shape>
+          <angle>-75~75</angle>
+          <speed>1~3</speed>
+          <accel>(0,-16)</accel>
+          <life>0.3~0.7</life>
+          <size>0.4~0.8</size>
+          <align>true</align>
+          <stretch>0.06</stretch>
+          <opacityOverLife>0:1, 0.7:1, 1:0</opacityOverLife>
+          <colorOverLife>0:#ffffff, 0.3:#ffe08a, 1:#ff8a2a</colorOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>more sparks</name>
+        <element>Metal_Spark</element>
+        <mode>Add</mode>
+        <upright>true</upright>
+        <emitter>
+          <rate>10</rate>
+          <emitTime>0.2~1.4</emitTime>
+          <shape>circle(0.6)</shape>
+          <angle>-70~70</angle>
+          <speed>1~3</speed>
+          <accel>(0,-14)</accel>
+          <life>0.3~0.5</life>
+          <size>0.25~0.4</size>
+          <align>true</align>
+          <colorOverLife>0:#ffffff, 0.3:#ffe08a, 1:#ff8a2a</colorOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>glint</name>
+        <element>Metal_Glint</element>
+        <mode>Add</mode>
+        <time>1.85~2.17</time>
+        <position>(0.2,0.2)</position>
+        <scale>0.9</scale>
+        <glow>0.9</glow>
+      </li>
+      <li>
+        <name>ambient</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <scale>0:0.5 outQuad, 0.4:1.6, 2:1.6</scale>
+        <opacity>0:0, 0.3:0.2, 2.2:0</opacity>
+        <color>#ff8a2a</color>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+       Smelt: ore is drawn together off the ground, melts into one drop of
+       white-hot metal, which snaps into a bar (Metal_Ingot) and cools from
+       white-hot to chrome; steam as it is quenched, and a glint.
+       ══════════════════════════════════════════════════════════════════════ -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Metal_Smelt</defName>
+    <label>smelt</label>
+    <duration>2.8</duration>
+    <layers>
+      <li>
+        <name>ore drawn in</name>
+        <element>Rock_Debris</element>
+        <mode>Lit</mode>
+        <upright>true</upright>
+        <emitter>
+          <burst>10</burst>
+          <emitTime>0~0.2</emitTime>
+          <shape>ring(1.2)</shape>
+          <radial>true</radial>
+          <angle>170~190</angle>
+          <speed>2.2~2.6</speed>
+          <accel>(0,1)</accel>
+          <life>0.5~0.55</life>
+          <size>0.2~0.35</size>
+          <rotation>0~360</rotation>
+          <spin>-400~400</spin>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>molten metal</name>
+        <element>Metal_Molten</element>
+        <time>0.45~1.25</time>
+        <position>(0,0.5)</position>
+        <scale>0.45:0.6 outBack, 0.77:1</scale>
+        <opacity>0.45:1, 1.09:1, 1.25:0</opacity>
+        <glow>0.9</glow>
+      </li>
+      <li>
+        <name>forge light</name>
+        <element>Glow_Soft</element>
+        <mode>Add</mode>
+        <time>0.45~2.45</time>
+        <position>(0,0.3)</position>
+        <scale>0.45:0.8 outExpo, 0.65:2</scale>
+        <opacity>0.45:0.7, 2.45:0</opacity>
+        <color>#ff8a2a</color>
+      </li>
+      <li>
+        <name>quench steam</name>
+        <element>Steam_Puff</element>
+        <mode>Lit</mode>
+        <upright>true</upright>
+        <emitter>
+          <burst>8</burst>
+          <emitTime>1.1~1.35</emitTime>
+          <shape>circle(0.4)</shape>
+          <angle>-20~20</angle>
+          <speed>0.4~0.9</speed>
+          <accel>(0,0.6)</accel>
+          <life>0.8~1.3</life>
+          <size>0.5~0.9</size>
+          <rotation>0~360</rotation>
+        </emitter>
+      </li>
+      <li>
+        <name>glint</name>
+        <element>Metal_Glint</element>
+        <mode>Add</mode>
+        <time>1.5~1.82</time>
+        <position>(0.3,0.15)</position>
+        <scale>0.8</scale>
+        <glow>0.9</glow>
+      </li>
+      <li>
+        <name>ambient</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <scale>0:0.5 outQuad, 0.6:1.8, 2:1.8 outQuad, 2.6:1.4</scale>
+        <opacity>0:0, 0.5:0.24, 1.6:0.2 outQuad, 2.6:0</opacity>
+        <color>#ff8a2a</color>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+       Reinforce: a plate of steel comes down onto a wall or a door with an
+       overshoot and its rivets go in one after another (Metal_Plating), each with
+       a white flash; a glint when it is done.
+       ══════════════════════════════════════════════════════════════════════ -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Metal_Reinforce</defName>
+    <label>reinforce</label>
+    <duration>2.4</duration>
+    <layers>
+      <li>
+        <name>plate</name>
+        <element>Metal_Plating</element>
+        <time>0~2.3</time>
+        <upright>true</upright>
+        <opacity>0:1, 2:1, 2.3:0</opacity>
+        <glow>0.5</glow>
+        <frame>0:0, 1.3:0.999</frame>
+      </li>
+      <li>
+        <name>sparks</name>
+        <element>Metal_Spark</element>
+        <mode>Add</mode>
+        <upright>true</upright>
+        <position>(0,1)</position>
+        <emitter>
+          <burst>4</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>0.6~0.62</emitTime>
+          <shape>circle(0.1)</shape>
+          <angle>-75~75</angle>
+          <speed>1~3</speed>
+          <accel>(0,-16)</accel>
+          <life>0.3~0.7</life>
+          <size>0.4~0.8</size>
+          <align>true</align>
+          <stretch>0.06</stretch>
+          <opacityOverLife>0:1, 0.7:1, 1:0</opacityOverLife>
+          <colorOverLife>0:#ffffff, 0.3:#ffe08a, 1:#ff8a2a</colorOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>more sparks</name>
+        <element>Metal_Spark</element>
+        <mode>Add</mode>
+        <upright>true</upright>
+        <position>(0,0.4)</position>
+        <emitter>
+          <burst>4</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>0.95~0.97</emitTime>
+          <shape>circle(0.1)</shape>
+          <angle>-75~75</angle>
+          <speed>1~3</speed>
+          <accel>(0,-16)</accel>
+          <life>0.3~0.7</life>
+          <size>0.4~0.8</size>
+          <align>true</align>
+          <stretch>0.06</stretch>
+          <opacityOverLife>0:1, 0.7:1, 1:0</opacityOverLife>
+          <colorOverLife>0:#ffffff, 0.3:#ffe08a, 1:#ff8a2a</colorOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>glint</name>
+        <element>Metal_Glint</element>
+        <mode>Add</mode>
+        <time>1.4~1.72</time>
+        <position>(0.3,1.3)</position>
+        <scale>0.7</scale>
+        <glow>0.9</glow>
+      </li>
+      <li>
+        <name>ambient</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <scale>0:0.4 outExpo, 0.4:1.6, 2.2:1.4</scale>
+        <opacity>0:0, 0.3:0.18, 2.3:0</opacity>
+        <color>#7fb2ff</color>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+       Conjure Blade: a curved blade is forged in the caster's hand: liquid metal
+       runs together there, the blade draws itself out of it white-hot (Metal_Saber)
+       and cools to chrome, hissing; a glint runs up it. Rides the caster.
+       ══════════════════════════════════════════════════════════════════════ -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Metal_ConjureBlade</defName>
+    <label>conjure blade</label>
+    <duration>2.8</duration>
+    <!-- The sword is real (SpellEffect_SummonWeapon, at 1.2 s): the effect paints no blade, only the forging round the hand. -->
+    <layers>
+      <li>
+        <name>molten metal</name>
+        <element>Metal_Molten</element>
+        <time>0~0.5</time>
+        <position>(0.35,0.3)</position>
+        <scale>0:0.36 outBack, 0.2:0.6</scale>
+        <opacity>0:1, 0.4:1, 0.5:0</opacity>
+        <glow>0.9</glow>
+      </li>
+      <li>
+        <name>forge light</name>
+        <element>Glow_Soft</element>
+        <mode>Add</mode>
+        <time>0~1.6</time>
+        <position>(0.35,0.6)</position>
+        <scale>0:0.64 outExpo, 0.2:1.6</scale>
+        <opacity>0:0.7, 1.6:0</opacity>
+        <color>#ff8a2a</color>
+      </li>
+      <li>
+        <name>it is in the hand</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>1.2~1.32</time>
+        <position>(0.35,0.3)</position>
+        <scale>1.2:0.2 outExpo, 1.26:0.8</scale>
+        <opacity>1.2:0.9 outQuad, 1.32:0</opacity>
+        <color>#fff2d6</color>
+      </li>
+      <li>
+        <name>sparks off the steel</name>
+        <element>Metal_Spark</element>
+        <mode>Add</mode>
+        <upright>true</upright>
+        <position>(0.35,0.3)</position>
+        <emitter>
+          <burst>7</burst>
+          <emitTime>1.2~1.22</emitTime>
+          <shape>circle(0.1)</shape>
+          <angle>-80~80</angle>
+          <speed>1.5~3.2</speed>
+          <accel>(0,-16)</accel>
+          <life>0.3~0.7</life>
+          <size>0.4~0.8</size>
+          <align>true</align>
+          <stretch>0.06</stretch>
+          <opacityOverLife>0:1, 0.7:1, 1:0</opacityOverLife>
+          <colorOverLife>0:#ffffff, 0.3:#ffe08a, 1:#ff8a2a</colorOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>hiss</name>
+        <element>Steam_Puff</element>
+        <mode>Lit</mode>
+        <upright>true</upright>
+        <position>(0.35,1)</position>
+        <emitter>
+          <rate>6</rate>
+          <emitTime>0.8~1.8</emitTime>
+          <shape>box(0.1,1.4)</shape>
+          <angle>-20~20</angle>
+          <speed>0.2~0.5</speed>
+          <accel>(0,0.5)</accel>
+          <life>0.6~1</life>
+          <size>0.3~0.6</size>
+          <rotation>0~360</rotation>
+        </emitter>
+      </li>
+      <li>
+        <name>glint</name>
+        <element>Metal_Glint</element>
+        <mode>Add</mode>
+        <time>1.3~1.62</time>
+        <position>(0.4,0.45)</position>
+        <scale>0.7</scale>
+        <glow>0.9</glow>
+      </li>
+      <li>
+        <name>ambient</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <scale>0:0.5 outQuad, 0.4:1.6, 2.4:1.6</scale>
+        <opacity>0:0, 0.3:0.22, 2.6:0</opacity>
+        <color>#ff8a2a</color>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+       Scrap Harvest: every scrap of metal lying in the area is pulled in by the
+       field (Metal_FieldBurst at the middle), slivers streaming along the ground,
+       and lands in one heap (Metal_Scrap), with a clang.
+       ══════════════════════════════════════════════════════════════════════ -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Metal_ScrapHarvest</defName>
+    <label>scrap harvest</label>
+    <duration>3</duration>
+    <layers>
+      <li>
+        <name>field</name>
+        <element>Metal_FieldBurst</element>
+        <mode>Add</mode>
+        <time>0~1.2</time>
+        <scale>1.6</scale>
+        <glow>0.6</glow>
+      </li>
+      <li>
+        <name>drawn in</name>
+        <element>Metal_Shard</element>
+        <emitter>
+          <rate>40</rate>
+          <perLevel>0.25</perLevel>
+          <emitTime>0.1~1.2</emitTime>
+          <shape>ring(5)</shape>
+          <radial>true</radial>
+          <angle>175~185</angle>
+          <speed>6~8</speed>
+          <life>0.6~0.7</life>
+          <size>0.25~0.45</size>
+          <rotation>0~360</rotation>
+          <spin>-600~600</spin>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>clang</name>
+        <element>Metal_Clang</element>
+        <mode>Add</mode>
+        <time>1.3~1.75</time>
+        <scale>0.9</scale>
+        <glow>1.3:1, 1.75:0</glow>
+      </li>
+      <li>
+        <name>clang flash</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>1.3~1.42</time>
+        <scale>1.3:0.405 outExpo, 1.372:1.62</scale>
+        <opacity>1.3:1 outQuad, 1.42:0</opacity>
+        <color>#eef6ff</color>
+      </li>
+      <li>
+        <name>clang sparks</name>
+        <element>Metal_Spark</element>
+        <mode>Add</mode>
+        <upright>true</upright>
+        <emitter>
+          <burst>13</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>1.3~1.32</emitTime>
+          <shape>circle(0.1)</shape>
+          <angle>-75~75</angle>
+          <speed>3.9~9.6</speed>
+          <accel>(0,-16)</accel>
+          <life>0.3~0.7</life>
+          <size>0.4~0.8</size>
+          <align>true</align>
+          <stretch>0.06</stretch>
+          <opacityOverLife>0:1, 0.7:1, 1:0</opacityOverLife>
+          <colorOverLife>0:#ffffff, 0.3:#ffe08a, 1:#ff8a2a</colorOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>clang glint</name>
+        <element>Metal_Glint</element>
+        <mode>Add</mode>
+        <time>1.32~1.64</time>
+        <scale>0.81</scale>
+        <glow>0.9</glow>
+      </li>
+      <li>
+        <name>dust</name>
+        <element>Earth_Dust</element>
+        <mode>Lit</mode>
+        <plane>Ground</plane>
+        <emitter>
+          <burst>6</burst>
+          <emitTime>1.3~1.35</emitTime>
+          <shape>ring(0.5)</shape>
+          <radial>true</radial>
+          <angle>-20~20</angle>
+          <speed>1~3</speed>
+          <drag>2</drag>
+          <life>0.8~1.3</life>
+          <size>0.8~1.4</size>
+          <rotation>0~360</rotation>
+          <opacityOverLife>0:0, 0.2:0.42, 0.7:0.32, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>ambient</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <scale>0:0.6 outQuad, 0.6:2.6, 2.6:2.4</scale>
+        <opacity>0:0, 0.4:0.22, 2.8:0</opacity>
+        <color>#7fb2ff</color>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+</Defs>

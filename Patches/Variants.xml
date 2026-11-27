@@ -1,0 +1,194 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The affinity variants (Defs/Variants) are made here, out of their parents' Defs, before the game builds any Def:
+     their elements, effects and spells, and the hediffs and things their spells use (Source/AManaOdyssey/Variants/
+     PatchOperationVariants.cs; the studio does the same, VfxForge/core/variants.js). The operations after it change
+     what it made, where a variant's spell does something its parent's rules cannot say (the design's own spells:
+     AManaOdyssey-Dev/VfxForge/variants/variants.py, `spells`). They are the game's only: the studio does not read casts. -->
+<Patch>
+  <Operation Class="ManaOdyssey.Variants.PatchOperationVariants" />
+
+  <!-- KINDLE of the three Fire variants that never start a wildfire. Fire's Kindle lights the game's fire; theirs
+       lays a patch of their own (frost, black spellfire, wisp fire) where the spark lands, for as long as Fire's would
+       burn, shown by their Wall of Fire's flame. Frozen Fire's is Hoarfrost: whoever crosses it is chilled. -->
+  <Operation Class="PatchOperationSequence">
+    <operations>
+      <li Class="PatchOperationAdd">
+        <xpath>/Defs/ManaOdyssey.SpellDef[defName="MO_Spell_FrozenFire_Kindle"]/steps</xpath>
+        <value><li><fx>MO_FrozenFire_WallOfFire</fx><id>ground</id><after>spark</after><at>Target</at><scale>0.8</scale></li></value>
+      </li>
+      <li Class="PatchOperationReplace">
+        <xpath>/Defs/ManaOdyssey.SpellDef[defName="MO_Spell_FrozenFire_Kindle"]/cast/effects/li[@Class="ManaOdyssey.SpellEffect_Ignite"]</xpath>
+        <value><li Class="ManaOdyssey.SpellEffect_Zone"><on>spark</on><step>ground</step><radius>1</radius><duration>20</duration><interval>0.5</interval><damage>1</damage><damageDef>MO_Frost</damageDef><hediff>MO_FrozenFire_Chilled</hediff><severity>0.12</severity><perCell>true</perCell></li></value>
+      </li>
+      <li Class="PatchOperationAdd">
+        <xpath>/Defs/ManaOdyssey.SpellDef[defName="MO_Spell_Amaterasu_Kindle"]/steps</xpath>
+        <value><li><fx>MO_Amaterasu_WallOfFire</fx><id>ground</id><after>spark</after><at>Target</at><scale>0.8</scale></li></value>
+      </li>
+      <li Class="PatchOperationReplace">
+        <xpath>/Defs/ManaOdyssey.SpellDef[defName="MO_Spell_Amaterasu_Kindle"]/cast/effects/li[@Class="ManaOdyssey.SpellEffect_Ignite"]</xpath>
+        <value><li Class="ManaOdyssey.SpellEffect_Zone"><on>spark</on><step>ground</step><radius>1</radius><duration>40</duration><interval>0.5</interval><damage>2</damage><damageDef>Burn</damageDef><perCell>true</perCell></li></value>
+      </li>
+      <li Class="PatchOperationAdd">
+        <xpath>/Defs/ManaOdyssey.SpellDef[defName="MO_Spell_Ghostfire_Kindle"]/steps</xpath>
+        <value><li><fx>MO_Ghostfire_WallOfFire</fx><id>ground</id><after>spark</after><at>Target</at><scale>0.8</scale></li></value>
+      </li>
+      <li Class="PatchOperationReplace">
+        <xpath>/Defs/ManaOdyssey.SpellDef[defName="MO_Spell_Ghostfire_Kindle"]/cast/effects/li[@Class="ManaOdyssey.SpellEffect_Ignite"]</xpath>
+        <value><li Class="ManaOdyssey.SpellEffect_Zone"><on>spark</on><step>ground</step><radius>1</radius><duration>20</duration><interval>0.5</interval><damage>1</damage><damageDef>Burn</damageDef><hediff>MO_Ghostfire_Dread</hediff><severity>0.1</severity><enemiesOnly>true</enemiesOnly><perCell>true</perCell></li></value>
+      </li>
+    </operations>
+  </Operation>
+
+  <!-- HEARTHLIGHT: Frozen Fire's Frostlight COOLS a room (Hearthlight's heat turned round, down to 5 C), Ghostfire's
+       Wisp Lantern lights one without heating it; each in its own light. Amaterasu's warms in a dim red. -->
+  <Operation Class="PatchOperationSequence">
+    <operations>
+      <li Class="PatchOperationReplace">
+        <xpath>/Defs/ThingDef[defName="MO_FrozenFire_Hearthlight"]/comps/li[@Class="CompProperties_HeatPusher"]</xpath>
+        <value><li Class="CompProperties_HeatPusher"><heatPerSecond>-14</heatPerSecond><heatPushMinTemperature>5</heatPushMinTemperature></li></value>
+      </li>
+      <li Class="PatchOperationReplace">
+        <xpath>/Defs/ThingDef[defName="MO_FrozenFire_Hearthlight"]/comps/li[@Class="CompProperties_Glower"]/glowColor</xpath>
+        <value><glowColor>(120,190,255,0)</glowColor></value>
+      </li>
+      <li Class="PatchOperationRemove">
+        <xpath>/Defs/ThingDef[defName="MO_Ghostfire_Hearthlight"]/comps/li[@Class="CompProperties_HeatPusher"]</xpath>
+      </li>
+      <li Class="PatchOperationReplace">
+        <xpath>/Defs/ThingDef[defName="MO_Ghostfire_Hearthlight"]/comps/li[@Class="CompProperties_Glower"]/glowColor</xpath>
+        <value><glowColor>(110,240,170,0)</glowColor></value>
+      </li>
+      <li Class="PatchOperationReplace">
+        <xpath>/Defs/ThingDef[defName="MO_Amaterasu_Hearthlight"]/comps/li[@Class="CompProperties_Glower"]/glowColor</xpath>
+        <value><glowColor>(170,40,30,0)</glowColor></value>
+      </li>
+    </operations>
+  </Operation>
+
+  <!-- SNUFF: Amaterasu's Closed Eye is the one thing that puts Amaterasu out, on whoever carries it. -->
+  <Operation Class="PatchOperationAdd">
+    <xpath>/Defs/ManaOdyssey.SpellDef[defName="MO_Spell_Amaterasu_Snuff"]/cast/effects/li[@Class="ManaOdyssey.SpellEffect_Extinguish"]</xpath>
+    <value><cure>MO_Amaterasu_Burning</cure></value>
+  </Operation>
+
+  <!-- LIGHTNING's divergents. Black Flash's Black Cut always lands as a Black Flash. Plasma's mantle is lightning
+       pushed past what a body should carry: it burns its bearer while it lasts (Dispel does not lift it). Plasma's
+       Tesla Coils hold a little longer than lightning would (the snare is a hediff's time, which the rules' stun scale
+       does not reach). Cobalt's Sky Piercer goes into the ground and runs on under the field along the aim. -->
+  <Operation Class="PatchOperationSequence">
+    <operations>
+      <li Class="PatchOperationAdd">
+        <xpath>/Defs/ManaOdyssey.SpellDef[defName="MO_Spell_BlackFlash_FlashStrike"]/cast/effects/li[@Class="ManaOdyssey.SpellEffect_FlashStrike"]</xpath>
+        <value><critChance>1</critChance></value>
+      </li>
+      <li Class="PatchOperationAdd">
+        <xpath>/Defs/HediffDef[defName="MO_Plasma_ThunderMantle"]/comps</xpath>
+        <value><li Class="ManaOdyssey.HediffCompProperties_EndlessBurn"><damage>1</damage><damageDef>Burn</damageDef></li></value>
+      </li>
+      <li Class="PatchOperationReplace">
+        <xpath>/Defs/ManaOdyssey.SpellDef[defName="MO_Spell_Plasma_StaticSnare"]/cast/effects/li[@Class="ManaOdyssey.SpellEffect_Hediff"]/duration</xpath>
+        <value><duration>6.5</duration></value>
+      </li>
+      <li Class="PatchOperationAdd">
+        <xpath>/Defs/ManaOdyssey.SpellDef[defName="MO_Spell_CobaltLightning_Judgement"]/cast/effects</xpath>
+        <value><li Class="ManaOdyssey.SpellEffect_Pattern"><on>judgement</on><points><li>(0, 0)</li><li>(0, 18)</li></points><lines><li>(0, 1)</li></lines><radius>0.5</radius><damage>0</damage><lineDamage>60</lineDamage><lineWidth>3</lineWidth><damageDef>MO_Static</damageDef><enemiesOnly>false</enemiesOnly><buildings>true</buildings><stun>2</stun></li></value>
+      </li>
+    </operations>
+  </Operation>
+
+  <!-- HADAL WATER drowns. Its prison is a ball of the deepest sea: whoever is held in it can hardly breathe until it
+       bursts (a capacity on its copy of the prison, so the drowning ends with the ball). (Its Charybdis drowned whoever
+       its whirlpool held until 2026-11-15, when Maelstrom became the Kelpie summon: MO_HadalWater_Drowning waits unused.) -->
+  <Operation Class="PatchOperationSequence">
+    <operations>
+      <li Class="PatchOperationAdd">
+        <xpath>/Defs/HediffDef[defName="MO_HadalWater_Imprisoned"]/stages/li</xpath>
+        <value><capMods><li><capacity>Breathing</capacity><offset>-0.5</offset></li></capMods></value>
+      </li>
+    </operations>
+  </Operation>
+
+  <!-- ═══ The seven divergents built on 2026-11-24. One operation each, NOT a sequence: a path that finds nothing is
+       then an error in the log (a sequence stops in silence at its first miss). ═══════════════════════════════════ -->
+
+  <!-- VERDIGRIS cannot stop time (its rule sets `slow` on every StopAll). Seized Frame and Mire of Hours lay the same
+       slow where Time lays its stops; Long Decay and Patina also AGE every enemy near, ten years. -->
+  <Operation Class="PatchOperationReplace">
+    <xpath>/Defs/ManaOdyssey.SpellDef[defName="MO_Spell_Verdigris_FreezeFrame"]/cast/effects/li[@Class="ManaOdyssey.SpellEffect_Hediff"]/hediff</xpath>
+    <value><hediff>MO_Verdigris_Seized</hediff></value>
+  </Operation>
+  <Operation Class="PatchOperationReplace">
+    <xpath>/Defs/ManaOdyssey.SpellDef[defName="MO_Spell_Verdigris_StasisField"]/cast/effects/li[@Class="ManaOdyssey.SpellEffect_Zone"]/hediff</xpath>
+    <value><hediff>MO_Verdigris_Seized</hediff></value>
+  </Operation>
+  <Operation Class="PatchOperationAdd">
+    <xpath>/Defs/ManaOdyssey.SpellDef[defName="MO_Spell_Verdigris_TimeStop"]/cast/effects</xpath>
+    <value><li Class="ManaOdyssey.SpellEffect_Age"><years>10</years><radius>60</radius></li></value>
+  </Operation>
+  <Operation Class="PatchOperationAdd">
+    <xpath>/Defs/ManaOdyssey.SpellDef[defName="MO_Spell_Verdigris_Rewind"]/cast/effects</xpath>
+    <value><li Class="ManaOdyssey.SpellEffect_Age"><years>10</years><radius>24</radius></li></value>
+  </Operation>
+
+  <!-- MYCELIUM: Fairy Ring's hold is drowsy too (its blows are by its rule); Spore Bloom is wider and its sleep breaks
+       at the first blow; the Great Mycelium puts everyone it strikes to sleep. -->
+  <Operation Class="PatchOperationAdd">
+    <xpath>/Defs/ManaOdyssey.SpellDef[defName="MO_Spell_Mycelium_RootSnare"]/cast/effects</xpath>
+    <value><li Class="ManaOdyssey.SpellEffect_Hediff"><hediff>MO_Mycelium_Drowsy</hediff><duration>10</duration></li></value>
+  </Operation>
+  <Operation Class="PatchOperationReplace">
+    <xpath>/Defs/ManaOdyssey.SpellDef[defName="MO_Spell_Mycelium_SlumberBloom"]/cast/effects/li[@Class="ManaOdyssey.SpellEffect_Zone"]/hediff</xpath>
+    <value><hediff>MO_Mycelium_Spored</hediff></value>
+  </Operation>
+  <Operation Class="PatchOperationReplace">
+    <xpath>/Defs/ManaOdyssey.SpellDef[defName="MO_Spell_Mycelium_SlumberBloom"]/cast/effects/li[@Class="ManaOdyssey.SpellEffect_Zone"]/radius</xpath>
+    <value><radius>5.5</radius></value>
+  </Operation>
+  <Operation Class="PatchOperationReplace">
+    <xpath>/Defs/ManaOdyssey.SpellDef[defName="MO_Spell_Mycelium_WorldTree"]/cast/effects/li[@Class="ManaOdyssey.SpellEffect_Burst"]/onHit/hediff</xpath>
+    <value><hediff>MO_Mycelium_Spored</hediff></value>
+  </Operation>
+
+  <!-- ZODIAC: five figures bless with a gift of their own (the rest with MO_Zodiac_Blessed, by its rule), and The Twelve
+       Houses blesses the caster's whole side wherever they stand. -->
+  <Operation Class="PatchOperationReplace">
+    <xpath>/Defs/ManaOdyssey.SpellDef[defName="MO_Spell_Zodiac_Cygnus"]/cast/effects//bless</xpath>
+    <value><bless>MO_Zodiac_Aries</bless></value>
+  </Operation>
+  <Operation Class="PatchOperationReplace">
+    <xpath>/Defs/ManaOdyssey.SpellDef[defName="MO_Spell_Zodiac_Scorpius"]/cast/effects//bless</xpath>
+    <value><bless>MO_Zodiac_Scorpio</bless></value>
+  </Operation>
+  <Operation Class="PatchOperationReplace">
+    <xpath>/Defs/ManaOdyssey.SpellDef[defName="MO_Spell_Zodiac_Pleiades"]/cast/effects//bless</xpath>
+    <value><bless>MO_Zodiac_Taurus</bless></value>
+  </Operation>
+  <Operation Class="PatchOperationReplace">
+    <xpath>/Defs/ManaOdyssey.SpellDef[defName="MO_Spell_Zodiac_TheHunter"]/cast/effects//bless</xpath>
+    <value><bless>MO_Zodiac_Sagittarius</bless></value>
+  </Operation>
+  <Operation Class="PatchOperationReplace">
+    <xpath>/Defs/ManaOdyssey.SpellDef[defName="MO_Spell_Zodiac_Draco"]/cast/effects//bless</xpath>
+    <value><bless>MO_Zodiac_Capricorn</bless></value>
+  </Operation>
+  <Operation Class="PatchOperationAdd">
+    <xpath>/Defs/ManaOdyssey.SpellDef[defName="MO_Spell_Zodiac_TheLastConstellation"]/cast/effects</xpath>
+    <value><li Class="ManaOdyssey.SpellEffect_Hediff"><at>Caster</at><hediff>MO_Zodiac_Blessed</hediff><duration>60</duration><radius>999</radius></li></value>
+  </Operation>
+
+  <!-- GOLD: what it forges is gold. Golden Blade is a longsword of gold (softer, worth more); Gild melts slag into
+       gold, a fifth of the steel it would have given. -->
+  <Operation Class="PatchOperationReplace">
+    <xpath>/Defs/ManaOdyssey.SpellDef[defName="MO_Spell_Gold_ConjureBlade"]/cast/effects/li[@Class="ManaOdyssey.SpellEffect_SummonWeapon"]/stuff</xpath>
+    <value><stuff>Gold</stuff></value>
+  </Operation>
+  <Operation Class="PatchOperationReplace">
+    <xpath>/Defs/ManaOdyssey.SpellDef[defName="MO_Spell_Gold_Smelt"]/cast/effects/li[@Class="ManaOdyssey.SpellEffect_Transmute"]/to</xpath>
+    <value><to>Gold</to></value>
+  </Operation>
+  <Operation Class="PatchOperationReplace">
+    <xpath>/Defs/ManaOdyssey.SpellDef[defName="MO_Spell_Gold_Smelt"]/cast/effects/li[@Class="ManaOdyssey.SpellEffect_Transmute"]/ratio</xpath>
+    <value><ratio>2.4</ratio></value>
+  </Operation>
+
+</Patch>

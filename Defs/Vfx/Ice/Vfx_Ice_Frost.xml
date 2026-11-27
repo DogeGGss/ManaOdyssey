@@ -1,0 +1,460 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Ice, Frost path: ice for the colony.
+
+    Novice   Chill         MO_Ice_Chill
+    Novice   Preserve      MO_Ice_Preserve
+    Adept    Ice Block     MO_Ice_IceBlock
+    Expert   Frost Bridge  MO_Ice_FrostBridge
+    Saint    Stasis        MO_Ice_Stasis
+
+  Sizes are for potency 1 at spell level 1. The game plays an effect larger
+  through its scale (potency, and 20% per spell level); <perLevel> on an
+  emitter throws that much more per level, and a layer with <fromLevel> only
+  exists from that level up.
+
+  Every Ice spell has a body made for it (VfxForge/elements/ice.mjs and
+  ice_works.mjs): crystals in flat tones with hard glints, frost that is
+  stippled. A body that is HELD is one flipbook in three acts: frames 0 to
+  0.333 it shoots out, 0.333 to 0.666 one glint crosses it (the effect's own
+  loop), 0.666 to 0.999 it cracks, comes apart and drops. Nothing made of
+  ice fades in or out, and nothing here draws the edge of a zone or marks a
+  target: frost on the ground does that.
+
+  Reading a layer:
+    <mode>   Lit  = alpha, darkened by night        (shadows, dust, mist, ice left lying)
+             Post = alpha, always full bright       (the ice; the default)
+             Add  = additive light                  (glows, glints)
+             The game draws every Lit layer, then every Post, then every Add.
+    <plane>  Ground is under pawns and buildings, Overhead (default) above.
+    tracks   "time:value ease, time:value". The ease shapes the segment that
+             LEAVES its key. Times are seconds on the effect's own timeline.
+
+  First written by AManaOdyssey-Dev/VfxForge/tools/scaffold_ice.py, then
+  edited by hand. This file is the source of truth, not the script.
+-->
+<Defs>
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+       Chill: the cold is brought into a room. Hoarfrost takes four cells of floor
+       (Ice_Hoar, in three acts): frost flowers open at its edge and then further
+       in, until the middle one opens. Snow comes down in it and cold air crawls
+       out of it. It lies, and thins away.
+       ══════════════════════════════════════════════════════════════════════ -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Ice_Chill</defName>
+    <label>chill</label>
+    <duration>4.8</duration>
+    <layers>
+      <li>
+        <name>hoarfrost</name>
+        <element>Ice_Hoar</element>
+        <plane>Ground</plane>
+        <time>0.1~4.6</time>
+        <glow>0.4</glow>
+        <frame>0.1:0, 1.2:0.3334, 2.3:0.6666, 2.301:0.3334, 3.4:0.6666, 4.6:0.999</frame>
+      </li>
+      <li>
+        <name>cold light</name>
+        <element>Glow_Soft</element>
+        <mode>Add</mode>
+        <plane>Ground</plane>
+        <time>0.2~4</time>
+        <scale>0.2:1 outQuad, 1.2:4.4, 4:4.6</scale>
+        <opacity>0.2:0, 1.2:0.14, 3.4:0.14 outQuad, 4:0</opacity>
+        <color>#6fc4ff</color>
+      </li>
+      <li>
+        <name>cold air</name>
+        <element>Ice_Mist</element>
+        <mode>Lit</mode>
+        <emitter>
+          <rate>5</rate>
+          <emitTime>0.4~3.4</emitTime>
+          <shape>circle(1.5)</shape>
+          <radial>true</radial>
+          <angle>-50~50</angle>
+          <speed>0.2~0.8</speed>
+          <life>1.0~1.6</life>
+          <size>0.7~1.3</size>
+          <sizeOverLife>0:0.2 outQuad, 0.3:1, 0.7:0.9, 1:0</sizeOverLife>
+          <rotation>-8~8</rotation>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>snow</name>
+        <element>Ice_Flake</element>
+        <upright>true</upright>
+        <position>(0,1.6)</position>
+        <emitter>
+          <rate>12</rate>
+          <perLevel>0.25</perLevel>
+          <emitTime>0.3~3.6</emitTime>
+          <shape>circle(1.6)</shape>
+          <angle>165~195</angle>
+          <speed>0.6~1.4</speed>
+          <life>1.0~1.6</life>
+          <size>0.4~0.8</size>
+          <sizeOverLife>0:0, 0.15:1, 0.8:1, 1:0</sizeOverLife>
+          <rotation>0~360</rotation>
+          <spin>-60~60</spin>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>glints</name>
+        <element>Ice_Glint</element>
+        <mode>Add</mode>
+        <upright>true</upright>
+        <position>(0,0)</position>
+        <emitter>
+          <rate>6</rate>
+          <perLevel>0.25</perLevel>
+          <emitTime>0.8~3.5</emitTime>
+          <shape>circle(1.6)</shape>
+          <life>0.3~0.55</life>
+          <size>0.4~0.9</size>
+          <frame>fit</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>ambient</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <scale>0:1 outQuad, 1.2:4, 3.4:4 outQuad, 4.4:3.4</scale>
+        <opacity>0:0, 1.2:0.1, 3.4:0.1 outQuad, 4.4:0</opacity>
+        <color>#6fc4ff</color>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+       Preserve: a shell of clear ice closes over something lying on the ground
+       (Ice_Glaze, in three acts), which can still be seen in it. It takes a glint
+       or two, and at the end of the spell it parts into its plates and is gone.
+       ══════════════════════════════════════════════════════════════════════ -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Ice_Preserve</defName>
+    <label>preserve</label>
+    <duration>3.6</duration>
+    <layers>
+      <li>
+        <name>frost round it</name>
+        <element>Ice_Frost</element>
+        <plane>Ground</plane>
+        <time>0~3.5</time>
+        <scale>0.6</scale>
+        <frame>0:0, 0.5:0.3334, 2.7:0.6666, 3.5:0.999</frame>
+      </li>
+      <li>
+        <name>glaze</name>
+        <element>Ice_Glaze</element>
+        <time>0.1~3.4</time>
+        <glow>0.5</glow>
+        <frame>0.1:0, 0.7:0.3334, 1.65:0.6666, 1.651:0.3334, 2.6:0.6666, 3.4:0.999</frame>
+      </li>
+      <li>
+        <name>closing</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>0.55~0.69</time>
+        <scale>0.55:0.3 outExpo, 0.634:1.2</scale>
+        <opacity>0.55:1 outQuad, 0.69:0</opacity>
+        <color>#eafcff</color>
+      </li>
+      <li>
+        <name>glints</name>
+        <element>Ice_Glint</element>
+        <mode>Add</mode>
+        <upright>true</upright>
+        <position>(0,0)</position>
+        <emitter>
+          <rate>5</rate>
+          <perLevel>0.25</perLevel>
+          <emitTime>0.6~2.7</emitTime>
+          <shape>circle(0.45)</shape>
+          <life>0.3~0.55</life>
+          <size>0.4~0.8</size>
+          <frame>fit</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>ambient</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <scale>0:0.6 outQuad, 0.7:1.8, 2.6:1.8 outQuad, 3.3:1.5</scale>
+        <opacity>0:0, 0.6:0.12, 2.6:0.12 outQuad, 3.3:0</opacity>
+        <color>#6fc4ff</color>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+       Ice Block: a block of clear ice as high as a man's waist grows out of the
+       ground, square cut, the sky on its top (Ice_Block, in three acts). It rises
+       with a kick, stands with a glint crossing it, and sinks back.
+       ══════════════════════════════════════════════════════════════════════ -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Ice_IceBlock</defName>
+    <label>ice block</label>
+    <duration>2.7</duration>
+    <layers>
+      <li>
+        <name>frost ring</name>
+        <element>Ice_Ring</element>
+        <plane>Ground</plane>
+        <time>0.1~0.6</time>
+        <scale>0.6</scale>
+        <rotation>0</rotation>
+      </li>
+      <li>
+        <name>frost under it</name>
+        <element>Ice_Frost</element>
+        <plane>Ground</plane>
+        <time>0.2~2.2</time>
+        <scale>0.75</scale>
+        <frame>0.2:0, 0.6:0.3334, 1.2:0.6666, 2.2:0.999</frame>
+      </li>
+      <li>
+        <name>thrown up with it</name>
+        <element>Ice_Shard</element>
+        <emitter>
+          <burst>5</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>0.6~0.62</emitTime>
+          <shape>ring(0.3)</shape>
+          <radial>true</radial>
+          <angle>-18~18</angle>
+          <speed>3~6</speed>
+          <drag>3</drag>
+          <life>0.3~0.55</life>
+          <size>0.35~0.6</size>
+          <sizeOverLife>0:1, 0.55:1, 1:0</sizeOverLife>
+          <align>true</align>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>cold air bursts</name>
+        <element>Ice_Mist</element>
+        <mode>Lit</mode>
+        <emitter>
+          <burst>6</burst>
+          <emitTime>0.58~0.64</emitTime>
+          <shape>circle(0.4)</shape>
+          <radial>true</radial>
+          <angle>-50~50</angle>
+          <speed>0.2~0.8</speed>
+          <life>0.7~1.1</life>
+          <size>0.8~1.3</size>
+          <sizeOverLife>0:0.2 outQuad, 0.3:1, 0.7:0.9, 1:0</sizeOverLife>
+          <rotation>-8~8</rotation>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>cold air</name>
+        <element>Ice_Mist</element>
+        <mode>Lit</mode>
+        <emitter>
+          <rate>2</rate>
+          <emitTime>0.7~2</emitTime>
+          <shape>circle(0.7)</shape>
+          <radial>true</radial>
+          <angle>-50~50</angle>
+          <speed>0.2~0.8</speed>
+          <life>1.0~1.6</life>
+          <size>0.7~1.3</size>
+          <sizeOverLife>0:0.2 outQuad, 0.3:1, 0.7:0.9, 1:0</sizeOverLife>
+          <rotation>-8~8</rotation>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>glints</name>
+        <element>Ice_Glint</element>
+        <mode>Add</mode>
+        <upright>true</upright>
+        <position>(0,0.35)</position>
+        <emitter>
+          <rate>5</rate>
+          <perLevel>0.25</perLevel>
+          <emitTime>0.7~2</emitTime>
+          <shape>circle(0.5)</shape>
+          <life>0.3~0.55</life>
+          <size>0.4~0.9</size>
+          <frame>fit</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>ambient</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <scale>0:0.6 outExpo, 0.6:2, 1.8:2 outQuad, 2.5:1.6</scale>
+        <opacity>0:0.2 outQuad, 0.6:0.12, 1.8:0.12 outQuad, 2.5:0</opacity>
+        <color>#6fc4ff</color>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+       Frost Bridge: plates of ice close over four cells of water or marsh
+       (Ice_Floe, in three acts), lie with a glint crossing them, and part again
+       when the spell ends. Here, two and a half seconds.
+       ══════════════════════════════════════════════════════════════════════ -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Ice_FrostBridge</defName>
+    <label>frost bridge</label>
+    <duration>5</duration>
+    <layers>
+      <li>
+        <name>the cold going out</name>
+        <element>Ice_Ring</element>
+        <plane>Ground</plane>
+        <time>0.1~0.8</time>
+        <scale>1.2</scale>
+        <rotation>0</rotation>
+      </li>
+      <li>
+        <name>floe</name>
+        <element>Ice_Floe</element>
+        <plane>Ground</plane>
+        <time>0.1~4.8</time>
+        <glow>0.4</glow>
+        <frame>0.1:0, 1:0.3334, 1.867:0.6666, 1.868:0.3334, 2.733:0.6666, 2.734:0.3334, 3.6:0.6666, 4.8:0.999</frame>
+      </li>
+      <li>
+        <name>cold air</name>
+        <element>Ice_Mist</element>
+        <mode>Lit</mode>
+        <emitter>
+          <rate>5</rate>
+          <emitTime>0.4~3.6</emitTime>
+          <shape>circle(1.8)</shape>
+          <radial>true</radial>
+          <angle>-50~50</angle>
+          <speed>0.2~0.8</speed>
+          <life>1.0~1.6</life>
+          <size>0.7~1.3</size>
+          <sizeOverLife>0:0.2 outQuad, 0.3:1, 0.7:0.9, 1:0</sizeOverLife>
+          <rotation>-8~8</rotation>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>glints</name>
+        <element>Ice_Glint</element>
+        <mode>Add</mode>
+        <upright>true</upright>
+        <position>(0,0)</position>
+        <emitter>
+          <rate>9</rate>
+          <perLevel>0.25</perLevel>
+          <emitTime>0.6~3.7</emitTime>
+          <shape>circle(1.8)</shape>
+          <life>0.3~0.55</life>
+          <size>0.5~1.1</size>
+          <frame>fit</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>ambient</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <scale>0:1 outExpo, 1:4.4, 3.6:4.4 outQuad, 4.6:4</scale>
+        <opacity>0:0.2 outQuad, 1:0.1, 3.6:0.1 outQuad, 4.6:0</opacity>
+        <color>#6fc4ff</color>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+       Stasis: someone lying hurt is closed in a case of clear ice with frost
+       flowers on its lid (Ice_Cocoon, in three acts), and can be seen in it. Snow
+       hangs over it. Twice while it holds, a soft light beats under the ice: what
+       is in there is kept, not dead. At the end it parts into its plates.
+       ══════════════════════════════════════════════════════════════════════ -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Ice_Stasis</defName>
+    <label>stasis</label>
+    <duration>4.8</duration>
+    <layers>
+      <li>
+        <name>frost round it</name>
+        <element>Ice_Frost</element>
+        <plane>Ground</plane>
+        <time>0~4.7</time>
+        <scale>1</scale>
+        <frame>0:0, 0.8:0.3334, 3.7:0.6666, 4.7:0.999</frame>
+      </li>
+      <li>
+        <name>cocoon</name>
+        <element>Ice_Cocoon</element>
+        <time>0.1~4.6</time>
+        <glow>0.6</glow>
+        <frame>0.1:0, 0.9:0.3334, 2.25:0.6666, 2.251:0.3334, 3.6:0.6666, 4.6:0.999</frame>
+      </li>
+      <li>
+        <name>heartbeat</name>
+        <element>Glow_Soft</element>
+        <mode>Add</mode>
+        <time>1.3~3.6</time>
+        <scale>1.3:0.5 outQuad, 1.5:1.5, 2.0:1.7, 2.5:0.5 outQuad, 2.7:1.5, 3.3:1.7</scale>
+        <opacity>1.3:0, 1.45:0.3 outQuad, 2.0:0, 2.5:0, 2.65:0.3 outQuad, 3.3:0</opacity>
+        <color>#fff3e0</color>
+      </li>
+      <li>
+        <name>snow that hangs</name>
+        <element>Ice_Flake</element>
+        <upright>true</upright>
+        <position>(0,0.6)</position>
+        <emitter>
+          <rate>6</rate>
+          <emitTime>0.6~3.6</emitTime>
+          <shape>circle(1.1)</shape>
+          <speed>0~0.1</speed>
+          <life>1.2~1.8</life>
+          <size>0.3~0.6</size>
+          <sizeOverLife>0:0, 0.15:1, 0.85:1, 1:0</sizeOverLife>
+          <rotation>0~360</rotation>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>closing</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>0.8~0.96</time>
+        <scale>0.8:0.45 outExpo, 0.896:1.8</scale>
+        <opacity>0.8:1 outQuad, 0.96:0</opacity>
+        <color>#eafcff</color>
+      </li>
+      <li>
+        <name>glints</name>
+        <element>Ice_Glint</element>
+        <mode>Add</mode>
+        <upright>true</upright>
+        <position>(0,0)</position>
+        <emitter>
+          <rate>4</rate>
+          <perLevel>0.25</perLevel>
+          <emitTime>0.9~3.7</emitTime>
+          <shape>circle(0.8)</shape>
+          <life>0.3~0.55</life>
+          <size>0.4~0.9</size>
+          <frame>fit</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>ambient</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <scale>0:0.8 outQuad, 0.9:2.6, 3.6:2.6 outQuad, 4.5:2.2</scale>
+        <opacity>0:0, 0.8:0.12, 3.6:0.12 outQuad, 4.5:0</opacity>
+        <color>#6fc4ff</color>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+</Defs>

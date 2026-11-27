@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  The SPELLFORGE WINDOW's own words (UI/Window_Spellforge.cs), the page's (AManaOdyssey-Dev/VfxForge/studio/spellforge.html):
+  its labels and its tooltips, which the game shows in the line at the foot. What the spell IS (forms, dials, riders,
+  reactions, names) is in Spellforge.xml.
+-->
+<LanguageData>
+
+  <!-- The head, the spellbook, the top -->
+  <MO_ForgeUI_Title>Spellforge</MO_ForgeUI_Title>
+  <MO_ForgeUI_Sub>{PAWN}  ·  custom spell</MO_ForgeUI_Sub>
+  <MO_ForgeUI_Spellbook>my spells</MO_ForgeUI_Spellbook>
+  <MO_ForgeUI_BookEmpty>none yet</MO_ForgeUI_BookEmpty>
+  <MO_ForgeUI_BookTip>{NAME} · {TIER}, {LINKS}</MO_ForgeUI_BookTip>
+  <MO_ForgeUI_FormOf>{AFFINITY} {FORM}</MO_ForgeUI_FormOf>
+  <MO_ForgeUI_ThenWord>then</MO_ForgeUI_ThenWord>
+  <MO_ForgeUI_AffinityTip>Affinity of the selected step</MO_ForgeUI_AffinityTip>
+  <MO_ForgeUI_PointsTip>Spell points. A custom spell costs as many as a tree spell of its tier.</MO_ForgeUI_PointsTip>
+
+  <!-- The forms of the link being shaped, and the tiers -->
+  <MO_ForgeUI_NavHeadFirst>step {I} · cast</MO_ForgeUI_NavHeadFirst>
+  <MO_ForgeUI_NavHead>step {I} · {POS}</MO_ForgeUI_NavHead>
+  <MO_ForgeUI_Pos_0>cast</MO_ForgeUI_Pos_0>
+  <MO_ForgeUI_Pos_1>on hit</MO_ForgeUI_Pos_1>
+  <MO_ForgeUI_Pos_2>after</MO_ForgeUI_Pos_2>
+  <MO_ForgeUI_NavLooks>{NOTE} · {N} visuals</MO_ForgeUI_NavLooks>
+  <MO_ForgeUI_NavLook>{NOTE} · 1 visual</MO_ForgeUI_NavLook>
+  <MO_ForgeUI_OnlyFirst>first step only</MO_ForgeUI_OnlyFirst>
+  <MO_ForgeUI_OnlyLast>last step only</MO_ForgeUI_OnlyLast>
+  <MO_ForgeUI_OnlyFirstTip>This type can only be the first step</MO_ForgeUI_OnlyFirstTip>
+  <MO_ForgeUI_OnlyLastTip>An aura can only be the last step</MO_ForgeUI_OnlyLastTip>
+  <MO_ForgeUI_Tier>tier</MO_ForgeUI_Tier>
+
+  <!-- The rehearsal -->
+  <MO_ForgeUI_Rehearsal>preview</MO_ForgeUI_Rehearsal>
+  <MO_ForgeUI_OnDummy>target dummy · {N} cells away</MO_ForgeUI_OnDummy>
+  <MO_ForgeUI_OnDummyNear>target dummy · melee range</MO_ForgeUI_OnDummyNear>
+  <MO_ForgeUI_OnMage>on the caster</MO_ForgeUI_OnMage>
+  <MO_ForgeUI_DashCells>{N} cells</MO_ForgeUI_DashCells>
+  <MO_ForgeUI_Replay>Replay</MO_ForgeUI_Replay>
+  <MO_ForgeUI_Pause>Pause</MO_ForgeUI_Pause>
+
+  <!-- The chain -->
+  <MO_ForgeUI_Chain>steps</MO_ForgeUI_Chain>
+  <MO_ForgeUI_ChainNote>each step triggers where the previous one hits · different affinities can react</MO_ForgeUI_ChainNote>
+  <MO_ForgeUI_ChainNoteOne>add a step: it triggers where this one hits</MO_ForgeUI_ChainNoteOne>
+  <MO_ForgeUI_LinkLine>{I} · {POS} · {AFFINITY}</MO_ForgeUI_LinkLine>
+  <MO_ForgeUI_AddLink>add step</MO_ForgeUI_AddLink>
+  <MO_ForgeUI_AddLine>{I} · {POS}</MO_ForgeUI_AddLine>
+  <MO_ForgeUI_LinkTip>{FORM} · visual: {LOOK}</MO_ForgeUI_LinkTip>
+  <MO_ForgeUI_RemoveTip>Remove this step</MO_ForgeUI_RemoveTip>
+  <MO_ForgeUI_ReactionTip>{REACTION}: {TEXT}</MO_ForgeUI_ReactionTip>
+
+  <!-- The panel: the link being shaped -->
+  <MO_ForgeUI_LinkOf>step {I} of {N}</MO_ForgeUI_LinkOf>
+  <MO_ForgeUI_FormAffinity>{FORM} · {AFFINITY}</MO_ForgeUI_FormAffinity>
+  <MO_ForgeUI_WordTip>Change this word</MO_ForgeUI_WordTip>
+  <MO_ForgeUI_DiceTip>Random name</MO_ForgeUI_DiceTip>
+  <MO_ForgeUI_InBook>already created</MO_ForgeUI_InBook>
+  <MO_ForgeUI_Links>{N} steps</MO_ForgeUI_Links>
+  <MO_ForgeUI_OneLink>1 step</MO_ForgeUI_OneLink>
+  <MO_ForgeUI_TabShape>settings</MO_ForgeUI_TabShape>
+  <MO_ForgeUI_TabInfo>details</MO_ForgeUI_TabInfo>
+  <MO_ForgeUI_Look>visual</MO_ForgeUI_Look>
+  <MO_ForgeUI_LookTip>{NAME} · {TIER}</MO_ForgeUI_LookTip>
+  <MO_ForgeUI_Style>style</MO_ForgeUI_Style>
+  <MO_ForgeUI_Gives>bonus</MO_ForgeUI_Gives>
+  <MO_ForgeUI_Focus>area</MO_ForgeUI_Focus>
+  <MO_ForgeUI_Focus_0>very small</MO_ForgeUI_Focus_0>
+  <MO_ForgeUI_Focus_1>small</MO_ForgeUI_Focus_1>
+  <MO_ForgeUI_Focus_2>normal</MO_ForgeUI_Focus_2>
+  <MO_ForgeUI_Focus_3>large</MO_ForgeUI_Focus_3>
+  <MO_ForgeUI_Focus_4>very large</MO_ForgeUI_Focus_4>
+  <MO_ForgeUI_FocusLo>small</MO_ForgeUI_FocusLo>
+  <MO_ForgeUI_FocusHi>large</MO_ForgeUI_FocusHi>
+  <MO_ForgeUI_FocusTip>Larger area, less damage per hit</MO_ForgeUI_FocusTip>
+  <MO_ForgeUI_MoreTip>More hits, less damage each (a bit more in total)</MO_ForgeUI_MoreTip>
+  <MO_ForgeUI_ShorterTip>Shorter duration, stronger effect</MO_ForgeUI_ShorterTip>
+  <MO_ForgeUI_Rider>status effect</MO_ForgeUI_Rider>
+  <MO_ForgeUI_RiderNote>{NAME}: {TEXT}. Lowers damage a little.</MO_ForgeUI_RiderNote>
+  <MO_ForgeUI_Cast>cast speed</MO_ForgeUI_Cast>
+  <MO_ForgeUI_Speed_0>very fast</MO_ForgeUI_Speed_0>
+  <MO_ForgeUI_Speed_1>fast</MO_ForgeUI_Speed_1>
+  <MO_ForgeUI_Speed_2>normal</MO_ForgeUI_Speed_2>
+  <MO_ForgeUI_Speed_3>slow</MO_ForgeUI_Speed_3>
+  <MO_ForgeUI_Speed_4>very slow</MO_ForgeUI_Speed_4>
+  <MO_ForgeUI_SpeedLo>fast</MO_ForgeUI_SpeedLo>
+  <MO_ForgeUI_SpeedHi>slow</MO_ForgeUI_SpeedHi>
+  <MO_ForgeUI_SpeedTip>Faster casts hit softer and cost more mana; slower casts hit harder</MO_ForgeUI_SpeedTip>
+  <MO_ForgeUI_Inscribe>create</MO_ForgeUI_Inscribe>
+  <MO_ForgeUI_Inscribed>created</MO_ForgeUI_Inscribed>
+  <MO_ForgeUI_Toast>spell created</MO_ForgeUI_Toast>
+  <MO_ForgeUI_Hint>choose a type  ·  add steps  ·  create the spell</MO_ForgeUI_Hint>
+
+  <!-- The way in, from the Magic Tree -->
+  <MO_ForgeUI_TreePill>spellforge</MO_ForgeUI_TreePill>
+  <MO_ForgeUI_TreeTip>Spellforge: create custom spells from the magic {PAWN} knows</MO_ForgeUI_TreeTip>
+</LanguageData>

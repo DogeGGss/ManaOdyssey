@@ -1,0 +1,212 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+  <!-- The TIME affinity tree, AUTHORED (first written by AManaOdyssey-Dev/UI/gen_tree_time.py). A node opens
+       when it is linked to a learned node BELOW it; the two lowest (Undo, Slow) are linked to the core.
+       x, y in pixels of the tree (y down, the core at 0, 336). Every number of every passive is a
+       PLACEHOLDER. Design notes: the head of gen_tree_time.py. -->
+
+  <ManaOdyssey.MagicTreeDef>
+    <defName>MO_Tree_Time</defName>
+    <affinity>Time</affinity>
+    <tierHeight>560</tierHeight>
+    <core>0,336</core>
+    <nav>
+      <li>Tempo</li>
+      <li>Rewind</li>
+      <li>Echo</li>
+      <li>Ages</li>
+      <li>Borrowed</li>
+    </nav>
+    <nodes>
+      <li><id>undo</id><spell>MO_Spell_Time_Undo</spell><pos>-218,-98</pos></li>
+      <li><id>slow</id><spell>MO_Spell_Time_Slow</spell><pos>218,-98</pos></li>
+      <li><id>secondhand</id><spell>MO_Spell_Time_SecondHand</spell><pos>0,-322</pos></li>
+      <li><id>wither</id><spell>MO_Spell_Time_Wither</spell><pos>-165,-462</pos></li>
+      <li><id>quickmind</id><spell>MO_Spell_Time_QuickenedMind</spell><pos>165,-462</pos></li>
+      <li><id>rewindstep</id><spell>MO_Spell_Time_RewindStep</spell><pos>-780,-728</pos></li>
+      <li><id>ripen</id><spell>MO_Spell_Time_Ripen</spell><pos>-480,-770</pos></li>
+      <li><id>timesteal</id><spell>MO_Spell_Time_TimeSteal</spell><pos>-150,-700</pos></li>
+      <li><id>timebomb</id><spell>MO_Spell_Time_TimeBomb</spell><pos>165,-770</pos></li>
+      <li><id>stoppedsecond</id><spell>MO_Spell_Time_StoppedSecond</spell><pos>480,-700</pos></li>
+      <li><id>quicken</id><spell>MO_Spell_Time_Quicken</spell><pos>780,-728</pos></li>
+      <li><id>moment</id><spell>MO_Spell_Time_Moment</spell><pos>-945,-1302</pos></li>
+      <li><id>age</id><spell>MO_Spell_Time_Age</spell><pos>-510,-1316</pos></li>
+      <li><id>borrowedskill</id><spell>MO_Spell_Time_BorrowedSkill</spell><pos>0,-1288</pos></li>
+      <li><id>echo</id><spell>MO_Spell_Time_Echo</spell><pos>510,-1302</pos></li>
+      <li><id>freezeframe</id><spell>MO_Spell_Time_FreezeFrame</spell><pos>945,-1302</pos></li>
+      <li><id>secondchance</id><spell>MO_Spell_Time_SecondChance</spell><pos>-975,-1862</pos></li>
+      <li><id>fastforward</id><spell>MO_Spell_Time_FastForward</spell><pos>-540,-1848</pos></li>
+      <li><id>overclock</id><spell>MO_Spell_Time_Overclock</spell><pos>0,-1848</pos></li>
+      <li><id>chronobreak</id><spell>MO_Spell_Time_ChronoBreak</spell><pos>540,-1848</pos></li>
+      <li><id>kairos</id><spell>MO_Spell_Time_Kairos</spell><pos>975,-1862</pos></li>
+      <li><id>return</id><spell>MO_Spell_Time_Return</spell><pos>-900,-2422</pos></li>
+      <li><id>rejuvenate</id><spell>MO_Spell_Time_Rejuvenate</spell><pos>-480,-2408</pos></li>
+      <li><id>futureself</id><spell>MO_Spell_Time_FutureSelf</spell><pos>0,-2380</pos></li>
+      <li><id>afterimage</id><spell>MO_Spell_Time_Afterimage</spell><pos>480,-2408</pos></li>
+      <li><id>accelerando</id><spell>MO_Spell_Time_Accelerando</spell><pos>900,-2422</pos></li>
+      <li><id>dustofages</id><spell>MO_Spell_Time_DustOfAges</spell><pos>-345,-2968</pos></li>
+      <li><id>leapofyears</id><spell>MO_Spell_Time_LeapOfYears</spell><pos>0,-2940</pos></li>
+      <li><id>thousand</id><spell>MO_Spell_Time_ThousandMoments</spell><pos>345,-2968</pos></li>
+      <li><id>stasisfield</id><spell>MO_Spell_Time_StasisField</spell><pos>675,-2940</pos></li>
+      <li><id>rewind</id><spell>MO_Spell_Time_Rewind</spell><pos>-195,-3472</pos></li>
+      <li><id>timestop</id><spell>MO_Spell_Time_TimeStop</spell><pos>195,-3486</pos></li>
+      <li><id>rewound</id><passive>Notable</passive><label>rewound</label><path>Rewind</path><pos>-645,-1022</pos><effects><li><stat>Healing</stat><value>15</value></li><li><stat>Cooldown</stat><value>-10</value><path>Rewind</path></li></effects></li>
+      <li><id>ticking</id><passive>Notable</passive><label>ticking</label><path>Borrowed</path><pos>0,-1036</pos><effects><li><stat>CastTime</stat><value>-10</value></li><li><stat>Duration</stat><value>6</value></li></effects></li>
+      <li><id>allegro</id><passive>Notable</passive><label>allegro</label><path>Tempo</path><pos>645,-1022</pos><effects><li><stat>Duration</stat><value>15</value><path>Tempo</path></li><li><stat>Stun</stat><value>10</value></li></effects></li>
+      <li><id>hindsight</id><passive>Notable</passive><label>hindsight</label><path>Rewind</path><pos>-750,-1568</pos><effects><li><stat>Healing</stat><value>20</value></li><li><stat>Duration</stat><value>10</value><path>Rewind</path></li></effects></li>
+      <li><id>overtime</id><passive>Notable</passive><label>overtime</label><path>Borrowed</path><pos>-255,-1568</pos><effects><li><stat>Duration</stat><value>20</value><path>Borrowed</path></li><li><stat>Years</stat><value>-15</value><path>Borrowed</path></li></effects></li>
+      <li><id>resonance</id><passive>Notable</passive><label>resonance</label><path>Echo</path><pos>255,-1568</pos><effects><li><stat>Potency</stat><value>12</value><path>Echo</path></li><li><stat>Cooldown</stat><value>-10</value><path>Echo</path></li></effects></li>
+      <li><id>stillpoint</id><passive>Notable</passive><label>still point</label><path>Tempo</path><pos>750,-1568</pos><effects><li><stat>Stun</stat><value>20</value></li><li><stat>Duration</stat><value>10</value><path>Tempo</path></li></effects></li>
+      <li><id>cycle</id><passive>Notable</passive><label>cycle of ages</label><path>Ages</path><pos>-690,-2702</pos><effects><li><stat>Years</stat><value>20</value><path>Ages</path></li><li><stat>Area</stat><value>10</value><path>Ages</path></li></effects></li>
+      <li><id>manyselves</id><passive>Notable</passive><label>many selves</label><path>Echo</path><pos>240,-2688</pos><effects><li><stat>Kept</stat><value>1</value></li><li><stat>Potency</stat><value>8</value><path>Echo</path></li></effects></li>
+      <li><id>crescendo</id><passive>Notable</passive><label>crescendo</label><path>Tempo</path><pos>690,-2702</pos><effects><li><stat>Area</stat><value>15</value><path>Tempo</path></li><li><stat>HeldCost</stat><value>-15</value></li></effects></li>
+      <li><id>hourofreturn</id><passive>Notable</passive><label>hour of return</label><path>Rewind</path><pos>-675,-2968</pos><effects><li><stat>Healing</stat><value>15</value></li><li><stat>Regen</stat><value>10</value></li></effects></li>
+      <li><id>midnight</id><passive>Notable</passive><label>midnight</label><path>Borrowed</path><pos>0,-3206</pos><effects><li><stat>Potency</stat><value>10</value></li><li><stat>MaxMana</stat><value>10</value></li></effects></li>
+      <li><id>eternalreturn</id><passive>Keystone</passive><label>eternal return</label><path>Rewind</path><pos>-750,-2100</pos><effects><li><stat>Cooldown</stat><value>-40</value><path>Rewind</path></li><li><stat>CastTime</stat><value>40</value></li></effects></li>
+      <li><id>borrowedtime</id><passive>Keystone</passive><label>borrowed time</label><path>Borrowed</path><pos>-270,-2114</pos><effects><li><stat>Potency</stat><value>30</value><path>Borrowed</path></li><li><stat>Years</stat><value>50</value><path>Borrowed</path></li></effects></li>
+      <li><id>paradox</id><passive>Keystone</passive><label>paradox</label><path>Echo</path><pos>270,-2114</pos><effects><li><stat>Potency</stat><value>30</value><path>Echo</path></li><li><stat>Regen</stat><value>-30</value></li></effects></li>
+      <li><id>p_undo_rewindstep_1</id><passive>Small</passive><path>Rewind</path><pos>-499,-413</pos><effects><li><stat>Healing</stat><value>8</value></li></effects></li>
+      <li><id>p_wither_ripen_1</id><passive>Small</passive><path>Ages</path><pos>-323,-616</pos><effects><li><stat>Years</stat><value>10</value><path>Ages</path></li></effects></li>
+      <li><id>p_quickmind_timesteal_1</id><passive>Small</passive><path>Borrowed</path><pos>-15,-598</pos><effects><li><stat>Years</stat><value>-8</value><path>Borrowed</path></li></effects></li>
+      <li><id>p_secondhand_timebomb_1</id><passive>Small</passive><path>Echo</path><pos>106,-609</pos><effects><li><stat>Potency</stat><value>4</value><path>Echo</path></li></effects></li>
+      <li><id>p_slow_stoppedsecond_1</id><passive>Small</passive><path>Tempo</path><pos>349,-399</pos><effects><li><stat>Duration</stat><value>8</value><path>Tempo</path></li></effects></li>
+      <li><id>p_slow_quicken_1</id><passive>Small</passive><path>Tempo</path><pos>499,-413</pos><effects><li><stat>Stun</stat><value>8</value></li></effects></li>
+      <li><id>p_rewindstep_moment_1</id><passive>Small</passive><path>Rewind</path><pos>-862,-1015</pos><effects><li><stat>Cooldown</stat><value>-6</value><path>Rewind</path></li></effects></li>
+      <li><id>p_ripen_age_1</id><passive>Small</passive><path>Ages</path><pos>-494,-1024</pos><effects><li><stat>Duration</stat><value>8</value><path>Ages</path></li></effects></li>
+      <li><id>p_ticking_echo_1</id><passive>Small</passive><path>Echo</path><pos>255,-1169</pos><effects><li><stat>Cooldown</stat><value>-5</value><path>Echo</path></li></effects></li>
+      <li><id>p_timebomb_echo_1</id><passive>Small</passive><path>Echo</path><pos>325,-1017</pos><effects><li><stat>Range</stat><value>5</value><path>Echo</path></li></effects></li>
+      <li><id>p_quicken_freezeframe_1</id><passive>Small</passive><path>Tempo</path><pos>862,-1015</pos><effects><li><stat>CastTime</stat><value>-5</value><path>Tempo</path></li></effects></li>
+      <li><id>p_moment_secondchance_1</id><passive>Small</passive><path>Rewind</path><pos>-960,-1582</pos><effects><li><stat>Regen</stat><value>5</value></li></effects></li>
+      <li><id>p_age_fastforward_1</id><passive>Small</passive><path>Ages</path><pos>-520,-1493</pos><effects><li><stat>Area</stat><value>5</value><path>Ages</path></li></effects></li>
+      <li><id>p_age_fastforward_2</id><passive>Small</passive><path>Ages</path><pos>-533,-1727</pos><effects><li><stat>Years</stat><value>10</value><path>Ages</path></li></effects></li>
+      <li><id>p_borrowedskill_overclock_1</id><passive>Small</passive><path>Borrowed</path><pos>0,-1475</pos><effects><li><stat>Duration</stat><value>8</value><path>Borrowed</path></li></effects></li>
+      <li><id>p_borrowedskill_overclock_2</id><passive>Small</passive><path>Borrowed</path><pos>0,-1720</pos><effects><li><stat>CastTime</stat><value>-5</value><path>Borrowed</path></li></effects></li>
+      <li><id>p_echo_chronobreak_1</id><passive>Small</passive><path>Echo</path><pos>520,-1484</pos><effects><li><stat>Potency</stat><value>4</value><path>Echo</path></li></effects></li>
+      <li><id>p_echo_chronobreak_2</id><passive>Small</passive><path>Echo</path><pos>533,-1723</pos><effects><li><stat>Cooldown</stat><value>-5</value><path>Echo</path></li></effects></li>
+      <li><id>p_freezeframe_kairos_1</id><passive>Small</passive><path>Tempo</path><pos>960,-1582</pos><effects><li><stat>Duration</stat><value>8</value><path>Tempo</path></li></effects></li>
+      <li><id>p_secondchance_return_1</id><passive>Small</passive><path>Rewind</path><pos>-938,-2142</pos><effects><li><stat>Healing</stat><value>8</value></li></effects></li>
+      <li><id>p_fastforward_rejuvenate_1</id><passive>Small</passive><path>Ages</path><pos>-510,-2128</pos><effects><li><stat>Duration</stat><value>8</value><path>Ages</path></li></effects></li>
+      <li><id>p_overclock_futureself_1</id><passive>Small</passive><path>Borrowed</path><pos>0,-2114</pos><effects><li><stat>Years</stat><value>-8</value><path>Borrowed</path></li></effects></li>
+      <li><id>p_chronobreak_afterimage_1</id><passive>Small</passive><path>Echo</path><pos>510,-2128</pos><effects><li><stat>Range</stat><value>5</value><path>Echo</path></li></effects></li>
+      <li><id>p_kairos_accelerando_1</id><passive>Small</passive><path>Tempo</path><pos>938,-2142</pos><effects><li><stat>Stun</stat><value>8</value></li></effects></li>
+      <li><id>p_rejuvenate_dustofages_1</id><passive>Small</passive><path>Ages</path><pos>-412,-2688</pos><effects><li><stat>Area</stat><value>5</value><path>Ages</path></li></effects></li>
+      <li><id>p_futureself_leapofyears_1</id><passive>Small</passive><path>Borrowed</path><pos>0,-2660</pos><effects><li><stat>Duration</stat><value>8</value><path>Borrowed</path></li></effects></li>
+      <li><id>p_hourofreturn_rewind_1</id><passive>Small</passive><path>Rewind</path><pos>-435,-3220</pos><effects><li><stat>Cooldown</stat><value>-6</value><path>Rewind</path></li></effects></li>
+      <li><id>p_stasisfield_timestop_1</id><passive>Small</passive><path>Tempo</path><pos>435,-3213</pos><effects><li><stat>CastTime</stat><value>-5</value><path>Tempo</path></li></effects></li>
+    </nodes>
+    <links>
+      <li>core undo</li>
+      <li>core slow</li>
+      <li>undo secondhand</li>
+      <li>slow secondhand</li>
+      <li>undo wither</li>
+      <li>slow quickmind</li>
+      <li>undo p_undo_rewindstep_1</li>
+      <li>p_undo_rewindstep_1 rewindstep</li>
+      <li>wither p_wither_ripen_1</li>
+      <li>p_wither_ripen_1 ripen</li>
+      <li>quickmind p_quickmind_timesteal_1</li>
+      <li>p_quickmind_timesteal_1 timesteal</li>
+      <li>secondhand p_secondhand_timebomb_1</li>
+      <li>p_secondhand_timebomb_1 timebomb</li>
+      <li>slow p_slow_stoppedsecond_1</li>
+      <li>p_slow_stoppedsecond_1 stoppedsecond</li>
+      <li>slow p_slow_quicken_1</li>
+      <li>p_slow_quicken_1 quicken</li>
+      <li>rewindstep rewound</li>
+      <li>ripen rewound</li>
+      <li>timesteal ticking</li>
+      <li>timebomb ticking</li>
+      <li>stoppedsecond allegro</li>
+      <li>quicken allegro</li>
+      <li>rewindstep p_rewindstep_moment_1</li>
+      <li>p_rewindstep_moment_1 moment</li>
+      <li>rewound moment</li>
+      <li>rewound age</li>
+      <li>ripen p_ripen_age_1</li>
+      <li>p_ripen_age_1 age</li>
+      <li>ticking borrowedskill</li>
+      <li>timesteal borrowedskill</li>
+      <li>ticking p_ticking_echo_1</li>
+      <li>p_ticking_echo_1 echo</li>
+      <li>timebomb p_timebomb_echo_1</li>
+      <li>p_timebomb_echo_1 echo</li>
+      <li>allegro echo</li>
+      <li>quicken p_quicken_freezeframe_1</li>
+      <li>p_quicken_freezeframe_1 freezeframe</li>
+      <li>allegro freezeframe</li>
+      <li>moment hindsight</li>
+      <li>age hindsight</li>
+      <li>borrowedskill overtime</li>
+      <li>borrowedskill resonance</li>
+      <li>echo resonance</li>
+      <li>echo stillpoint</li>
+      <li>freezeframe stillpoint</li>
+      <li>moment p_moment_secondchance_1</li>
+      <li>p_moment_secondchance_1 secondchance</li>
+      <li>hindsight secondchance</li>
+      <li>hindsight fastforward</li>
+      <li>age p_age_fastforward_1</li>
+      <li>p_age_fastforward_1 p_age_fastforward_2</li>
+      <li>p_age_fastforward_2 fastforward</li>
+      <li>overtime fastforward</li>
+      <li>overtime overclock</li>
+      <li>borrowedskill p_borrowedskill_overclock_1</li>
+      <li>p_borrowedskill_overclock_1 p_borrowedskill_overclock_2</li>
+      <li>p_borrowedskill_overclock_2 overclock</li>
+      <li>resonance overclock</li>
+      <li>resonance chronobreak</li>
+      <li>echo p_echo_chronobreak_1</li>
+      <li>p_echo_chronobreak_1 p_echo_chronobreak_2</li>
+      <li>p_echo_chronobreak_2 chronobreak</li>
+      <li>stillpoint chronobreak</li>
+      <li>stillpoint kairos</li>
+      <li>freezeframe p_freezeframe_kairos_1</li>
+      <li>p_freezeframe_kairos_1 kairos</li>
+      <li>secondchance eternalreturn</li>
+      <li>fastforward eternalreturn</li>
+      <li>fastforward borrowedtime</li>
+      <li>overclock borrowedtime</li>
+      <li>overclock paradox</li>
+      <li>chronobreak paradox</li>
+      <li>secondchance p_secondchance_return_1</li>
+      <li>p_secondchance_return_1 return</li>
+      <li>fastforward p_fastforward_rejuvenate_1</li>
+      <li>p_fastforward_rejuvenate_1 rejuvenate</li>
+      <li>overclock p_overclock_futureself_1</li>
+      <li>p_overclock_futureself_1 futureself</li>
+      <li>chronobreak p_chronobreak_afterimage_1</li>
+      <li>p_chronobreak_afterimage_1 afterimage</li>
+      <li>kairos p_kairos_accelerando_1</li>
+      <li>p_kairos_accelerando_1 accelerando</li>
+      <li>return cycle</li>
+      <li>rejuvenate cycle</li>
+      <li>futureself manyselves</li>
+      <li>afterimage manyselves</li>
+      <li>accelerando crescendo</li>
+      <li>afterimage crescendo</li>
+      <li>cycle hourofreturn</li>
+      <li>return hourofreturn</li>
+      <li>cycle dustofages</li>
+      <li>rejuvenate p_rejuvenate_dustofages_1</li>
+      <li>p_rejuvenate_dustofages_1 dustofages</li>
+      <li>manyselves leapofyears</li>
+      <li>futureself p_futureself_leapofyears_1</li>
+      <li>p_futureself_leapofyears_1 leapofyears</li>
+      <li>manyselves thousand</li>
+      <li>crescendo stasisfield</li>
+      <li>accelerando stasisfield</li>
+      <li>dustofages midnight</li>
+      <li>leapofyears midnight</li>
+      <li>thousand midnight</li>
+      <li>midnight rewind</li>
+      <li>midnight timestop</li>
+      <li>hourofreturn p_hourofreturn_rewind_1</li>
+      <li>p_hourofreturn_rewind_1 rewind</li>
+      <li>stasisfield p_stasisfield_timestop_1</li>
+      <li>p_stasisfield_timestop_1 timestop</li>
+    </links>
+  </ManaOdyssey.MagicTreeDef>
+
+</Defs>

@@ -1,0 +1,161 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Metal, close combat. The mage is in reach of what they strike.
+
+    Adept  Hammer Blow   MO_Metal_HammerBlow (at the caster, aimed: the hammer lands 0.30 s into it)
+
+  Its body is Metal_Hammer (elements/metal_melee.mjs): forged white-hot at
+  the hands, swung round from the caster's left, chrome by the time it lands,
+  one glint across it, and then it comes apart in slices. The heat is the
+  wind-up; the clang is Metal's own (Metal_Clang).
+-->
+<Defs>
+
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Metal_HammerBlow</defName>
+    <label>hammer blow</label>
+    <duration>1.2</duration>
+    <shake>0.30:0.22:0.18</shake>
+    <layers>
+      <li>
+        <name>forge light</name>
+        <element>Glow_Soft</element>
+        <mode>Add</mode>
+        <time>0~0.34</time>
+        <color>#ff8a1e</color>
+        <position>(-0.5,0.35)</position>
+        <scale>0:0.5 outExpo, 0.18:2.2, 0.34:1.6</scale>
+        <opacity>0:0.2, 0.1:0.7, 0.26:0.5 outQuad, 0.34:0</opacity>
+      </li>
+      <li>
+        <name>sparks off the forging</name>
+        <element>Metal_Spark</element>
+        <mode>Add</mode>
+        <color>#ffe08a</color>
+        <position>(-0.7,0.2)</position>
+        <emitter>
+          <rate>60</rate>
+          <emitTime>0.02~0.2</emitTime>
+          <shape>circle(0.5)</shape>
+          <angle>0~360</angle>
+          <speed>2~6</speed>
+          <drag>3</drag>
+          <life>0.1~0.22</life>
+          <size>0.3~0.55</size>
+          <align>true</align>
+          <opacityOverLife>0:0.9, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>hammer</name>
+        <element>Metal_Hammer</element>
+        <time>0~1.1</time>
+        <frame>0:0, 0.18:0.22, 0.30:0.36, 0.62:0.62, 1.1:0.999</frame>
+        <glow>0:1.0, 0.26:0.8, 0.30:0.45, 0.5:0.35 outQuad, 1.1:0.2</glow>
+      </li>
+      <li>
+        <name>clang</name>
+        <element>Metal_Clang</element>
+        <mode>Add</mode>
+        <time>0.30~0.75</time>
+        <position>(0,1.6)</position>
+        <scale>0.7</scale>
+        <glow>0.30:0.7, 0.75:0</glow>
+      </li>
+      <li>
+        <name>clang flash</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>0.30~0.42</time>
+        <position>(0,1.6)</position>
+        <scale>0.30:0.4 outExpo, 0.37:1.4</scale>
+        <opacity>0.30:0.65 outQuad, 0.42:0</opacity>
+        <color>#eef6ff</color>
+      </li>
+      <li>
+        <name>blow ring</name>
+        <element>Ring_Shock</element>
+        <mode>Add</mode>
+        <time>0.30~0.62</time>
+        <color>#cfe4ff</color>
+        <position>(0,1.6)</position>
+        <scale>1.0</scale>
+        <opacity>0.8</opacity>
+      </li>
+      <li>
+        <name>struck sparks</name>
+        <element>Metal_Spark</element>
+        <mode>Add</mode>
+        <color>#fffbe8</color>
+        <position>(0,1.6)</position>
+        <emitter>
+          <burst>26</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>0.30~0.31</emitTime>
+          <shape>circle(0.3)</shape>
+          <angle>-85~85</angle>
+          <speed>6~15</speed>
+          <drag>5</drag>
+          <life>0.16~0.34</life>
+          <size>0.35~0.7</size>
+          <align>true</align>
+          <opacityOverLife>0:1, 0.6:1, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>what it broke</name>
+        <element>Metal_Shard</element>
+        <position>(0,1.65)</position>
+        <emitter>
+          <burst>8</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>0.30~0.32</emitTime>
+          <shape>circle(0.2)</shape>
+          <angle>-60~60</angle>
+          <speed>4~9</speed>
+          <drag>4</drag>
+          <life>0.3~0.55</life>
+          <size>0.25~0.45</size>
+          <sizeOverLife>0:1, 0.6:1, 1:0</sizeOverLife>
+          <rotation>0~360</rotation>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>impact rays</name>
+        <element>Impact_Rays</element>
+        <mode>Add</mode>
+        <time>0.30~0.42</time>
+        <color>#e6f4ff</color>
+        <position>(0,1.6)</position>
+        <scale>0.30:0.25 outExpo, 0.40:0.7</scale>
+        <frame>hold(1)</frame>
+        <opacity>0.30:1, 0.36:1 outQuad, 0.42:0</opacity>
+      </li>
+      <li>
+        <name>frame ink</name>
+        <fromLevel>4</fromLevel>
+        <mode>Ink</mode>
+        <time>0.30~0.35</time>
+        <color>#0b0d11</color>
+      </li>
+      <li>
+        <name>frame paper</name>
+        <fromLevel>4</fromLevel>
+        <mode>Paper</mode>
+        <time>0.30~0.35</time>
+        <color>#ffffff</color>
+      </li>
+      <li>
+        <name>ambient</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <color>0:#ff8a1e, 0.28:#ff8a1e, 0.31:#7fb2ff</color>
+        <position>(0,1.0)</position>
+        <scale>0:0.5 outExpo, 0.29:1.1, 0.30:1.2 outExpo, 0.4:2, 1.2:2.2</scale>
+        <opacity>0:0, 0.15:0.25, 0.30:0.55 outQuad, 1.2:0</opacity>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+</Defs>

@@ -1,0 +1,673 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Anti-Magic spells. Same format as Defs/Spells/Fire/Spells_Fire.xml, where every field of a step is explained.
+  First written by AManaOdyssey-Dev/VfxForge/tools/scaffold_antimagic.py: the XML is the source of truth afterwards.
+
+  ANTI-MAGIC (2026-11-14): a PRIMORDIAL affinity, the user's ("a global counter of how magic works, inspired by black
+  clover"). The user's rules: NO passive gimmick (every counter lives in a spell), NO sword (its mages tear magic with
+  their bare hands), BLACK with chalk-white cuts and grey where magic breaks. The 25 spells and their names were
+  approved by the user; what each does and every number is MINE. Code: Source/AManaOdyssey/ManaCast/AntiMagic.cs.
+
+  Four paths: Rend (magic torn by hand), Reversal (spells broken, sent back, eaten), Nullity (where magic does not
+  hold), Hollow (a body magic cannot touch); and two God spells, Zero and World Without Magic. The role: counter.
+
+  WHERE A SPELL'S CIRCLE IS: UNDER the caster for what is on themselves, struck by hand or thrown from above Saint
+  (Give Back); IN FRONT for Beam Breaker; AT THE TARGET for Null Touch, Silence, Core Seal (on a person: they follow
+  them), Null Ground and Severance (a spot).
+
+  REACH: by hand 1.5, the hand's sweep 4, Null Touch 12, Rift Run 14, the step 16, Beam Breaker 16, Hollow Fall 18,
+  Silence 20, Null Ground 22, Severance and Core Seal 24, Give Back 26.
+-->
+<Defs>
+
+  <!-- ══ Rend ══ -->
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_AntiMagic_NullPalm</defName>
+    <label>null palm</label>
+    <description>A palm strike that tears away the magic on whoever it lands on: their wards and blessings, and the spell they were casting.</description>
+    <affinity>AntiMagic</affinity>
+    <path>Rend</path>
+    <tier>Novice</tier>
+    <target>Pawn</target>
+    <range>1.5</range>
+    <steps>
+      <li><fx>MO_AntiMagic_Cast_Novice</fx><id>cast</id></li>
+      <li><fx>MO_AntiMagic_Palm</fx><id>palm</id><mark>0.06</mark><after>cast</after><aim>true</aim></li>
+    </steps>
+    <!-- By hand. The magic that helps them comes off FIRST (MO_ hediffs that are not bad: a Mana Shield does not take the -->
+    <!-- blow), the spell they cast stops, one of the risen falls; then the blow lands. -->
+    <cast>
+      <aim>Thing</aim>
+      <melee>true</melee>
+      <quick>true</quick>
+      <castTime>0.3</castTime>
+      <cooldown>3</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Nullify"><on>palm</on><things>false</things><flights>false</flights></li>
+        <li Class="ManaOdyssey.SpellEffect_Strike"><on>palm</on><damage>11</damage><damageDef>Blunt</damageDef><stagger>0.6</stagger></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_AntiMagic_Tear</defName>
+    <label>tear</label>
+    <description>A bare hand swept through the air in front of the mage tears it open: whoever stands in the arc is cut, and spells flying through it come apart.</description>
+    <affinity>AntiMagic</affinity>
+    <path>Rend</path>
+    <tier>Adept</tier>
+    <target>Pawn</target>
+    <range>4</range>
+    <steps>
+      <li><fx>MO_AntiMagic_Cast_Adept</fx><id>cast</id></li>
+      <li><fx>MO_AntiMagic_Rend</fx><id>tear</id><mark>0.08</mark><after>cast</after><aim>true</aim></li>
+    </steps>
+    <!-- Aimed in a direction: an arc of 130 degrees, three and a half cells, enemies only; for a moment a null field -->
+    <!-- stands there (spells flown into it break). -->
+    <cast>
+      <aim>Direction</aim>
+      <length>3.5</length>
+      <cooldown>6</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Sweep"><on>tear</on><angle>130</angle><damage>15</damage><damageDef>Cut</damageDef><armorPenetration>0.2</armorPenetration></li>
+        <li Class="ManaOdyssey.SpellEffect_NullField"><on>tear</on><at>Caster</at><ahead>1.7</ahead><radius>1.8</radius><duration>0.8</duration></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_AntiMagic_Unmake</defName>
+    <label>unmake</label>
+    <description>The mage takes hold of someone and tears the magic out of them: the more mana they held, the worse it is. Their mana is gone with it.</description>
+    <affinity>AntiMagic</affinity>
+    <path>Rend</path>
+    <tier>Expert</tier>
+    <target>Pawn</target>
+    <range>1.5</range>
+    <steps>
+      <li><fx>MO_AntiMagic_Cast_Expert</fx><id>cast</id></li>
+      <li><fx>MO_AntiMagic_Unmade</fx><id>grab</id><mark>0.1</mark><after>cast</after><at>Target</at><follow>true</follow></li>
+    </steps>
+    <!-- By hand. Null damage 16, a quarter more a point of mana they hold and 2.5 a stage of their core; their mana goes to -->
+    <!-- nothing, what helps them comes off, their spell stops. -->
+    <cast>
+      <aim>Thing</aim>
+      <melee>true</melee>
+      <quick>true</quick>
+      <castTime>0.4</castTime>
+      <cooldown>12</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_TearOut"><on>grab</on><damage>16</damage><perMana>0.25</perMana><perStage>2.5</perStage></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_AntiMagic_RiftRun</defName>
+    <label>rift run</label>
+    <description>The mage runs a straight line tearing the world open behind them: whoever stands on it is cut, and every spell on it is undone.</description>
+    <affinity>AntiMagic</affinity>
+    <path>Rend</path>
+    <tier>Saint</tier>
+    <target>Cell</target>
+    <range>14</range>
+    <steps>
+      <li><fx>MO_AntiMagic_Cast_Saint</fx><id>cast</id></li>
+      <li><fx>MO_AntiMagic_RiftRun</fx><id>run</id><after>cast</after><to>Target</to><span>true</span></li>
+    </steps>
+    <!-- A dash through whoever is between (enemies struck), and along the road, two cells wide: enemies' magic stripped, -->
+    <!-- their casts stopped, magic things and spells in the air taken apart, what spells changed in the world undone. -->
+    <cast>
+      <aim>Point</aim>
+      <landing>true</landing>
+      <quick>true</quick>
+      <castTime>0.35</castTime>
+      <cooldown>20</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Dash"><flyer>MO_SpellDash</flyer><damage>22</damage><damageDef>Cut</damageDef><armorPenetration>0.25</armorPenetration><stagger>0.8</stagger></li>
+        <li Class="ManaOdyssey.SpellEffect_Nullify"><width>2.2</width><world>true</world></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_AntiMagic_HollowFall</defName>
+    <label>hollow fall</label>
+    <description>The mage leaps and comes down on a spot, and a hole of nothing opens where they land: everything spells made there is unmade, and whoever stands round is struck.</description>
+    <affinity>AntiMagic</affinity>
+    <path>Rend</path>
+    <tier>King</tier>
+    <target>Cell</target>
+    <range>18</range>
+    <steps>
+      <li><fx>MO_AntiMagic_Cast_King</fx><id>cast</id></li>
+      <li><fx>MO_AntiMagic_HollowFall_Flight</fx><id>leap</id><after>cast</after><to>Target</to><flight>0.6</flight></li>
+      <li><fx>MO_AntiMagic_HollowFall</fx><after>leap</after><at>Target</at></li>
+    </steps>
+    <!-- A leap. On landing: a burst of three cells (the mage spared) and four cells of enemies' magic unmade. -->
+    <cast>
+      <aim>Point</aim>
+      <landing>true</landing>
+      <cooldown>45</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Leap"><flyer>MO_SpellLeap</flyer><step>leap</step></li>
+        <li Class="ManaOdyssey.SpellEffect_Burst"><on>leap</on><radius>3</radius><damage>30</damage><damageDef>Blunt</damageDef><spareCaster>true</spareCaster><stun>1.5</stun></li>
+        <li Class="ManaOdyssey.SpellEffect_Nullify"><on>leap</on><radius>4</radius><world>true</world></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_AntiMagic_Shred</defName>
+    <label>shred</label>
+    <description>For four seconds both hands tear at everything round the mage: every enemy within four and a half cells is cut again and again, and no spell holds there.</description>
+    <affinity>AntiMagic</affinity>
+    <path>Rend</path>
+    <tier>Emperor</tier>
+    <target>Self</target>
+    <steps>
+      <li><fx>MO_AntiMagic_Cast_Emperor</fx><id>cast</id></li>
+      <li><fx>MO_AntiMagic_Shred</fx><id>shred</id><after>cast</after><hold>3.95</hold></li>
+      <li><fx>MO_AntiMagic_ShredBlow</fx><id>s1</id><mark>0.02</mark><after>cast</after><delay>0.15</delay></li>
+      <li><fx>MO_AntiMagic_ShredBlow</fx><id>s2</id><mark>0.02</mark><after>cast</after><delay>0.6</delay></li>
+      <li><fx>MO_AntiMagic_ShredBlow</fx><id>s3</id><mark>0.02</mark><after>cast</after><delay>1.05</delay></li>
+      <li><fx>MO_AntiMagic_ShredBlow</fx><id>s4</id><mark>0.02</mark><after>cast</after><delay>1.5</delay></li>
+      <li><fx>MO_AntiMagic_ShredBlow</fx><id>s5</id><mark>0.02</mark><after>cast</after><delay>1.95</delay></li>
+      <li><fx>MO_AntiMagic_ShredBlow</fx><id>s6</id><mark>0.02</mark><after>cast</after><delay>2.4</delay></li>
+      <li><fx>MO_AntiMagic_ShredBlow</fx><id>s7</id><mark>0.02</mark><after>cast</after><delay>2.85</delay></li>
+      <li><fx>MO_AntiMagic_ShredBlow</fx><id>s8</id><mark>0.02</mark><after>cast</after><delay>3.3</delay></li>
+      <li><fx>MO_AntiMagic_ShredBlow</fx><id>s9</id><mark>0.02</mark><after>cast</after><delay>3.75</delay></li>
+    </steps>
+    <!-- Nine strokes all round the mage, half a second apart, enemies only; a null field on them for as long (spells -->
+    <!-- flown in break, magic things in it come apart). -->
+    <cast>
+      <aim>Self</aim>
+      <length>4.5</length>
+      <cooldown>60</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Sweep"><on>s1</on><at>Caster</at><angle>360</angle><damage>8</damage><damageDef>Cut</damageDef><armorPenetration>0.2</armorPenetration></li>
+        <li Class="ManaOdyssey.SpellEffect_Sweep"><on>s2</on><at>Caster</at><angle>360</angle><damage>8</damage><damageDef>Cut</damageDef><armorPenetration>0.2</armorPenetration></li>
+        <li Class="ManaOdyssey.SpellEffect_Sweep"><on>s3</on><at>Caster</at><angle>360</angle><damage>8</damage><damageDef>Cut</damageDef><armorPenetration>0.2</armorPenetration></li>
+        <li Class="ManaOdyssey.SpellEffect_Sweep"><on>s4</on><at>Caster</at><angle>360</angle><damage>8</damage><damageDef>Cut</damageDef><armorPenetration>0.2</armorPenetration></li>
+        <li Class="ManaOdyssey.SpellEffect_Sweep"><on>s5</on><at>Caster</at><angle>360</angle><damage>8</damage><damageDef>Cut</damageDef><armorPenetration>0.2</armorPenetration></li>
+        <li Class="ManaOdyssey.SpellEffect_Sweep"><on>s6</on><at>Caster</at><angle>360</angle><damage>8</damage><damageDef>Cut</damageDef><armorPenetration>0.2</armorPenetration></li>
+        <li Class="ManaOdyssey.SpellEffect_Sweep"><on>s7</on><at>Caster</at><angle>360</angle><damage>8</damage><damageDef>Cut</damageDef><armorPenetration>0.2</armorPenetration></li>
+        <li Class="ManaOdyssey.SpellEffect_Sweep"><on>s8</on><at>Caster</at><angle>360</angle><damage>8</damage><damageDef>Cut</damageDef><armorPenetration>0.2</armorPenetration></li>
+        <li Class="ManaOdyssey.SpellEffect_Sweep"><on>s9</on><at>Caster</at><angle>360</angle><damage>8</damage><damageDef>Cut</damageDef><armorPenetration>0.2</armorPenetration></li>
+        <li Class="ManaOdyssey.SpellEffect_NullField"><at>Caster</at><follow>true</follow><radius>4.5</radius><duration>4.2</duration><things>true</things></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <!-- ══ Reversal ══ -->
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_AntiMagic_SpellParry</defName>
+    <label>spell parry</label>
+    <description>For two seconds, a spell flown at the mage comes apart before it touches them.</description>
+    <affinity>AntiMagic</affinity>
+    <path>Reversal</path>
+    <tier>Novice</tier>
+    <target>Self</target>
+    <steps>
+      <li><fx>MO_AntiMagic_Cast_Novice</fx><id>cast</id></li>
+      <li><fx>MO_AntiMagic_Parry</fx><id>parry</id><after>cast</after></li>
+    </steps>
+    <!-- A null field round the mage for two seconds (more with level): enemies' spells flown into it break, beams cut. -->
+    <cast>
+      <aim>Self</aim>
+      <quick>true</quick>
+      <castTime>0.2</castTime>
+      <cooldown>8</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_NullField"><step>parry</step><follow>true</follow><radius>1.5</radius><duration>2</duration><byLevel>true</byLevel></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_AntiMagic_Return</defName>
+    <label>return</label>
+    <description>For six seconds, a spell flown at the mage goes back where it came from, as harmful as it was.</description>
+    <affinity>AntiMagic</affinity>
+    <path>Reversal</path>
+    <tier>Adept</tier>
+    <target>Self</target>
+    <steps>
+      <li><fx>MO_AntiMagic_Cast_Adept</fx><id>cast</id></li>
+      <li><fx>MO_AntiMagic_Return</fx><id>ret</id><after>cast</after></li>
+    </steps>
+    <!-- A null field round the mage: a spell flown into it breaks and is sent back at whoever threw it, as null damage as -->
+    <!-- large as its own. -->
+    <cast>
+      <aim>Self</aim>
+      <cooldown>25</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_NullField"><step>ret</step><follow>true</follow><radius>1.8</radius><duration>6</duration><byLevel>true</byLevel><kind>Return</kind></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_AntiMagic_Absorb</defName>
+    <label>absorb</label>
+    <description>While the mage holds it, spells flown at them are eaten, and kept: Give Back throws them all back.</description>
+    <affinity>AntiMagic</affinity>
+    <path>Reversal</path>
+    <tier>Expert</tier>
+    <target>Self</target>
+    <steps>
+      <li><fx>MO_AntiMagic_Cast_Expert</fx><id>cast</id></li>
+      <li><fx>MO_AntiMagic_Absorb</fx><id>eat</id><after>cast</after></li>
+    </steps>
+    <!-- Held, five seconds at most. What it eats (a spell's damage, a beam's second) is kept on the mage for five -->
+    <!-- minutes (MO_AntiMagic_Stored), for Give Back. -->
+    <cast>
+      <aim>Self</aim>
+      <channel>5</channel>
+      <cooldown>30</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_NullField"><step>eat</step><follow>true</follow><radius>2.4</radius><whileHeld>true</whileHeld><kind>Absorb</kind></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_AntiMagic_BeamBreaker</defName>
+    <label>beam breaker</label>
+    <description>A cut thrown along the ground in front of the mage: every beam that crosses it breaks and its caster reels, and whoever stands on it is struck.</description>
+    <affinity>AntiMagic</affinity>
+    <path>Reversal</path>
+    <tier>Saint</tier>
+    <target>Pawn</target>
+    <range>16</range>
+    <steps>
+      <li><fx>MO_AntiMagic_Cast_Saint</fx><id>cast</id><stand>true</stand><ahead>1.05</ahead><scale>0.44</scale></li>
+      <li><fx>MO_AntiMagic_BeamBreaker</fx><id>line</id><ahead>1.05</ahead><mark>0.1</mark><after>cast</after><to>Target</to><span>true</span></li>
+    </steps>
+    <!-- Aimed in a direction, sixteen cells: enemies' beams crossing it break and their casters are stunned; enemy mages -->
+    <!-- casting on it stop and are stunned; spells in the air on it break; enemies on it take null damage. -->
+    <cast>
+      <aim>Direction</aim>
+      <length>16</length>
+      <cooldown>30</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_BreakBeams"><on>line</on><width>1.6</width><stun>2.5</stun></li>
+        <li Class="ManaOdyssey.SpellEffect_Sweep"><on>line</on><width>1.6</width><damage>18</damage><damageDef>MO_Null</damageDef></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_AntiMagic_GiveBack</defName>
+    <label>give back</label>
+    <description>The magic the mage has eaten, thrown back at one enemy at once, and bursting round them.</description>
+    <affinity>AntiMagic</affinity>
+    <path>Reversal</path>
+    <tier>King</tier>
+    <target>Pawn</target>
+    <range>26</range>
+    <steps>
+      <li><fx>MO_AntiMagic_Cast_King</fx><id>cast</id></li>
+      <li><fx>MO_AntiMagic_GiveBack</fx><id>orb</id><after>cast</after><to>Target</to><flight>0.5</flight></li>
+      <li><fx>MO_AntiMagic_GiveBack_Hit</fx><after>orb</after><at>Target</at></li>
+    </steps>
+    <!-- Null damage 24 and everything Absorb kept (spent), on the one it lands on; half of it to every enemy within two -->
+    <!-- cells of them. -->
+    <cast>
+      <aim>Thing</aim>
+      <who>Enemies</who>
+      <cooldown>30</cooldown>
+      <flights><li><step>orb</step><speed>22</speed></li></flights>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_GiveBack"><on>orb</on><damage>24</damage><radius>2.2</radius></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_AntiMagic_BulwarkOfNothing</defName>
+    <label>bulwark of nothing</label>
+    <description>For half a minute, spells aimed at anyone within six cells of the mage come to the mage instead, and come apart.</description>
+    <affinity>AntiMagic</affinity>
+    <path>Reversal</path>
+    <tier>Emperor</tier>
+    <target>Self</target>
+    <steps>
+      <li><fx>MO_AntiMagic_Cast_Emperor</fx><id>cast</id></li>
+      <li><fx>MO_AntiMagic_Bulwark_Cast</fx><id>up</id><after>cast</after></li>
+      <li><fx>MO_AntiMagic_BulwarkRing</fx><id>ring</id><after>cast</after></li>
+    </steps>
+    <!-- A null field six cells round the mage, moving with them: enemies' spells flown into it are pulled to the mage and -->
+    <!-- come apart there. -->
+    <cast>
+      <aim>Self</aim>
+      <cooldown>120</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_NullField"><step>ring</step><follow>true</follow><radius>6</radius><duration>30</duration><byLevel>true</byLevel><kind>Draw</kind></li>
+        <li Class="ManaOdyssey.SpellEffect_Hediff"><at>Caster</at><hediff>MO_AntiMagic_Bulwark</hediff><duration>30</duration><byLevel>true</byLevel></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <!-- ══ Nullity ══ -->
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_AntiMagic_NullTouch</defName>
+    <label>null touch</label>
+    <description>A touch of anti-magic: an ally is freed of every curse on them; an enemy loses every ward and blessing.</description>
+    <affinity>AntiMagic</affinity>
+    <path>Nullity</path>
+    <tier>Novice</tier>
+    <target>Pawn</target>
+    <range>12</range>
+    <steps>
+      <li><fx>MO_AntiMagic_Cast_Novice</fx><id>cast</id><at>Target</at><follow>true</follow></li>
+      <li><fx>MO_AntiMagic_Touch</fx><id>touch</id><mark>0.05</mark><after>cast</after><at>Target</at><follow>true</follow></li>
+    </steps>
+    <!-- Cast on anyone: on an ally it takes off what harms them (bad MO_ hediffs); on an enemy what helps them, and the spell -->
+    <!-- they cast stops. -->
+    <cast>
+      <aim>Thing</aim>
+      <cooldown>6</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Nullify"><on>touch</on><touch>true</touch><who>Anyone</who><things>false</things><flights>false</flights></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_AntiMagic_Silence</defName>
+    <label>silence</label>
+    <description>Magic stops answering one enemy: the spell they cast fails, and for ten seconds they can cast nothing at all, psychic powers included.</description>
+    <affinity>AntiMagic</affinity>
+    <path>Nullity</path>
+    <tier>Adept</tier>
+    <target>Pawn</target>
+    <range>20</range>
+    <steps>
+      <li><fx>MO_AntiMagic_Cast_Adept</fx><id>cast</id><at>Target</at><follow>true</follow></li>
+      <li><fx>MO_AntiMagic_Silence</fx><id>hush</id><mark>0.12</mark><after>cast</after><at>Target</at><follow>true</follow></li>
+    </steps>
+    <!-- Their cast or hold stops; SILENCED: their sensitivity is nothing (no spell, no psycast) for ten seconds, more with -->
+    <!-- level. -->
+    <cast>
+      <aim>Thing</aim>
+      <who>Enemies</who>
+      <cooldown>25</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Counterspell"><on>hush</on><hediff>MO_AntiMagic_Silenced</hediff><duration>10</duration><byLevel>true</byLevel></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_AntiMagic_NullGround</defName>
+    <label>null ground</label>
+    <description>Three cells of ground where magic does not hold for twenty seconds: nobody in it can cast, what spells left there comes apart, and spells flown into it break.</description>
+    <affinity>AntiMagic</affinity>
+    <path>Nullity</path>
+    <tier>Expert</tier>
+    <target>Cell</target>
+    <range>22</range>
+    <steps>
+      <li><fx>MO_AntiMagic_Cast_Expert</fx><id>cast</id><at>Target</at></li>
+      <li><fx>MO_AntiMagic_NullGround</fx><id>ground</id><after>cast</after><at>Target</at></li>
+    </steps>
+    <!-- A null field on the spot: everyone in it is silenced (friends too, but anti-magic mages), magic things in it come -->
+    <!-- apart, enemies' spells flown into it break. -->
+    <cast>
+      <aim>Point</aim>
+      <cooldown>40</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_NullField"><step>ground</step><radius>3</radius><duration>20</duration><silence>Everyone</silence><things>true</things></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_AntiMagic_Severance</defName>
+    <label>severance</label>
+    <description>Everything magic the enemy has within six cells of a spot is cut off at once: their wards and blessings, their spells, their summoned spirits, their risen dead.</description>
+    <affinity>AntiMagic</affinity>
+    <path>Nullity</path>
+    <tier>Saint</tier>
+    <target>Cell</target>
+    <range>24</range>
+    <steps>
+      <li><fx>MO_AntiMagic_Cast_Saint</fx><id>cast</id><at>Target</at></li>
+      <li><fx>MO_AntiMagic_Severance</fx><id>sever</id><mark>0.3</mark><after>cast</after><at>Target</at></li>
+    </steps>
+    <!-- Six cells: enemies' good MO_ hediffs off, their casts stopped, their risen fall, their spirits, zones and things -->
+    <!-- unmade, their spells in the air broken, what spells changed in the world there undone. -->
+    <cast>
+      <aim>Point</aim>
+      <cooldown>60</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Nullify"><on>sever</on><radius>6</radius><world>true</world></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_AntiMagic_CoreSeal</defName>
+    <label>core seal</label>
+    <description>One enemy&apos;s mana core is sealed shut for a day: their mana is gone, and their spells are half of what they were.</description>
+    <affinity>AntiMagic</affinity>
+    <path>Nullity</path>
+    <tier>King</tier>
+    <target>Pawn</target>
+    <range>24</range>
+    <steps>
+      <li><fx>MO_AntiMagic_Cast_King</fx><id>cast</id><at>Target</at><follow>true</follow></li>
+      <li><fx>MO_AntiMagic_CoreSeal</fx><id>seal</id><mark>0.5</mark><after>cast</after><at>Target</at><follow>true</follow></li>
+    </steps>
+    <!-- Their mana goes to nothing and their cast stops; CORE SEALED for about a day: potency and magic damage halved, mana -->
+    <!-- reserve halved, regeneration a quarter, casting slower. -->
+    <cast>
+      <aim>Thing</aim>
+      <who>Enemies</who>
+      <cooldown>90</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_TearOut"><on>seal</on><damage>0</damage><perMana>0</perMana><perStage>0</perStage><strip>false</strip></li>
+        <li Class="ManaOdyssey.SpellEffect_Hediff"><on>seal</on><hediff>MO_AntiMagic_CoreSealed</hediff><duration>1000</duration></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_AntiMagic_Domain</defName>
+    <label>domain</label>
+    <description>Ten cells round the mage become a place where only anti-magic works, for half a minute: whatever magic the enemy had there is undone the moment it opens.</description>
+    <affinity>AntiMagic</affinity>
+    <path>Nullity</path>
+    <tier>Emperor</tier>
+    <target>Self</target>
+    <steps>
+      <li><fx>MO_AntiMagic_Cast_Emperor</fx><id>cast</id></li>
+      <li><fx>MO_AntiMagic_Domain</fx><id>domain</id><after>cast</after></li>
+    </steps>
+    <!-- A null field ten cells round where the mage stood: nobody but anti-magic mages can cast in it, magic things in it -->
+    <!-- come apart, spells flown in break. As it opens, enemies' magic there is unmade. -->
+    <cast>
+      <aim>Self</aim>
+      <cooldown>180</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_NullField"><at>Caster</at><step>domain</step><radius>10</radius><duration>30</duration><byLevel>true</byLevel><silence>Everyone</silence><things>true</things></li>
+        <li Class="ManaOdyssey.SpellEffect_Nullify"><at>Caster</at><radius>10</radius><world>true</world></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <!-- ══ Hollow ══ -->
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_AntiMagic_NullArm</defName>
+    <label>null arm</label>
+    <description>For a minute the mage&apos;s arms are anti-magic: their blows by hand strike harder and tear away the spells on whoever they hit.</description>
+    <affinity>AntiMagic</affinity>
+    <path>Hollow</path>
+    <tier>Novice</tier>
+    <target>Self</target>
+    <steps>
+      <li><fx>MO_AntiMagic_Cast_Novice</fx><id>cast</id></li>
+      <li><fx>MO_AntiMagic_NullArm</fx><id>aura</id><after>cast</after><hold>2</hold></li>
+    </steps>
+    <!-- A buff: melee damage +25%; each blow by hand strips the one struck of what helps them and stops their cast. -->
+    <cast>
+      <aim>Self</aim>
+      <cooldown>30</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Hediff"><at>Caster</at><step>aura</step><hediff>MO_AntiMagic_NullArm</hediff><duration>60</duration><byLevel>true</byLevel></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_AntiMagic_NullSkin</defName>
+    <label>null skin</label>
+    <description>For a minute spells do the mage half the harm, and no enemy&apos;s curse takes hold of them.</description>
+    <affinity>AntiMagic</affinity>
+    <path>Hollow</path>
+    <tier>Adept</tier>
+    <target>Self</target>
+    <steps>
+      <li><fx>MO_AntiMagic_Cast_Adept</fx><id>cast</id></li>
+      <li><fx>MO_AntiMagic_NullSkin</fx><id>aura</id><after>cast</after><hold>2</hold></li>
+    </steps>
+    <!-- A buff: half of every spell's harm; bad MO_ hediffs an enemy's spell would lay do not take. -->
+    <cast>
+      <aim>Self</aim>
+      <cooldown>45</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Hediff"><at>Caster</at><step>aura</step><hediff>MO_AntiMagic_NullSkin</hediff><duration>60</duration><byLevel>true</byLevel></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_AntiMagic_HollowForm</defName>
+    <label>hollow form</label>
+    <description>For forty-five seconds the mage&apos;s whole body is anti-magic: spells do them no harm, no curse takes, their hands tear magic, and they move and strike like a storm.</description>
+    <affinity>AntiMagic</affinity>
+    <path>Hollow</path>
+    <tier>Expert</tier>
+    <target>Self</target>
+    <steps>
+      <li><fx>MO_AntiMagic_Cast_Expert</fx><id>cast</id></li>
+      <li><fx>MO_AntiMagic_HollowForm</fx><id>aura</id><after>cast</after><hold>2</hold></li>
+    </steps>
+    <!-- A buff: no harm from spells, no enemy curse, anti-magic hands, faster and harder by hand. -->
+    <cast>
+      <aim>Self</aim>
+      <cooldown>150</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Hediff"><at>Caster</at><step>aura</step><hediff>MO_AntiMagic_HollowForm</hediff><duration>45</duration><byLevel>true</byLevel></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_AntiMagic_UnseenStep</defName>
+    <label>unseen step</label>
+    <description>The mage steps through a tear to a spot they can see, and for ten seconds magic loses them: no mage can aim at them, and what was already thrown comes apart.</description>
+    <affinity>AntiMagic</affinity>
+    <path>Hollow</path>
+    <tier>Saint</tier>
+    <target>Cell</target>
+    <range>16</range>
+    <steps>
+      <li><fx>MO_AntiMagic_Cast_Saint</fx><id>cast</id></li>
+      <li><fx>MO_AntiMagic_StepOut</fx><id>out</id><after>cast</after></li>
+      <li><fx>MO_AntiMagic_StepIn</fx><after>cast</after><delay>0.14</delay><at>Target</at></li>
+    </steps>
+    <!-- A blink; UNSEEN BY MAGIC for ten seconds: enemy mages do not aim at them, and a null field on them breaks what was -->
+    <!-- thrown. -->
+    <cast>
+      <aim>Point</aim>
+      <landing>true</landing>
+      <quick>true</quick>
+      <castTime>0.4</castTime>
+      <cooldown>30</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Teleport"><delay>0.12</delay></li>
+        <li Class="ManaOdyssey.SpellEffect_Hediff"><at>Caster</at><hediff>MO_AntiMagic_Unseen</hediff><duration>10</duration><byLevel>true</byLevel></li>
+        <li Class="ManaOdyssey.SpellEffect_NullField"><at>Caster</at><follow>true</follow><radius>1.2</radius><duration>10</duration><byLevel>true</byLevel></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_AntiMagic_PactOfNothing</defName>
+    <label>pact of nothing</label>
+    <description>The mage shares their anti-magic: everyone of their side within eight cells is given a null skin for forty seconds.</description>
+    <affinity>AntiMagic</affinity>
+    <path>Hollow</path>
+    <tier>King</tier>
+    <target>Self</target>
+    <steps>
+      <li><fx>MO_AntiMagic_Cast_King</fx><id>cast</id></li>
+      <li><fx>MO_AntiMagic_Pact</fx><id>pact</id><mark>0.4</mark><after>cast</after></li>
+    </steps>
+    <!-- NULL SKIN (half a spell's harm, no enemy curse) on everyone of the mage's faction within eight cells, the mage too. -->
+    <cast>
+      <aim>Self</aim>
+      <cooldown>120</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Hediff"><on>pact</on><at>Caster</at><hediff>MO_AntiMagic_NullSkin</hediff><duration>40</duration><byLevel>true</byLevel><radius>8</radius></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_AntiMagic_Zero</defName>
+    <label>zero</label>
+    <description>For forty-five seconds nothing magic can touch the mage: spells come apart before they reach them, mages near them cannot cast, and their bare hands tear apart whatever magic they meet.</description>
+    <affinity>AntiMagic</affinity>
+    <path>Hollow</path>
+    <tier>God</tier>
+    <target>Self</target>
+    <steps>
+      <li><fx>MO_AntiMagic_Cast_God</fx><id>cast</id></li>
+      <li><fx>MO_AntiMagic_ZeroCall</fx><id>zero</id><mark>1.2</mark><after>cast</after></li>
+    </steps>
+    <!-- ZERO on the mage (no harm from spells, no curse, anti-magic hands, much faster and stronger by hand) and a null -->
+    <!-- field four cells round them: enemies in it are silenced, their spells flown in break. -->
+    <cast>
+      <aim>Self</aim>
+      <cooldown>1800</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Hediff"><on>zero</on><at>Caster</at><hediff>MO_AntiMagic_Zero</hediff><duration>45</duration><byLevel>true</byLevel></li>
+        <li Class="ManaOdyssey.SpellEffect_NullField"><on>zero</on><at>Caster</at><follow>true</follow><radius>4</radius><duration>45</duration><byLevel>true</byLevel><silence>Enemies</silence><things>true</things></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <!-- ══ Nullity ══ -->
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_AntiMagic_WorldWithoutMagic</defName>
+    <label>world without magic</label>
+    <description>For one minute there is no magic in the world: every spell on the map is unmade, every ward, blessing and curse comes off, spirits and the risen fall, and nobody can cast, friend or foe, the mage included.</description>
+    <affinity>AntiMagic</affinity>
+    <path>Nullity</path>
+    <tier>God</tier>
+    <target>Self</target>
+    <steps>
+      <li><fx>MO_AntiMagic_Cast_God</fx><id>cast</id></li>
+      <li><fx>MO_AntiMagic_WorldWithoutMagic</fx><id>world</id><mark>1.6</mark><after>cast</after></li>
+    </steps>
+    <!-- The whole map, everyone: every MO_ hediff off (good and bad), every cast stopped, the risen fall, every magic thing -->
+    <!-- unmade, every spell in the air broken, what spells changed in the world undone; then everyone (the mage too) is -->
+    <!-- SILENCED for a minute. -->
+    <cast>
+      <aim>Self</aim>
+      <cooldown>3600</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Nullify"><on>world</on><map>true</map><who>Anyone</who><curses>true</curses><world>true</world><hediff>MO_AntiMagic_Silenced</hediff><duration>60</duration><self>true</self><picture>0.6</picture></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+</Defs>

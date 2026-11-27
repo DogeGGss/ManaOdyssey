@@ -1,0 +1,452 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Raw mana, the Body path: mana turned on the mage's own body. Reinforcement
+  (asked for on 2026-10-13: "legs enhancements (to go faster), arm enhancement
+  (to be stronger), whole body reinforcement (to reinforce defense)", and "a
+  mana jump spell to jump with reinforced legs at a location").
+
+    Novice  Leg Reinforcement    MO_Mana_Legs (greaves on the legs, a wing off each ankle; then the aura, faint)
+    Novice  Arm Reinforcement    MO_Mana_Arms (a gem on each fist, a bracer above it; then the aura)
+    Adept   Mana Jump            MO_Mana_Jump (the push-off, under the caster), MO_Mana_Jump_Flight
+                                 (on the mage as they fly), MO_Mana_Jump_Land (where they come down)
+    Adept   Body Reinforcement   MO_Mana_Body (three hollow gems close on the body; then the aura, solid)
+
+  AN ENHANCEMENT IS AN AURA (the user, 2026-10-13: "I like the aura you made for the fire (furnace or
+  something), I think we should keep this aura trope for enhancements as well, with different opacity
+  concerning the type of the buff, and size depending on the level of the spell"). The three reinforcements
+  play in two parts. First the spell's OWN gems, once, in a little over a second: they are set on (legs,
+  fists, the whole outline), flash, and sink into the body. That says where the mana goes. Then the AURA
+  (Mana_Aura), which is what
+  stays: a spell shows it for a few seconds, and in the game the hediff keeps it on the mage for as long as
+  the enhancement lasts (HediffComp_SpellFx).
+    Opacity says WHICH buff: legs 0.45, arms 0.65, the whole body 0.9 (the more of the body holds the mana,
+    the more solid it is). Its glow, its ambient light and the gems climbing in it follow.
+    EVERY BUFF OF RAW MANA has it since the same day (the user said yes to it): Empower 0.55 (their magic,
+    not their body), Mana Shield 0.75 and Mana Armor 0.85 (protection, nearly as solid as the whole body).
+    Those three are in Vfx_Mana_Weave.xml and Vfx_Mana_Ward.xml, built the same way: their own picture opens
+    them (chevrons, a gem closing round the mage, five plates) and the aura is what stays.
+    Size says the spell's LEVEL: the effect is played at the spell's level, which draws all of it 20% larger a
+    level (VfxLevels), so nothing is written here for it.
+  THE AURA IS AN ENVELOPE ON THE MAGE, NOT A FLAME BEHIND THEM. A first pass was Fire's flame in blue, laid on
+  the ground plane behind the pawn, and was sent back the same day: "I think it should be drawn in front of the
+  pawn cuz itll look weird, or at least the pawn should glow a bit with it, idk something to make it more
+  incrusted, also it looks too much like a flame, it should look like more a sort of an aura, and a bit smaller
+  in height per default". So: the aura layer has no <plane> (it is drawn OVER the pawn; it is bright along its
+  edge and a veil inside, so they are seen through it), a soft light is added ON them and another on the ground
+  UNDER them, and it stands a quarter of a cell over their head. It grows about the middle of the pawn.
+  The gems end before the loop begins (<time> 0~1.3, <loop> 1.5~2.7), so they play once and never again while
+  the aura is held. Bodies: elements/mana.mjs, under "Body".
+-->
+<Defs>
+
+  <!-- Leg Reinforcement. The greaves are set on the legs, the beat of running goes across them once, they sink
+       into the legs; the aura stands from then on, the FAINTEST of the three (0.45). -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Mana_Legs</defName>
+    <label>leg reinforcement</label>
+    <duration>3.2</duration>
+    <loop>1.5~2.7</loop>
+    <layers>
+      <li>
+        <name>greaves</name>
+        <element>Mana_Greaves</element>
+        <time>0~1.3</time>
+        <upright>true</upright>
+        <position>(0,0.06)</position>
+        <glow>0.8</glow>
+        <frame>0:0, 0.35:0.3334, 0.85:0.6666, 1.3:0.999</frame>
+      </li>
+      <li>
+        <name>gems off the heels</name>
+        <element>Mana_Mote</element>
+        <upright>true</upright>
+        <position>(0,-0.4)</position>
+        <emitter>
+          <rate>5</rate>
+          <emitTime>0.3~2.7</emitTime>
+          <shape>box(0.7,0.1)</shape>
+          <angle>150~210</angle>
+          <speed>0.3~0.9</speed>
+          <drag>3</drag>
+          <life>0.25~0.45</life>
+          <size>0.4~0.7</size>
+          <frame>fit</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>light under them</name>
+        <element>Glow_Soft</element>
+        <mode>Add</mode>
+        <plane>Ground</plane>
+        <color>#2a6cff</color>
+        <position>(0,-0.45)</position>
+        <scale>0:0.3, 0.7:0.3 outExpo, 1.1:(1.25,0.6), 2.7:(1.25,0.6) outQuad, 3.2:(1.5,0.7)</scale>
+        <opacity>0:0, 0.7:0, 0.8:0.18, 2.7:0.18 outQuad, 3.2:0</opacity>
+      </li>
+      <li>
+        <name>aura</name>
+        <element>Mana_Aura</element>
+        <upright>true</upright>
+        <scale>0:0.5, 0.7:0.5 overshoot, 1.1:1, 1.5:1 inOutSine, 2.1:1.04 inOutSine, 2.7:1 outQuad, 3.2:1.3</scale>
+        <frame>loop(16)</frame>
+        <opacity>0:0, 0.7:0, 0.78:0.45, 2.7:0.45 outQuad, 3.2:0</opacity>
+        <glow>0:0.36, 1.5:0.25 inOutSine, 2.1:0.36 inOutSine, 2.7:0.25 outQuad, 3.2:0</glow>
+      </li>
+      <li>
+        <name>light on them</name>
+        <element>Glow_Soft</element>
+        <mode>Add</mode>
+        <color>#4abaff</color>
+        <position>(0,0.05)</position>
+        <scale>0:0.4, 0.7:0.4 outExpo, 1.1:0.95, 2.7:0.95 outQuad, 3.2:1.2</scale>
+        <opacity>0:0, 0.7:0, 0.8:0.117, 1.5:0.089 inOutSine, 2.1:0.117 inOutSine, 2.7:0.089 outQuad, 3.2:0</opacity>
+      </li>
+      <li>
+        <name>gems climbing in the aura</name>
+        <element>Mana_Mote</element>
+        <upright>true</upright>
+        <position>(0,-0.3)</position>
+        <emitter>
+          <rate>4</rate>
+          <emitTime>0.8~2.7</emitTime>
+          <shape>circle(0.4)</shape>
+          <angle>-12~12</angle>
+          <speed>0.6~1.4</speed>
+          <accel>(0,1.0)</accel>
+          <life>0.5~0.9</life>
+          <size>0.35~0.6</size>
+          <frame>fit</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>catch flash</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>0.68~1.05</time>
+        <color>#d6f2ff</color>
+        <scale>0.68:0.4 outExpo, 1.0:2.2</scale>
+        <opacity>0.68:0.6 outQuad, 1.05:0</opacity>
+      </li>
+      <li>
+        <name>ambient</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <color>#2a6cff</color>
+        <position>(0,0.3)</position>
+        <scale>0:0.4 outExpo, 0.4:1, 0.7:1 outExpo, 1.1:1.5, 2.7:1.5 outQuad, 3.2:1.6</scale>
+        <opacity>0:0, 0.24:0.1, 0.7:0.1, 0.8:0.126, 2.7:0.126 outQuad, 3.2:0</opacity>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+  <!-- Arm Reinforcement. The bracers arrive, the fists slam on after them, both flash, they sink into the arms;
+       the aura stands from then on, more solid than the legs' (0.65). -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Mana_Arms</defName>
+    <label>arm reinforcement</label>
+    <duration>3.2</duration>
+    <loop>1.5~2.7</loop>
+    <layers>
+      <li>
+        <name>gauntlets</name>
+        <element>Mana_Gauntlets</element>
+        <time>0~1.3</time>
+        <upright>true</upright>
+        <position>(0,0.02)</position>
+        <glow>0.8</glow>
+        <frame>0:0, 0.35:0.3334, 0.85:0.6666, 1.3:0.999</frame>
+      </li>
+      <li>
+        <name>gems as the fists land</name>
+        <element>Mana_Mote</element>
+        <upright>true</upright>
+        <emitter>
+          <burst>6</burst>
+          <emitTime>0.24~0.35</emitTime>
+          <shape>box(1.1,0.2)</shape>
+          <angle>0~360</angle>
+          <speed>0.6~1.8</speed>
+          <drag>5</drag>
+          <life>0.2~0.4</life>
+          <size>0.4~0.8</size>
+          <frame>fit</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>light under them</name>
+        <element>Glow_Soft</element>
+        <mode>Add</mode>
+        <plane>Ground</plane>
+        <color>#2a6cff</color>
+        <position>(0,-0.45)</position>
+        <scale>0:0.3, 0.7:0.3 outExpo, 1.1:(1.25,0.6), 2.7:(1.25,0.6) outQuad, 3.2:(1.5,0.7)</scale>
+        <opacity>0:0, 0.7:0, 0.8:0.26, 2.7:0.26 outQuad, 3.2:0</opacity>
+      </li>
+      <li>
+        <name>aura</name>
+        <element>Mana_Aura</element>
+        <upright>true</upright>
+        <scale>0:0.5, 0.7:0.5 overshoot, 1.1:1, 1.5:1 inOutSine, 2.1:1.04 inOutSine, 2.7:1 outQuad, 3.2:1.3</scale>
+        <frame>loop(16)</frame>
+        <opacity>0:0, 0.7:0, 0.78:0.65, 2.7:0.65 outQuad, 3.2:0</opacity>
+        <glow>0:0.52, 1.5:0.36 inOutSine, 2.1:0.52 inOutSine, 2.7:0.36 outQuad, 3.2:0</glow>
+      </li>
+      <li>
+        <name>light on them</name>
+        <element>Glow_Soft</element>
+        <mode>Add</mode>
+        <color>#4abaff</color>
+        <position>(0,0.05)</position>
+        <scale>0:0.4, 0.7:0.4 outExpo, 1.1:0.95, 2.7:0.95 outQuad, 3.2:1.2</scale>
+        <opacity>0:0, 0.7:0, 0.8:0.169, 1.5:0.129 inOutSine, 2.1:0.169 inOutSine, 2.7:0.129 outQuad, 3.2:0</opacity>
+      </li>
+      <li>
+        <name>gems climbing in the aura</name>
+        <element>Mana_Mote</element>
+        <upright>true</upright>
+        <position>(0,-0.3)</position>
+        <emitter>
+          <rate>6</rate>
+          <emitTime>0.8~2.7</emitTime>
+          <shape>circle(0.4)</shape>
+          <angle>-12~12</angle>
+          <speed>0.6~1.4</speed>
+          <accel>(0,1.0)</accel>
+          <life>0.5~0.9</life>
+          <size>0.35~0.6</size>
+          <frame>fit</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>catch flash</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>0.68~1.05</time>
+        <color>#d6f2ff</color>
+        <scale>0.68:0.4 outExpo, 1.0:2.2</scale>
+        <opacity>0.68:0.6 outQuad, 1.05:0</opacity>
+      </li>
+      <li>
+        <name>ambient</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <color>#2a6cff</color>
+        <position>(0,0.3)</position>
+        <scale>0:0.4 outExpo, 0.4:1, 0.7:1 outExpo, 1.1:1.5, 2.7:1.5 outQuad, 3.2:1.6</scale>
+        <opacity>0:0, 0.24:0.1, 0.7:0.1, 0.8:0.182, 2.7:0.182 outQuad, 3.2:0</opacity>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+  <!-- Body Reinforcement. Three hollow gems close on the body, a band of light hardens them, they sink in; the
+       aura stands from then on, the most SOLID of the three (0.9): the whole body holds the mana. -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Mana_Body</defName>
+    <label>body reinforcement</label>
+    <duration>3.2</duration>
+    <loop>1.5~2.7</loop>
+    <layers>
+      <li>
+        <name>tempered outline</name>
+        <element>Mana_Temper</element>
+        <time>0~1.3</time>
+        <upright>true</upright>
+        <position>(0,0.08)</position>
+        <glow>0.7</glow>
+        <frame>0:0, 0.35:0.3334, 0.85:0.6666, 1.3:0.999</frame>
+      </li>
+      <li>
+        <name>light under them</name>
+        <element>Glow_Soft</element>
+        <mode>Add</mode>
+        <plane>Ground</plane>
+        <color>#2a6cff</color>
+        <position>(0,-0.45)</position>
+        <scale>0:0.3, 0.7:0.3 outExpo, 1.1:(1.25,0.6), 2.7:(1.25,0.6) outQuad, 3.2:(1.5,0.7)</scale>
+        <opacity>0:0, 0.7:0, 0.8:0.36, 2.7:0.36 outQuad, 3.2:0</opacity>
+      </li>
+      <li>
+        <name>aura</name>
+        <element>Mana_Aura</element>
+        <upright>true</upright>
+        <scale>0:0.5, 0.7:0.5 overshoot, 1.1:1, 1.5:1 inOutSine, 2.1:1.04 inOutSine, 2.7:1 outQuad, 3.2:1.3</scale>
+        <frame>loop(16)</frame>
+        <opacity>0:0, 0.7:0, 0.78:0.9, 2.7:0.9 outQuad, 3.2:0</opacity>
+        <glow>0:0.72, 1.5:0.5 inOutSine, 2.1:0.72 inOutSine, 2.7:0.5 outQuad, 3.2:0</glow>
+      </li>
+      <li>
+        <name>light on them</name>
+        <element>Glow_Soft</element>
+        <mode>Add</mode>
+        <color>#4abaff</color>
+        <position>(0,0.05)</position>
+        <scale>0:0.4, 0.7:0.4 outExpo, 1.1:0.95, 2.7:0.95 outQuad, 3.2:1.2</scale>
+        <opacity>0:0, 0.7:0, 0.8:0.234, 1.5:0.179 inOutSine, 2.1:0.234 inOutSine, 2.7:0.179 outQuad, 3.2:0</opacity>
+      </li>
+      <li>
+        <name>gems climbing in the aura</name>
+        <element>Mana_Mote</element>
+        <upright>true</upright>
+        <position>(0,-0.3)</position>
+        <emitter>
+          <rate>9</rate>
+          <emitTime>0.8~2.7</emitTime>
+          <shape>circle(0.4)</shape>
+          <angle>-12~12</angle>
+          <speed>0.6~1.4</speed>
+          <accel>(0,1.0)</accel>
+          <life>0.5~0.9</life>
+          <size>0.35~0.6</size>
+          <frame>fit</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>catch flash</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>0.68~1.05</time>
+        <color>#d6f2ff</color>
+        <scale>0.68:0.4 outExpo, 1.0:2.2</scale>
+        <opacity>0.68:0.6 outQuad, 1.05:0</opacity>
+      </li>
+      <li>
+        <name>ambient</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <color>#2a6cff</color>
+        <position>(0,0.3)</position>
+        <scale>0:0.4 outExpo, 0.4:1, 0.7:1 outExpo, 1.1:1.5, 2.7:1.5 outQuad, 3.2:1.6</scale>
+        <opacity>0:0, 0.24:0.1, 0.7:0.1, 0.8:0.252, 2.7:0.252 outQuad, 3.2:0</opacity>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+  <!-- Mana Jump, the push-off. Under the mage as they leave the ground: 0.45 s, once. -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Mana_Jump</defName>
+    <label>mana jump</label>
+    <duration>0.5</duration>
+    <shake>0:0.03:0.06</shake>
+    <layers>
+      <li>
+        <name>push-off</name>
+        <element>Mana_Spring</element>
+        <plane>Ground</plane>
+        <time>0~0.42</time>
+        <glow>0.9</glow>
+      </li>
+      <li>
+        <name>flash</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>0~0.1</time>
+        <color>#bfe9ff</color>
+        <scale>0:0.2 outExpo, 0.06:0.7</scale>
+        <opacity>0:0.5 outQuad, 0.1:0</opacity>
+      </li>
+      <li>
+        <name>ambient</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <color>#2a6cff</color>
+        <scale>0:0.4 outExpo, 0.1:1.1, 0.5:1.2</scale>
+        <opacity>0:0.22 outQuad, 0.5:0</opacity>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+  <!-- Mana Jump, the flight. On the mage while they are in the air (in the game the leap carries it): the
+       greaves on their legs, standing, and the gems they leave behind them. Held for the flight. -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Mana_Jump_Flight</defName>
+    <label>mana jump flight</label>
+    <duration>0.7</duration>
+    <loop>0.1~0.4</loop>
+    <layers>
+      <li>
+        <name>gems left behind</name>
+        <element>Mana_Mote</element>
+        <emitter>
+          <rate>34</rate>
+          <emitTime>0.02~0.4</emitTime>
+          <shape>circle(0.18)</shape>
+          <angle>150~210</angle>
+          <speed>0.2~1</speed>
+          <drag>3</drag>
+          <life>0.25~0.45</life>
+          <size>0.5~0.9</size>
+          <frame>fit</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>greaves</name>
+        <element>Mana_Greaves</element>
+        <upright>true</upright>
+        <position>(0,0.06)</position>
+        <opacity>0:0, 0.05:1, 0.4:1, 0.5:0</opacity>
+        <glow>1</glow>
+        <frame>0:0.5, 0.7:0.5</frame>
+      </li>
+      <li>
+        <name>halo</name>
+        <element>Glow_Soft</element>
+        <mode>Add</mode>
+        <color>#4abaff</color>
+        <scale>0:0.3 outBack, 0.1:0.8, 0.4:0.8 outQuad, 0.5:0.2</scale>
+        <opacity>0:0, 0.05:0.25, 0.4:0.25, 0.5:0</opacity>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+  <!-- Mana Jump, the landing. Where the mage comes down: a hexagon stamped in the ground. Once. -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Mana_Jump_Land</defName>
+    <label>mana jump landing</label>
+    <duration>0.65</duration>
+    <shake>0:0.07:0.1</shake>
+    <layers>
+      <li>
+        <name>stamp</name>
+        <element>Mana_Land</element>
+        <plane>Ground</plane>
+        <time>0~0.55</time>
+        <glow>0.9</glow>
+      </li>
+      <li>
+        <name>gems thrown up</name>
+        <element>Mana_Mote</element>
+        <upright>true</upright>
+        <emitter>
+          <burst>8</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>0~0.02</emitTime>
+          <shape>ring(0.6)</shape>
+          <angle>-30~30</angle>
+          <speed>1~2.6</speed>
+          <drag>4</drag>
+          <life>0.25~0.45</life>
+          <size>0.5~1</size>
+          <frame>fit</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>flash</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>0~0.12</time>
+        <color>#bfe9ff</color>
+        <scale>0:0.3 outExpo, 0.08:1</scale>
+        <opacity>0:0.55 outQuad, 0.12:0</opacity>
+      </li>
+      <li>
+        <name>ambient</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <color>#2a6cff</color>
+        <scale>0:0.5 outExpo, 0.1:1.3, 0.65:1.4</scale>
+        <opacity>0:0.3 outQuad, 0.65:0</opacity>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+</Defs>

@@ -1,0 +1,315 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Time effects, close combat: Stopped Second (Tempo, Adept), the blow struck by hand.
+
+    MO_Time_StoppedSecond   at the one hit: time stops, six cuts are drawn and hang frozen in sepia, one tick
+                            (0.36 s), and at 0.48 s (the step's mark) all six land at once
+
+  Sizes are for potency 1 at spell level 1. The game plays an effect larger
+  through its scale (potency, and 20% per spell level); <perLevel> on an
+  emitter throws that much more per level, and a layer with <fromLevel> only
+  exists from that level up.
+
+  Time is a SPECIAL affinity, the most overpowered of them: it changes how fast
+  things run, in what order they happen and whether they happened at all. Its
+  look (VfxForge/elements/lib/time_palette.mjs) is a luxury watch, polished gold
+  on deep teal enamel, and its magic is time-light, luminous gold, after the
+  time magic of Black Clover. Its hands TICK: a rotation that steps and holds is
+  written as a track of "t:a outBack, t+0.08:a+step hold" keys; a hand that
+  ticks through a loop has a <spin> AND a track (tools/scaffold_time.py,
+  loop_ticks). Stopped time is sepia.
+
+  Reading a layer:
+    <mode>   Lit  = alpha, darkened by night        (gears, dust: things)
+             Post = alpha, always full bright       (the bodies; the default)
+             Add  = additive light                  (glows, time-light, motes)
+             The game draws every Lit layer, then every Post, then every Add.
+    <plane>  Ground is under pawns and buildings, Overhead (default) above.
+    tracks   "time:value ease, time:value". The ease shapes the segment that
+             LEAVES its key. Times are seconds on the effect's own timeline.
+
+  First written by AManaOdyssey-Dev/VfxForge/tools/scaffold_time_<path>.py,
+  then edited by hand. This file is the source of truth, not the script.
+-->
+<Defs>
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+       Stopped Second, the blow struck by hand: the touch, and time stops: from
+       level 3 the world is a sepia photograph for a beat (still()); at every level
+       the one hit is washed sepia while it is stopped. Six cuts of light
+       (Time_StoppedSecondCut) are flicked across them one after another (0.04 to
+       0.2, white-hot as they are drawn) and hang there FROZEN in sepia, dim, six
+       separate slashes; nothing moves. ONE tick (0.36: a small hard flash, a tremor,
+       every cut steps brighter and its glint jumps along it). Time starts again at
+       0.48 (the step's mark): the six land at once and flip to white-hot, then to
+       white hairlines that cut on past their points, held a beat (the hit-stop),
+       before they break apart; the moment shatters (shards, three hours thrown). An
+       impact frame from level 4.
+       ══════════════════════════════════════════════════════════════════════ -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Time_StoppedSecond</defName>
+    <label>stopped second</label>
+    <duration>1.5</duration>
+    <shake>0.36:0.04:0.06, 0.48:0.16</shake>
+    <layers>
+      <li>
+        <name>the touch</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>0~0.08</time>
+        <position>(0,0.2)</position>
+        <scale>0:0.2 outExpo, 0.048:0.8</scale>
+        <opacity>0:1 outQuad, 0.08:0</opacity>
+        <color>#fff0bd</color>
+      </li>
+      <li>
+        <name>still ink</name>
+        <mode>Ink</mode>
+        <time>0.03~0.12</time>
+        <fromLevel>3</fromLevel>
+        <color>#2a1606</color>
+      </li>
+      <li>
+        <name>still paper</name>
+        <mode>Paper</mode>
+        <time>0.03~0.12</time>
+        <fromLevel>3</fromLevel>
+        <color>#b08a5a</color>
+      </li>
+      <li>
+        <name>stopped time (sepia)</name>
+        <element>Glow_Ambient</element>
+        <mode>Post</mode>
+        <time>0.06~0.58</time>
+        <position>(0,0.15)</position>
+        <scale>1.6</scale>
+        <opacity>0.06:0 outExpo, 0.12:0.45, 0.48:0.45 outQuad, 0.58:0</opacity>
+        <color>#b08a5a</color>
+      </li>
+      <li>
+        <name>cut 1</name>
+        <element>Time_StoppedSecondCut</element>
+        <time>0.04~0.97</time>
+        <upright>true</upright>
+        <position>(-0.018,0.54)</position>
+        <scale>0.04:0.85, 0.48:0.85, 0.51:0.901 outQuad, 0.73:0.875</scale>
+        <rotation>20</rotation>
+        <opacity>0.04:1, 0.075:1 outQuad, 0.12:0.45 hold, 0.36:0.65 hold, 0.48:1 outQuad, 0.78:1</opacity>
+        <glow>0.04:1, 0.075:1 outQuad, 0.12:0.12 hold, 0.36:0.25 hold, 0.48:0.32 outQuad, 0.78:0.25</glow>
+        <frame>0.04:0.025, 0.075:0.275, 0.085:0.325 hold, 0.36:0.425 hold, 0.48:0.525 hold, 0.51:0.575 hold, 0.58:0.625 hold, 0.65:0.675, 0.95:0.975</frame>
+      </li>
+      <li>
+        <name>cut 2</name>
+        <element>Time_StoppedSecondCut</element>
+        <time>0.065~0.97</time>
+        <upright>true</upright>
+        <position>(0.261,-0.103)</position>
+        <scale>0.065:0.78, 0.48:0.78, 0.51:0.827 outQuad, 0.73:0.803</scale>
+        <rotation>322</rotation>
+        <opacity>0.065:1, 0.1:1 outQuad, 0.145:0.45 hold, 0.36:0.65 hold, 0.48:1 outQuad, 0.78:1</opacity>
+        <glow>0.065:1, 0.1:1 outQuad, 0.145:0.12 hold, 0.36:0.25 hold, 0.48:0.32 outQuad, 0.78:0.25</glow>
+        <frame>0.065:0.025, 0.1:0.275, 0.11:0.325 hold, 0.36:0.425 hold, 0.48:0.525 hold, 0.51:0.575 hold, 0.58:0.625 hold, 0.65:0.675, 0.95:0.975</frame>
+      </li>
+      <li>
+        <name>cut 3</name>
+        <element>Time_StoppedSecondCut</element>
+        <time>0.09~0.97</time>
+        <upright>true</upright>
+        <position>(0.235,0.486)</position>
+        <scale>0.09:0.72, 0.48:0.72, 0.51:0.763 outQuad, 0.73:0.742</scale>
+        <rotation>258</rotation>
+        <opacity>0.09:1, 0.125:1 outQuad, 0.17:0.45 hold, 0.36:0.65 hold, 0.48:1 outQuad, 0.78:1</opacity>
+        <glow>0.09:1, 0.125:1 outQuad, 0.17:0.12 hold, 0.36:0.25 hold, 0.48:0.32 outQuad, 0.78:0.25</glow>
+        <frame>0.09:0.025, 0.125:0.275, 0.135:0.325 hold, 0.36:0.425 hold, 0.48:0.525 hold, 0.51:0.575 hold, 0.58:0.625 hold, 0.65:0.675, 0.95:0.975</frame>
+      </li>
+      <li>
+        <name>cut 4</name>
+        <element>Time_StoppedSecondCut</element>
+        <time>0.115~0.97</time>
+        <upright>true</upright>
+        <position>(0.132,-0.217)</position>
+        <scale>0.115:0.72, 0.48:0.72, 0.51:0.763 outQuad, 0.73:0.742</scale>
+        <rotation>20</rotation>
+        <opacity>0.115:1, 0.15:1 outQuad, 0.195:0.45 hold, 0.36:0.65 hold, 0.48:1 outQuad, 0.78:1</opacity>
+        <glow>0.115:1, 0.15:1 outQuad, 0.195:0.12 hold, 0.36:0.25 hold, 0.48:0.32 outQuad, 0.78:0.25</glow>
+        <frame>0.115:0.025, 0.15:0.275, 0.16:0.325 hold, 0.36:0.425 hold, 0.48:0.525 hold, 0.51:0.575 hold, 0.58:0.625 hold, 0.65:0.675, 0.95:0.975</frame>
+      </li>
+      <li>
+        <name>cut 5</name>
+        <element>Time_StoppedSecondCut</element>
+        <time>0.14~0.97</time>
+        <upright>true</upright>
+        <position>(-0.309,0.188)</position>
+        <scale>0.14:0.68, 0.48:0.68, 0.51:0.721 outQuad, 0.73:0.7</scale>
+        <rotation>322</rotation>
+        <opacity>0.14:1, 0.175:1 outQuad, 0.22:0.45 hold, 0.36:0.65 hold, 0.48:1 outQuad, 0.78:1</opacity>
+        <glow>0.14:1, 0.175:1 outQuad, 0.22:0.12 hold, 0.36:0.25 hold, 0.48:0.32 outQuad, 0.78:0.25</glow>
+        <frame>0.14:0.025, 0.175:0.275, 0.185:0.325 hold, 0.36:0.425 hold, 0.48:0.525 hold, 0.51:0.575 hold, 0.58:0.625 hold, 0.65:0.675, 0.95:0.975</frame>
+      </li>
+      <li>
+        <name>cut 6</name>
+        <element>Time_StoppedSecondCut</element>
+        <time>0.165~0.97</time>
+        <upright>true</upright>
+        <position>(-0.373,-0.113)</position>
+        <scale>0.165:0.85, 0.48:0.85, 0.51:0.901 outQuad, 0.73:0.875</scale>
+        <rotation>258</rotation>
+        <opacity>0.165:1, 0.2:1 outQuad, 0.245:0.45 hold, 0.36:0.65 hold, 0.48:1 outQuad, 0.78:1</opacity>
+        <glow>0.165:1, 0.2:1 outQuad, 0.245:0.12 hold, 0.36:0.25 hold, 0.48:0.32 outQuad, 0.78:0.25</glow>
+        <frame>0.165:0.025, 0.2:0.275, 0.21:0.325 hold, 0.36:0.425 hold, 0.48:0.525 hold, 0.51:0.575 hold, 0.58:0.625 hold, 0.65:0.675, 0.95:0.975</frame>
+      </li>
+      <li>
+        <name>dust of the moment, hanging</name>
+        <element>Time_Mote</element>
+        <mode>Add</mode>
+        <upright>true</upright>
+        <position>(0,0.2)</position>
+        <emitter>
+          <rate>50</rate>
+          <perLevel>0.25</perLevel>
+          <emitTime>0.04~0.24</emitTime>
+          <shape>circle(0.9)</shape>
+          <life>0.3~0.42</life>
+          <size>0.4~0.8</size>
+          <frame>fit</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>the tick</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>0.36~0.42</time>
+        <position>(0,0.15)</position>
+        <scale>0.36:0.125 outExpo, 0.396:0.5</scale>
+        <opacity>0.36:1 outQuad, 0.42:0</opacity>
+        <color>#fff0bd</color>
+      </li>
+      <li>
+        <name>time starts again</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>0.48~0.56</time>
+        <position>(0,0.15)</position>
+        <scale>0.48:0.075 outExpo, 0.528:0.3</scale>
+        <opacity>0.48:1 outQuad, 0.56:0</opacity>
+        <color>#fff0bd</color>
+      </li>
+      <li>
+        <name>hours thrown</name>
+        <element>Time_Numeral</element>
+        <mode>Add</mode>
+        <upright>true</upright>
+        <position>(0,0.15)</position>
+        <emitter>
+          <burst>3</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>0.49~0.51</emitTime>
+          <shape>ring(0.35)</shape>
+          <radial>true</radial>
+          <speed>2.6~3.8</speed>
+          <drag>2.5</drag>
+          <life>0.45~0.7</life>
+          <size>0.4~0.6</size>
+          <sizeOverLife>0:0.6 outBack, 0.2:1, 1:0.8</sizeOverLife>
+          <opacityOverLife>0:1, 0.6:0.9, 1:0</opacityOverLife>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>shards of the moment</name>
+        <element>Time_Shard</element>
+        <mode>Add</mode>
+        <upright>true</upright>
+        <position>(0,0.15)</position>
+        <emitter>
+          <burst>10</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>0.51~0.53</emitTime>
+          <shape>ring(0.5)</shape>
+          <radial>true</radial>
+          <speed>3~5.5</speed>
+          <drag>2.2</drag>
+          <accel>(0,-2.5)</accel>
+          <life>0.5~0.9</life>
+          <size>0.5~1.0</size>
+          <rotation>0~360</rotation>
+          <opacityOverLife>0:0.9, 0.7:0.8, 1:0</opacityOverLife>
+          <frame>loop(14)</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>frame ink</name>
+        <fromLevel>4</fromLevel>
+        <mode>Ink</mode>
+        <time>0.48~0.64</time>
+        <color>0.48:#2a1606 hold, 0.54:#ffd25c hold, 0.59:#0b0603</color>
+      </li>
+      <li>
+        <name>frame paper</name>
+        <fromLevel>4</fromLevel>
+        <mode>Paper</mode>
+        <time>0.48~0.64</time>
+        <color>0.48:#fff8e2 hold, 0.54:#0b0603 hold, 0.59:#ffd25c</color>
+      </li>
+      <li>
+        <name>frame tone</name>
+        <fromLevel>4</fromLevel>
+        <element>Ink_Halftone</element>
+        <mode>Over</mode>
+        <time>0.48~0.64</time>
+        <rotation>20</rotation>
+        <color>0.48:#2a1606 hold, 0.54:#ffd25c hold, 0.59:#0b0603</color>
+        <scale>0.48:0.88 outExpo, 0.64:1.2</scale>
+      </li>
+      <li>
+        <name>frame lines</name>
+        <fromLevel>4</fromLevel>
+        <element>Ink_Wedge</element>
+        <mode>Over</mode>
+        <color>0.48:#2a1606 hold, 0.54:#ffd25c hold, 0.59:#0b0603</color>
+        <emitter>
+          <burst>44</burst>
+          <emitTime>0.48~0.485</emitTime>
+          <shape>ring(8)</shape>
+          <radial>true</radial>
+          <angle>177~183</angle>
+          <speed>1~3</speed>
+          <life>0.16~0.16</life>
+          <size>0.107~0.258</size>
+          <align>true</align>
+          <stretch>1.219</stretch>
+        </emitter>
+      </li>
+      <li>
+        <name>frame burst</name>
+        <fromLevel>4</fromLevel>
+        <element>Ink_Wedge</element>
+        <mode>Over</mode>
+        <color>0.48:#2a1606 hold, 0.54:#ffd25c hold, 0.59:#0b0603</color>
+        <emitter>
+          <burst>30</burst>
+          <emitTime>0.48~0.485</emitTime>
+          <shape>ring(0.12)</shape>
+          <radial>true</radial>
+          <angle>-4~4</angle>
+          <speed>1~5</speed>
+          <drag>3</drag>
+          <life>0.16~0.16</life>
+          <size>0.143~0.358</size>
+          <align>true</align>
+          <stretch>0.135</stretch>
+        </emitter>
+      </li>
+
+      <li>
+        <name>ambient</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <scale>0:0.5 outExpo, 0.06:1.6, 0.48:1.8, 0.54:2.6 outQuad, 1.5:2.2</scale>
+        <opacity>0:0.3 outQuad, 0.1:0.12, 0.48:0.12, 0.51:0.28 outQuad, 1.5:0</opacity>
+        <color>#ffb238</color>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+</Defs>

@@ -1,0 +1,656 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Metal spells: how each one is put together out of effects. Same format as
+  Defs/Spells/Fire/Spells_Fire.xml, where every field of a step is explained.
+  The game casts a spell from this file and the Forge studio stages the same file.
+
+  Metal is a secondary affinity grown out of Earth: not weaker, more specific.
+  The tree is a first proposal in the other affinities' shape (seven tiers, four
+  paths, 16 combat spells and 5 for the colony). Names and tiers are open.
+
+  ROLE OVERHAUL, 2026-10-12. Every affinity was given a role (Notion: "Affinity
+  roles: audit and reorganisation") and the spells repeated in every affinity
+  left the trees. From this file: steel wall, mirror dome.
+  They are not deleted: their SpellDefs are in
+  AManaOdyssey-Dev/Shelf/Spells/Spells_Metal_shelved.xml and their effects are still
+  in Defs/Vfx. Do not re-run the scaffold script of this affinity: it would write
+  them back.
+
+  REACH (2026-10-22: the pass made for Fire and raw mana on 2026-10-15, after
+  the user's "they need more reach", carried over; the bands are Fire's, see
+  the head of Spells_Fire.xml). <range> is the reach at spell level 1; it
+  grows with the level and the potency as the spell's sizes do. By what a
+  spell is for (MY numbers, not reviewed):
+    thrown or cast at enemies    Steel Dart 20, Chakram 22, Sawblade 24, Blade
+                                 Rain 26, Iron Lotus 28, Sword of Heaven 34
+    a row out of the ground      Impaling Spikes 14: its six clusters stand at
+                                 fixed shares of the line, 2.3 cells apart at
+                                 14; further, they no longer read as a row
+    on an enemy                  Magnet Pull 16, Disarm 20, Iron Storm 26
+    on an ally, summons          Iron Skin 14, Aegis 14, Mercury 14
+    the colony (craft done from  Mend Metal 12, Smelt 12, Reinforce 14, Scrap
+    a distance)                  Harvest 18
+    by hand                      Hammer Blow
+  Beams longer than the 14 cells the game draws past the edge of the screen
+  have a <reach> on their effect: Impaling Spikes 16, Sawblade 26, Magnet
+  Pull 18.
+
+  WHERE A SPELL'S CIRCLE IS (2026-10-20, the user: "lets apply the new casting circle logics (the ones
+  we did for mana and fire spells) for all the other affinities"; the rule is raw mana's and Fire's, see
+  the heads of Spells_Mana.xml and Spells_Fire.xml; which spell goes where is MY sorting, not reviewed):
+
+    UNDER THE CASTER   Juggernaut, Conjure Blade (on themselves); Hammer Blow
+                       (struck or swung by hand: the caster closes and strikes,
+                       the circle goes with them); Impaling Spikes (it runs out
+                       along or under the ground from where the caster stands,
+                       nothing is thrown through the air); Magnet Pull (a link
+                       held between the two, or a pull, or something drawn back
+                       into the caster: as raw mana's Transfer and Drain, whose
+                       links would start in mid-air once a circle in front had
+                       gone). Nothing written.
+    IN FRONT           something is THROWN out of it: Steel Dart, Chakram,
+                       Sawblade. The cast step has <stand> and <ahead>, what is
+                       thrown (or poured out in front of the hands) the same
+                       <ahead>; <scale> and <ahead> are Fire's tier for tier:
+                       0.75 and 0.8 Novice, 0.62 and 0.85 Adept, 0.54 and 0.95
+                       Expert, 0.44 and 1.05 Saint.
+    AT THE TARGET      INSTANCED: made to appear at a place or on someone,
+                       nothing travels there: Blade Rain, Iron Lotus, Sword Of
+                       Heaven, Mercury, Iron Storm, Mend Metal, Smelt, Reinforce,
+                       Scrap Harvest; and with <follow> (cast ON someone, it
+                       rides them) Aegis, Disarm, Iron Skin (Disarm were given
+                       <follow> on their own effect too, so that circle and
+                       effect stay together).
+
+  CASTS (2026-10-25, spell integration; every number is a placeholder of mine, the hediffs and the
+  spirit are in Defs/ManaCast/ManaCast_Metal.xml, the report is AManaOdyssey-Dev/SpellIntegration/Metal.md).
+  The Blade path hurts (darts, rings, a lane of spikes or saw, a rain of swords, a lotus that holds and blooms, one
+  sword on a whole field), the Bulwark armours (steel skin, a shield that takes blows, a suit of plate), the Magnet
+  controls (a pull, a disarm, a spirit that throws rings, a wheel that drags in and flings out), the Forge builds
+  (mend, smelt, ward a building, forge a sword, heap the scrap). Hammer Blow's mark, Sundered, makes every blow on its
+  bearer do more: the Blade path profits from it with no rule of its own.
+-->
+<Defs>
+
+  <!-- ══ Blade ══ -->
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Metal_SteelDart</defName>
+    <label>steel dart</label>
+    <description>A dart of forged steel thrown at one target. The first spell of the Blade path.</description>
+    <affinity>Metal</affinity>
+    <path>Blade</path>
+    <tier>Novice</tier>
+    <target>Pawn</target>
+    <range>20</range>
+    <steps>
+      <li><fx>MO_Metal_Cast_Novice</fx><id>cast</id><stand>true</stand><ahead>0.8</ahead><scale>0.75</scale></li>
+      <li><fx>MO_Metal_SteelDart</fx><id>dart</id><ahead>0.8</ahead><after>cast</after><to>Target</to><flight>0.22</flight></li>
+      <li><fx>MO_Metal_SteelDart_Hit</fx><after>dart</after><at>Target</at></li>
+    </steps>
+    <!-- Thrown AT an enemy, toward where they are when the cast ends. It flies straight and strikes the first enemy in -->
+    <!-- its way. A dart of forged steel: it stabs, and goes through armour better than the other sidearms. The Novice -->
+    <!-- bolt of the Blade path, and the one of the cheapest. -->
+    <cast>
+      <aim>Thing</aim>
+      <who>Enemies</who>
+      <cooldown>2</cooldown>
+      <flights>
+        <li><step>dart</step><speed>32</speed></li>
+      </flights>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Strike"><on>dart</on><damage>11</damage><damageDef>Stab</damageDef><armorPenetration>0.5</armorPenetration></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <!-- SUMMON: written by AManaOdyssey-Dev/Summons/make_summons.py -->
+    <!-- defName kept from the spell this summon replaced: saves, the tree and every kit still name it. -->
+    <defName>MO_Spell_Metal_Chakram</defName>
+    <label>iron hound</label>
+    <description>Calls an iron hound to the target spot. A hound of riveted iron plates. It follows its summoner and fights at their side for 75 seconds, then goes back into metal; beaten, it goes at once.</description>
+    <affinity>Metal</affinity>
+    <path>Blade</path>
+    <tier>Adept</tier>
+    <target>Cell</target>
+    <range>14</range>
+    <steps>
+      <li><fx>MO_Metal_Cast_Adept</fx><id>cast</id><at>Target</at></li>
+      <li><fx>MO_Metal_Mercury_Summon</fx><id>summon</id><mark>1.3</mark><after>cast</after><at>Target</at><scale>1.08</scale></li>
+    </steps>
+    <cast>
+      <aim>Point</aim>
+      <cooldown>40</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Summon"><on>summon</on><kind>MO_Summon_IronHound</kind><count>1</count><duration>75</duration></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <!-- SUMMON: written by AManaOdyssey-Dev/Summons/make_summons.py -->
+    <!-- defName kept from the spell this summon replaced: saves, the tree and every kit still name it. -->
+    <defName>MO_Spell_Metal_ImpalingSpikes</defName>
+    <label>anvil crab</label>
+    <description>Calls an anvil crab to the target spot. A crab whose shell is an anvil and whose claw is a hammer. It follows its summoner and fights at their side for 90 seconds, then goes back into metal; beaten, it goes at once.</description>
+    <affinity>Metal</affinity>
+    <path>Blade</path>
+    <tier>Expert</tier>
+    <target>Cell</target>
+    <range>15</range>
+    <steps>
+      <li><fx>MO_Metal_Cast_Expert</fx><id>cast</id><at>Target</at></li>
+      <li><fx>MO_Metal_Mercury_Summon</fx><id>summon</id><mark>1.3</mark><after>cast</after><at>Target</at><scale>1.36</scale></li>
+    </steps>
+    <cast>
+      <aim>Point</aim>
+      <cooldown>60</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Summon"><on>summon</on><kind>MO_Summon_AnvilCrab</kind><count>1</count><duration>90</duration></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Metal_Sawblade</defName>
+    <label>sawblade</label>
+    <description>A saw disc two cells wide, thrown along the ground; it grinds through everything on its line.</description>
+    <affinity>Metal</affinity>
+    <path>Blade</path>
+    <tier>Saint</tier>
+    <target>Pawn</target>
+    <range>24</range>
+    <steps>
+      <li><fx>MO_Metal_Cast_Saint</fx><id>cast</id><stand>true</stand><ahead>1.05</ahead><scale>0.44</scale></li>
+      <!-- It bites at 0.55 s: that is its moment. -->
+      <li><fx>MO_Metal_Sawblade</fx><id>saw</id><mark>0.55</mark><ahead>1.05</ahead><after>cast</after><to>Target</to><span>true</span></li>
+    </steps>
+    <!-- Aimed in a DIRECTION (the lane is drawn while aiming): twenty-four cells of ground, two wide. When the saw bites -->
+    <!-- (0.55 s in) everyone on the lane is ground through three times, a tenth of a second apart (cut, through armour), -->
+    <!-- and staggered. Friend or foe, as every spell cast at a place; never the caster. Nothing is thrown at one -->
+    <!-- person: the saw takes the whole line. -->
+    <cast>
+      <aim>Direction</aim>
+      <cooldown>20</cooldown>
+      <length>24</length>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Sweep"><on>saw</on><width>2</width><damage>18</damage><damageDef>Cut</damageDef><armorPenetration>0.45</armorPenetration><stagger>1</stagger><hits>3</hits><enemiesOnly>false</enemiesOnly></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Metal_BladeRain</defName>
+    <label>blade rain</label>
+    <description>A dozen swords are forged in the air over the target and fall on it.</description>
+    <affinity>Metal</affinity>
+    <path>Blade</path>
+    <tier>King</tier>
+    <target>Pawn</target>
+    <range>26</range>
+    <steps>
+      <li><fx>MO_Metal_Cast_King</fx><id>cast</id><at>Target</at></li>
+      <!-- The swords are forged in the air and hang there; the first falls and plants at 1.28 s, the twelfth at 2.05: that is its moment. -->
+      <li><fx>MO_Metal_BladeRain</fx><id>rain</id><mark>1.28</mark><after>cast</after><at>Target</at></li>
+    </steps>
+    <!-- Aimed at a spot: twelve swords fall within three cells and a half of it, one after another over eight tenths of -->
+    <!-- a second, from the moment the first plants. Six in ten are aimed at an enemy standing in the area, when there -->
+    <!-- is one, the rest fall where they fall. Each one is a small blast (a cell round, weaker toward its edge: stab, -->
+    <!-- through armour), friend or foe, and breaks what is built where it lands. A lone target takes about all of it; -->
+    <!-- a crowd shares it. More swords at higher potency. -->
+    <cast>
+      <aim>Point</aim>
+      <cooldown>45</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Barrage">
+          <on>rain</on>
+          <radius>3.5</radius>
+          <count>12</count>
+          <duration>0.8</duration>
+          <seek>0.6</seek>
+          <effects>
+            <li Class="ManaOdyssey.SpellEffect_BreakRoof"><radius>0.5</radius></li>
+            <li Class="ManaOdyssey.SpellEffect_Burst"><radius>1.1</radius><damage>17</damage><damageDef>Stab</damageDef><armorPenetration>0.5</armorPenetration></li>
+          </effects>
+        </li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <!-- SUMMON: written by AManaOdyssey-Dev/Summons/make_summons.py -->
+    <!-- defName kept from the spell this summon replaced: saves, the tree and every kit still name it. -->
+    <defName>MO_Spell_Metal_IronLotus</defName>
+    <label>steel scorpion</label>
+    <description>Calls a steel scorpion to the target spot. A huge scorpion of plated steel with shears and a tail blade. It follows its summoner and fights at their side for 100 seconds, then goes back into metal; beaten, it goes at once.</description>
+    <affinity>Metal</affinity>
+    <path>Blade</path>
+    <tier>Emperor</tier>
+    <target>Cell</target>
+    <range>20</range>
+    <steps>
+      <li><fx>MO_Metal_Cast_Emperor</fx><id>cast</id><at>Target</at></li>
+      <li><fx>MO_Metal_Mercury_Summon</fx><id>summon</id><mark>1.3</mark><after>cast</after><at>Target</at><scale>2.43</scale></li>
+    </steps>
+    <cast>
+      <aim>Point</aim>
+      <cooldown>150</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Summon"><on>summon</on><kind>MO_Summon_SteelScorpion</kind><count>1</count><duration>100</duration></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Metal_SwordOfHeaven</defName>
+    <label>sword of heaven</label>
+    <description>One sword, as big as the sky can hold, driven into the earth.</description>
+    <affinity>Metal</affinity>
+    <path>Blade</path>
+    <tier>God</tier>
+    <target>Pawn</target>
+    <range>34</range>
+    <steps>
+      <li><fx>MO_Metal_Cast_God</fx><id>cast</id><at>Target</at></li>
+      <!-- It is already coming down as the circle lets go; the sword is driven into the ground 3 s after it begins: that is its moment. -->
+      <li><fx>MO_Metal_SwordOfHeaven</fx><id>sword</id><mark>3.0</mark><after>cast</after><delay>-1.2</delay><at>Target</at></li>
+    </steps>
+    <!-- Aimed at a spot; the caster does not have to see it. The sword lands 1.8 s after the circle lets go: everything -->
+    <!-- within eleven cells is struck (a real blast of the game's, which walls shelter from and which breaks what is -->
+    <!-- built; cut, through all armour, weaker toward the edge) and stunned for three seconds (turrets stop firing as -->
+    <!-- long), and thrown four cells out from the sword (as the blast reaches them; stopped short by a wall, stunned -->
+    <!-- again). Friend or foe. The sword that stays planted for ten seconds is picture only. -->
+    <cast>
+      <aim>Point</aim>
+      <cooldown>600</cooldown>
+      <lineOfSight>false</lineOfSight>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_BreakRoof"><on>sword</on><radius>3</radius></li>
+        <li Class="ManaOdyssey.SpellEffect_Burst"><on>sword</on><radius>11</radius><damage>240</damage><damageDef>Cut</damageDef><armorPenetration>1</armorPenetration><stun>3</stun></li>
+        <li Class="ManaOdyssey.SpellEffect_Knockback"><on>sword</on><flyer>MO_SpellShove</flyer><toward>Out</toward><radius>11</radius><distance>4</distance><wallStun>1</wallStun><enemiesOnly>false</enemiesOnly></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <!-- ══ Bulwark ══ -->
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Metal_IronSkin</defName>
+    <label>iron skin</label>
+    <description>Turns an ally's skin to steel for a while.</description>
+    <affinity>Metal</affinity>
+    <path>Bulwark</path>
+    <tier>Novice</tier>
+    <target>Pawn</target>
+    <range>14</range>
+    <steps>
+      <li><fx>MO_Metal_Cast_Novice</fx><id>cast</id><at>Target</at><follow>true</follow></li>
+      <li><fx>MO_Metal_IronSkin</fx><after>cast</after><at>Target</at><follow>true</follow></li>
+    </steps>
+    <!-- A BUFF, so it is cast ON an ally (or on the caster): for a minute their skin is steel. Better against blades -->
+    <!-- than blows, a twentieth slower under the weight; how much armour is in the hediff, a stage a level. The picture -->
+    <!-- (a band of light climbing them) plays once, as it is cast. -->
+    <cast>
+      <aim>Thing</aim>
+      <who>Allies</who>
+      <cooldown>15</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Hediff"><hediff>MO_Metal_IronSkin</hediff><duration>60</duration><severityByLevel>true</severityByLevel></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Metal_Aegis</defName>
+    <label>aegis</label>
+    <description>A round shield forged in the air before an ally; it turns to meet what comes.</description>
+    <affinity>Metal</affinity>
+    <path>Bulwark</path>
+    <tier>Adept</tier>
+    <target>Pawn</target>
+    <range>14</range>
+    <steps>
+      <li><fx>MO_Metal_Cast_Adept</fx><id>cast</id><at>Target</at><follow>true</follow></li>
+      <li><fx>MO_Metal_Aegis</fx><id>aegis</id><after>cast</after><at>Target</at><follow>true</follow><hold>2.5</hold></li>
+    </steps>
+    <!-- A BUFF, so it is cast ON an ally (or on the caster): for twenty-five seconds a shield of steel hangs by them -->
+    <!-- and takes nine blows in ten that are meant for them, shots or hands, until it has taken seventy points of -->
+    <!-- damage in all (more at higher levels); then it breaks, rings, and is gone. Its picture is kept on them while it -->
+    <!-- holds. -->
+    <cast>
+      <aim>Thing</aim>
+      <who>Allies</who>
+      <cooldown>20</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Hediff"><step>aegis</step><hediff>MO_Metal_Aegis</hediff><duration>25</duration></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Metal_Juggernaut</defName>
+    <label>juggernaut</label>
+    <description>A suit of plate closes on the caster, piece by piece.</description>
+    <affinity>Metal</affinity>
+    <path>Bulwark</path>
+    <tier>King</tier>
+    <target>Self</target>
+    <steps>
+      <li><fx>MO_Metal_Cast_King</fx><id>cast</id></li>
+      <li><fx>MO_Metal_Juggernaut</fx><id>suit</id><after>cast</after><hold>3</hold></li>
+    </steps>
+    <!-- No aiming. For forty-five seconds the caster is in plate: far better armour against blades and blows, less -->
+    <!-- taken from what gets through, nothing staggers them, pain is dulled, and they move at four fifths of their -->
+    <!-- pace. How much is in the hediff, a stage a level. The plates of the picture are worn while it lasts. -->
+    <cast>
+      <aim>Self</aim>
+      <cooldown>90</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Hediff"><at>Caster</at><step>suit</step><hediff>MO_Metal_Juggernaut</hediff><duration>45</duration><severityByLevel>true</severityByLevel></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <!-- ══ Magnet ══ -->
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Metal_MagnetPull</defName>
+    <label>magnet pull</label>
+    <description>Pulls the target, or what they wear of metal, toward the caster.</description>
+    <affinity>Metal</affinity>
+    <path>Magnet</path>
+    <tier>Adept</tier>
+    <target>Pawn</target>
+    <range>16</range>
+    <steps>
+      <li><fx>MO_Metal_Cast_Adept</fx><id>cast</id></li>
+      <li><fx>MO_Metal_MagnetPull</fx><after>cast</after><to>Target</to><span>true</span></li>
+    </steps>
+    <!-- Cast ON an enemy: the field takes hold of them, wrenches them (blunt, staggered for a second and a half) and -->
+    <!-- drags them across the ground to the cell beside the caster, twelve cells at most (more at higher levels), through -->
+    <!-- whatever is in the way that a pawn can be thrown over; stopped short by a wall, stunned for a second. The beam -->
+    <!-- of the picture is held between the two while they travel. A control spell: it brings the shooter to the sword. -->
+    <cast>
+      <aim>Thing</aim>
+      <who>Enemies</who>
+      <cooldown>8</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Strike"><damage>6</damage><damageDef>Blunt</damageDef><armorPenetration>0.3</armorPenetration><stagger>1.5</stagger></li>
+        <li Class="ManaOdyssey.SpellEffect_Knockback"><flyer>MO_SpellShove</flyer><toward>Caster</toward><distance>12</distance><wallStun>1</wallStun></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Metal_Disarm</defName>
+    <label>disarm</label>
+    <description>Tears the weapon out of the target's hands.</description>
+    <affinity>Metal</affinity>
+    <path>Magnet</path>
+    <tier>Expert</tier>
+    <target>Pawn</target>
+    <range>20</range>
+    <steps>
+      <li><fx>MO_Metal_Cast_Expert</fx><id>cast</id><at>Target</at><follow>true</follow></li>
+      <li><fx>MO_Metal_Disarm</fx><after>cast</after><at>Target</at><follow>true</follow><aim>true</aim></li>
+    </steps>
+    <!-- Cast ON an enemy: whatever they hold in their hands is torn out of them and lands at the caster's feet (a -->
+    <!-- knife, a rifle, a bow; not what they wear). The field wrenches their hands as it goes (blunt, a few points) and -->
+    <!-- they fumble for eight seconds, armed or not: slow to aim, clumsy at everything. -->
+    <cast>
+      <aim>Thing</aim>
+      <who>Enemies</who>
+      <cooldown>14</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Disarm"><pull>true</pull></li>
+        <li Class="ManaOdyssey.SpellEffect_Strike"><damage>4</damage><damageDef>Blunt</damageDef><armorPenetration>0.2</armorPenetration></li>
+        <li Class="ManaOdyssey.SpellEffect_Hediff"><hediff>MO_Metal_Wrenched</hediff><duration>8</duration></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <!-- SUMMON: written by AManaOdyssey-Dev/Summons/make_summons.py -->
+    <!-- defName kept from the spell this summon replaced: saves, the tree and every kit still name it. -->
+    <defName>MO_Spell_Metal_Mercury</defName>
+    <label>mercury</label>
+    <description>Calls a mercury to the target spot. A spirit of quicksilver: it fires steel darts at its summoner's enemies. It follows its summoner and fights at their side for 60 seconds, then goes back into metal; beaten, it goes at once.</description>
+    <affinity>Metal</affinity>
+    <path>Magnet</path>
+    <tier>Saint</tier>
+    <target>Cell</target>
+    <range>14</range>
+    <steps>
+      <li><fx>MO_Metal_Cast_Saint</fx><id>cast</id><at>Target</at></li>
+      <li><fx>MO_Metal_Mercury_Summon</fx><id>summon</id><mark>1.3</mark><after>cast</after><at>Target</at></li>
+      <!-- The spirit itself. Held here only so it can be looked at: a real summon lasts as long as the spirit does. -->
+      <li><fx>MO_Metal_Spirit</fx><id>spirit</id><after>summon</after><at>Target</at><hold>6</hold></li>
+    </steps>
+    <cast>
+      <aim>Point</aim>
+      <cooldown>90</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Summon"><on>summon</on><step>spirit</step><kind>MO_Summon_Mercury</kind><count>1</count><duration>60</duration><casts>MO_Spell_Metal_SteelDart</casts><detect>14</detect><interval>3</interval></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <!-- SUMMON: written by AManaOdyssey-Dev/Summons/make_summons.py -->
+    <!-- defName kept from the spell this summon replaced: saves, the tree and every kit still name it. -->
+    <defName>MO_Spell_Metal_IronStorm</defName>
+    <label>forge bull</label>
+    <description>Calls a forge bull to the target spot. A bull of bronze plates with a furnace in its chest. It follows its summoner and fights at their side for 90 seconds, then goes back into metal; beaten, it goes at once.</description>
+    <affinity>Metal</affinity>
+    <path>Magnet</path>
+    <tier>King</tier>
+    <target>Cell</target>
+    <range>18</range>
+    <steps>
+      <li><fx>MO_Metal_Cast_King</fx><id>cast</id><at>Target</at></li>
+      <li><fx>MO_Metal_Mercury_Summon</fx><id>summon</id><mark>1.3</mark><after>cast</after><at>Target</at><scale>1.89</scale></li>
+    </steps>
+    <cast>
+      <aim>Point</aim>
+      <cooldown>120</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Summon"><on>summon</on><kind>MO_Summon_ForgeBull</kind><count>1</count><duration>90</duration></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <!-- ══ Forge ══ -->
+
+  <ManaOdyssey.SpellDef>
+    <!-- SUMMON: written by AManaOdyssey-Dev/Summons/make_summons.py -->
+    <!-- defName kept from the spell this summon replaced: saves, the tree and every kit still name it. -->
+    <defName>MO_Spell_Metal_MendMetal</defName>
+    <label>brass beetle</label>
+    <description>Calls a brass beetle to the target spot. A little clockwork beetle that fires steel darts. It follows its summoner and fights at their side for 60 seconds, then goes back into metal; beaten, it goes at once.</description>
+    <affinity>Metal</affinity>
+    <path>Forge</path>
+    <tier>Novice</tier>
+    <target>Cell</target>
+    <range>12</range>
+    <steps>
+      <li><fx>MO_Metal_Cast_Novice</fx><id>cast</id><at>Target</at></li>
+      <li><fx>MO_Metal_Mercury_Summon</fx><id>summon</id><mark>1.3</mark><after>cast</after><at>Target</at><scale>0.96</scale></li>
+    </steps>
+    <cast>
+      <aim>Point</aim>
+      <cooldown>30</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Summon"><on>summon</on><kind>MO_Summon_BrassBeetle</kind><count>1</count><duration>60</duration><casts>MO_Spell_Metal_SteelDart</casts><detect>14</detect><interval>4</interval></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Metal_Smelt</defName>
+    <label>smelt</label>
+    <description>Melts ore or slag into a bar of steel.</description>
+    <affinity>Metal</affinity>
+    <path>Forge</path>
+    <tier>Novice</tier>
+    <target>Cell</target>
+    <range>12</range>
+    <steps>
+      <li><fx>MO_Metal_Cast_Novice</fx><id>cast</id><at>Target</at></li>
+      <!-- The ore is drawn together and melts, and the bar snaps into shape at 1.1 s: that is its moment. -->
+      <li><fx>MO_Metal_Smelt</fx><id>bar</id><mark>1.1</mark><after>cast</after><at>Target</at></li>
+    </steps>
+    <!-- Aimed at a spot: every slag chunk (steel slag, mechanoid slag) lying within two cells becomes twelve steel, -->
+    <!-- a little less than a smelter gives (fifteen), with no fuel, no power and no work. Nothing else is touched. -->
+    <cast>
+      <aim>Point</aim>
+      <cooldown>5</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Transmute">
+          <on>bar</on>
+          <radius>2</radius>
+          <from>
+            <li>ChunkSlagSteel</li>
+            <li>ChunkMechanoidSlag</li>
+          </from>
+          <to>Steel</to>
+          <ratio>12</ratio>
+        </li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Metal_Reinforce</defName>
+    <label>reinforce</label>
+    <description>Rivets a plate of steel over a wall or a door: it takes much more to break.</description>
+    <affinity>Metal</affinity>
+    <path>Forge</path>
+    <tier>Adept</tier>
+    <target>Cell</target>
+    <range>14</range>
+    <steps>
+      <li><fx>MO_Metal_Cast_Adept</fx><id>cast</id><at>Target</at></li>
+      <!-- The plate is down and riveted by 1.4 s (its glint): that is its moment. -->
+      <li><fx>MO_Metal_Reinforce</fx><id>plate</id><mark>1.4</mark><after>cast</after><at>Target</at></li>
+    </steps>
+    <!-- Aimed at a spot: when the plate is riveted on (1.4 s) every building within two cells and a half (walls and -->
+    <!-- doors first, but furniture and turrets too) takes 250 points of damage less in all before its ward is spent, for -->
+    <!-- a quarter of an hour at most (more at higher levels). A ward is not hit points: the building is no harder to hit, -->
+    <!-- it just stops losing them. -->
+    <cast>
+      <aim>Point</aim>
+      <cooldown>10</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Fortify"><on>plate</on><radius>2.5</radius><points>250</points><duration>900</duration></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Metal_ConjureBlade</defName>
+    <label>conjure blade</label>
+    <description>Forges a blade in the caster's hand, or in an ally's. It lasts the day.</description>
+    <affinity>Metal</affinity>
+    <path>Forge</path>
+    <tier>Expert</tier>
+    <target>Self</target>
+    <steps>
+      <li><fx>MO_Metal_Cast_Expert</fx><id>cast</id></li>
+      <!-- The blade has been drawn out of the molten metal by 1.2 s: that is its moment. -->
+      <li><fx>MO_Metal_ConjureBlade</fx><id>blade</id><mark>1.2</mark><after>cast</after></li>
+    </steps>
+    <!-- No aiming. When the blade is drawn (1.2 s in) the game's own longsword, made of steel, is in the caster's hand for -->
+    <!-- the day: normal quality at spell level 1, legendary at 5. What they held goes into their pack and comes back to -->
+    <!-- their hand when the sword goes. Dropped, taken off them or outlasted, the sword is gone. It is the caster's only: -->
+    <!-- forging it in an ally's hand is not built (see the report). -->
+    <cast>
+      <aim>Self</aim>
+      <cooldown>60</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_SummonWeapon"><on>blade</on><weapon>MeleeWeapon_LongSword</weapon><stuff>Steel</stuff><hediff>MO_Metal_BladeHeld</hediff><duration>1000</duration></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Metal_ScrapHarvest</defName>
+    <label>scrap harvest</label>
+    <description>Pulls every scrap of metal in an area into one heap.</description>
+    <affinity>Metal</affinity>
+    <path>Forge</path>
+    <tier>Saint</tier>
+    <target>Cell</target>
+    <range>18</range>
+    <steps>
+      <li><fx>MO_Metal_Cast_Saint</fx><id>cast</id><at>Target</at></li>
+      <!-- The field has pulled everything in and the heap lands at 1.3 s: that is its moment. -->
+      <li><fx>MO_Metal_ScrapHarvest</fx><id>heap</id><mark>1.3</mark><after>cast</after><at>Target</at></li>
+    </steps>
+    <!-- Aimed at a spot: when the heap lands (1.3 s) every chunk lying within eight cells (steel slag, mechanoid slag, and -->
+    <!-- stone chunks with them: the game has no category of metal scrap) is drawn onto the spot in heaps. What Smelt is -->
+    <!-- for. Nothing else is moved: not steel, not wood, not what is built. -->
+    <cast>
+      <aim>Point</aim>
+      <cooldown>20</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Gather"><on>heap</on><things><li>ChunkSlagSteel</li></things><radius>8</radius></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <!-- ══ Close combat (2026-10-12: one blow struck by hand for every affinity; Fire has its Sear path) ══ -->
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Metal_HammerBlow</defName>
+    <label>hammer blow</label>
+    <description>A war hammer is forged white-hot in the mage's hands as they swing it, and has cooled to steel by the time it lands. What it hits is staggered, and whatever protected it is broken for a while: every blow on it does more.</description>
+    <affinity>Metal</affinity>
+    <path>Forge</path>
+    <tier>Adept</tier>
+    <target>Pawn</target>
+    <range>1.5</range>
+    <steps>
+      <li><fx>MO_Metal_Cast_Adept</fx><id>cast</id></li>
+      <!-- Forged, then swung: the hammer lands 0.30 s into it. -->
+      <li><fx>MO_Metal_HammerBlow</fx><id>hammer</id><mark>0.30</mark><after>cast</after><aim>true</aim></li>
+    </steps>
+    <!-- Aimed at someone: the caster walks in and swings. Blunt, with good penetration, a two second stagger, and -->
+    <!-- the one hit is SUNDERED for fifteen seconds (MO_Metal_Sundered: they take more from every blow, more at each -->
+    <!-- spell level). The blow that opens a target for everyone else. Missed if they have stepped out of reach. -->
+    <cast>
+      <aim>Thing</aim>
+      <melee>true</melee>
+      <quick>true</quick>
+      <castTime>0.4</castTime>
+      <cooldown>9</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Strike"><on>hammer</on><damage>24</damage><damageDef>Blunt</damageDef><armorPenetration>0.6</armorPenetration><stagger>2</stagger></li>
+        <li Class="ManaOdyssey.SpellEffect_Hediff"><on>hammer</on><hediff>MO_Metal_Sundered</hediff><duration>15</duration><severityByLevel>true</severityByLevel></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <!-- SUMMON: written by AManaOdyssey-Dev/Summons/make_summons.py -->
+    <defName>MO_Spell_Metal_BrassColossus</defName>
+    <label>brass colossus</label>
+    <description>Calls a brass colossus to the target spot. An immense clockwork guardian of brass and steel. It follows its summoner and fights at their side for 120 seconds, then goes back into metal; beaten, it goes at once.</description>
+    <affinity>Metal</affinity>
+    <path>Magnet</path>
+    <tier>God</tier>
+    <target>Cell</target>
+    <range>22</range>
+    <steps>
+      <li><fx>MO_Metal_Cast_God</fx><id>cast</id><at>Target</at></li>
+      <li><fx>MO_Metal_Mercury_Summon</fx><id>summon</id><mark>1.3</mark><after>cast</after><at>Target</at><scale>2.6</scale></li>
+    </steps>
+    <cast>
+      <aim>Point</aim>
+      <cooldown>240</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Summon"><on>summon</on><kind>MO_Summon_BrassColossus</kind><count>1</count><duration>120</duration><casts>MO_Spell_Earth_Boulder</casts><detect>14</detect><interval>5</interval></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+</Defs>

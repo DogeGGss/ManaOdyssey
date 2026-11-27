@@ -1,0 +1,967 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Dark, Hollow path: darkness for the colony.
+
+    Novice   Snuff      MO_Dark_Snuff (the ring has shut at 0.9 s)
+    Novice   Devour     MO_Dark_Devour (it shuts at 2 s)
+    Adept    Hoard      MO_Dark_Hoard
+    Expert   Nightfall  MO_Dark_Nightfall
+    Saint    Oblivion   MO_Dark_Oblivion (it is gone at 2.6 s)
+    God      Hollowing  MO_Dark_Hollowing, with _Tether, _Uproot, _Core, _Maw
+               (the second God spell: takes the target's affinity)
+
+  Sizes are for potency 1 at spell level 1. The game plays an effect larger
+  through its scale (potency, and 20% per spell level); <perLevel> on an
+  emitter throws that much more per level, and a layer with <fromLevel> only
+  exists from that level up.
+
+  Dark is a SPECIAL affinity: a concept, not an element, and Light turned
+  round. Its material is a fire that takes: black at the heart, lit only
+  along its edge. Every Dark spell has a body made for it
+  (VfxForge/elements/dark.mjs, dark_works.mjs, dark_great.mjs). A body that
+  is HELD is one flipbook in three acts: frames 0 to 0.333 it spreads or
+  rises, 0.333 to 0.666 it burns through one seamless turn (the effect's own
+  loop), 0.666 to 0.999 it sinks or closes. No body fades in or out, and
+  nothing here draws the edge of a zone or marks a target: the light of the
+  place going out and a pool of darkness on the ground do that.
+
+  A strike of dark goes INWARD first (Dark_Implode: streaks run to a point
+  ahead of a closing ring) and only then lets one ring go (Dark_Ring).
+
+  Black stays black: additive layers are drawn over everything, so no glow
+  is laid on a dark body. Ambients are low while a body stands.
+
+  Reading a layer:
+    <mode>   Lit  = alpha, darkened by night        (the light going out, shadows, dust, stone, smoke)
+             Post = alpha, always full bright       (the bodies; the default)
+             Add  = additive light                  (glints, motes, flashes, the violet round things)
+             The game draws every Lit layer, then every Post, then every Add.
+    <plane>  Ground is under pawns and buildings, Overhead (default) above.
+    tracks   "time:value ease, time:value". The ease shapes the segment that
+             LEAVES its key. Times are seconds on the effect's own timeline.
+
+  First written by AManaOdyssey-Dev/VfxForge/tools/scaffold_dark.py, then
+  edited by hand. This file is the source of truth, not the script.
+-->
+<Defs>
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+       Snuff: a ring of darkness closes over five cells of ground and takes what
+       was burning there with it (Dark_Snuff): a hair of white at its inner edge,
+       a band of black flame behind it. What was fire is drawn in ahead of it, and
+       goes violet as it goes. When the ring has shut there is a glint, and a last
+       puff of smoke.
+       ══════════════════════════════════════════════════════════════════════ -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Dark_Snuff</defName>
+    <label>snuff</label>
+    <duration>1.9</duration>
+    <layers>
+      <li>
+        <name>ring, closing</name>
+        <element>Dark_Snuff</element>
+        <plane>Ground</plane>
+        <time>0~0.9</time>
+        <glow>0.8</glow>
+      </li>
+      <li>
+        <name>what was burning, drawn in</name>
+        <element>Dark_Mote</element>
+        <mode>Add</mode>
+        <emitter>
+          <rate>40</rate>
+          <perLevel>0.25</perLevel>
+          <emitTime>0~0.7</emitTime>
+          <shape>ring(1.9)</shape>
+          <radial>true</radial>
+          <angle>170~190</angle>
+          <speed>3.4~4.4</speed>
+          <life>0.4~0.5</life>
+          <size>0.3~0.7</size>
+          <opacityOverLife>0:0, 0.2:1, 1:0.6</opacityOverLife>
+          <colorOverLife>0:#ffd27a, 0.5:#ff7a2e, 1:#7a3cff</colorOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>out</name>
+        <element>Dark_Glint</element>
+        <mode>Add</mode>
+        <time>0.86~1.26</time>
+        <scale>1.6</scale>
+      </li>
+      <li>
+        <name>a last puff of smoke</name>
+        <element>Dark_Smoke</element>
+        <mode>Lit</mode>
+        <upright>true</upright>
+        <emitter>
+          <burst>5</burst>
+          <emitTime>0.9~1</emitTime>
+          <shape>circle(0.3)</shape>
+          <angle>-30~30</angle>
+          <speed>0.4~1</speed>
+          <life>0.8~1.2</life>
+          <size>0.7~1.2</size>
+          <rotation>0~360</rotation>
+          <opacityOverLife>0:0, 0.2:0.6, 0.6:0.45, 1:0</opacityOverLife>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>ambient</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <time>0~1.2</time>
+        <scale>0:4.4 outQuad, 0.9:0.8</scale>
+        <opacity>0:0.14, 0.8:0.14 outQuad, 1.2:0</opacity>
+        <color>#8a4dff</color>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+       Devour: a mouth opens in the ground under something that is not wanted: a
+       small pool of darkness with ten teeth of light (Dark_Mouth, in three acts).
+       It gnashes twice, and shuts. What was there is gone. A glint where it
+       closed, and a little ash.
+       ══════════════════════════════════════════════════════════════════════ -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Dark_Devour</defName>
+    <label>devour</label>
+    <duration>2.4</duration>
+    <layers>
+      <li>
+        <name>mouth</name>
+        <element>Dark_Mouth</element>
+        <plane>Ground</plane>
+        <time>0~2</time>
+        <glow>1</glow>
+        <frame>0:0, 0.45:0.3334, 1.5:0.6666, 2:0.999</frame>
+      </li>
+      <li>
+        <name>light drawn in</name>
+        <element>Dark_Mote</element>
+        <mode>Add</mode>
+        <position>(0,0)</position>
+        <emitter>
+          <rate>14</rate>
+          <perLevel>0.25</perLevel>
+          <emitTime>0.3~1.4</emitTime>
+          <shape>ring(1.2)</shape>
+          <radial>true</radial>
+          <angle>170~190</angle>
+          <speed>2.1~2.46</speed>
+          <life>0.42~0.5</life>
+          <size>0.3~0.6</size>
+          <opacityOverLife>0:0, 0.3:1, 1:0.6</opacityOverLife>
+          <colorOverLife>0:#f0dcff, 0.5:#c98aff, 1:#7a3cff</colorOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>glints</name>
+        <element>Dark_Glint</element>
+        <mode>Add</mode>
+        <upright>true</upright>
+        <position>(0,0)</position>
+        <emitter>
+          <rate>4</rate>
+          <perLevel>0.25</perLevel>
+          <emitTime>0.4~1.5</emitTime>
+          <shape>circle(0.5)</shape>
+          <life>0.3~0.6</life>
+          <size>0.4~0.8</size>
+          <frame>fit</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>shut</name>
+        <element>Dark_Glint</element>
+        <mode>Add</mode>
+        <time>1.94~2.29</time>
+        <scale>1.3</scale>
+      </li>
+      <li>
+        <name>ash going up</name>
+        <element>Dark_Ash</element>
+        <upright>true</upright>
+        <position>(0,0)</position>
+        <emitter>
+          <rate>10</rate>
+          <perLevel>0.25</perLevel>
+          <emitTime>1.6~2.1</emitTime>
+          <shape>circle(0.4)</shape>
+          <angle>-25~25</angle>
+          <speed>0.4~1.3</speed>
+          <accel>(0,0.8)</accel>
+          <life>1.0~1.8</life>
+          <size>0.6~1.2</size>
+          <sizeOverLife>0:0 outBack, 0.15:1, 0.6:1, 1:0</sizeOverLife>
+          <rotation>0~360</rotation>
+          <spin>-120~120</spin>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>ambient</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <time>0~2</time>
+        <scale>0:0.6 outExpo, 0.4:2, 1.5:2 outQuad, 2:1</scale>
+        <opacity>0:0, 0.4:0.08, 1.5:0.08 outQuad, 2:0</opacity>
+        <color>#8a4dff</color>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+       Hoard: a door into the dark, for putting things away. A slit of light
+       stands up in the air and opens into a lens of nothing as tall as a man, its
+       edge burning and something turning slowly far inside it (Dark_Vault, in
+       three acts). It stays open for a second and a half, closes to a slit, and
+       is gone.
+       ══════════════════════════════════════════════════════════════════════ -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Dark_Hoard</defName>
+    <label>hoard</label>
+    <duration>2.4</duration>
+    <layers>
+      <li>
+        <name>violet round it</name>
+        <element>Glow_Soft</element>
+        <mode>Add</mode>
+        <plane>Ground</plane>
+        <time>0~2.2</time>
+        <scale>0:0.96 outQuad, 0.5:3.2, 2.2:2.88</scale>
+        <opacity>0:0, 0.6:0.22, 1.4:0.22 outQuad, 2.2:0</opacity>
+        <color>#5a2bd0</color>
+      </li>
+      <li>
+        <name>flash</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>0.8~0.94</time>
+        <position>(0,0.2)</position>
+        <scale>0.8:0.35 outExpo, 0.884:1.4</scale>
+        <opacity>0.8:1 outQuad, 0.94:0</opacity>
+        <color>#f0dcff</color>
+      </li>
+      <li>
+        <name>light drawn in</name>
+        <element>Dark_Mote</element>
+        <mode>Add</mode>
+        <position>(0,0.2)</position>
+        <emitter>
+          <rate>24</rate>
+          <perLevel>0.25</perLevel>
+          <emitTime>0~0.8</emitTime>
+          <shape>ring(1.5)</shape>
+          <radial>true</radial>
+          <angle>170~190</angle>
+          <speed>2.625~3.075</speed>
+          <life>0.42~0.5</life>
+          <size>0.3~0.6</size>
+          <opacityOverLife>0:0, 0.3:1, 1:0.6</opacityOverLife>
+          <colorOverLife>0:#f0dcff, 0.5:#c98aff, 1:#7a3cff</colorOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>glints</name>
+        <element>Dark_Glint</element>
+        <mode>Add</mode>
+        <upright>true</upright>
+        <position>(0,0.2)</position>
+        <emitter>
+          <rate>4</rate>
+          <perLevel>0.25</perLevel>
+          <emitTime>0.8~1.8</emitTime>
+          <shape>circle(0.7)</shape>
+          <life>0.3~0.6</life>
+          <size>0.4~0.8</size>
+          <frame>fit</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>ash thrown out</name>
+        <element>Dark_Ash</element>
+        <upright>true</upright>
+        <emitter>
+          <burst>10</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>0.8~0.84</emitTime>
+          <shape>circle(0.4)</shape>
+          <angle>-70~70</angle>
+          <speed>0.8~2.2</speed>
+          <accel>(0,0.8)</accel>
+          <life>0.8~1.4</life>
+          <size>0.6~1.2</size>
+          <sizeOverLife>0:0 outBack, 0.15:1, 0.6:1, 1:0</sizeOverLife>
+          <rotation>0~360</rotation>
+          <spin>-120~120</spin>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>ash going up</name>
+        <element>Dark_Ash</element>
+        <upright>true</upright>
+        <position>(0,-0.2)</position>
+        <emitter>
+          <rate>4</rate>
+          <perLevel>0.25</perLevel>
+          <emitTime>0.8~2</emitTime>
+          <shape>circle(0.4)</shape>
+          <angle>-25~25</angle>
+          <speed>0.4~1.3</speed>
+          <accel>(0,0.8)</accel>
+          <life>1.0~1.8</life>
+          <size>0.6~1.2</size>
+          <sizeOverLife>0:0 outBack, 0.15:1, 0.6:1, 1:0</sizeOverLife>
+          <rotation>0~360</rotation>
+          <spin>-120~120</spin>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>shut</name>
+        <element>Dark_Glint</element>
+        <mode>Add</mode>
+        <time>0.8~1.15</time>
+        <position>(0,0.2)</position>
+        <scale>1.4</scale>
+      </li>
+      <li>
+        <name>ambient</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <time>0~2.2</time>
+        <scale>0:0.6 outExpo, 0.5:2.4, 1.4:2.4 outQuad, 2.2:1.4</scale>
+        <opacity>0:0.16 outQuad, 0.5:0.07, 1.4:0.07 outQuad, 2.2:0</opacity>
+        <color>#8a4dff</color>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+       Nightfall: a piece of night laid over seven cells of ground, with its stars
+       in it (Dark_Night, in three acts). It spreads from a point, its edge
+       burning; the stars come out and twinkle, and a river of faint light lies
+       across it; it closes at the end of the spell. What is under it is just
+       seen. Here, three seconds.
+       ══════════════════════════════════════════════════════════════════════ -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Dark_Nightfall</defName>
+    <label>nightfall</label>
+    <duration>6</duration>
+    <layers>
+      <li>
+        <name>the light going out</name>
+        <element>Shadow_Blob</element>
+        <mode>Lit</mode>
+        <scale>0:4 outQuad, 1.2:12</scale>
+        <opacity>0:0, 1.2:0.4, 4.4:0.4 outQuad, 5.6:0</opacity>
+      </li>
+      <li>
+        <name>night</name>
+        <element>Dark_Night</element>
+        <plane>Ground</plane>
+        <time>0.1~5.6</time>
+        <glow>0.7</glow>
+        <frame>0.1:0, 1.4:0.3334, 2.4:0.6666, 2.401:0.3334, 3.4:0.6666, 3.401:0.3334, 4.4:0.6666, 5.6:0.999</frame>
+      </li>
+      <li>
+        <name>stars, nearer</name>
+        <element>Dark_Glint</element>
+        <mode>Add</mode>
+        <upright>true</upright>
+        <position>(0,0)</position>
+        <emitter>
+          <rate>5</rate>
+          <perLevel>0.25</perLevel>
+          <emitTime>1.2~4.5</emitTime>
+          <shape>circle(3)</shape>
+          <life>0.3~0.6</life>
+          <size>0.4~0.9</size>
+          <frame>fit</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>a little light from the stars</name>
+        <element>Glow_Soft</element>
+        <mode>Add</mode>
+        <plane>Ground</plane>
+        <time>1~5.2</time>
+        <scale>1:3 outQuad, 1.8:10, 5.2:10</scale>
+        <opacity>1:0, 1.8:0.08, 4.4:0.08 outQuad, 5.2:0</opacity>
+        <color>#b9a6ff</color>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+       Oblivion: something is taken out of someone's head. A small disc of
+       nothing opens over them, and a thread of pale light is drawn up out of
+       them into it in a long curve; its tail leaves them; the disc closes on it
+       (Dark_Oblivion). A glint where it shut. The light near them dims while it
+       is done.
+       ══════════════════════════════════════════════════════════════════════ -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Dark_Oblivion</defName>
+    <label>oblivion</label>
+    <duration>3.2</duration>
+    <layers>
+      <li>
+        <name>the light going out</name>
+        <element>Shadow_Blob</element>
+        <mode>Lit</mode>
+        <scale>0:2 outExpo, 0.5:5</scale>
+        <opacity>0:0, 0.5:0.3, 2.3:0.3 outQuad, 2.9:0</opacity>
+      </li>
+      <li>
+        <name>pool under them</name>
+        <element>Dark_Pool</element>
+        <plane>Ground</plane>
+        <time>0~2.7</time>
+        <position>(0,-0.35)</position>
+        <scale>0.5</scale>
+        <frame>0:0, 0.5:0.3334, 1.35:0.6666, 1.351:0.3334, 2.2:0.6666, 2.7:0.999</frame>
+      </li>
+      <li>
+        <name>memory</name>
+        <element>Dark_Oblivion</element>
+        <time>0.2~2.6</time>
+        <upright>true</upright>
+        <glow>1</glow>
+        <frame>0.2:0, 2.6:0.999</frame>
+      </li>
+      <li>
+        <name>glints</name>
+        <element>Dark_Glint</element>
+        <mode>Add</mode>
+        <upright>true</upright>
+        <position>(0,0.45)</position>
+        <emitter>
+          <rate>4</rate>
+          <perLevel>0.25</perLevel>
+          <emitTime>0.4~1.4</emitTime>
+          <shape>circle(0.3)</shape>
+          <life>0.3~0.6</life>
+          <size>0.3~0.6</size>
+          <frame>fit</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>gone</name>
+        <element>Dark_Glint</element>
+        <mode>Add</mode>
+        <time>2.52~2.87</time>
+        <position>(0.14,1.9)</position>
+        <scale>1.3</scale>
+      </li>
+      <li>
+        <name>ash going up</name>
+        <element>Dark_Ash</element>
+        <upright>true</upright>
+        <position>(0,0.5)</position>
+        <emitter>
+          <rate>4</rate>
+          <perLevel>0.25</perLevel>
+          <emitTime>1.4~2.5</emitTime>
+          <shape>circle(0.3)</shape>
+          <angle>-25~25</angle>
+          <speed>0.4~1.3</speed>
+          <accel>(0,0.8)</accel>
+          <life>1.0~1.8</life>
+          <size>0.6~1.2</size>
+          <sizeOverLife>0:0 outBack, 0.15:1, 0.6:1, 1:0</sizeOverLife>
+          <rotation>0~360</rotation>
+          <spin>-120~120</spin>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>ambient</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <time>0~2.8</time>
+        <scale>0:0.6 outQuad, 0.6:2, 2.3:2 outQuad, 2.8:1.6</scale>
+        <opacity>0:0, 0.6:0.06, 2.3:0.06 outQuad, 2.8:0</opacity>
+        <color>#8a4dff</color>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+       HOLLOWING (God, the second): the caster takes the target's affinity.
+       Black fire opens a hole through them, and the light of their affinity is
+       torn out through it and swallowed by the caster. Staged in three places,
+       as a link between two people is (what leaves the one hollowed, what
+       crosses, what arrives), in five effects that the SpellDef times together;
+       times below are from the moment the spell's effects begin (the God circle
+       is still turning: they start 1.2 s before it lets go):
+
+         0     the light goes out over the field; a pool of black fire opens
+               under the target and the light of the place is drawn into it
+         0.6   the tether shoots out of the caster (MO_Dark_Hollowing_Tether)
+         0.85  it strikes their chest INWARD (Dark_Implode) and a hole opens
+               through them (Dark_Hollow), tongues of black fire curling into it
+         1.0   behind the caster, their own fire stands up in a fan
+               (MO_Dark_Hollowing_Maw, Dark_Maw)
+         1.3   the light of their affinity is dragged out through the hole,
+               bound in coils of black fire (MO_Dark_Hollowing_Uproot,
+               Dark_Uproot); its roots snap at 2.09, 2.43, 2.76 and 3.04
+         3.04  it is TORN FREE: an impact frame that starts on night
+         3.1   it is dragged to the caster along the tether, which reels in
+               behind it (MO_Dark_Hollowing_Core, Dark_Core, a 0.7 s flight)
+         3.8   the fan shuts on it; the caster takes it in (Dark_Implode), and
+               lets one ring go: a second impact frame
+         after the target is left a husk, ash going up off them; the light the
+               caster took rises off them in motes for a while
+
+       One idea on purpose: a light taken out of someone. The light is the
+       victim's (white, a prism at its rim: any affinity); everything else is
+       Dark's.
+       ══════════════════════════════════════════════════════════════════════ -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Dark_Hollowing</defName>
+    <label>hollowing</label>
+    <duration>7</duration>
+    <shake>0.85:0.07:0.3, 2.09:0.05, 2.43:0.06, 2.76:0.07, 3.04:0.2:0.45</shake>
+    <reach>20</reach>
+    <layers>
+      <li>
+        <name>the light going out</name>
+        <element>Shadow_Blob</element>
+        <mode>Lit</mode>
+        <scale>0:8 outQuad, 1.2:34</scale>
+        <opacity>0:0, 1.2:0.82, 4.4:0.82 outQuad, 6.4:0</opacity>
+      </li>
+      <li>
+        <name>violet under them</name>
+        <element>Glow_Soft</element>
+        <mode>Add</mode>
+        <plane>Ground</plane>
+        <time>0.3~6</time>
+        <scale>0.3:1 outQuad, 1.2:5, 3.3:5, 3.8:3.5, 6:3</scale>
+        <opacity>0.3:0, 1.2:0.14, 3.2:0.14, 6:0</opacity>
+        <color>#5a2bd0</color>
+      </li>
+      <li>
+        <name>pool under them</name>
+        <element>Dark_Pool</element>
+        <plane>Ground</plane>
+        <time>0.2~5.9</time>
+        <position>(0,-0.35)</position>
+        <scale>1.35</scale>
+        <frame>0.2:0, 1:0.3334, 2:0.6666, 2.001:0.3334, 3:0.6666, 3.001:0.3334, 4.4:0.6666, 5.9:0.999</frame>
+      </li>
+      <li>
+        <name>the light of the place, drawn in</name>
+        <element>Dark_Mote</element>
+        <mode>Add</mode>
+        <position>(0,0.1)</position>
+        <emitter>
+          <rate>30</rate>
+          <perLevel>0.25</perLevel>
+          <emitTime>0.3~3</emitTime>
+          <shape>ring(3.2)</shape>
+          <radial>true</radial>
+          <angle>170~190</angle>
+          <speed>6.4~7.2</speed>
+          <life>0.42~0.5</life>
+          <size>0.3~0.6</size>
+          <opacityOverLife>0:0, 0.3:1, 1:0.6</opacityOverLife>
+          <colorOverLife>0:#f0dcff, 0.5:#c98aff, 1:#7a3cff</colorOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>the strike, inward</name>
+        <element>Dark_Implode</element>
+        <time>0.442~1.042</time>
+        <upright>true</upright>
+        <position>(0,0.12)</position>
+        <scale>0.5</scale>
+        <glow>0.8</glow>
+      </li>
+      <li>
+        <name>strike flash</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>0.85~1</time>
+        <position>(0,0.12)</position>
+        <scale>0.85:0.3 outExpo, 0.93:1.4</scale>
+        <opacity>0.85:1 outQuad, 1:0</opacity>
+        <color>#f0dcff</color>
+      </li>
+      <li>
+        <name>the hole through them</name>
+        <element>Dark_Hollow</element>
+        <time>0.85~3.8</time>
+        <upright>true</upright>
+        <position>(0,0.12)</position>
+        <scale>1.25</scale>
+        <glow>0.6</glow>
+        <frame>0.85:0, 1.25:0.3334, 2.25:0.6666, 2.251:0.3334, 3.25:0.6666, 3.8:0.999</frame>
+      </li>
+      <li>
+        <name>glints round it</name>
+        <element>Dark_Glint</element>
+        <mode>Add</mode>
+        <upright>true</upright>
+        <position>(0,0.12)</position>
+        <emitter>
+          <rate>6</rate>
+          <perLevel>0.25</perLevel>
+          <emitTime>1.1~3</emitTime>
+          <shape>circle(0.8)</shape>
+          <life>0.3~0.6</life>
+          <size>0.3~0.7</size>
+          <frame>fit</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>frame ink</name>
+        <mode>Ink</mode>
+        <time>3.04~3.2</time>
+        <color>3.04:#c455ff hold, 3.1:#0a0414 hold, 3.15:#ff8ff0</color>
+      </li>
+      <li>
+        <name>frame paper</name>
+        <mode>Paper</mode>
+        <time>3.04~3.2</time>
+        <color>3.04:#0a0414 hold, 3.1:#ffffff hold, 3.15:#2a1160</color>
+      </li>
+      <li>
+        <name>frame lines</name>
+        <element>Ink_Wedge</element>
+        <mode>Over</mode>
+        <position>(0,0.12)</position>
+        <color>3.04:#c455ff hold, 3.1:#0a0414 hold, 3.15:#ff8ff0</color>
+        <emitter>
+          <burst>40</burst>
+          <emitTime>3.04~3.045</emitTime>
+          <shape>ring(14)</shape>
+          <radial>true</radial>
+          <angle>177~183</angle>
+          <speed>1~3</speed>
+          <life>0.16~0.16</life>
+          <size>0.2~0.48</size>
+          <align>true</align>
+          <stretch>1.571</stretch>
+        </emitter>
+      </li>
+      <li>
+        <name>torn free</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>3.04~3.24</time>
+        <position>(0,0.12)</position>
+        <scale>3.04:0.6 outExpo, 3.14:3.2</scale>
+        <opacity>3.04:1 outQuad, 3.24:0</opacity>
+        <color>#ffffff</color>
+      </li>
+      <li>
+        <name>torn free, rays</name>
+        <element>Impact_Rays</element>
+        <mode>Add</mode>
+        <time>3.04~3.22</time>
+        <position>(0,0.12)</position>
+        <scale>3.04:0.9 outExpo, 3.19:2.8</scale>
+        <rotation>14</rotation>
+        <opacity>3.04:1, 3.12:1 outQuad, 3.22:0</opacity>
+        <color>#f0dcff</color>
+        <frame>hold(1)</frame>
+      </li>
+      <li>
+        <name>the ground answering</name>
+        <element>Dark_Ring</element>
+        <plane>Ground</plane>
+        <time>3.1~4</time>
+        <scale>1.6</scale>
+        <rotation>40</rotation>
+      </li>
+      <li>
+        <name>a husk: the light gone out of them</name>
+        <element>Shadow_Blob</element>
+        <mode>Lit</mode>
+        <time>3.1~6.8</time>
+        <position>(0,0.2)</position>
+        <scale>1.6</scale>
+        <opacity>3.1:0, 3.4:0.4, 5.6:0.4 outQuad, 6.8:0</opacity>
+      </li>
+      <li>
+        <name>ash going up off them</name>
+        <element>Dark_Ash</element>
+        <upright>true</upright>
+        <position>(0,0.2)</position>
+        <emitter>
+          <rate>12</rate>
+          <perLevel>0.25</perLevel>
+          <emitTime>3.2~5.6</emitTime>
+          <shape>circle(0.4)</shape>
+          <angle>-25~25</angle>
+          <speed>0.4~1.3</speed>
+          <accel>(0,0.8)</accel>
+          <life>1.0~1.8</life>
+          <size>0.6~1.2</size>
+          <sizeOverLife>0:0 outBack, 0.15:1, 0.6:1, 1:0</sizeOverLife>
+          <rotation>0~360</rotation>
+          <spin>-120~120</spin>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>licks coming away</name>
+        <element>Dark_Wisp</element>
+        <upright>true</upright>
+        <position>(0,0)</position>
+        <emitter>
+          <rate>6</rate>
+          <perLevel>0.25</perLevel>
+          <emitTime>3.2~5</emitTime>
+          <shape>circle(0.35)</shape>
+          <angle>-15~15</angle>
+          <speed>0.6~1.2</speed>
+          <life>0.5~0.8</life>
+          <size>0.5~0.8</size>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>ambient</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <time>0~6.4</time>
+        <scale>0:1 outQuad, 1.2:4, 3.04:4 outExpo, 3.2:6, 6.4:4</scale>
+        <opacity>0:0, 1.2:0.07, 3.0:0.07, 3.06:0.3 outQuad, 3.6:0.08, 5.6:0.06 outQuad, 6.4:0</opacity>
+        <color>#8a4dff</color>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+  <!-- Hollowing: the tether, from the caster to the one hollowed (a beam). It shoots out in a quarter of a second, holds
+       while the light is dragged out, and reels back in behind the light as it is carried off (its 0.7 s flight starts
+       2.5 s after the tether). -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Dark_Hollowing_Tether</defName>
+    <label>hollowing (the tether)</label>
+    <duration>3.3</duration>
+    <reach>22</reach>
+    <layers>
+      <li>
+        <name>tether</name>
+        <element>Dark_Tether</element>
+        <span>true</span>
+        <along>0:0 outExpo, 0.25:1, 2.5:1 inQuad, 3.2:0</along>
+        <glow>0.5</glow>
+        <frame>loop(16)</frame>
+      </li>
+      <li>
+        <name>its head</name>
+        <element>Dark_Glint</element>
+        <mode>Add</mode>
+        <time>0~0.3</time>
+        <along>0:0 outExpo, 0.25:1</along>
+        <scale>1.2</scale>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+  <!-- Hollowing: the light dragged out of them (Dark_Uproot), AIMED so that it comes out toward the caster. Its roots
+       snap at 0.79, 1.13, 1.46 and 1.74 s; the light it gives off goes with it. -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Dark_Hollowing_Uproot</defName>
+    <label>hollowing (the light torn out)</label>
+    <duration>1.8</duration>
+    <layers>
+      <li>
+        <name>the light it gives off</name>
+        <element>Glow_Soft</element>
+        <mode>Add</mode>
+        <position>0:(0,0) outCubic, 0.47:(0,-0.75), 1.8:(0,-0.93)</position>
+        <scale>0:0.45 outQuad, 0.4:1.5</scale>
+        <opacity>0:0, 0.3:0.32, 1.7:0.4</opacity>
+        <color>#e8dcff</color>
+      </li>
+      <li>
+        <name>torn out</name>
+        <element>Dark_Uproot</element>
+        <scale>1.5</scale>
+        <glow>0.8</glow>
+        <frame>0:0, 1.8:0.96</frame>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+  <!-- Hollowing: the light carried off to the caster, for a 0.7 s flight that may curve: it turns to face the way it
+       goes. It starts where the light was torn out to (0.93 cells toward the caster), and sheds its light and licks of
+       black fire behind it. -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Dark_Hollowing_Core</defName>
+    <label>hollowing (the light carried off)</label>
+    <duration>0.75</duration>
+    <layers>
+      <li>
+        <name>the light it gives off</name>
+        <element>Glow_Soft</element>
+        <mode>Add</mode>
+        <position>0:(0,0.93) outQuad, 0.25:(0,0)</position>
+        <scale>1.5</scale>
+        <opacity>0.4</opacity>
+        <color>#e8dcff</color>
+      </li>
+      <li>
+        <name>carried off</name>
+        <element>Dark_Core</element>
+        <position>0:(0,0.93) outQuad, 0.25:(0,0)</position>
+        <scale>1.5</scale>
+        <glow>1</glow>
+        <frame>loop(18)</frame>
+      </li>
+      <li>
+        <name>its light, shed</name>
+        <element>Dark_Mote</element>
+        <mode>Add</mode>
+        <position>(0,-0.15)</position>
+        <emitter>
+          <rate>45</rate>
+          <emitTime>0~0.72</emitTime>
+          <shape>circle(0.08)</shape>
+          <angle>160~200</angle>
+          <speed>0.3~1</speed>
+          <drag>3</drag>
+          <life>0.2~0.35</life>
+          <size>0.25~0.5</size>
+          <opacityOverLife>0:1, 1:0</opacityOverLife>
+          <colorOverLife>0:#ffffff, 0.5:#d8c8ff, 1:#7a3cff</colorOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>licks of black fire, shed</name>
+        <element>Dark_Wisp</element>
+        <position>(0,-0.1)</position>
+        <emitter>
+          <rate>18</rate>
+          <emitTime>0~0.72</emitTime>
+          <shape>circle(0.1)</shape>
+          <angle>165~195</angle>
+          <speed>0.4~1</speed>
+          <life>0.3~0.45</life>
+          <size>0.4~0.7</size>
+          <align>true</align>
+          <frame>random</frame>
+        </emitter>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+  <!-- Hollowing: on the caster. Their own fire stands up behind them in a fan while the light is dragged out (Dark_Maw,
+       on the Ground plane so that they stand in front of it), and as the light arrives (2.8 s after this effect
+       starts) it shuts on it (from 2.42 s: shut at 2.9) and sinks, the caster takes it in INWARD (Dark_Implode), lets one ring go, and the light
+       they took rises off them for a while. -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Dark_Hollowing_Maw</defName>
+    <label>hollowing (the caster takes it)</label>
+    <duration>5.6</duration>
+    <shake>2.85:0.16:0.4</shake>
+    <reach>10</reach>
+    <layers>
+      <li>
+        <name>violet behind them</name>
+        <element>Glow_Soft</element>
+        <mode>Add</mode>
+        <plane>Ground</plane>
+        <time>0~3.8</time>
+        <position>(0,0.6)</position>
+        <scale>0:1 outQuad, 0.6:3.4, 2.8:3.4, 3.8:2</scale>
+        <opacity>0:0, 0.6:0.16, 2.8:0.16, 3.8:0</opacity>
+        <color>#5a2bd0</color>
+      </li>
+      <li>
+        <name>the maw</name>
+        <element>Dark_Maw</element>
+        <plane>Ground</plane>
+        <time>0~3.3</time>
+        <upright>true</upright>
+        <position>(0,0.15)</position>
+        <glow>0.5</glow>
+        <frame>0:0, 0.6:0.3334, 1.207:0.6666, 1.208:0.3334, 1.813:0.6666, 1.814:0.3334, 2.42:0.6666, 3.3:0.999</frame>
+      </li>
+      <li>
+        <name>taken in</name>
+        <element>Dark_Implode</element>
+        <time>2.442~3.042</time>
+        <upright>true</upright>
+        <position>(0,0.15)</position>
+        <scale>0.6</scale>
+        <glow>0.8</glow>
+      </li>
+      <li>
+        <name>frame ink</name>
+        <mode>Ink</mode>
+        <time>2.85~3.01</time>
+        <color>2.85:#c455ff hold, 2.91:#0a0414 hold, 2.96:#ff8ff0</color>
+      </li>
+      <li>
+        <name>frame paper</name>
+        <mode>Paper</mode>
+        <time>2.85~3.01</time>
+        <color>2.85:#0a0414 hold, 2.91:#ffffff hold, 2.96:#2a1160</color>
+      </li>
+      <li>
+        <name>frame tone</name>
+        <element>Ink_Halftone</element>
+        <mode>Over</mode>
+        <time>2.85~3.01</time>
+        <rotation>20</rotation>
+        <color>2.85:#c455ff hold, 2.91:#0a0414 hold, 2.96:#ff8ff0</color>
+        <scale>2.85:1.6 outExpo, 3.01:2.4</scale>
+      </li>
+      <li>
+        <name>one ring let go</name>
+        <element>Dark_Ring</element>
+        <plane>Ground</plane>
+        <time>2.95~3.85</time>
+        <scale>2.4</scale>
+        <rotation>10</rotation>
+      </li>
+      <li>
+        <name>the light in them</name>
+        <element>Dark_Glint</element>
+        <mode>Add</mode>
+        <time>2.9~3.3</time>
+        <position>(0,0.2)</position>
+        <scale>1.6</scale>
+      </li>
+      <li>
+        <name>what they took, rising off them</name>
+        <element>Dark_Mote</element>
+        <mode>Add</mode>
+        <upright>true</upright>
+        <position>(0,0.1)</position>
+        <emitter>
+          <rate>10</rate>
+          <perLevel>0.25</perLevel>
+          <emitTime>3~5.2</emitTime>
+          <shape>circle(0.4)</shape>
+          <angle>-20~20</angle>
+          <speed>0.4~1</speed>
+          <accel>(0,0.5)</accel>
+          <life>0.8~1.4</life>
+          <size>0.2~0.45</size>
+          <opacityOverLife>0:0, 0.2:1, 1:0</opacityOverLife>
+          <colorOverLife>0:#ffffff, 0.6:#ffe6f8, 1:#c98aff</colorOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>ambient</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <time>0~4.4</time>
+        <scale>0:0.8 outQuad, 0.6:2.4, 2.8:2.4 outExpo, 2.95:4, 4.4:2.6</scale>
+        <opacity>0:0, 0.6:0.06, 2.8:0.06, 2.88:0.24 outQuad, 3.4:0.07, 4.4:0</opacity>
+        <color>#8a4dff</color>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+</Defs>

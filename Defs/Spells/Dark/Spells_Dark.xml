@@ -1,0 +1,754 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Dark spells: how each one is put together out of effects. Same format as
+  Defs/Spells/Fire/Spells_Fire.xml, where every field of a step is explained.
+  The game casts a spell from this file and the Forge studio stages the same file.
+
+  Dark is a SPECIAL affinity, like Light: tied to a concept, not to an element,
+  the opposite of Light and as strong. The tree is a first proposal that keeps
+  the shape of the others (seven tiers, four paths, 16 combat spells and 5 for
+  the colony). Names and tiers are open.
+
+  ROLE OVERHAUL, 2026-10-12. Every affinity was given a role (Notion: "Affinity
+  roles: audit and reorganisation") and the spells repeated in every affinity
+  left the trees. From this file: black curtain, mantle of night, snuff.
+  They are not deleted: their SpellDefs are in
+  AManaOdyssey-Dev/Shelf/Spells/Spells_Dark_shelved.xml and their effects are still
+  in Defs/Vfx. Do not re-run the scaffold script of this affinity: it would write
+  them back.
+
+  SECOND GOD SPELLS, 2026-10-18. The special affinities each have a second God
+  spell that only they could have (the user: "they should be all second god
+  spells"): Light, Second Dawn; Dark, Hollowing; Blood, Blood of Ages. They are
+  looks only for now, like the rest of this affinity: what they are to do is in
+  their descriptions and in Notion ("Special affinities: the second God spells").
+
+  REACH (2026-10-22: the pass made for Fire and raw mana on 2026-10-15, after
+  the user's "they need more reach", carried over; the bands are Fire's, see
+  the head of Spells_Fire.xml). <range> is the reach at spell level 1; it
+  grows with the level and the potency as the spell's sizes do. By what a
+  spell is for (MY numbers, not reviewed):
+  Dark is curses: they reach as far as raw mana's Bind and Dispel (20).
+    thrown or cast at enemies    Dark Ember 20, Black Tide 20, Gravity Well 24,
+                                 Black Sun 26, Liberation 28, Eclipse 30, Black
+                                 Hole 34
+    curses, holds and areas      Black Vortex 16 (a pull), Shadow Bind 20,
+                                 Heavy Ground 22, Event Horizon 26, Hollowing
+                                 20
+    on an ally, summons          Nightcloak 14, Nyx 14
+    movement                     Shadowstep 18
+    the colony, the mind         Devour 14, Hoard 12, Nightfall 18, Oblivion 12
+    by hand                      Shadow Claw
+  Beams longer than the 14 cells the game draws past the edge of the screen
+  have a <reach> on their effect: Black Tide 22, Black Vortex 18, Shadowstep
+  20, Hollowing's tether 22 (it was 20).
+
+  WHERE A SPELL'S CIRCLE IS (2026-10-20, the user: "lets apply the new casting circle logics (the ones
+  we did for mana and fire spells) for all the other affinities"; the rule is raw mana's and Fire's, see
+  the heads of Spells_Mana.xml and Spells_Fire.xml; which spell goes where is MY sorting, not reviewed):
+
+    UNDER THE CASTER   Shadow Claw (struck or swung by hand: the caster closes
+                       and strikes, the circle goes with them); Black Tide (it
+                       runs out along or under the ground from where the caster
+                       stands, nothing is thrown through the air); Black Vortex,
+                       Hollowing (a link held between the two, or a pull, or
+                       something drawn back into the caster: as raw mana's
+                       Transfer and Drain, whose links would start in mid-air
+                       once a circle in front had gone). Nothing written.
+    IN FRONT           something is THROWN out of it: Dark Ember. The cast step
+                       has <stand> and <ahead>, what is thrown (or poured out in
+                       front of the hands) the same <ahead>; <scale> and <ahead>
+                       are Fire's tier for tier: 0.75 and 0.8 Novice, 0.62 and
+                       0.85 Adept, 0.54 and 0.95 Expert, 0.44 and 1.05 Saint.
+    AT THE TARGET      INSTANCED: made to appear at a place or on someone,
+                       nothing travels there: Gravity Well, Black Sun,
+                       Liberation, Eclipse, Black Hole, Heavy Ground, Event
+                       Horizon, Nyx, Devour, Hoard, Nightfall; and with <follow>
+                       (cast ON someone, it rides them) Nightcloak, Oblivion,
+                       Shadow Bind (Shadow Bind, Oblivion were given <follow> on
+                       their own effect too, so that circle and effect stay
+                       together).
+    NO CIRCLE          Shadowstep: they happen at once, with no circle to place.
+
+  WHAT THE SPELLS DO (spell integration, 2026-10-25: every spell has a <cast>; the numbers are placeholders and the
+  design is MINE, unreviewed, not seen in game; what each leaves on people and in the world is in
+  Defs/ManaCast/ManaCast_Dark.xml). Dark is CURSES: modest damage (Burn: black fire burns what it touches and
+  starts no wildfire) and the best control in the game. Its mark is WITHERED (weaker blows, slower, wounds that
+  close at 6/10 the pace, twelve seconds), laid by almost every blow. Its AREA spells hit EVERYONE in them but the
+  caster, friends too ("Dark hits everyone": cast it from far away, or not at all); the spells cast on one person
+  are cast ON them (Enemies for a curse, Allies for a cloak or a forgetting). Spells whose picture has a moment
+  (a well that shuts, a sun that falls in) got an <id> and a <mark> on the step so that the blow lands with it;
+  no picture was changed.
+-->
+<Defs>
+
+  <!-- ══ Abyss ══ -->
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Dark_DarkEmber</defName>
+    <label>dark ember</label>
+    <description>A clot of black flame thrown at one target. It does not burst where it lands: it closes. The first spell of the Abyss path.</description>
+    <affinity>Dark</affinity>
+    <path>Abyss</path>
+    <tier>Novice</tier>
+    <target>Pawn</target>
+    <range>20</range>
+    <steps>
+      <li><fx>MO_Dark_Cast_Novice</fx><id>cast</id><stand>true</stand><ahead>0.8</ahead><scale>0.75</scale></li>
+      <li><fx>MO_Dark_DarkEmber</fx><id>ember</id><ahead>0.8</ahead><after>cast</after><to>Target</to><flight>0.32</flight></li>
+      <li><fx>MO_Dark_DarkEmber_Hit</fx><after>ember</after><at>Target</at></li>
+    </steps>
+    <!-- Thrown AT an enemy, toward where they are when the cast ends. It flies straight and strikes the first enemy in -->
+    <!-- its way: a clot of black fire that closes on what it hits (Burn). It staggers a moment and lays WITHERED, Dark's -->
+    <!-- mark. The spell Nyx throws. -->
+    <cast>
+      <aim>Thing</aim>
+      <who>Enemies</who>
+      <cooldown>2</cooldown>
+      <flights>
+        <li><step>ember</step><speed>30</speed></li>
+      </flights>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Strike"><on>ember</on><damage>10</damage><damageDef>Burn</damageDef><armorPenetration>0.3</armorPenetration><stagger>0.6</stagger><onHit><hediff>MO_Dark_Withered</hediff><severity>1</severity></onHit></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <!-- SUMMON: written by AManaOdyssey-Dev/Summons/make_summons.py -->
+    <!-- defName kept from the spell this summon replaced: saves, the tree and every kit still name it. -->
+    <defName>MO_Spell_Dark_BlackTide</defName>
+    <label>shadow hound</label>
+    <description>Calls a shadow hound to the target spot. A lean hound of black fire. It follows its summoner and fights at their side for 75 seconds, then goes back into shadow; beaten, it goes at once.</description>
+    <affinity>Dark</affinity>
+    <path>Abyss</path>
+    <tier>Adept</tier>
+    <target>Cell</target>
+    <range>14</range>
+    <steps>
+      <li><fx>MO_Dark_Cast_Adept</fx><id>cast</id><at>Target</at></li>
+      <li><fx>MO_Dark_Nyx_Summon</fx><id>summon</id><mark>1.3</mark><after>cast</after><at>Target</at><scale>1.08</scale></li>
+    </steps>
+    <cast>
+      <aim>Point</aim>
+      <cooldown>40</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Summon"><on>summon</on><kind>MO_Summon_ShadowHound</kind><count>1</count><duration>75</duration></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Dark_GravityWell</defName>
+    <label>gravity well</label>
+    <description>The ground under the target is turned into a funnel. It draws in what is near, and shuts on it.</description>
+    <affinity>Dark</affinity>
+    <path>Abyss</path>
+    <tier>Expert</tier>
+    <target>Pawn</target>
+    <range>24</range>
+    <steps>
+      <li><fx>MO_Dark_Cast_Expert</fx><id>cast</id><at>Target</at></li>
+      <li><fx>MO_Dark_GravityWell</fx><id>well</id><mark>1.9</mark><after>cast</after><at>Target</at></li>
+    </steps>
+    <!-- Aimed at a spot. When the circle lets go the ground is a funnel: everyone within five cells, friends too, is dragged -->
+    <!-- four cells toward its middle and kept slow and unable to dodge while it draws (1.9 s). Then it shuts (1.9 s): -->
+    <!-- everyone left at the middle is crushed, stunned and withered. The setup spell: what it gathers, something else finishes. -->
+    <cast>
+      <aim>Point</aim>
+      <cooldown>25</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Knockback"><flyer>MO_SpellShove</flyer><toward>Point</toward><radius>5</radius><distance>4</distance><enemiesOnly>false</enemiesOnly><wallStun>0.5</wallStun></li>
+        <li Class="ManaOdyssey.SpellEffect_Zone"><radius>5</radius><duration>1.9</duration><interval>0.5</interval><pull>1</pull><hediff>MO_Dark_Weighed</hediff><severity>0.5</severity></li>
+        <li Class="ManaOdyssey.SpellEffect_Burst"><on>well</on><radius>2.6</radius><damage>38</damage><damageDef>Crush</damageDef><armorPenetration>0.4</armorPenetration><stun>1</stun><spareCaster>true</spareCaster><onHit><hediff>MO_Dark_Withered</hediff><severity>1</severity></onHit></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Dark_BlackSun</defName>
+    <label>black sun</label>
+    <description>A sun of black flame is made over the target, and falls in on itself.</description>
+    <affinity>Dark</affinity>
+    <path>Abyss</path>
+    <tier>Saint</tier>
+    <target>Pawn</target>
+    <range>26</range>
+    <steps>
+      <li><fx>MO_Dark_Cast_Saint</fx><id>cast</id><at>Target</at></li>
+      <li><fx>MO_Dark_BlackSun</fx><id>sun</id><mark>1.9</mark><after>cast</after><at>Target</at></li>
+    </steps>
+    <!-- Aimed at a spot. The sun hangs for 1.9 s, and while it does everyone within five cells, friends too, is pulled three -->
+    <!-- cells toward it, weighed down and scorched. Then it falls in on itself: a burst of black fire, stunned and withered. -->
+    <!-- (The intent page also put out every light near it for a minute: not possible without patching the game.) -->
+    <cast>
+      <aim>Point</aim>
+      <cooldown>45</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Knockback"><flyer>MO_SpellShove</flyer><toward>Point</toward><radius>5.5</radius><distance>3</distance><enemiesOnly>false</enemiesOnly><wallStun>0.5</wallStun></li>
+        <li Class="ManaOdyssey.SpellEffect_Zone"><radius>5</radius><duration>1.9</duration><interval>0.5</interval><pull>1</pull><damage>4</damage><damageDef>Burn</damageDef><hediff>MO_Dark_Weighed</hediff><severity>0.5</severity></li>
+        <li Class="ManaOdyssey.SpellEffect_Burst"><on>sun</on><radius>3.2</radius><damage>75</damage><damageDef>Burn</damageDef><armorPenetration>0.6</armorPenetration><stun>1.5</stun><spareCaster>true</spareCaster><onHit><hediff>MO_Dark_Withered</hediff><severity>1</severity></onHit></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Dark_Liberation</defName>
+    <label>liberation</label>
+    <description>Everything the dark has taken is thrown back at once, out of the ground under the target.</description>
+    <affinity>Dark</affinity>
+    <path>Abyss</path>
+    <tier>King</tier>
+    <target>Pawn</target>
+    <range>28</range>
+    <steps>
+      <li><fx>MO_Dark_Cast_King</fx><id>cast</id><at>Target</at></li>
+      <li><fx>MO_Dark_Liberation</fx><id>spew</id><mark>1.2</mark><after>cast</after><at>Target</at></li>
+    </steps>
+    <!-- Aimed at a spot. At 1.2 s the ground erupts: a burst of black fire, friends too, that staggers, withers and throws -->
+    <!-- everyone near it four cells out (stunned if a wall stops them), and the ground burns for five seconds after. -->
+    <!-- (The intent page made it hit harder the more the caster had devoured lately: needs a count, see the report.) -->
+    <cast>
+      <aim>Point</aim>
+      <cooldown>60</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Burst"><on>spew</on><radius>4.2</radius><damage>100</damage><damageDef>Burn</damageDef><armorPenetration>0.6</armorPenetration><stagger>1.5</stagger><spareCaster>true</spareCaster><onHit><hediff>MO_Dark_Withered</hediff><severity>1</severity></onHit></li>
+        <li Class="ManaOdyssey.SpellEffect_Knockback"><on>spew</on><flyer>MO_SpellShove</flyer><toward>Out</toward><radius>4.5</radius><distance>4</distance><enemiesOnly>false</enemiesOnly><wallStun>1</wallStun></li>
+        <li Class="ManaOdyssey.SpellEffect_Zone"><on>spew</on><radius>4.5</radius><duration>5</duration><interval>0.5</interval><damage>5</damage><damageDef>Burn</damageDef><onHit><hediff>MO_Dark_Withered</hediff><severity>1</severity></onHit></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Dark_Eclipse</defName>
+    <label>eclipse</label>
+    <description>A disc of nothing slides over the field, and black fire comes up wherever its shadow lies.</description>
+    <affinity>Dark</affinity>
+    <path>Abyss</path>
+    <tier>Emperor</tier>
+    <target>Pawn</target>
+    <range>30</range>
+    <steps>
+      <li><fx>MO_Dark_Cast_Emperor</fx><id>cast</id><at>Target</at></li>
+      <li><fx>MO_Dark_Eclipse</fx><id>eclipse</id><mark>1.6</mark><after>cast</after><at>Target</at></li>
+    </steps>
+    <!-- Aimed at a spot. When the disc stands over it (1.6 s) the light is gone: the game's own eclipse darkens the whole -->
+    <!-- map for sixteen seconds (the sun's power with it), and seven pillars of black fire come up in 0.6 s under the -->
+    <!-- shadow, most of them on an enemy standing in it: each a burst, friends too, that stuns and withers. The ground -->
+    <!-- under the shadow burns for eight seconds. -->
+    <cast>
+      <aim>Point</aim>
+      <cooldown>90</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Condition"><on>eclipse</on><condition>Eclipse</condition><hours>0.4</hours></li>
+        <li Class="ManaOdyssey.SpellEffect_Barrage"><on>eclipse</on><radius>5</radius><count>7</count><duration>0.6</duration><seek>0.85</seek>
+          <effects>
+            <li Class="ManaOdyssey.SpellEffect_Burst"><radius>1.7</radius><damage>45</damage><damageDef>Burn</damageDef><armorPenetration>0.5</armorPenetration><stun>0.5</stun><spareCaster>true</spareCaster><onHit><hediff>MO_Dark_Withered</hediff><severity>1</severity></onHit></li>
+          </effects>
+        </li>
+        <li Class="ManaOdyssey.SpellEffect_Zone"><on>eclipse</on><radius>5</radius><duration>8</duration><interval>0.5</interval><damage>4</damage><damageDef>Burn</damageDef><onHit><hediff>MO_Dark_Withered</hediff><severity>1</severity></onHit></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Dark_BlackHole</defName>
+    <label>black hole</label>
+    <description>A hole is opened over the field. It feeds, and it shuts.</description>
+    <affinity>Dark</affinity>
+    <path>Abyss</path>
+    <tier>God</tier>
+    <target>Pawn</target>
+    <range>34</range>
+    <steps>
+      <li><fx>MO_Dark_Cast_God</fx><id>cast</id><at>Target</at></li>
+      <li><fx>MO_Dark_BlackHole</fx><id>hole</id><mark>7.6</mark><after>cast</after><delay>-1.2</delay><at>Target</at></li>
+    </steps>
+    <!-- Aimed at a spot; the caster does not have to see it. The picture starts 1.2 s before the circle lets go and the -->
+    <!-- hole lets go at 7.6 s, 6.4 s after. From the let-go it FEEDS: everyone within fourteen cells, friends too, is -->
+    <!-- dragged seven cells toward it and, for as long as it feeds, weighed down (a fifth of their pace, no dodging) and -->
+    <!-- burnt, eight points every half second. When it lets go (7.6 s) it is a God burst: 280 over twelve cells that -->
+    <!-- tears walls out, stuns for three seconds and throws everyone six cells flat (stunned again by a wall). The caster -->
+    <!-- pays: twenty-five seconds half awake and slow. (The intent page also removed pawns outright at the middle and -->
+    <!-- left the mage in a coma for days: both much harsher than this, see the report.) -->
+    <cast>
+      <aim>Point</aim>
+      <cooldown>600</cooldown>
+      <lineOfSight>false</lineOfSight>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Knockback"><flyer>MO_SpellShove</flyer><toward>Point</toward><radius>14</radius><distance>7</distance><enemiesOnly>false</enemiesOnly><wallStun>1</wallStun></li>
+        <li Class="ManaOdyssey.SpellEffect_Zone"><radius>12</radius><duration>6.4</duration><interval>0.5</interval><pull>1.5</pull><damage>8</damage><damageDef>Burn</damageDef><hediff>MO_Dark_Weighed</hediff><severity>0.5</severity><onHit><hediff>MO_Dark_Withered</hediff><severity>1</severity></onHit></li>
+        <li Class="ManaOdyssey.SpellEffect_Burst"><on>hole</on><radius>12</radius><damage>280</damage><damageDef>Bomb</damageDef><armorPenetration>1</armorPenetration><stun>3</stun><spareCaster>true</spareCaster><onHit><hediff>MO_Dark_Withered</hediff><severity>1</severity></onHit></li>
+        <li Class="ManaOdyssey.SpellEffect_Knockback"><on>hole</on><flyer>MO_SpellShove</flyer><toward>Out</toward><radius>12</radius><distance>6</distance><enemiesOnly>false</enemiesOnly><wallStun>2</wallStun></li>
+        <li Class="ManaOdyssey.SpellEffect_Hediff"><on>hole</on><at>Caster</at><hediff>MO_Dark_Owed</hediff><duration>25</duration></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <!-- ══ Grasp ══ -->
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Dark_BlackVortex</defName>
+    <label>black vortex</label>
+    <description>The caster's hand pulls: the target is dragged to them.</description>
+    <affinity>Dark</affinity>
+    <path>Grasp</path>
+    <tier>Novice</tier>
+    <target>Pawn</target>
+    <range>16</range>
+    <steps>
+      <li><fx>MO_Dark_Cast_Novice</fx><id>cast</id></li>
+      <li><fx>MO_Dark_BlackVortex</fx><id>pull</id><mark>0.7</mark><after>cast</after><to>Target</to><span>true</span></li>
+    </steps>
+    <!-- Cast ON an enemy in sight. The funnel has hold of them and is drawn back into the hand (0.7 s): a wrench (crush, -->
+    <!-- staggered a second and a fifth, withered) and they are dragged across the ground to the cell beside the caster, -->
+    <!-- fourteen cells at most (more at higher levels), through whatever is in the way that a pawn can be thrown over; -->
+    <!-- stopped short by a wall, stunned a second and a half. Takes a shooter out of cover, or a wounded friend out of a fight -->
+    <!-- (cast it on a friend and it still pulls). -->
+    <cast>
+      <aim>Thing</aim>
+      <who>Enemies</who>
+      <cooldown>8</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Strike"><on>pull</on><damage>5</damage><damageDef>Crush</damageDef><armorPenetration>0.2</armorPenetration><stagger>1.2</stagger><onHit><hediff>MO_Dark_Withered</hediff><severity>1</severity></onHit></li>
+        <li Class="ManaOdyssey.SpellEffect_Knockback"><on>pull</on><flyer>MO_SpellShove</flyer><toward>Caster</toward><distance>14</distance><wallStun>1.5</wallStun></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Dark_ShadowBind</defName>
+    <label>shadow bind</label>
+    <description>The target's own shadow takes hold of them and keeps them where they stand, and their strength drains into it while it holds.</description>
+    <affinity>Dark</affinity>
+    <path>Grasp</path>
+    <tier>Adept</tier>
+    <target>Pawn</target>
+    <range>20</range>
+    <steps>
+      <li><fx>MO_Dark_Cast_Adept</fx><id>cast</id><at>Target</at><follow>true</follow></li>
+      <li><fx>MO_Dark_ShadowBind</fx><id>bind</id><after>cast</after><at>Target</at><follow>true</follow><hold>1.6</hold></li>
+    </steps>
+    <!-- Cast ON an enemy in sight; it follows them. For six seconds (longer a level) their own shadow holds them: they -->
+    <!-- cannot take a step or dodge, though they can still strike and shoot, and their blows are weaker for it. The tendrils -->
+    <!-- burn them a little and the strength they take drains into the mage as mana (twenty points, if they have any). The -->
+    <!-- shadow stays on them for as long as it holds (the hediff plays it). Rooted, not taken out of the fight. -->
+    <cast>
+      <aim>Thing</aim>
+      <who>Enemies</who>
+      <cooldown>18</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Hediff"><step>bind</step><hediff>MO_Dark_ShadowBound</hediff><duration>6</duration><byLevel>true</byLevel></li>
+        <li Class="ManaOdyssey.SpellEffect_Strike"><damage>6</damage><damageDef>Burn</damageDef><armorPenetration>0.2</armorPenetration><onHit><hediff>MO_Dark_Withered</hediff><severity>1</severity></onHit></li>
+        <li Class="ManaOdyssey.SpellEffect_ManaFlow"><drain>true</drain><amount>20</amount></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Dark_HeavyGround</defName>
+    <label>heavy ground</label>
+    <description>Five cells of ground where everything weighs ten times what it should, for as long as the caster holds it.</description>
+    <affinity>Dark</affinity>
+    <path>Grasp</path>
+    <tier>Saint</tier>
+    <target>Cell</target>
+    <range>22</range>
+    <steps>
+      <li><fx>MO_Dark_Cast_Saint</fx><id>cast</id><at>Target</at></li>
+      <li><fx>MO_Dark_HeavyGround</fx><id>weight</id><after>cast</after><at>Target</at><hold>3.2</hold></li>
+    </steps>
+    <!-- Aimed at a spot and HELD, up to twelve seconds: five cells of ground (a circle of two and a half) where everything -->
+    <!-- weighs ten times what it should. Friend or foe, never the caster, they crawl at a fifth of their pace, cannot dodge, -->
+    <!-- aim slowly and hardly lift their hands, and take three points of crushing every half second. They can still shoot. -->
+    <cast>
+      <aim>Point</aim>
+      <cooldown>40</cooldown>
+      <channel>12</channel>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Zone"><step>weight</step><radius>2.5</radius><bound>true</bound><interval>0.5</interval><damage>3</damage><damageDef>Crush</damageDef><hediff>MO_Dark_Weighed</hediff><severity>0.5</severity></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Dark_EventHorizon</defName>
+    <label>event horizon</label>
+    <description>A dome of darkness closes over the target and everything near it. Nothing leaves it.</description>
+    <affinity>Dark</affinity>
+    <path>Grasp</path>
+    <tier>King</tier>
+    <target>Pawn</target>
+    <range>26</range>
+    <steps>
+      <li><fx>MO_Dark_Cast_King</fx><id>cast</id><at>Target</at></li>
+      <li><fx>MO_Dark_EventHorizon</fx><id>dome</id><mark>1.3</mark><after>cast</after><at>Target</at><hold>3.2</hold></li>
+    </steps>
+    <!-- Aimed at a spot. At 1.3 s the dome is shut: a ring of walls that cannot be hurt stands round seven cells (a circle of -->
+    <!-- three and a half) for six seconds, and nothing passes it or is seen or shot across it, in or out, friend or foe, the -->
+    <!-- caster too. Inside, everyone sees almost nothing beyond arm's length. A pawn standing on the ring line when it closes -->
+    <!-- leaves a gap there. To shut a breach, or to shut a boss in with your melee. -->
+    <cast>
+      <aim>Point</aim>
+      <cooldown>60</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Wall"><on>dome</on><shape>Ring</shape><radius>3.5</radius><thing>MO_Dark_Horizon</thing><duration>6</duration></li>
+        <li Class="ManaOdyssey.SpellEffect_Zone"><on>dome</on><radius>3.5</radius><duration>6</duration><interval>0.5</interval><hediff>MO_Dark_ShutIn</hediff><severity>0.5</severity></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <!-- ══ Shade ══ -->
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Dark_Nightcloak</defName>
+    <label>nightcloak</label>
+    <description>Darkness is wound round an ally and stays with them. They are hard to see, and harder to hit.</description>
+    <affinity>Dark</affinity>
+    <path>Shade</path>
+    <tier>Adept</tier>
+    <target>Pawn</target>
+    <range>14</range>
+    <steps>
+      <li><fx>MO_Dark_Cast_Adept</fx><id>cast</id><at>Target</at><follow>true</follow></li>
+      <li><fx>MO_Dark_Nightcloak</fx><id>cloak</id><after>cast</after><at>Target</at><follow>true</follow><hold>2.4</hold></li>
+    </steps>
+    <!-- Cast ON an ally in sight; it follows them. For forty seconds (longer a level) half of what is shot at them is lost -->
+    <!-- in the dark (the mod's Ward, shots only) and blows struck by hand find them harder to hit. The cloak turns round them -->
+    <!-- for as long as it lasts (the hediff plays it). Not unseen: Penumbra's version is, while still. -->
+    <cast>
+      <aim>Thing</aim>
+      <who>Allies</who>
+      <cooldown>30</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Hediff"><step>cloak</step><hediff>MO_Dark_Nightcloaked</hediff><duration>40</duration><byLevel>true</byLevel></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <!-- SUMMON: written by AManaOdyssey-Dev/Summons/make_summons.py -->
+    <!-- defName kept from the spell this summon replaced: saves, the tree and every kit still name it. -->
+    <defName>MO_Spell_Dark_Nyx</defName>
+    <label>nyx</label>
+    <description>Calls a nyx to the target spot. A spirit of night: it throws dark embers at its summoner's enemies. It follows its summoner and fights at their side for 60 seconds, then goes back into shadow; beaten, it goes at once.</description>
+    <affinity>Dark</affinity>
+    <path>Shade</path>
+    <tier>Saint</tier>
+    <target>Cell</target>
+    <range>14</range>
+    <steps>
+      <li><fx>MO_Dark_Cast_Saint</fx><id>cast</id><at>Target</at></li>
+      <li><fx>MO_Dark_Nyx_Summon</fx><id>summon</id><mark>1.3</mark><after>cast</after><at>Target</at></li>
+      <li><fx>MO_Dark_Spirit</fx><id>spirit</id><after>summon</after><at>Target</at><hold>6</hold></li>
+    </steps>
+    <cast>
+      <aim>Point</aim>
+      <cooldown>90</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Summon"><on>summon</on><step>spirit</step><kind>MO_Summon_Nyx</kind><count>1</count><duration>60</duration><casts>MO_Spell_Dark_DarkEmber</casts><detect>14</detect><interval>2.5</interval></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Dark_Shadowstep</defName>
+    <label>shadowstep</label>
+    <description>The mage goes down into their own shadow, and comes up out of another.</description>
+    <affinity>Dark</affinity>
+    <path>Shade</path>
+    <tier>King</tier>
+    <target>Cell</target>
+    <range>18</range>
+    <steps>
+      <li><fx>MO_Dark_Shadowstep_Leave</fx><id>leave</id><mark>0.5</mark></li>
+      <li><fx>MO_Dark_Shadowstep</fx><after>leave</after><to>Target</to><span>true</span></li>
+      <li><fx>MO_Dark_Shadowstep_Arrive</fx><after>leave</after><delay>0.2</delay><at>Target</at></li>
+    </steps>
+    <!-- Aimed at any spot within reach that they can stand on and have seen (not under the fog): it need not be in sight, -->
+    <!-- any shadow will do. No circle: they go down at 0.5 s and are there 0.7 s after the let-go, when the picture has -->
+    <!-- them come up. -->
+    <cast>
+      <aim>Point</aim>
+      <landing>true</landing>
+      <lineOfSight>false</lineOfSight>
+      <quick>true</quick>
+      <castTime>0.3</castTime>
+      <cooldown>20</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Teleport"><delay>0.7</delay></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <!-- ══ Hollow ══ -->
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Dark_Devour</defName>
+    <label>devour</label>
+    <description>A mouth opens in the ground under something that is not wanted, and it is gone.</description>
+    <affinity>Dark</affinity>
+    <path>Hollow</path>
+    <tier>Novice</tier>
+    <target>Cell</target>
+    <range>14</range>
+    <steps>
+      <li><fx>MO_Dark_Cast_Novice</fx><id>cast</id><at>Target</at></li>
+      <li><fx>MO_Dark_Devour</fx><id>mouth</id><mark>1.95</mark><after>cast</after><at>Target</at></li>
+    </steps>
+    <!-- Aimed at a spot. The mouth gnashes twice and shuts (1.95 s): whatever lay within a cell of the spot that is not -->
+    <!-- wanted (items, corpses, filth, chunks) is gone, no smoke, no ash left. Never a pawn, never a building. -->
+    <cast>
+      <aim>Point</aim>
+      <cooldown>4</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Devour"><on>mouth</on><radius>1</radius></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Dark_Hoard</defName>
+    <label>hoard</label>
+    <description>Opens a door into the dark. What is put through it keeps, and is there when the door is opened again.</description>
+    <affinity>Dark</affinity>
+    <path>Hollow</path>
+    <tier>Adept</tier>
+    <target>Cell</target>
+    <range>12</range>
+    <steps>
+      <li><fx>MO_Dark_Cast_Adept</fx><id>cast</id><at>Target</at></li>
+      <li><fx>MO_Dark_Hoard</fx><id>door</id><mark>0.8</mark><after>cast</after><at>Target</at></li>
+    </steps>
+    <!-- Aimed at a free spot (not where someone stands): when the door has opened (0.8 s) a small black shelf of the -->
+    <!-- caster's side stands there for fifteen minutes, a real storage building that haulers fill as they fill any shelf; -->
+    <!-- what is in it does not deteriorate. ONE door a mage (Building_Hoard, 2026-11-18): opening another, the Close button, -->
+    <!-- its time running out or anti-magic shut it, and what it held goes into the mage's pocket (carried, weightless, no rot) -->
+    <!-- and comes out on the next door. -->
+    <cast>
+      <aim>Point</aim>
+      <cooldown>30</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Wall"><on>door</on><shape>Ring</shape><radius>0</radius><thing>MO_Dark_HoardShelf</thing><duration>900</duration></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <!-- SUMMON: written by AManaOdyssey-Dev/Summons/make_summons.py -->
+    <!-- defName kept from the spell this summon replaced: saves, the tree and every kit still name it. -->
+    <defName>MO_Spell_Dark_Nightfall</defName>
+    <label>night raven</label>
+    <description>Calls a night raven to the target spot. A raven of shadow that throws dark embers from the air. It follows its summoner and fights at their side for 90 seconds, then goes back into shadow; beaten, it goes at once.</description>
+    <affinity>Dark</affinity>
+    <path>Hollow</path>
+    <tier>Expert</tier>
+    <target>Cell</target>
+    <range>15</range>
+    <steps>
+      <li><fx>MO_Dark_Cast_Expert</fx><id>cast</id><at>Target</at></li>
+      <li><fx>MO_Dark_Nyx_Summon</fx><id>summon</id><mark>1.3</mark><after>cast</after><at>Target</at><scale>1.36</scale></li>
+    </steps>
+    <cast>
+      <aim>Point</aim>
+      <cooldown>60</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Summon"><on>summon</on><kind>MO_Summon_NightRaven</kind><count>1</count><duration>90</duration><casts>MO_Spell_Dark_DarkEmber</casts><detect>14</detect><interval>4</interval></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Dark_Oblivion</defName>
+    <label>oblivion</label>
+    <description>Takes one thing out of someone's head, and it does not come back.</description>
+    <affinity>Dark</affinity>
+    <path>Hollow</path>
+    <tier>Saint</tier>
+    <target>Pawn</target>
+    <range>12</range>
+    <steps>
+      <li><fx>MO_Dark_Cast_Saint</fx><id>cast</id><at>Target</at><follow>true</follow></li>
+      <li><fx>MO_Dark_Oblivion</fx><id>blank</id><mark>2.5</mark><after>cast</after><at>Target</at><follow>true</follow></li>
+    </steps>
+    <!-- Cast ON an ally in sight (a prisoner is not an enemy: it works on one too); it follows them. When the disc closes on -->
+    <!-- the thread (2.5 s) every bad memory is taken out of their head and a mental break they are in ends. The mage carries -->
+    <!-- it: a minute and a half a tenth less awake. Long to come back (five minutes): the intent page made it once a season. -->
+    <cast>
+      <aim>Thing</aim>
+      <who>Allies</who>
+      <cooldown>300</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Forget"><on>blank</on></li>
+        <li Class="ManaOdyssey.SpellEffect_Calm"><on>blank</on><radius>0</radius></li>
+        <li Class="ManaOdyssey.SpellEffect_Hediff"><on>blank</on><at>Caster</at><hediff>MO_Dark_Burdened</hediff><duration>90</duration></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <!-- The second God spell (2026-10-18; the user's idea: a godlike spell that "absorb[s] the affinity of the pawn he
+       aims it, gaining the new affinity and its skills, and the targeted pawn loses it"; "a dark user can absorb later
+       on other pawns", "dark can steal light as well"). Its five effects are timed together: the target's, the
+       tether at 0.6 s, the light torn out at 1.3 s (aimed toward the caster), the light carried off at 3.1 s (a 0.7 s
+       flight), and the caster's from 1.0 s (all from 1.2 s before the circle lets go). -->
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Dark_Hollowing</defName>
+    <label>hollowing</label>
+    <description>Opens a hole through someone and tears the light of their affinity out of it. The caster takes that affinity and the spells learned in it; the one hollowed is left with raw mana only. A dark mage can go on taking from others, Light as well.</description>
+    <affinity>Dark</affinity>
+    <path>Hollow</path>
+    <tier>God</tier>
+    <target>Pawn</target>
+    <range>20</range>
+    <steps>
+      <li><fx>MO_Dark_Cast_God</fx><id>cast</id></li>
+      <li><fx>MO_Dark_Hollowing</fx><id>hole</id><mark>0.85</mark><after>cast</after><delay>-1.2</delay><at>Target</at></li>
+      <li><fx>MO_Dark_Hollowing_Tether</fx><after>cast</after><delay>-0.6</delay><to>Target</to><span>true</span></li>
+      <li><fx>MO_Dark_Hollowing_Uproot</fx><id>uproot</id><mark>1.74</mark><after>cast</after><delay>0.1</delay><at>Target</at><aim>true</aim></li>
+      <li><fx>MO_Dark_Hollowing_Core</fx><after>cast</after><delay>1.9</delay><from>Target</from><to>Caster</to><flight>0.7</flight><curve>0.08~0.18</curve></li>
+      <li><fx>MO_Dark_Hollowing_Maw</fx><id>maw</id><mark>2.8</mark><after>cast</after><delay>-0.2</delay></li>
+    </steps>
+    <!-- Cast ON one person in sight, anyone (a prisoner, a colonist and a mage of the enemy alike: Dark goes on taking from -->
+    <!-- others, Light included). Three beats, counted from the first effect's start (1.2 s before the circle lets go): at -->
+    <!-- 0.85 s the hole is opened through their chest (burning, armour-ignoring, a stun); at 3.04 s the light is torn free: -->
+    <!-- they can cast nothing for ninety seconds (longer a level), all the mana they have is drained, and they are a husk -->
+    <!-- (weaker, slower, dulled) for as long; at 3.8 s the caster takes it in: the mana comes to them, and for ninety seconds -->
+    <!-- their spells are cast and ready in four fifths of the time. At 3.04 s their AFFINITY is torn out (TakeAffinity): -->
+    <!-- sealed in them, its tree read only and its spells not cast, until Second Dawn gives it back; the caster holds it -->
+    <!-- besides their own, in no slot, with the spells and passives the other had learned in it. -->
+    <cast>
+      <aim>Thing</aim>
+      <cooldown>600</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Strike"><on>hole</on><damage>70</damage><damageDef>Burn</damageDef><armorPenetration>0.9</armorPenetration><stun>2</stun><onHit><hediff>MO_Dark_Withered</hediff><severity>1</severity></onHit></li>
+        <li Class="ManaOdyssey.SpellEffect_Counterspell"><on>uproot</on><hediff>MO_Mana_Silenced</hediff><duration>90</duration><byLevel>true</byLevel></li>
+        <li Class="ManaOdyssey.SpellEffect_TakeAffinity"><on>uproot</on></li>
+        <li Class="ManaOdyssey.SpellEffect_Hediff"><on>uproot</on><hediff>MO_Dark_Hollowed</hediff><duration>90</duration><byLevel>true</byLevel></li>
+        <li Class="ManaOdyssey.SpellEffect_ManaFlow"><on>maw</on><drain>true</drain><amount>150</amount></li>
+        <li Class="ManaOdyssey.SpellEffect_Hediff"><on>maw</on><at>Caster</at><hediff>MO_Dark_Fed</hediff><duration>90</duration><byLevel>true</byLevel></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <!-- ══ Close combat (2026-10-12: one blow struck by hand for every affinity; Fire has its Sear path) ══ -->
+
+  <ManaOdyssey.SpellDef>
+    <defName>MO_Spell_Dark_ShadowClaw</defName>
+    <label>shadow claw</label>
+    <description>The mage closes with someone and a claw of black fire comes up round them and shuts. Armour does not stop it, and the strength it takes from them is the mage's for a while.</description>
+    <affinity>Dark</affinity>
+    <path>Grasp</path>
+    <tier>Adept</tier>
+    <target>Pawn</target>
+    <range>1.5</range>
+    <steps>
+      <li><fx>MO_Dark_Cast_Adept</fx><id>cast</id></li>
+      <!-- Played where they stand, turned the way of the blow. The claw is shut 0.14 s into it. -->
+      <li><fx>MO_Dark_ShadowClaw</fx><id>claw</id><mark>0.14</mark><after>cast</after><at>Target</at><aim>true</aim></li>
+    </steps>
+    <!-- Aimed at someone: the caster walks in. A wound that no armour turns, and for fifteen seconds the one hit -->
+    <!-- strikes weaker and moves slower (MO_Dark_Sapped) while the caster strikes harder (MO_Dark_Stolen), more at -->
+    <!-- each spell level. Missed if they have stepped out of reach: then the caster gets the strength of nothing. -->
+    <cast>
+      <aim>Thing</aim>
+      <melee>true</melee>
+      <quick>true</quick>
+      <castTime>0.3</castTime>
+      <cooldown>8</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Strike"><on>claw</on><damage>20</damage><damageDef>Scratch</damageDef><armorPenetration>2</armorPenetration></li>
+        <li Class="ManaOdyssey.SpellEffect_Hediff"><on>claw</on><hediff>MO_Dark_Sapped</hediff><duration>15</duration><severityByLevel>true</severityByLevel></li>
+        <li Class="ManaOdyssey.SpellEffect_Hediff"><on>claw</on><at>Caster</at><hediff>MO_Dark_Stolen</hediff><duration>15</duration><severityByLevel>true</severityByLevel></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <ManaOdyssey.SpellDef>
+    <!-- SUMMON: written by AManaOdyssey-Dev/Summons/make_summons.py -->
+    <defName>MO_Spell_Dark_ShadeRats</defName>
+    <label>shade rats</label>
+    <description>Calls 3 shade rats to the target spot. Three rats of shadow that swarm its summoner's enemies. It follows its summoner and fights at their side for 60 seconds, then goes back into shadow; beaten, it goes at once.</description>
+    <affinity>Dark</affinity>
+    <path>Shade</path>
+    <tier>Novice</tier>
+    <target>Cell</target>
+    <range>12</range>
+    <steps>
+      <li><fx>MO_Dark_Cast_Novice</fx><id>cast</id><at>Target</at></li>
+      <li><fx>MO_Dark_Nyx_Summon</fx><id>summon</id><mark>1.3</mark><after>cast</after><at>Target</at><scale>0.96</scale></li>
+    </steps>
+    <cast>
+      <aim>Point</aim>
+      <cooldown>30</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Summon"><on>summon</on><kind>MO_Summon_ShadeRats</kind><count>3</count><duration>60</duration></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+  <ManaOdyssey.SpellDef>
+    <!-- SUMMON: written by AManaOdyssey-Dev/Summons/make_summons.py -->
+    <defName>MO_Spell_Dark_Nightmare</defName>
+    <label>nightmare</label>
+    <description>Calls a nightmare to the target spot. A horse of black fire. It follows its summoner and fights at their side for 90 seconds, then goes back into shadow; beaten, it goes at once.</description>
+    <affinity>Dark</affinity>
+    <path>Shade</path>
+    <tier>King</tier>
+    <target>Cell</target>
+    <range>18</range>
+    <steps>
+      <li><fx>MO_Dark_Cast_King</fx><id>cast</id><at>Target</at></li>
+      <li><fx>MO_Dark_Nyx_Summon</fx><id>summon</id><mark>1.3</mark><after>cast</after><at>Target</at><scale>1.89</scale></li>
+    </steps>
+    <cast>
+      <aim>Point</aim>
+      <cooldown>120</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Summon"><on>summon</on><kind>MO_Summon_Nightmare</kind><count>1</count><duration>90</duration></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+  <ManaOdyssey.SpellDef>
+    <!-- SUMMON: written by AManaOdyssey-Dev/Summons/make_summons.py -->
+    <defName>MO_Spell_Dark_UmbralPanther</defName>
+    <label>umbral panther</label>
+    <description>Calls an umbral panther to the target spot. A big sleek panther of shadow. It follows its summoner and fights at their side for 100 seconds, then goes back into shadow; beaten, it goes at once.</description>
+    <affinity>Dark</affinity>
+    <path>Shade</path>
+    <tier>Emperor</tier>
+    <target>Cell</target>
+    <range>20</range>
+    <steps>
+      <li><fx>MO_Dark_Cast_Emperor</fx><id>cast</id><at>Target</at></li>
+      <li><fx>MO_Dark_Nyx_Summon</fx><id>summon</id><mark>1.3</mark><after>cast</after><at>Target</at><scale>2.43</scale></li>
+    </steps>
+    <cast>
+      <aim>Point</aim>
+      <cooldown>150</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Summon"><on>summon</on><kind>MO_Summon_UmbralPanther</kind><count>1</count><duration>100</duration></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+  <ManaOdyssey.SpellDef>
+    <!-- SUMMON: written by AManaOdyssey-Dev/Summons/make_summons.py -->
+    <defName>MO_Spell_Dark_UmbralBehemoth</defName>
+    <label>umbral behemoth</label>
+    <description>Calls an umbral behemoth to the target spot. An immense horned beast of black fire. It follows its summoner and fights at their side for 120 seconds, then goes back into shadow; beaten, it goes at once.</description>
+    <affinity>Dark</affinity>
+    <path>Shade</path>
+    <tier>God</tier>
+    <target>Cell</target>
+    <range>22</range>
+    <steps>
+      <li><fx>MO_Dark_Cast_God</fx><id>cast</id><at>Target</at></li>
+      <li><fx>MO_Dark_Nyx_Summon</fx><id>summon</id><mark>1.3</mark><after>cast</after><at>Target</at><scale>2.6</scale></li>
+    </steps>
+    <cast>
+      <aim>Point</aim>
+      <cooldown>240</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Summon"><on>summon</on><kind>MO_Summon_UmbralBehemoth</kind><count>1</count><duration>120</duration><casts>MO_Spell_Dark_DarkEmber</casts><detect>14</detect><interval>2</interval></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+</Defs>

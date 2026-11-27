@@ -1,0 +1,161 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+  <!-- The WIND affinity tree, AUTHORED (first written by AManaOdyssey-Dev/UI/gen_tree_wind.py). A node opens
+       when it is linked to a learned node BELOW it; the two lowest (Wind Blade, Gust) are linked to the core.
+       x, y in pixels of the tree (y down, the core at 0, 336). Every number of every passive is a
+       PLACEHOLDER. Design notes: the head of gen_tree_wind.py. -->
+
+  <ManaOdyssey.MagicTreeDef>
+    <defName>MO_Tree_Wind</defName>
+    <affinity>Wind</affinity>
+    <tierHeight>560</tierHeight>
+    <core>0,336</core>
+    <nav>
+      <li>Gale</li>
+      <li>Zephyr</li>
+      <li>Sylph</li>
+      <li>Breeze</li>
+    </nav>
+    <nodes>
+      <li><id>windblade</id><spell>MO_Spell_Wind_WindBlade</spell><pos>-240,-98</pos></li>
+      <li><id>gust</id><spell>MO_Spell_Wind_Gust</spell><pos>240,-98</pos></li>
+      <li><id>windshand</id><spell>MO_Spell_Wind_WindsHand</spell><pos>0,-322</pos></li>
+      <li><id>freshair</id><spell>MO_Spell_Wind_FreshAir</spell><pos>-690,-406</pos></li>
+      <li><id>palm</id><spell>MO_Spell_Wind_GalePalm</spell><pos>495,-322</pos></li>
+      <li><id>vanes</id><spell>MO_Spell_Wind_TurnTheVanes</spell><pos>-780,-756</pos></li>
+      <li><id>tailwind</id><spell>MO_Spell_Wind_Tailwind</spell><pos>-405,-700</pos></li>
+      <li><id>airshot</id><spell>MO_Spell_Wind_AirShot</spell><pos>90,-728</pos></li>
+      <li><id>snare</id><spell>MO_Spell_Wind_WhirlSnare</spell><pos>540,-714</pos></li>
+      <li><id>soothing</id><spell>MO_Spell_Wind_SoothingBreeze</spell><pos>-780,-1316</pos></li>
+      <li><id>galemantle</id><spell>MO_Spell_Wind_GaleMantle</spell><pos>-345,-1288</pos></li>
+      <li><id>galelance</id><spell>MO_Spell_Wind_GaleLance</spell><pos>135,-1302</pos></li>
+      <li><id>windwall</id><spell>MO_Spell_Wind_WindWall</spell><pos>615,-1316</pos></li>
+      <li><id>clearskies</id><spell>MO_Spell_Wind_ClearSkies</spell><pos>-750,-1862</pos></li>
+      <li><id>sylph</id><spell>MO_Spell_Wind_Sylph</spell><pos>-330,-1848</pos></li>
+      <li><id>updraft</id><spell>MO_Spell_Wind_Updraft</spell><pos>90,-1848</pos></li>
+      <li><id>headwind</id><spell>MO_Spell_Wind_Headwind</spell><pos>555,-1862</pos></li>
+      <li><id>onewind</id><spell>MO_Spell_Wind_OneWithTheWind</spell><pos>-240,-2408</pos></li>
+      <li><id>thousand</id><spell>MO_Spell_Wind_ThousandCuts</spell><pos>150,-2380</pos></li>
+      <li><id>tempest</id><spell>MO_Spell_Wind_Tempest</spell><pos>585,-2422</pos></li>
+      <li><id>tornado</id><spell>MO_Spell_Wind_Tornado</spell><pos>90,-2968</pos></li>
+      <li><id>hurricane</id><spell>MO_Spell_Wind_Hurricane</spell><pos>150,-3486</pos></li>
+      <li><id>fairwind</id><passive>Notable</passive><label>fair wind</label><path>Sylph</path><pos>-450,-224</pos><effects><li><stat>Range</stat><value>10</value></li></effects></li>
+      <li><id>steadyair</id><passive>Notable</passive><label>steady air</label><path>Breeze</path><pos>-780,-1022</pos><effects><li><stat>Cost</stat><value>-20</value><path>Breeze</path></li><li><stat>Duration</stat><value>15</value><path>Breeze</path></li></effects></li>
+      <li><id>fletching</id><passive>Notable</passive><label>fletching</label><path>Gale</path><pos>-135,-994</pos><effects><li><stat>Potency</stat><value>8</value><path>Gale</path></li><li><stat>Range</stat><value>10</value><path>Gale</path></li></effects></li>
+      <li><id>crosswind</id><passive>Notable</passive><label>crosswind</label><path>Zephyr</path><pos>570,-1022</pos><effects><li><stat>Knockback</stat><value>20</value></li><li><stat>Duration</stat><value>10</value><path>Zephyr</path></li></effects></li>
+      <li><id>clearair</id><passive>Notable</passive><label>clear air</label><path>Sylph</path><pos>-585,-1568</pos><effects><li><stat>Regen</stat><value>10</value></li><li><stat>Duration</stat><value>15</value><path>Sylph</path></li></effects></li>
+      <li><id>hawkseye</id><passive>Notable</passive><label>hawk's eye</label><path>Gale</path><pos>90,-1568</pos><effects><li><stat>Range</stat><value>20</value><path>Gale</path></li><li><stat>CastTime</stat><value>-10</value><path>Gale</path></li></effects></li>
+      <li><id>shear</id><passive>Notable</passive><label>shear</label><path>Zephyr</path><pos>600,-1554</pos><effects><li><stat>Potency</stat><value>10</value><path>Zephyr</path></li><li><stat>Stun</stat><value>15</value></li></effects></li>
+      <li><id>slipstream</id><passive>Notable</passive><label>slipstream</label><path>Sylph</path><pos>-75,-2660</pos><effects><li><stat>CastTime</stat><value>-12</value></li><li><stat>Cooldown</stat><value>-10</value></li></effects></li>
+      <li><id>eyegale</id><passive>Notable</passive><label>eye of the gale</label><path>Zephyr</path><pos>540,-2688</pos><effects><li><stat>Area</stat><value>15</value><path>Zephyr</path></li><li><stat>HeldCost</stat><value>-20</value></li></effects></li>
+      <li><id>highwinds</id><passive>Notable</passive><label>high winds</label><path>Gale</path><pos>-90,-3178</pos><effects><li><stat>Potency</stat><value>10</value></li><li><stat>Range</stat><value>10</value></li></effects></li>
+      <li><id>fourwinds</id><passive>Notable</passive><label>four winds</label><path>Zephyr</path><pos>390,-3178</pos><effects><li><stat>Knockback</stat><value>15</value></li><li><stat>MaxMana</stat><value>10</value></li></effects></li>
+      <li><id>windborne</id><passive>Keystone</passive><label>windborne</label><path>Sylph</path><pos>-540,-2100</pos><effects><li><stat>CastTime</stat><value>-30</value></li><li><stat>Potency</stat><value>-15</value></li></effects></li>
+      <li><id>deadeye</id><passive>Keystone</passive><label>deadeye</label><path>Gale</path><pos>-120,-2114</pos><effects><li><stat>Range</stat><value>40</value></li><li><stat>Cooldown</stat><value>30</value></li></effects></li>
+      <li><id>galeforce</id><passive>Keystone</passive><label>gale force</label><path>Zephyr</path><pos>330,-2100</pos><effects><li><stat>Knockback</stat><value>60</value></li><li><stat>Cost</stat><value>25</value></li></effects></li>
+      <li><id>p_freshair_vanes_1</id><passive>Small</passive><path>Breeze</path><pos>-741,-606</pos><effects><li><stat>Cost</stat><value>-8</value><path>Breeze</path></li></effects></li>
+      <li><id>p_fairwind_tailwind_1</id><passive>Small</passive><path>Sylph</path><pos>-428,-462</pos><effects><li><stat>Duration</stat><value>10</value><path>Sylph</path></li></effects></li>
+      <li><id>p_windshand_airshot_1</id><passive>Small</passive><path>Gale</path><pos>32,-468</pos><effects><li><stat>Potency</stat><value>4</value><path>Gale</path></li></effects></li>
+      <li><id>p_gust_airshot_1</id><passive>Small</passive><path>Gale</path><pos>165,-413</pos><effects><li><stat>Range</stat><value>8</value><path>Gale</path></li></effects></li>
+      <li><id>p_palm_snare_1</id><passive>Small</passive><path>Zephyr</path><pos>511,-463</pos><effects><li><stat>Knockback</stat><value>10</value></li></effects></li>
+      <li><id>p_tailwind_fletching_1</id><passive>Small</passive><path>Sylph</path><pos>-270,-847</pos><effects><li><stat>Cooldown</stat><value>-6</value><path>Sylph</path></li></effects></li>
+      <li><id>p_steadyair_soothing_1</id><passive>Small</passive><path>Breeze</path><pos>-780,-1169</pos><effects><li><stat>Duration</stat><value>10</value><path>Breeze</path></li></effects></li>
+      <li><id>p_fletching_galemantle_1</id><passive>Small</passive><path>Sylph</path><pos>-255,-1162</pos><effects><li><stat>CastTime</stat><value>-5</value></li></effects></li>
+      <li><id>p_fletching_galelance_1</id><passive>Small</passive><path>Gale</path><pos>9,-1159</pos><effects><li><stat>CastTime</stat><value>-5</value><path>Gale</path></li></effects></li>
+      <li><id>p_airshot_galelance_1</id><passive>Small</passive><path>Gale</path><pos>112,-1015</pos><effects><li><stat>Potency</stat><value>4</value><path>Gale</path></li></effects></li>
+      <li><id>p_crosswind_windwall_1</id><passive>Small</passive><path>Zephyr</path><pos>592,-1169</pos><effects><li><stat>Duration</stat><value>8</value><path>Zephyr</path></li></effects></li>
+      <li><id>p_soothing_clearair_1</id><passive>Small</passive><path>Breeze</path><pos>-682,-1442</pos><effects><li><stat>Regen</stat><value>6</value></li></effects></li>
+      <li><id>p_clearair_clearskies_1</id><passive>Small</passive><path>Breeze</path><pos>-673,-1725</pos><effects><li><stat>Cost</stat><value>-8</value><path>Breeze</path></li></effects></li>
+      <li><id>p_galemantle_sylph_1</id><passive>Small</passive><path>Sylph</path><pos>-340,-1475</pos><effects><li><stat>Duration</stat><value>10</value><path>Sylph</path></li></effects></li>
+      <li><id>p_galemantle_sylph_2</id><passive>Small</passive><path>Sylph</path><pos>-333,-1720</pos><effects><li><stat>Cooldown</stat><value>-6</value><path>Sylph</path></li></effects></li>
+      <li><id>p_shear_headwind_1</id><passive>Small</passive><path>Zephyr</path><pos>576,-1719</pos><effects><li><stat>Cooldown</stat><value>-6</value><path>Zephyr</path></li></effects></li>
+      <li><id>p_hawkseye_headwind_1</id><passive>Small</passive><path>Gale</path><pos>339,-1725</pos><effects><li><stat>Range</stat><value>8</value><path>Gale</path></li></effects></li>
+      <li><id>p_sylph_onewind_1</id><passive>Small</passive><path>Sylph</path><pos>-285,-2128</pos><effects><li><stat>CastTime</stat><value>-5</value></li></effects></li>
+      <li><id>p_updraft_thousand_1</id><passive>Small</passive><path>Gale</path><pos>120,-2114</pos><effects><li><stat>CastTime</stat><value>-5</value><path>Gale</path></li></effects></li>
+      <li><id>p_headwind_tempest_1</id><passive>Small</passive><path>Zephyr</path><pos>570,-2142</pos><effects><li><stat>Knockback</stat><value>10</value></li></effects></li>
+      <li><id>p_onewind_slipstream_1</id><passive>Small</passive><path>Sylph</path><pos>-158,-2534</pos><effects><li><stat>Duration</stat><value>10</value><path>Sylph</path></li></effects></li>
+      <li><id>p_slipstream_tornado_1</id><passive>Small</passive><path>Gale</path><pos>19,-2836</pos><effects><li><stat>Potency</stat><value>4</value><path>Gale</path></li></effects></li>
+      <li><id>p_eyegale_fourwinds_1</id><passive>Small</passive><path>Zephyr</path><pos>465,-2933</pos><effects><li><stat>Duration</stat><value>8</value><path>Zephyr</path></li></effects></li>
+      <li><id>p_thousand_fourwinds_1</id><passive>Small</passive><path>Gale</path><pos>230,-2646</pos><effects><li><stat>Range</stat><value>8</value><path>Gale</path></li></effects></li>
+      <li><id>p_thousand_fourwinds_2</id><passive>Small</passive><path>Gale</path><pos>310,-2912</pos><effects><li><stat>CastTime</stat><value>-5</value><path>Gale</path></li></effects></li>
+    </nodes>
+    <links>
+      <li>core windblade</li>
+      <li>core gust</li>
+      <li>windblade windshand</li>
+      <li>gust windshand</li>
+      <li>windblade fairwind</li>
+      <li>fairwind freshair</li>
+      <li>gust palm</li>
+      <li>freshair p_freshair_vanes_1</li>
+      <li>p_freshair_vanes_1 vanes</li>
+      <li>fairwind p_fairwind_tailwind_1</li>
+      <li>p_fairwind_tailwind_1 tailwind</li>
+      <li>windshand p_windshand_airshot_1</li>
+      <li>p_windshand_airshot_1 airshot</li>
+      <li>gust p_gust_airshot_1</li>
+      <li>p_gust_airshot_1 airshot</li>
+      <li>palm p_palm_snare_1</li>
+      <li>p_palm_snare_1 snare</li>
+      <li>vanes steadyair</li>
+      <li>tailwind p_tailwind_fletching_1</li>
+      <li>p_tailwind_fletching_1 fletching</li>
+      <li>airshot fletching</li>
+      <li>snare crosswind</li>
+      <li>steadyair p_steadyair_soothing_1</li>
+      <li>p_steadyair_soothing_1 soothing</li>
+      <li>fletching p_fletching_galemantle_1</li>
+      <li>p_fletching_galemantle_1 galemantle</li>
+      <li>fletching p_fletching_galelance_1</li>
+      <li>p_fletching_galelance_1 galelance</li>
+      <li>airshot p_airshot_galelance_1</li>
+      <li>p_airshot_galelance_1 galelance</li>
+      <li>crosswind p_crosswind_windwall_1</li>
+      <li>p_crosswind_windwall_1 windwall</li>
+      <li>soothing p_soothing_clearair_1</li>
+      <li>p_soothing_clearair_1 clearair</li>
+      <li>galemantle clearair</li>
+      <li>galelance hawkseye</li>
+      <li>windwall shear</li>
+      <li>clearair p_clearair_clearskies_1</li>
+      <li>p_clearair_clearskies_1 clearskies</li>
+      <li>clearair sylph</li>
+      <li>galemantle p_galemantle_sylph_1</li>
+      <li>p_galemantle_sylph_1 p_galemantle_sylph_2</li>
+      <li>p_galemantle_sylph_2 sylph</li>
+      <li>hawkseye updraft</li>
+      <li>shear p_shear_headwind_1</li>
+      <li>p_shear_headwind_1 headwind</li>
+      <li>hawkseye p_hawkseye_headwind_1</li>
+      <li>p_hawkseye_headwind_1 headwind</li>
+      <li>clearskies windborne</li>
+      <li>sylph windborne</li>
+      <li>sylph deadeye</li>
+      <li>updraft deadeye</li>
+      <li>updraft galeforce</li>
+      <li>headwind galeforce</li>
+      <li>sylph p_sylph_onewind_1</li>
+      <li>p_sylph_onewind_1 onewind</li>
+      <li>updraft p_updraft_thousand_1</li>
+      <li>p_updraft_thousand_1 thousand</li>
+      <li>headwind p_headwind_tempest_1</li>
+      <li>p_headwind_tempest_1 tempest</li>
+      <li>onewind p_onewind_slipstream_1</li>
+      <li>p_onewind_slipstream_1 slipstream</li>
+      <li>thousand slipstream</li>
+      <li>tempest eyegale</li>
+      <li>slipstream p_slipstream_tornado_1</li>
+      <li>p_slipstream_tornado_1 tornado</li>
+      <li>tornado highwinds</li>
+      <li>eyegale p_eyegale_fourwinds_1</li>
+      <li>p_eyegale_fourwinds_1 fourwinds</li>
+      <li>thousand p_thousand_fourwinds_1</li>
+      <li>p_thousand_fourwinds_1 p_thousand_fourwinds_2</li>
+      <li>p_thousand_fourwinds_2 fourwinds</li>
+      <li>highwinds hurricane</li>
+      <li>fourwinds hurricane</li>
+    </links>
+  </ManaOdyssey.MagicTreeDef>
+
+</Defs>

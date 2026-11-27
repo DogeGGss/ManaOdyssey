@@ -1,0 +1,3214 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Dark, Abyss path: direct force.
+
+    Novice   Dark Ember    MO_Dark_DarkEmber (projectile), MO_Dark_DarkEmber_Hit (it shuts at 0.22 s)
+    Adept    Black Tide    MO_Dark_BlackTide (a beam; it arrives at 0.3 s)
+    Expert   Gravity Well  MO_Dark_GravityWell (it shuts at 1.9 s)
+    Saint    Black Sun     MO_Dark_BlackSun (it falls in at 1.9 s)
+    King     Liberation    MO_Dark_Liberation (it erupts at 1.2 s)
+    Emperor  Eclipse       MO_Dark_Eclipse (the black fire comes up at 1.6 s)
+    God      Black Hole    MO_Dark_BlackHole (it feeds at 3.4 s, and lets go at 7.6 s)
+
+  Sizes are for potency 1 at spell level 1. The game plays an effect larger
+  through its scale (potency, and 20% per spell level); <perLevel> on an
+  emitter throws that much more per level, and a layer with <fromLevel> only
+  exists from that level up.
+
+  Dark is a SPECIAL affinity: a concept, not an element, and Light turned
+  round. Its material is a fire that takes: black at the heart, lit only
+  along its edge. Every Dark spell has a body made for it
+  (VfxForge/elements/dark.mjs, dark_works.mjs, dark_great.mjs). A body that
+  is HELD is one flipbook in three acts: frames 0 to 0.333 it spreads or
+  rises, 0.333 to 0.666 it burns through one seamless turn (the effect's own
+  loop), 0.666 to 0.999 it sinks or closes. No body fades in or out, and
+  nothing here draws the edge of a zone or marks a target: the light of the
+  place going out and a pool of darkness on the ground do that.
+
+  A strike of dark goes INWARD first (Dark_Implode: streaks run to a point
+  ahead of a closing ring) and only then lets one ring go (Dark_Ring).
+
+  Black stays black: additive layers are drawn over everything, so no glow
+  is laid on a dark body. Ambients are low while a body stands.
+
+  Reading a layer:
+    <mode>   Lit  = alpha, darkened by night        (the light going out, shadows, dust, stone, smoke)
+             Post = alpha, always full bright       (the bodies; the default)
+             Add  = additive light                  (glints, motes, flashes, the violet round things)
+             The game draws every Lit layer, then every Post, then every Add.
+    <plane>  Ground is under pawns and buildings, Overhead (default) above.
+    tracks   "time:value ease, time:value". The ease shapes the segment that
+             LEAVES its key. Times are seconds on the effect's own timeline.
+
+  First written by AManaOdyssey-Dev/VfxForge/tools/scaffold_dark.py, then
+  edited by hand. This file is the source of truth, not the script.
+-->
+<Defs>
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+       Dark Ember, in flight: a clot of black flame with its tongues streaming back
+       behind it (Dark_Bolt). Projectile, forward is +y; 0.15 to 0.5 loops in
+       flight. It leaves the hand squat and stretches. It carries no light of its
+       own but the violet at its edge.
+       ══════════════════════════════════════════════════════════════════════ -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Dark_DarkEmber</defName>
+    <label>dark ember</label>
+    <duration>0.75</duration>
+    <loop>0.15~0.5</loop>
+    <layers>
+      <li>
+        <name>ember</name>
+        <element>Dark_Bolt</element>
+        <scale>0:(0.5,0.3) overshoot, 0.15:(1.15,1.15), 0.5:(1.15,1.15) inQuad, 0.62:(0.3,0.4)</scale>
+        <glow>1</glow>
+        <frame>loop(14)</frame>
+      </li>
+      <li>
+        <name>wisps left behind</name>
+        <element>Dark_Wisp</element>
+        <position>(0,-0.9)</position>
+        <emitter>
+          <rate>12</rate>
+          <emitTime>0.05~0.5</emitTime>
+          <shape>circle(0.16)</shape>
+          <angle>165~195</angle>
+          <speed>0.4~1.2</speed>
+          <drag>2</drag>
+          <life>0.3~0.5</life>
+          <size>0.4~0.7</size>
+          <sizeOverLife>0:1, 1:0</sizeOverLife>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>ash left behind</name>
+        <element>Dark_Ash</element>
+        <position>(0,-1.1)</position>
+        <emitter>
+          <rate>16</rate>
+          <emitTime>0.05~0.5</emitTime>
+          <shape>circle(0.2)</shape>
+          <angle>150~210</angle>
+          <speed>0.3~1.2</speed>
+          <drag>2</drag>
+          <life>0.4~0.7</life>
+          <size>0.6~1.2</size>
+          <sizeOverLife>0:1, 1:0</sizeOverLife>
+          <rotation>0~360</rotation>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>ambient</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <scale>0:0.4 outBack, 0.15:1.6, 0.5:1.6 outQuad, 0.66:0.4</scale>
+        <opacity>0:0, 0.08:0.14, 0.5:0.14, 0.66:0</opacity>
+        <color>#8a4dff</color>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+       Where the ember strikes. It does not burst: for a fifth of a second
+       everything near it runs in to a point, and then one ring is let go (0.22 s).
+       Wisps of black flame are thrown off, ash goes up, a little smoke stays. An
+       impact frame from level 3.
+       ══════════════════════════════════════════════════════════════════════ -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Dark_DarkEmber_Hit</defName>
+    <label>dark ember hit</label>
+    <duration>2.4</duration>
+    <shake>0.22:0.08</shake>
+    <layers>
+      <li>
+        <name>violet round it</name>
+        <element>Glow_Soft</element>
+        <mode>Add</mode>
+        <plane>Ground</plane>
+        <time>0~1.5</time>
+        <scale>0:0.78 outQuad, 0.5:2.6, 1.5:2.34</scale>
+        <opacity>0:0, 0.4:0.22, 0.8:0.22 outQuad, 1.5:0</opacity>
+        <color>#5a2bd0</color>
+      </li>
+      <li>
+        <name>implosion</name>
+        <element>Dark_Implode</element>
+        <time>0.016~0.316</time>
+        <scale>0.675</scale>
+        <rotation>20</rotation>
+      </li>
+      <li>
+        <name>the ring it lets go</name>
+        <element>Dark_Ring</element>
+        <plane>Ground</plane>
+        <time>0.24~0.99</time>
+        <scale>0.63</scale>
+        <rotation>40</rotation>
+      </li>
+      <li>
+        <name>flash</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>0.22~0.34</time>
+        <scale>0.22:0.293 outExpo, 0.292:1.17</scale>
+        <opacity>0.22:1 outQuad, 0.34:0</opacity>
+        <color>#f0dcff</color>
+      </li>
+      <li>
+        <name>wisps thrown off</name>
+        <element>Dark_Wisp</element>
+        <emitter>
+          <burst>11</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>0.24~0.29</emitTime>
+          <shape>ring(0.27)</shape>
+          <radial>true</radial>
+          <angle>-18~18</angle>
+          <speed>3.25~7.5</speed>
+          <drag>3</drag>
+          <life>0.45~0.8</life>
+          <size>0.6~1.1</size>
+          <sizeOverLife>0:1, 0.5:1, 1:0</sizeOverLife>
+          <align>true</align>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>glints in the strike</name>
+        <element>Dark_Glint</element>
+        <mode>Add</mode>
+        <upright>true</upright>
+        <emitter>
+          <burst>7</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>0.24~0.52</emitTime>
+          <shape>circle(0.72)</shape>
+          <life>0.3~0.6</life>
+          <size>0.5~1.1</size>
+          <frame>fit</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>embers thrown up</name>
+        <element>Dark_Mote</element>
+        <mode>Add</mode>
+        <upright>true</upright>
+        <emitter>
+          <burst>13</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>0.24~0.42</emitTime>
+          <shape>circle(0.45)</shape>
+          <angle>-40~40</angle>
+          <speed>2.4~5.3</speed>
+          <drag>0.8</drag>
+          <accel>(0,1.2)</accel>
+          <life>0.5~1.0</life>
+          <size>0.25~0.6</size>
+          <opacityOverLife>0:1, 0.25:0.35, 0.45:1, 0.7:0.3, 0.85:0.9, 1:0</opacityOverLife>
+          <colorOverLife>0:#ffd6ff, 0.4:#e07bff, 1:#7a3cff</colorOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>strike light</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <time>0.22~1.42</time>
+        <scale>0.22:0.54 outExpo, 0.4:1.98, 1.42:2.34</scale>
+        <opacity>0.22:0.34 outQuad, 1.42:0</opacity>
+        <color>#8a4dff</color>
+      </li>
+      <li>
+        <name>frame ink</name>
+        <fromLevel>3</fromLevel>
+        <mode>Ink</mode>
+        <time>0.22~0.38</time>
+        <color>0.22:#c455ff hold, 0.28:#0a0414 hold, 0.33:#ff8ff0</color>
+      </li>
+      <li>
+        <name>frame paper</name>
+        <fromLevel>3</fromLevel>
+        <mode>Paper</mode>
+        <time>0.22~0.38</time>
+        <color>0.22:#0a0414 hold, 0.28:#ffffff hold, 0.33:#2a1160</color>
+      </li>
+      <li>
+        <name>frame tone</name>
+        <fromLevel>3</fromLevel>
+        <element>Ink_Halftone</element>
+        <mode>Over</mode>
+        <time>0.22~0.38</time>
+        <rotation>20</rotation>
+        <color>0.22:#c455ff hold, 0.28:#0a0414 hold, 0.33:#ff8ff0</color>
+        <scale>0.22:0.88 outExpo, 0.38:1.2</scale>
+      </li>
+      <li>
+        <name>frame lines</name>
+        <fromLevel>3</fromLevel>
+        <element>Ink_Wedge</element>
+        <mode>Over</mode>
+        <color>0.22:#c455ff hold, 0.28:#0a0414 hold, 0.33:#ff8ff0</color>
+        <emitter>
+          <burst>44</burst>
+          <emitTime>0.22~0.225</emitTime>
+          <shape>ring(8)</shape>
+          <radial>true</radial>
+          <angle>177~183</angle>
+          <speed>1~3</speed>
+          <life>0.16~0.16</life>
+          <size>0.107~0.258</size>
+          <align>true</align>
+          <stretch>1.219</stretch>
+        </emitter>
+      </li>
+      <li>
+        <name>frame burst</name>
+        <fromLevel>3</fromLevel>
+        <element>Ink_Wedge</element>
+        <mode>Over</mode>
+        <color>0.22:#c455ff hold, 0.28:#0a0414 hold, 0.33:#ff8ff0</color>
+        <emitter>
+          <burst>30</burst>
+          <emitTime>0.22~0.225</emitTime>
+          <shape>ring(0.12)</shape>
+          <radial>true</radial>
+          <angle>-4~4</angle>
+          <speed>1~5</speed>
+          <drag>3</drag>
+          <life>0.16~0.16</life>
+          <size>0.143~0.358</size>
+          <align>true</align>
+          <stretch>0.135</stretch>
+        </emitter>
+      </li>
+
+      <li>
+        <name>ash going up</name>
+        <element>Dark_Ash</element>
+        <upright>true</upright>
+        <position>(0,0.2)</position>
+        <emitter>
+          <rate>12</rate>
+          <perLevel>0.25</perLevel>
+          <emitTime>0.25~1.2</emitTime>
+          <shape>circle(0.6)</shape>
+          <angle>-25~25</angle>
+          <speed>0.4~1.3</speed>
+          <accel>(0,0.8)</accel>
+          <life>1.0~1.8</life>
+          <size>0.6~1.2</size>
+          <sizeOverLife>0:0 outBack, 0.15:1, 0.6:1, 1:0</sizeOverLife>
+          <rotation>0~360</rotation>
+          <spin>-120~120</spin>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>wisps coming off it</name>
+        <element>Dark_Wisp</element>
+        <upright>true</upright>
+        <position>(0,0.2)</position>
+        <emitter>
+          <rate>7</rate>
+          <perLevel>0.25</perLevel>
+          <emitTime>0.25~0.9</emitTime>
+          <shape>circle(0.4)</shape>
+          <angle>-14~14</angle>
+          <speed>1~2.4</speed>
+          <life>0.5~0.9</life>
+          <size>0.5~0.9</size>
+          <sizeOverLife>0:0 outBack, 0.2:1, 0.5:1, 1:0</sizeOverLife>
+          <align>true</align>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>smoke</name>
+        <element>Dark_Smoke</element>
+        <mode>Lit</mode>
+        <upright>true</upright>
+        <position>(0,0.3)</position>
+        <emitter>
+          <rate>5</rate>
+          <emitTime>0.3~0.9</emitTime>
+          <shape>circle(0.4)</shape>
+          <angle>-30~30</angle>
+          <speed>0.3~0.9</speed>
+          <life>1.4~2.2</life>
+          <size>0.9~1.6</size>
+          <rotation>0~360</rotation>
+          <spin>-30~30</spin>
+          <opacityOverLife>0:0, 0.2:0.6, 0.6:0.45, 1:0</opacityOverLife>
+          <frame>random</frame>
+        </emitter>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+       Black Tide: a river of black flame runs along the ground from the caster to
+       the target. A beam: the game plays it with its travel set to the target, and
+       the river (Dark_Tide) is a span layer that reaches out along that line in a
+       third of a second (<along>), stands for half a second a little too wide, and
+       narrows to nothing. It strikes at 0.3 s, when it arrives: an implosion
+       where it ends. Wisps and ash come off its whole length.
+       ══════════════════════════════════════════════════════════════════════ -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Dark_BlackTide</defName>
+    <label>black tide</label>
+    <duration>2.2</duration>
+    <shake>0.3:0.07:0.4</shake>
+    <reach>22</reach>
+    <layers>
+      <li>
+        <name>tide</name>
+        <element>Dark_Tide</element>
+        <time>0~1.25</time>
+        <span>true</span>
+        <along>0:0.02 outQuad, 0.3:1</along>
+        <scale>0:(0.5,1) overshoot, 0.3:(1.15,1), 0.9:(1,1) inQuad, 1.25:(0,1)</scale>
+        <glow>1</glow>
+        <frame>loop(12)</frame>
+      </li>
+      <li>
+        <name>wisps coming off it</name>
+        <element>Dark_Wisp</element>
+        <span>true</span>
+        <emitter>
+          <rate>22</rate>
+          <perLevel>0.25</perLevel>
+          <emitTime>0.15~1.0</emitTime>
+          <shape>circle(0.5)</shape>
+          <angle>-20~20</angle>
+          <speed>1~2.4</speed>
+          <life>0.4~0.8</life>
+          <size>0.5~0.9</size>
+          <sizeOverLife>0:0 outBack, 0.2:1, 0.5:1, 1:0</sizeOverLife>
+          <align>true</align>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>ash along it</name>
+        <element>Dark_Ash</element>
+        <span>true</span>
+        <emitter>
+          <rate>26</rate>
+          <perLevel>0.25</perLevel>
+          <emitTime>0.2~1.3</emitTime>
+          <shape>circle(0.6)</shape>
+          <angle>-25~25</angle>
+          <speed>0.4~1.3</speed>
+          <accel>(0,0.8)</accel>
+          <life>0.9~1.5</life>
+          <size>0.6~1.2</size>
+          <sizeOverLife>0:0 outBack, 0.15:1, 0.6:1, 1:0</sizeOverLife>
+          <rotation>0~360</rotation>
+          <spin>-120~120</spin>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>embers off it</name>
+        <element>Dark_Mote</element>
+        <mode>Add</mode>
+        <span>true</span>
+        <emitter>
+          <rate>30</rate>
+          <perLevel>0.25</perLevel>
+          <emitTime>0.15~1.1</emitTime>
+          <shape>circle(0.5)</shape>
+          <angle>-22~22</angle>
+          <speed>1.6~3.6</speed>
+          <drag>0.6</drag>
+          <accel>(0,1.2)</accel>
+          <life>0.5~1.0</life>
+          <size>0.25~0.6</size>
+          <opacityOverLife>0:1, 0.25:0.35, 0.45:1, 0.7:0.3, 0.85:0.9, 1:0</opacityOverLife>
+          <colorOverLife>0:#ffd6ff, 0.4:#e07bff, 1:#7a3cff</colorOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>at the hand</name>
+        <element>Dark_Glint</element>
+        <mode>Add</mode>
+        <time>0~0.3</time>
+        <scale>1.4</scale>
+      </li>
+      <li>
+        <name>implosion</name>
+        <element>Dark_Implode</element>
+        <time>0.096~0.396</time>
+        <along>0:1</along>
+        <scale>0.637</scale>
+        <rotation>20</rotation>
+      </li>
+      <li>
+        <name>the ring it lets go</name>
+        <element>Dark_Ring</element>
+        <plane>Ground</plane>
+        <time>0.32~1.07</time>
+        <along>0:1</along>
+        <scale>0.595</scale>
+        <rotation>40</rotation>
+      </li>
+      <li>
+        <name>flash</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>0.3~0.42</time>
+        <along>0:1</along>
+        <scale>0.3:0.276 outExpo, 0.372:1.105</scale>
+        <opacity>0.3:1 outQuad, 0.42:0</opacity>
+        <color>#f0dcff</color>
+      </li>
+      <li>
+        <name>wisps thrown off</name>
+        <element>Dark_Wisp</element>
+        <along>0:1</along>
+        <emitter>
+          <burst>11</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>0.32~0.37</emitTime>
+          <shape>ring(0.255)</shape>
+          <radial>true</radial>
+          <angle>-18~18</angle>
+          <speed>3.125~7.25</speed>
+          <drag>3</drag>
+          <life>0.45~0.8</life>
+          <size>0.6~1.1</size>
+          <sizeOverLife>0:1, 0.5:1, 1:0</sizeOverLife>
+          <align>true</align>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>glints in the strike</name>
+        <element>Dark_Glint</element>
+        <mode>Add</mode>
+        <upright>true</upright>
+        <along>0:1</along>
+        <emitter>
+          <burst>6</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>0.32~0.6</emitTime>
+          <shape>circle(0.68)</shape>
+          <life>0.3~0.6</life>
+          <size>0.5~1.1</size>
+          <frame>fit</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>embers thrown up</name>
+        <element>Dark_Mote</element>
+        <mode>Add</mode>
+        <upright>true</upright>
+        <along>0:1</along>
+        <emitter>
+          <burst>13</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>0.32~0.5</emitTime>
+          <shape>circle(0.425)</shape>
+          <angle>-40~40</angle>
+          <speed>2.35~5.2</speed>
+          <drag>0.8</drag>
+          <accel>(0,1.2)</accel>
+          <life>0.5~1.0</life>
+          <size>0.25~0.6</size>
+          <opacityOverLife>0:1, 0.25:0.35, 0.45:1, 0.7:0.3, 0.85:0.9, 1:0</opacityOverLife>
+          <colorOverLife>0:#ffd6ff, 0.4:#e07bff, 1:#7a3cff</colorOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>strike light</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <time>0.3~1.5</time>
+        <along>0:1</along>
+        <scale>0.3:0.51 outExpo, 0.48:1.87, 1.5:2.21</scale>
+        <opacity>0.3:0.34 outQuad, 1.5:0</opacity>
+        <color>#8a4dff</color>
+      </li>
+      <li>
+        <name>smoke</name>
+        <element>Dark_Smoke</element>
+        <mode>Lit</mode>
+        <upright>true</upright>
+        <along>0:1</along>
+        <position>(0,0.3)</position>
+        <emitter>
+          <rate>5</rate>
+          <emitTime>0.4~1.2</emitTime>
+          <shape>circle(0.5)</shape>
+          <angle>-30~30</angle>
+          <speed>0.3~0.9</speed>
+          <life>1.4~2.2</life>
+          <size>0.9~1.6</size>
+          <rotation>0~360</rotation>
+          <spin>-30~30</spin>
+          <opacityOverLife>0:0, 0.2:0.6, 0.6:0.45, 1:0</opacityOverLife>
+          <frame>random</frame>
+        </emitter>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+       Gravity Well: the ground under the target is turned into a funnel. The light
+       goes; a disc of nothing opens with four arms of darkness wound into it
+       (Dark_Well), six cells across, and turns. Streaks, dust and the light of the
+       place run into it for a second and a half. At 1.9 s it shuts on what it has
+       (impact frame): it swells a little first, closes to a point, and lets one
+       ring go.
+       ══════════════════════════════════════════════════════════════════════ -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Dark_GravityWell</defName>
+    <label>gravity well</label>
+    <duration>3.6</duration>
+    <shake>0.35:0.05:1.4, 1.9:0.14</shake>
+    <layers>
+      <li>
+        <name>the light going out</name>
+        <element>Shadow_Blob</element>
+        <mode>Lit</mode>
+        <scale>0:4 outExpo, 0.6:9</scale>
+        <opacity>0:0, 0.6:0.4, 1.9:0.4 outQuad, 2.8:0</opacity>
+      </li>
+      <li>
+        <name>violet round it</name>
+        <element>Glow_Soft</element>
+        <mode>Add</mode>
+        <plane>Ground</plane>
+        <time>0.2~2.6</time>
+        <scale>0.2:2.4 outQuad, 0.7:8, 2.6:7.2</scale>
+        <opacity>0.2:0, 0.6:0.22, 1.9:0.22 outQuad, 2.6:0</opacity>
+        <color>#5a2bd0</color>
+      </li>
+      <li>
+        <name>well</name>
+        <element>Dark_Well</element>
+        <plane>Ground</plane>
+        <time>0.3~2</time>
+        <scale>0.3:0 overshoot, 0.75:1.5, 1.55:1.5 inOutSine, 1.78:1.66 inQuad, 1.96:0.1, 2:0</scale>
+        <glow>0.9</glow>
+        <frame>loop(16)</frame>
+      </li>
+      <li>
+        <name>dust dragged in</name>
+        <element>Earth_Dust</element>
+        <mode>Lit</mode>
+        <plane>Ground</plane>
+        <emitter>
+          <rate>18</rate>
+          <emitTime>0.4~1.8</emitTime>
+          <shape>ring(3.4)</shape>
+          <radial>true</radial>
+          <angle>140~160</angle>
+          <speed>3~5</speed>
+          <drag>0.4</drag>
+          <life>0.7~0.9</life>
+          <size>0.9~1.6</size>
+          <rotation>0~360</rotation>
+          <opacityOverLife>0:0, 0.2:0.5, 0.7:0.4, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>streaks falling in</name>
+        <element>Dark_Streak</element>
+        <position>(0,0)</position>
+        <emitter>
+          <rate>22</rate>
+          <perLevel>0.25</perLevel>
+          <emitTime>0.4~1.85</emitTime>
+          <shape>ring(3.2)</shape>
+          <radial>true</radial>
+          <angle>176~184</angle>
+          <speed>8~9.6</speed>
+          <life>0.3~0.36</life>
+          <size>0.7~1.3</size>
+          <sizeOverLife>0:1, 0.7:1, 1:0</sizeOverLife>
+          <align>true</align>
+        </emitter>
+      </li>
+      <li>
+        <name>light drawn in</name>
+        <element>Dark_Mote</element>
+        <mode>Add</mode>
+        <position>(0,0)</position>
+        <emitter>
+          <rate>20</rate>
+          <perLevel>0.25</perLevel>
+          <emitTime>0.3~1.8</emitTime>
+          <shape>ring(3)</shape>
+          <radial>true</radial>
+          <angle>170~190</angle>
+          <speed>5.25~6.15</speed>
+          <life>0.42~0.5</life>
+          <size>0.3~0.6</size>
+          <opacityOverLife>0:0, 0.3:1, 1:0.6</opacityOverLife>
+          <colorOverLife>0:#f0dcff, 0.5:#c98aff, 1:#7a3cff</colorOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>implosion</name>
+        <element>Dark_Implode</element>
+        <time>1.56~2.06</time>
+        <scale>1.125</scale>
+        <rotation>20</rotation>
+      </li>
+      <li>
+        <name>the ring it lets go</name>
+        <element>Dark_Ring</element>
+        <plane>Ground</plane>
+        <time>1.92~2.67</time>
+        <scale>1.05</scale>
+        <rotation>40</rotation>
+      </li>
+      <li>
+        <name>flash</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>1.9~2.02</time>
+        <scale>1.9:0.488 outExpo, 1.972:1.95</scale>
+        <opacity>1.9:1 outQuad, 2.02:0</opacity>
+        <color>#f0dcff</color>
+      </li>
+      <li>
+        <name>wisps thrown off</name>
+        <element>Dark_Wisp</element>
+        <emitter>
+          <burst>16</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>1.92~1.97</emitTime>
+          <shape>ring(0.45)</shape>
+          <radial>true</radial>
+          <angle>-18~18</angle>
+          <speed>4.75~10.5</speed>
+          <drag>3</drag>
+          <life>0.45~0.8</life>
+          <size>0.6~1.1</size>
+          <sizeOverLife>0:1, 0.5:1, 1:0</sizeOverLife>
+          <align>true</align>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>glints in the strike</name>
+        <element>Dark_Glint</element>
+        <mode>Add</mode>
+        <upright>true</upright>
+        <emitter>
+          <burst>9</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>1.92~2.2</emitTime>
+          <shape>circle(1.2)</shape>
+          <life>0.3~0.6</life>
+          <size>0.5~1.1</size>
+          <frame>fit</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>embers thrown up</name>
+        <element>Dark_Mote</element>
+        <mode>Add</mode>
+        <upright>true</upright>
+        <emitter>
+          <burst>18</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>1.92~2.1</emitTime>
+          <shape>circle(0.75)</shape>
+          <angle>-40~40</angle>
+          <speed>3~6.5</speed>
+          <drag>0.8</drag>
+          <accel>(0,1.2)</accel>
+          <life>0.5~1.0</life>
+          <size>0.25~0.6</size>
+          <opacityOverLife>0:1, 0.25:0.35, 0.45:1, 0.7:0.3, 0.85:0.9, 1:0</opacityOverLife>
+          <colorOverLife>0:#ffd6ff, 0.4:#e07bff, 1:#7a3cff</colorOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>glint rays</name>
+        <element>Impact_Rays</element>
+        <mode>Add</mode>
+        <time>1.9~2.06</time>
+        <scale>1.9:0.735 outExpo, 2.036:2.1</scale>
+        <rotation>30</rotation>
+        <opacity>1.9:1, 1.972:1 outQuad, 2.06:0</opacity>
+        <color>#f0dcff</color>
+        <frame>hold(2)</frame>
+      </li>
+      <li>
+        <name>strike light</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <time>1.9~3.1</time>
+        <scale>1.9:0.9 outExpo, 2.08:3.3, 3.1:3.9</scale>
+        <opacity>1.9:0.34 outQuad, 3.1:0</opacity>
+        <color>#8a4dff</color>
+      </li>
+      <li>
+        <name>outer ring</name>
+        <element>Dark_Ring</element>
+        <plane>Ground</plane>
+        <time>2~3</time>
+        <scale>1.7</scale>
+        <rotation>150</rotation>
+      </li>
+      <li>
+        <name>frame ink</name>
+        <mode>Ink</mode>
+        <time>1.9~2.06</time>
+        <color>1.9:#c455ff hold, 1.96:#0a0414 hold, 2.01:#ff8ff0</color>
+      </li>
+      <li>
+        <name>frame paper</name>
+        <mode>Paper</mode>
+        <time>1.9~2.06</time>
+        <color>1.9:#0a0414 hold, 1.96:#ffffff hold, 2.01:#2a1160</color>
+      </li>
+      <li>
+        <name>frame tone</name>
+        <element>Ink_Halftone</element>
+        <mode>Over</mode>
+        <time>1.9~2.06</time>
+        <rotation>20</rotation>
+        <color>1.9:#c455ff hold, 1.96:#0a0414 hold, 2.01:#ff8ff0</color>
+        <scale>1.9:1.43 outExpo, 2.06:1.95</scale>
+      </li>
+      <li>
+        <name>frame lines</name>
+        <element>Ink_Wedge</element>
+        <mode>Over</mode>
+        <color>1.9:#c455ff hold, 1.96:#0a0414 hold, 2.01:#ff8ff0</color>
+        <emitter>
+          <burst>44</burst>
+          <emitTime>1.9~1.905</emitTime>
+          <shape>ring(10.5)</shape>
+          <radial>true</radial>
+          <angle>177~183</angle>
+          <speed>1~3</speed>
+          <life>0.16~0.16</life>
+          <size>0.137~0.328</size>
+          <align>true</align>
+          <stretch>1.265</stretch>
+        </emitter>
+      </li>
+      <li>
+        <name>frame burst</name>
+        <element>Ink_Wedge</element>
+        <mode>Over</mode>
+        <color>1.9:#c455ff hold, 1.96:#0a0414 hold, 2.01:#ff8ff0</color>
+        <emitter>
+          <burst>30</burst>
+          <emitTime>1.9~1.905</emitTime>
+          <shape>ring(0.12)</shape>
+          <radial>true</radial>
+          <angle>-4~4</angle>
+          <speed>1~5</speed>
+          <drag>3</drag>
+          <life>0.16~0.16</life>
+          <size>0.182~0.456</size>
+          <align>true</align>
+          <stretch>0.228</stretch>
+        </emitter>
+      </li>
+
+      <li>
+        <name>ground dust</name>
+        <element>Earth_Dust</element>
+        <mode>Lit</mode>
+        <plane>Ground</plane>
+        <emitter>
+          <burst>12</burst>
+          <emitTime>1.92~1.98</emitTime>
+          <shape>ring(0.5)</shape>
+          <radial>true</radial>
+          <angle>-20~20</angle>
+          <speed>4~8</speed>
+          <drag>2</drag>
+          <life>0.7~1.1</life>
+          <size>1~1.8</size>
+          <rotation>0~360</rotation>
+          <opacityOverLife>0:0, 0.2:0.5, 0.7:0.4, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>ash going up</name>
+        <element>Dark_Ash</element>
+        <upright>true</upright>
+        <position>(0,0.2)</position>
+        <emitter>
+          <rate>18</rate>
+          <perLevel>0.25</perLevel>
+          <emitTime>1.95~3</emitTime>
+          <shape>circle(1.6)</shape>
+          <angle>-25~25</angle>
+          <speed>0.4~1.3</speed>
+          <accel>(0,0.8)</accel>
+          <life>1.0~1.8</life>
+          <size>0.6~1.2</size>
+          <sizeOverLife>0:0 outBack, 0.15:1, 0.6:1, 1:0</sizeOverLife>
+          <rotation>0~360</rotation>
+          <spin>-120~120</spin>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>wisps coming off it</name>
+        <element>Dark_Wisp</element>
+        <upright>true</upright>
+        <position>(0,0.2)</position>
+        <emitter>
+          <rate>10</rate>
+          <perLevel>0.25</perLevel>
+          <emitTime>1.95~2.8</emitTime>
+          <shape>circle(1.2)</shape>
+          <angle>-14~14</angle>
+          <speed>1~2.4</speed>
+          <life>0.5~0.9</life>
+          <size>0.5~0.9</size>
+          <sizeOverLife>0:0 outBack, 0.2:1, 0.5:1, 1:0</sizeOverLife>
+          <align>true</align>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>embers</name>
+        <element>Dark_Mote</element>
+        <mode>Add</mode>
+        <upright>true</upright>
+        <position>(0,0.3)</position>
+        <emitter>
+          <rate>16</rate>
+          <perLevel>0.25</perLevel>
+          <emitTime>1.95~2.9</emitTime>
+          <shape>circle(1.2)</shape>
+          <angle>-22~22</angle>
+          <speed>1.6~3.6</speed>
+          <drag>0.6</drag>
+          <accel>(0,1.2)</accel>
+          <life>0.5~1.0</life>
+          <size>0.25~0.6</size>
+          <opacityOverLife>0:1, 0.25:0.35, 0.45:1, 0.7:0.3, 0.85:0.9, 1:0</opacityOverLife>
+          <colorOverLife>0:#ffd6ff, 0.4:#e07bff, 1:#7a3cff</colorOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>smoke</name>
+        <element>Dark_Smoke</element>
+        <mode>Lit</mode>
+        <upright>true</upright>
+        <position>(0,0.3)</position>
+        <emitter>
+          <rate>7</rate>
+          <emitTime>2~2.8</emitTime>
+          <shape>circle(0.9)</shape>
+          <angle>-30~30</angle>
+          <speed>0.3~0.9</speed>
+          <life>1.4~2.2</life>
+          <size>0.9~1.6</size>
+          <rotation>0~360</rotation>
+          <spin>-30~30</spin>
+          <opacityOverLife>0:0, 0.2:0.6, 0.6:0.45, 1:0</opacityOverLife>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>light while it turns</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <time>0~1.9</time>
+        <scale>0:1 outQuad, 0.7:4, 1.8:4</scale>
+        <opacity>0:0, 0.7:0.08, 1.8:0.08, 1.9:0</opacity>
+        <color>#8a4dff</color>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+       Black Sun: Light makes a sun over the target and lets it burst; Dark makes
+       one and lets it fall in. The light goes, darkness spreads underfoot, and a
+       disc of nothing with a corona of black flame swells out of a point over the
+       target (Dark_Sun). It turns for a second, drawing in what light is left,
+       swells a last time (the anticipation), and at 1.9 s it collapses to a point:
+       everything runs in after it (impact frames), and then two rings are let go.
+       What it leaves is ash going up and smoke.
+       ══════════════════════════════════════════════════════════════════════ -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Dark_BlackSun</defName>
+    <label>black sun</label>
+    <duration>4.4</duration>
+    <shake>1.9:0.2:0.35</shake>
+    <layers>
+      <li>
+        <name>the light going out</name>
+        <element>Shadow_Blob</element>
+        <mode>Lit</mode>
+        <scale>0:6 outExpo, 0.8:14</scale>
+        <opacity>0:0, 0.8:0.55, 2.0:0.55 outQuad, 3.2:0</opacity>
+      </li>
+      <li>
+        <name>dark fire spreading underfoot</name>
+        <element>Dark_Pool</element>
+        <plane>Ground</plane>
+        <time>0~2.25</time>
+        <position>(0,0)</position>
+        <scale>2.2</scale>
+        <frame>0:0, 0.4:0.3334, 1.15:0.6666, 1.151:0.3334, 1.9:0.6666, 2.25:0.999</frame>
+      </li>
+      <li>
+        <name>violet round it</name>
+        <element>Glow_Soft</element>
+        <mode>Add</mode>
+        <plane>Ground</plane>
+        <time>0~3</time>
+        <scale>0:2.7 outQuad, 0.5:9, 3:8.1</scale>
+        <opacity>0:0, 0.4:0.22, 2.3:0.22 outQuad, 3:0</opacity>
+        <color>#5a2bd0</color>
+      </li>
+      <li>
+        <name>light drawn in</name>
+        <element>Dark_Mote</element>
+        <mode>Add</mode>
+        <position>(0,1.5)</position>
+        <emitter>
+          <rate>34</rate>
+          <perLevel>0.25</perLevel>
+          <emitTime>0.05~1.6</emitTime>
+          <shape>ring(3.4)</shape>
+          <radial>true</radial>
+          <angle>170~190</angle>
+          <speed>5.95~6.97</speed>
+          <life>0.42~0.5</life>
+          <size>0.3~0.6</size>
+          <opacityOverLife>0:0, 0.3:1, 1:0.6</opacityOverLife>
+          <colorOverLife>0:#f0dcff, 0.5:#c98aff, 1:#7a3cff</colorOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>streaks falling in</name>
+        <element>Dark_Streak</element>
+        <position>(0,1.5)</position>
+        <emitter>
+          <rate>30</rate>
+          <perLevel>0.25</perLevel>
+          <emitTime>1.2~1.86</emitTime>
+          <shape>ring(4)</shape>
+          <radial>true</radial>
+          <angle>176~184</angle>
+          <speed>10~12</speed>
+          <life>0.3~0.36</life>
+          <size>0.7~1.3</size>
+          <sizeOverLife>0:1, 0.7:1, 1:0</sizeOverLife>
+          <align>true</align>
+        </emitter>
+      </li>
+      <li>
+        <name>sun</name>
+        <element>Dark_Sun</element>
+        <time>0.2~1.97</time>
+        <position>(0,1.5)</position>
+        <scale>0.2:0 overshoot, 0.8:1 inOutSine, 1.3:1.06 inOutSine, 1.68:1.24 inQuad, 1.9:0.14, 1.97:0</scale>
+        <glow>0.2:0.5, 1.2:1</glow>
+        <frame>loop(16)</frame>
+      </li>
+      <li>
+        <name>embers off the pool</name>
+        <element>Dark_Mote</element>
+        <mode>Add</mode>
+        <upright>true</upright>
+        <position>(0,0)</position>
+        <emitter>
+          <rate>12</rate>
+          <perLevel>0.25</perLevel>
+          <emitTime>0.3~1.8</emitTime>
+          <shape>circle(1.4)</shape>
+          <angle>-22~22</angle>
+          <speed>1.6~3.6</speed>
+          <drag>0.6</drag>
+          <accel>(0,1.2)</accel>
+          <life>0.5~1.0</life>
+          <size>0.25~0.6</size>
+          <opacityOverLife>0:1, 0.25:0.35, 0.45:1, 0.7:0.3, 0.85:0.9, 1:0</opacityOverLife>
+          <colorOverLife>0:#ffd6ff, 0.4:#e07bff, 1:#7a3cff</colorOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>glints</name>
+        <element>Dark_Glint</element>
+        <mode>Add</mode>
+        <upright>true</upright>
+        <position>(0,1.5)</position>
+        <emitter>
+          <rate>8</rate>
+          <perLevel>0.25</perLevel>
+          <emitTime>0.6~1.7</emitTime>
+          <shape>circle(1.4)</shape>
+          <life>0.3~0.6</life>
+          <size>0.5~1.1</size>
+          <frame>fit</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>it falls in</name>
+        <element>Dark_Implode</element>
+        <time>1.492~2.092</time>
+        <position>(0,1.5)</position>
+        <scale>2.3</scale>
+        <rotation>0</rotation>
+      </li>
+      <li>
+        <name>flash</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>1.9~2.06</time>
+        <position>(0,1.5)</position>
+        <scale>1.9:1.25 outExpo, 1.996:5</scale>
+        <opacity>1.9:1 outQuad, 2.06:0</opacity>
+        <color>#f0dcff</color>
+      </li>
+      <li>
+        <name>glint rays</name>
+        <element>Impact_Rays</element>
+        <mode>Add</mode>
+        <time>1.9~2.1</time>
+        <position>(0,1.5)</position>
+        <scale>1.9:1.47 outExpo, 2.07:4.2</scale>
+        <rotation>12</rotation>
+        <opacity>1.9:1, 1.99:1 outQuad, 2.1:0</opacity>
+        <color>#f0dcff</color>
+        <frame>hold(0)</frame>
+      </li>
+      <li>
+        <name>second rays</name>
+        <element>Impact_Rays</element>
+        <mode>Add</mode>
+        <time>1.97~2.17</time>
+        <position>(0,1.5)</position>
+        <scale>1.97:1.12 outExpo, 2.14:3.2</scale>
+        <rotation>60</rotation>
+        <opacity>1.97:1, 2.06:1 outQuad, 2.17:0</opacity>
+        <color>#f0dcff</color>
+        <frame>hold(3)</frame>
+      </li>
+      <li>
+        <name>the ring it lets go</name>
+        <element>Dark_Ring</element>
+        <plane>Ground</plane>
+        <time>1.94~2.84</time>
+        <scale>2.1</scale>
+        <rotation>20</rotation>
+      </li>
+      <li>
+        <name>outer ring</name>
+        <element>Dark_Ring</element>
+        <plane>Ground</plane>
+        <time>2.02~3.22</time>
+        <scale>3.2</scale>
+        <rotation>150</rotation>
+      </li>
+      <li>
+        <name>black flame thrown out</name>
+        <element>Dark_Wisp</element>
+        <position>(0,1.5)</position>
+        <emitter>
+          <burst>26</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>1.94~1.99</emitTime>
+          <shape>ring(0.4)</shape>
+          <radial>true</radial>
+          <angle>-18~18</angle>
+          <speed>5~12</speed>
+          <drag>3</drag>
+          <life>0.45~0.8</life>
+          <size>0.7~1.3</size>
+          <sizeOverLife>0:1, 0.5:1, 1:0</sizeOverLife>
+          <align>true</align>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>ground dust</name>
+        <element>Earth_Dust</element>
+        <mode>Lit</mode>
+        <plane>Ground</plane>
+        <emitter>
+          <burst>14</burst>
+          <emitTime>1.94~2</emitTime>
+          <shape>ring(0.8)</shape>
+          <radial>true</radial>
+          <angle>-20~20</angle>
+          <speed>4~8</speed>
+          <drag>2</drag>
+          <life>0.7~1.1</life>
+          <size>1~1.8</size>
+          <rotation>0~360</rotation>
+          <opacityOverLife>0:0, 0.2:0.5, 0.7:0.4, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>thrown stone</name>
+        <element>Rock_Debris</element>
+        <mode>Lit</mode>
+        <emitter>
+          <burst>10</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>1.94~1.98</emitTime>
+          <shape>ring(0.5)</shape>
+          <radial>true</radial>
+          <angle>-24~24</angle>
+          <speed>4~9</speed>
+          <drag>2.4</drag>
+          <life>3~4.2</life>
+          <size>0.3~0.6</size>
+          <rotation>0~360</rotation>
+          <spin>-420~420</spin>
+          <opacityOverLife>0:1, 0.88:1, 1:0</opacityOverLife>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>frame ink</name>
+        <mode>Ink</mode>
+        <time>1.9~2.06</time>
+        <color>1.9:#c455ff hold, 1.96:#0a0414 hold, 2.01:#ff8ff0</color>
+      </li>
+      <li>
+        <name>frame paper</name>
+        <mode>Paper</mode>
+        <time>1.9~2.06</time>
+        <color>1.9:#0a0414 hold, 1.96:#ffffff hold, 2.01:#2a1160</color>
+      </li>
+      <li>
+        <name>frame negative</name>
+        <mode>Invert</mode>
+        <time>2.06~2.14</time>
+      </li>
+      <li>
+        <name>frame tone</name>
+        <element>Ink_Halftone</element>
+        <mode>Over</mode>
+        <position>(0,1.5)</position>
+        <time>1.9~2.06</time>
+        <rotation>20</rotation>
+        <color>1.9:#c455ff hold, 1.96:#0a0414 hold, 2.01:#ff8ff0</color>
+        <scale>1.9:2.64 outExpo, 2.06:3.6</scale>
+      </li>
+      <li>
+        <name>frame lines</name>
+        <element>Ink_Wedge</element>
+        <mode>Over</mode>
+        <position>(0,1.5)</position>
+        <color>1.9:#c455ff hold, 1.96:#0a0414 hold, 2.01:#ff8ff0</color>
+        <emitter>
+          <burst>44</burst>
+          <emitTime>1.9~1.905</emitTime>
+          <shape>ring(16)</shape>
+          <radial>true</radial>
+          <angle>177~183</angle>
+          <speed>1~3</speed>
+          <life>0.16~0.16</life>
+          <size>0.186~0.446</size>
+          <align>true</align>
+          <stretch>1.46</stretch>
+        </emitter>
+      </li>
+      <li>
+        <name>frame burst</name>
+        <element>Ink_Wedge</element>
+        <mode>Over</mode>
+        <position>(0,1.5)</position>
+        <color>1.9:#c455ff hold, 1.96:#0a0414 hold, 2.01:#ff8ff0</color>
+        <emitter>
+          <burst>30</burst>
+          <emitTime>1.9~1.905</emitTime>
+          <shape>ring(0.12)</shape>
+          <radial>true</radial>
+          <angle>-4~4</angle>
+          <speed>1~5</speed>
+          <drag>3</drag>
+          <life>0.16~0.16</life>
+          <size>0.248~0.62</size>
+          <align>true</align>
+          <stretch>0.381</stretch>
+        </emitter>
+      </li>
+
+      <li>
+        <name>ash going up</name>
+        <element>Dark_Ash</element>
+        <upright>true</upright>
+        <position>(0,0.2)</position>
+        <emitter>
+          <rate>24</rate>
+          <perLevel>0.25</perLevel>
+          <emitTime>2~3.5</emitTime>
+          <shape>circle(2.8)</shape>
+          <angle>-25~25</angle>
+          <speed>0.4~1.3</speed>
+          <accel>(0,0.8)</accel>
+          <life>1.0~1.8</life>
+          <size>0.6~1.2</size>
+          <sizeOverLife>0:0 outBack, 0.15:1, 0.6:1, 1:0</sizeOverLife>
+          <rotation>0~360</rotation>
+          <spin>-120~120</spin>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>wisps coming off it</name>
+        <element>Dark_Wisp</element>
+        <upright>true</upright>
+        <position>(0,0.4)</position>
+        <emitter>
+          <rate>12</rate>
+          <perLevel>0.25</perLevel>
+          <emitTime>2~3</emitTime>
+          <shape>circle(2)</shape>
+          <angle>-14~14</angle>
+          <speed>1~2.4</speed>
+          <life>0.5~0.9</life>
+          <size>0.5~0.9</size>
+          <sizeOverLife>0:0 outBack, 0.2:1, 0.5:1, 1:0</sizeOverLife>
+          <align>true</align>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>embers</name>
+        <element>Dark_Mote</element>
+        <mode>Add</mode>
+        <upright>true</upright>
+        <position>(0,0.3)</position>
+        <emitter>
+          <rate>20</rate>
+          <perLevel>0.25</perLevel>
+          <emitTime>2~3.3</emitTime>
+          <shape>circle(2.2)</shape>
+          <angle>-22~22</angle>
+          <speed>1.6~3.6</speed>
+          <drag>0.6</drag>
+          <accel>(0,1.2)</accel>
+          <life>0.5~1.0</life>
+          <size>0.25~0.6</size>
+          <opacityOverLife>0:1, 0.25:0.35, 0.45:1, 0.7:0.3, 0.85:0.9, 1:0</opacityOverLife>
+          <colorOverLife>0:#ffd6ff, 0.4:#e07bff, 1:#7a3cff</colorOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>smoke</name>
+        <element>Dark_Smoke</element>
+        <mode>Lit</mode>
+        <upright>true</upright>
+        <position>(0,0.8)</position>
+        <emitter>
+          <rate>9</rate>
+          <emitTime>2~3.2</emitTime>
+          <shape>circle(1.6)</shape>
+          <angle>-30~30</angle>
+          <speed>0.3~0.9</speed>
+          <life>1.4~2.2</life>
+          <size>0.9~1.6</size>
+          <rotation>0~360</rotation>
+          <spin>-30~30</spin>
+          <opacityOverLife>0:0, 0.2:0.6, 0.6:0.45, 1:0</opacityOverLife>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>glints after</name>
+        <element>Dark_Glint</element>
+        <mode>Add</mode>
+        <upright>true</upright>
+        <position>(0,0.8)</position>
+        <emitter>
+          <rate>10</rate>
+          <perLevel>0.25</perLevel>
+          <emitTime>2~3.2</emitTime>
+          <shape>circle(2.6)</shape>
+          <life>0.3~0.6</life>
+          <size>0.5~1.1</size>
+          <frame>fit</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>ambient</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <scale>0:2 outQuad, 1.7:5, 1.9:6 outExpo, 2.1:10, 3:8 outQuad, 4.2:6</scale>
+        <opacity>0:0, 1.6:0.08, 1.9:0.5 outQuad, 2.5:0.2 outQuad, 4.2:0</opacity>
+        <color>#8a4dff</color>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+       Liberation: everything the dark has taken, thrown back at once. A pool of
+       darkness opens under the target, wide, and something stirs under it. At
+       1.2 s it erupts (impact frames): a fan of eleven tongues of black flame,
+       taller than a house (Dark_Spew), with stone, wisps and dust thrown out of
+       it. It stands for a second and a half and sinks back into the pool, which
+       closes. Ash and smoke stay.
+       ══════════════════════════════════════════════════════════════════════ -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Dark_Liberation</defName>
+    <label>liberation</label>
+    <duration>5</duration>
+    <shake>0.5:0.04:0.7, 1.2:0.22:0.4</shake>
+    <layers>
+      <li>
+        <name>the light going out</name>
+        <element>Shadow_Blob</element>
+        <mode>Lit</mode>
+        <scale>0:6 outExpo, 0.7:13</scale>
+        <opacity>0:0, 0.7:0.5, 3.2:0.5 outQuad, 4.2:0</opacity>
+      </li>
+      <li>
+        <name>violet round it</name>
+        <element>Glow_Soft</element>
+        <mode>Add</mode>
+        <plane>Ground</plane>
+        <time>0~4</time>
+        <scale>0:3 outQuad, 0.5:10, 4:9</scale>
+        <opacity>0:0, 0.4:0.22, 3.3:0.22 outQuad, 4:0</opacity>
+        <color>#5a2bd0</color>
+      </li>
+      <li>
+        <name>pool</name>
+        <element>Dark_Pool</element>
+        <plane>Ground</plane>
+        <time>0~4.3</time>
+        <scale>2.3</scale>
+        <frame>0:0, 0.6:0.3334, 1.567:0.6666, 1.568:0.3334, 2.533:0.6666, 2.534:0.3334, 3.5:0.6666, 4.3:0.999</frame>
+      </li>
+      <li>
+        <name>embers off the pool</name>
+        <element>Dark_Mote</element>
+        <mode>Add</mode>
+        <upright>true</upright>
+        <position>(0,0)</position>
+        <emitter>
+          <rate>16</rate>
+          <perLevel>0.25</perLevel>
+          <emitTime>0.4~3.6</emitTime>
+          <shape>circle(2.2)</shape>
+          <angle>-22~22</angle>
+          <speed>1.6~3.6</speed>
+          <drag>0.6</drag>
+          <accel>(0,1.2)</accel>
+          <life>0.5~1.0</life>
+          <size>0.25~0.6</size>
+          <opacityOverLife>0:1, 0.25:0.35, 0.45:1, 0.7:0.3, 0.85:0.9, 1:0</opacityOverLife>
+          <colorOverLife>0:#ffd6ff, 0.4:#e07bff, 1:#7a3cff</colorOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>something under it</name>
+        <element>Dark_Glint</element>
+        <mode>Add</mode>
+        <upright>true</upright>
+        <position>(0,0)</position>
+        <emitter>
+          <rate>9</rate>
+          <perLevel>0.25</perLevel>
+          <emitTime>0.4~1.2</emitTime>
+          <shape>circle(1.8)</shape>
+          <life>0.3~0.6</life>
+          <size>0.5~1.1</size>
+          <frame>fit</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>what it took, thrown back</name>
+        <element>Dark_Spew</element>
+        <time>1.2~3.9</time>
+        <upright>true</upright>
+        <scale>1.25</scale>
+        <glow>0.9</glow>
+        <frame>1.2:0, 1.48:0.24, 3:0.62, 3.9:0.999</frame>
+      </li>
+      <li>
+        <name>thrown stone</name>
+        <element>Rock_Debris</element>
+        <mode>Lit</mode>
+        <emitter>
+          <burst>26</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>1.2~1.24</emitTime>
+          <shape>ring(0.8)</shape>
+          <radial>true</radial>
+          <angle>-24~24</angle>
+          <speed>6~14</speed>
+          <drag>2.4</drag>
+          <life>3~4.2</life>
+          <size>0.5~1.1</size>
+          <rotation>0~360</rotation>
+          <spin>-420~420</spin>
+          <opacityOverLife>0:1, 0.88:1, 1:0</opacityOverLife>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>more of it</name>
+        <element>Rock_Debris</element>
+        <mode>Lit</mode>
+        <fromLevel>3</fromLevel>
+        <emitter>
+          <burst>14</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>1.34~1.38</emitTime>
+          <shape>ring(1.2)</shape>
+          <radial>true</radial>
+          <angle>-24~24</angle>
+          <speed>5~11</speed>
+          <drag>2.4</drag>
+          <life>3~4.2</life>
+          <size>0.4~0.9</size>
+          <rotation>0~360</rotation>
+          <spin>-420~420</spin>
+          <opacityOverLife>0:1, 0.88:1, 1:0</opacityOverLife>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>wisps thrown off</name>
+        <element>Dark_Wisp</element>
+        <emitter>
+          <burst>24</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>1.2~1.25</emitTime>
+          <shape>ring(0.8)</shape>
+          <radial>true</radial>
+          <angle>-18~18</angle>
+          <speed>5~12</speed>
+          <drag>3</drag>
+          <life>0.45~0.8</life>
+          <size>0.7~1.3</size>
+          <sizeOverLife>0:1, 0.5:1, 1:0</sizeOverLife>
+          <align>true</align>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>ground dust</name>
+        <element>Earth_Dust</element>
+        <mode>Lit</mode>
+        <plane>Ground</plane>
+        <emitter>
+          <burst>16</burst>
+          <emitTime>1.2~1.26</emitTime>
+          <shape>ring(1)</shape>
+          <radial>true</radial>
+          <angle>-20~20</angle>
+          <speed>4~9</speed>
+          <drag>2</drag>
+          <life>0.7~1.1</life>
+          <size>1.2~2</size>
+          <rotation>0~360</rotation>
+          <opacityOverLife>0:0, 0.2:0.5, 0.7:0.4, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>the ring it lets go</name>
+        <element>Dark_Ring</element>
+        <plane>Ground</plane>
+        <time>1.2~2.1</time>
+        <scale>2</scale>
+        <rotation>20</rotation>
+      </li>
+      <li>
+        <name>outer ring</name>
+        <element>Dark_Ring</element>
+        <plane>Ground</plane>
+        <time>1.3~2.5</time>
+        <scale>3</scale>
+        <rotation>150</rotation>
+      </li>
+      <li>
+        <name>flash</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>1.2~1.36</time>
+        <position>(0,0.6)</position>
+        <scale>1.2:1.25 outExpo, 1.296:5</scale>
+        <opacity>1.2:1 outQuad, 1.36:0</opacity>
+        <color>#f0dcff</color>
+      </li>
+      <li>
+        <name>glint rays</name>
+        <element>Impact_Rays</element>
+        <mode>Add</mode>
+        <time>1.2~1.4</time>
+        <scale>1.2:1.33 outExpo, 1.37:3.8</scale>
+        <rotation>15</rotation>
+        <opacity>1.2:1, 1.29:1 outQuad, 1.4:0</opacity>
+        <color>#f0dcff</color>
+        <frame>hold(1)</frame>
+      </li>
+      <li>
+        <name>frame ink</name>
+        <mode>Ink</mode>
+        <time>1.2~1.36</time>
+        <color>1.2:#c455ff hold, 1.26:#0a0414 hold, 1.31:#ff8ff0</color>
+      </li>
+      <li>
+        <name>frame paper</name>
+        <mode>Paper</mode>
+        <time>1.2~1.36</time>
+        <color>1.2:#0a0414 hold, 1.26:#ffffff hold, 1.31:#2a1160</color>
+      </li>
+      <li>
+        <name>frame negative</name>
+        <mode>Invert</mode>
+        <time>1.36~1.42</time>
+      </li>
+      <li>
+        <name>frame tone</name>
+        <element>Ink_Halftone</element>
+        <mode>Over</mode>
+        <time>1.2~1.36</time>
+        <rotation>20</rotation>
+        <color>1.2:#c455ff hold, 1.26:#0a0414 hold, 1.31:#ff8ff0</color>
+        <scale>1.2:2.42 outExpo, 1.36:3.3</scale>
+      </li>
+      <li>
+        <name>frame lines</name>
+        <element>Ink_Wedge</element>
+        <mode>Over</mode>
+        <color>1.2:#c455ff hold, 1.26:#0a0414 hold, 1.31:#ff8ff0</color>
+        <emitter>
+          <burst>44</burst>
+          <emitTime>1.2~1.205</emitTime>
+          <shape>ring(15)</shape>
+          <radial>true</radial>
+          <angle>177~183</angle>
+          <speed>1~3</speed>
+          <life>0.16~0.16</life>
+          <size>0.178~0.427</size>
+          <align>true</align>
+          <stretch>1.422</stretch>
+        </emitter>
+      </li>
+      <li>
+        <name>frame burst</name>
+        <element>Ink_Wedge</element>
+        <mode>Over</mode>
+        <color>1.2:#c455ff hold, 1.26:#0a0414 hold, 1.31:#ff8ff0</color>
+        <emitter>
+          <burst>30</burst>
+          <emitTime>1.2~1.205</emitTime>
+          <shape>ring(0.12)</shape>
+          <radial>true</radial>
+          <angle>-4~4</angle>
+          <speed>1~5</speed>
+          <drag>3</drag>
+          <life>0.16~0.16</life>
+          <size>0.237~0.593</size>
+          <align>true</align>
+          <stretch>0.356</stretch>
+        </emitter>
+      </li>
+
+      <li>
+        <name>wisps coming off it</name>
+        <element>Dark_Wisp</element>
+        <upright>true</upright>
+        <position>(0,2.6)</position>
+        <emitter>
+          <rate>12</rate>
+          <perLevel>0.25</perLevel>
+          <emitTime>1.5~3.2</emitTime>
+          <shape>circle(1.8)</shape>
+          <angle>-14~14</angle>
+          <speed>1~2.4</speed>
+          <life>0.5~0.9</life>
+          <size>0.7~1.2</size>
+          <sizeOverLife>0:0 outBack, 0.2:1, 0.5:1, 1:0</sizeOverLife>
+          <align>true</align>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>embers</name>
+        <element>Dark_Mote</element>
+        <mode>Add</mode>
+        <upright>true</upright>
+        <position>(0,2)</position>
+        <emitter>
+          <rate>24</rate>
+          <perLevel>0.25</perLevel>
+          <emitTime>1.3~3.6</emitTime>
+          <shape>circle(2)</shape>
+          <angle>-22~22</angle>
+          <speed>1.6~3.6</speed>
+          <drag>0.6</drag>
+          <accel>(0,1.2)</accel>
+          <life>0.5~1.0</life>
+          <size>0.3~0.7</size>
+          <opacityOverLife>0:1, 0.25:0.35, 0.45:1, 0.7:0.3, 0.85:0.9, 1:0</opacityOverLife>
+          <colorOverLife>0:#ffd6ff, 0.4:#e07bff, 1:#7a3cff</colorOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>ash going up</name>
+        <element>Dark_Ash</element>
+        <upright>true</upright>
+        <position>(0,1)</position>
+        <emitter>
+          <rate>24</rate>
+          <perLevel>0.25</perLevel>
+          <emitTime>1.3~4.2</emitTime>
+          <shape>circle(2.8)</shape>
+          <angle>-25~25</angle>
+          <speed>0.4~1.3</speed>
+          <accel>(0,0.8)</accel>
+          <life>1.0~1.8</life>
+          <size>0.6~1.2</size>
+          <sizeOverLife>0:0 outBack, 0.15:1, 0.6:1, 1:0</sizeOverLife>
+          <rotation>0~360</rotation>
+          <spin>-120~120</spin>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>smoke</name>
+        <element>Dark_Smoke</element>
+        <mode>Lit</mode>
+        <upright>true</upright>
+        <position>(0,1)</position>
+        <emitter>
+          <rate>9</rate>
+          <emitTime>1.5~3.7</emitTime>
+          <shape>circle(1.8)</shape>
+          <angle>-30~30</angle>
+          <speed>0.3~0.9</speed>
+          <life>1.4~2.2</life>
+          <size>0.9~1.6</size>
+          <rotation>0~360</rotation>
+          <spin>-30~30</spin>
+          <opacityOverLife>0:0, 0.2:0.6, 0.6:0.45, 1:0</opacityOverLife>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>ambient</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <scale>0:2 outQuad, 1.1:4, 1.2:5 outExpo, 1.4:9, 3:7 outQuad, 4.4:5</scale>
+        <opacity>0:0, 1.1:0.06, 1.2:0.5 outQuad, 1.8:0.12, 3.4:0.1 outQuad, 4.4:0</opacity>
+        <color>#8a4dff</color>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+       Eclipse: a disc of nothing nine cells across, with its corona behind it and
+       a bead of light going round its rim (Dark_Eclipse), slides over the field
+       from the left, already at its full size, and its shadow slides over the
+       ground under it. When it stands over the target (1.5 s) the light is gone,
+       and at 1.6 s black fire comes up out of the ground wherever its shadow lies:
+       seven pillars of it, one after another, each out of its own pool (impact
+       frame, held as a negative). They burn for two seconds and sink; the disc
+       slides on and off the other side, and the light comes back.
+       ══════════════════════════════════════════════════════════════════════ -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Dark_Eclipse</defName>
+    <label>eclipse</label>
+    <duration>7</duration>
+    <shake>1.6:0.2:0.5, 2.1:0.05:1.8</shake>
+    <reach>30</reach>
+    <layers>
+      <li>
+        <name>the light going out</name>
+        <element>Shadow_Blob</element>
+        <mode>Lit</mode>
+        <scale>0:10 outQuad, 1.5:32</scale>
+        <opacity>0:0, 1.4:0.82, 4.4:0.82 outQuad, 6:0</opacity>
+      </li>
+      <li>
+        <name>its shadow, sliding over the ground</name>
+        <element>Shadow_Blob</element>
+        <mode>Lit</mode>
+        <plane>Ground</plane>
+        <time>0.2~5.4</time>
+        <position>0.2:(-18,0) outQuad, 1.5:(0,0), 4.2:(0,0) inQuad, 5.4:(18,0)</position>
+        <scale>11</scale>
+        <opacity>0.2:0, 0.7:0.6, 4.8:0.6, 5.4:0</opacity>
+      </li>
+      <li>
+        <name>violet round it</name>
+        <element>Glow_Soft</element>
+        <mode>Add</mode>
+        <plane>Ground</plane>
+        <time>1.2~5</time>
+        <scale>1.2:3.6 outQuad, 1.7:12, 5:10.8</scale>
+        <opacity>1.2:0, 1.6:0.2, 4.3:0.2 outQuad, 5:0</opacity>
+        <color>#5a2bd0</color>
+      </li>
+      <li>
+        <name>pool 1</name>
+        <element>Dark_Pool</element>
+        <plane>Ground</plane>
+        <time>1.1~4.5</time>
+        <position>(2.5,1.1)</position>
+        <scale>0.75</scale>
+        <frame>1.1:0, 1.5:0.3334, 2.367:0.6666, 2.368:0.3334, 3.233:0.6666, 3.234:0.3334, 4.1:0.6666, 4.5:0.999</frame>
+      </li>
+      <li>
+        <name>black fire 1</name>
+        <element>Dark_Pillar</element>
+        <time>1.6~4.45</time>
+        <upright>true</upright>
+        <position>(2.5,1.1)</position>
+        <scale>1.6:(1.1,0) overshoot, 1.9:(1.25,1.3), 4:(1.25,1.3) inQuad, 4.45:(0.8,0)</scale>
+        <glow>0.5</glow>
+        <frame>loop(14)</frame>
+      </li>
+      <li>
+        <name>pool 2</name>
+        <element>Dark_Pool</element>
+        <plane>Ground</plane>
+        <time>1.17~4.5</time>
+        <position>(-2.6,0.9)</position>
+        <scale>0.75</scale>
+        <frame>1.17:0, 1.57:0.3334, 2.413:0.6666, 2.414:0.3334, 3.257:0.6666, 3.258:0.3334, 4.1:0.6666, 4.5:0.999</frame>
+      </li>
+      <li>
+        <name>black fire 2</name>
+        <element>Dark_Pillar</element>
+        <time>1.67~4.45</time>
+        <upright>true</upright>
+        <position>(-2.6,0.9)</position>
+        <scale>1.67:(1.1,0) overshoot, 1.97:(1.25,1.3), 4:(1.25,1.3) inQuad, 4.45:(0.8,0)</scale>
+        <glow>0.5</glow>
+        <frame>loop(14)</frame>
+      </li>
+      <li>
+        <name>pool 3</name>
+        <element>Dark_Pool</element>
+        <plane>Ground</plane>
+        <time>1.24~4.5</time>
+        <position>(0,0.1)</position>
+        <scale>0.75</scale>
+        <frame>1.24:0, 1.64:0.3334, 2.46:0.6666, 2.461:0.3334, 3.28:0.6666, 3.281:0.3334, 4.1:0.6666, 4.5:0.999</frame>
+      </li>
+      <li>
+        <name>black fire 3</name>
+        <element>Dark_Pillar</element>
+        <time>1.74~4.45</time>
+        <upright>true</upright>
+        <position>(0,0.1)</position>
+        <scale>1.74:(1.1,0) overshoot, 2.04:(1.25,1.3), 4:(1.25,1.3) inQuad, 4.45:(0.8,0)</scale>
+        <glow>0.5</glow>
+        <frame>loop(14)</frame>
+      </li>
+      <li>
+        <name>pool 4</name>
+        <element>Dark_Pool</element>
+        <plane>Ground</plane>
+        <time>1.31~4.5</time>
+        <position>(3.9,-0.7)</position>
+        <scale>0.75</scale>
+        <frame>1.31:0, 1.71:0.3334, 2.507:0.6666, 2.508:0.3334, 3.303:0.6666, 3.304:0.3334, 4.1:0.6666, 4.5:0.999</frame>
+      </li>
+      <li>
+        <name>black fire 4</name>
+        <element>Dark_Pillar</element>
+        <time>1.81~4.45</time>
+        <upright>true</upright>
+        <position>(3.9,-0.7)</position>
+        <scale>1.81:(1.1,0) overshoot, 2.11:(1.25,1.3), 4:(1.25,1.3) inQuad, 4.45:(0.8,0)</scale>
+        <glow>0.5</glow>
+        <frame>loop(14)</frame>
+      </li>
+      <li>
+        <name>pool 5</name>
+        <element>Dark_Pool</element>
+        <plane>Ground</plane>
+        <time>1.38~4.5</time>
+        <position>(-3.8,-0.9)</position>
+        <scale>0.75</scale>
+        <frame>1.38:0, 1.78:0.3334, 2.553:0.6666, 2.554:0.3334, 3.327:0.6666, 3.328:0.3334, 4.1:0.6666, 4.5:0.999</frame>
+      </li>
+      <li>
+        <name>black fire 5</name>
+        <element>Dark_Pillar</element>
+        <time>1.88~4.45</time>
+        <upright>true</upright>
+        <position>(-3.8,-0.9)</position>
+        <scale>1.88:(1.1,0) overshoot, 2.18:(1.25,1.3), 4:(1.25,1.3) inQuad, 4.45:(0.8,0)</scale>
+        <glow>0.5</glow>
+        <frame>loop(14)</frame>
+      </li>
+      <li>
+        <name>pool 6</name>
+        <element>Dark_Pool</element>
+        <plane>Ground</plane>
+        <time>1.45~4.5</time>
+        <position>(1.7,-1.3)</position>
+        <scale>0.75</scale>
+        <frame>1.45:0, 1.85:0.3334, 2.975:0.6666, 2.976:0.3334, 4.1:0.6666, 4.5:0.999</frame>
+      </li>
+      <li>
+        <name>black fire 6</name>
+        <element>Dark_Pillar</element>
+        <time>1.95~4.45</time>
+        <upright>true</upright>
+        <position>(1.7,-1.3)</position>
+        <scale>1.95:(1.1,0) overshoot, 2.25:(1.25,1.3), 4:(1.25,1.3) inQuad, 4.45:(0.8,0)</scale>
+        <glow>0.5</glow>
+        <frame>loop(14)</frame>
+      </li>
+      <li>
+        <name>pool 7</name>
+        <element>Dark_Pool</element>
+        <plane>Ground</plane>
+        <time>1.52~4.5</time>
+        <position>(-1.4,-1.5)</position>
+        <scale>0.75</scale>
+        <frame>1.52:0, 1.92:0.3334, 3.01:0.6666, 3.011:0.3334, 4.1:0.6666, 4.5:0.999</frame>
+      </li>
+      <li>
+        <name>black fire 7</name>
+        <element>Dark_Pillar</element>
+        <time>2.02~4.45</time>
+        <upright>true</upright>
+        <position>(-1.4,-1.5)</position>
+        <scale>2.02:(1.1,0) overshoot, 2.32:(1.25,1.3), 4:(1.25,1.3) inQuad, 4.45:(0.8,0)</scale>
+        <glow>0.5</glow>
+        <frame>loop(14)</frame>
+      </li>
+      <li>
+        <name>eclipse</name>
+        <element>Dark_Eclipse</element>
+        <time>0.2~5.4</time>
+        <position>0.2:(-18,6.6) outQuad, 1.5:(0,4.6), 4.2:(0,4.6) inQuad, 5.4:(18,6.6)</position>
+        <scale>1.15</scale>
+        <glow>1</glow>
+        <frame>loop(10)</frame>
+      </li>
+      <li>
+        <name>glints on its rim</name>
+        <element>Dark_Glint</element>
+        <mode>Add</mode>
+        <upright>true</upright>
+        <position>(0,4.6)</position>
+        <emitter>
+          <rate>7</rate>
+          <perLevel>0.25</perLevel>
+          <emitTime>1.4~4.2</emitTime>
+          <shape>circle(3.2)</shape>
+          <life>0.3~0.6</life>
+          <size>0.6~1.3</size>
+          <frame>fit</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>the ring it lets go</name>
+        <element>Dark_Ring</element>
+        <plane>Ground</plane>
+        <time>1.6~2.7</time>
+        <scale>3</scale>
+        <rotation>20</rotation>
+      </li>
+      <li>
+        <name>outer ring</name>
+        <element>Dark_Ring</element>
+        <plane>Ground</plane>
+        <time>1.72~3.12</time>
+        <scale>4.6</scale>
+        <rotation>150</rotation>
+      </li>
+      <li>
+        <name>flash</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>1.6~1.8</time>
+        <scale>1.6:2.25 outExpo, 1.72:9</scale>
+        <opacity>1.6:1 outQuad, 1.8:0</opacity>
+        <color>#f0dcff</color>
+      </li>
+      <li>
+        <name>glint rays</name>
+        <element>Impact_Rays</element>
+        <mode>Add</mode>
+        <time>1.6~1.8</time>
+        <scale>1.6:1.75 outExpo, 1.77:5</scale>
+        <rotation>15</rotation>
+        <opacity>1.6:1, 1.69:1 outQuad, 1.8:0</opacity>
+        <color>#f0dcff</color>
+        <frame>hold(1)</frame>
+      </li>
+      <li>
+        <name>ground dust</name>
+        <element>Earth_Dust</element>
+        <mode>Lit</mode>
+        <plane>Ground</plane>
+        <emitter>
+          <burst>16</burst>
+          <emitTime>1.6~1.66</emitTime>
+          <shape>ring(1.2)</shape>
+          <radial>true</radial>
+          <angle>-20~20</angle>
+          <speed>4~9</speed>
+          <drag>2</drag>
+          <life>0.7~1.1</life>
+          <size>1.2~2</size>
+          <rotation>0~360</rotation>
+          <opacityOverLife>0:0, 0.2:0.5, 0.7:0.4, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>thrown stone</name>
+        <element>Rock_Debris</element>
+        <mode>Lit</mode>
+        <emitter>
+          <burst>12</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>1.6~1.64</emitTime>
+          <shape>ring(1)</shape>
+          <radial>true</radial>
+          <angle>-24~24</angle>
+          <speed>5~10</speed>
+          <drag>2.4</drag>
+          <life>3~4.2</life>
+          <size>0.3~0.6</size>
+          <rotation>0~360</rotation>
+          <spin>-420~420</spin>
+          <opacityOverLife>0:1, 0.88:1, 1:0</opacityOverLife>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>frame ink</name>
+        <mode>Ink</mode>
+        <time>1.6~1.76</time>
+        <color>1.6:#c455ff hold, 1.66:#0a0414 hold, 1.71:#ff8ff0</color>
+      </li>
+      <li>
+        <name>frame paper</name>
+        <mode>Paper</mode>
+        <time>1.6~1.76</time>
+        <color>1.6:#0a0414 hold, 1.66:#ffffff hold, 1.71:#2a1160</color>
+      </li>
+      <li>
+        <name>frame negative</name>
+        <mode>Invert</mode>
+        <time>1.76~1.88</time>
+      </li>
+      <li>
+        <name>frame tone</name>
+        <element>Ink_Halftone</element>
+        <mode>Over</mode>
+        <time>1.6~1.76</time>
+        <rotation>20</rotation>
+        <color>1.6:#c455ff hold, 1.66:#0a0414 hold, 1.71:#ff8ff0</color>
+        <scale>1.6:2.86 outExpo, 1.76:3.9</scale>
+      </li>
+      <li>
+        <name>frame lines</name>
+        <element>Ink_Wedge</element>
+        <mode>Over</mode>
+        <color>1.6:#c455ff hold, 1.66:#0a0414 hold, 1.71:#ff8ff0</color>
+        <emitter>
+          <burst>44</burst>
+          <emitTime>1.6~1.605</emitTime>
+          <shape>ring(17)</shape>
+          <radial>true</radial>
+          <angle>177~183</angle>
+          <speed>1~3</speed>
+          <life>0.16~0.16</life>
+          <size>0.193~0.464</size>
+          <align>true</align>
+          <stretch>1.497</stretch>
+        </emitter>
+      </li>
+      <li>
+        <name>frame burst</name>
+        <element>Ink_Wedge</element>
+        <mode>Over</mode>
+        <color>1.6:#c455ff hold, 1.66:#0a0414 hold, 1.71:#ff8ff0</color>
+        <emitter>
+          <burst>30</burst>
+          <emitTime>1.6~1.605</emitTime>
+          <shape>ring(0.12)</shape>
+          <radial>true</radial>
+          <angle>-4~4</angle>
+          <speed>1~5</speed>
+          <drag>3</drag>
+          <life>0.16~0.16</life>
+          <size>0.258~0.645</size>
+          <align>true</align>
+          <stretch>0.405</stretch>
+        </emitter>
+      </li>
+
+      <li>
+        <name>wisps coming off it</name>
+        <element>Dark_Wisp</element>
+        <upright>true</upright>
+        <position>(0,2.4)</position>
+        <emitter>
+          <rate>16</rate>
+          <perLevel>0.25</perLevel>
+          <emitTime>1.8~4.1</emitTime>
+          <shape>circle(4)</shape>
+          <angle>-14~14</angle>
+          <speed>1~2.4</speed>
+          <life>0.5~0.9</life>
+          <size>0.7~1.2</size>
+          <sizeOverLife>0:0 outBack, 0.2:1, 0.5:1, 1:0</sizeOverLife>
+          <align>true</align>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>embers</name>
+        <element>Dark_Mote</element>
+        <mode>Add</mode>
+        <upright>true</upright>
+        <position>(0,1.6)</position>
+        <emitter>
+          <rate>40</rate>
+          <perLevel>0.25</perLevel>
+          <emitTime>1.7~4.3</emitTime>
+          <shape>circle(4)</shape>
+          <angle>-22~22</angle>
+          <speed>1.6~3.6</speed>
+          <drag>0.6</drag>
+          <accel>(0,1.2)</accel>
+          <life>0.5~1.0</life>
+          <size>0.3~0.7</size>
+          <opacityOverLife>0:1, 0.25:0.35, 0.45:1, 0.7:0.3, 0.85:0.9, 1:0</opacityOverLife>
+          <colorOverLife>0:#ffd6ff, 0.4:#e07bff, 1:#7a3cff</colorOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>ash, over the field</name>
+        <element>Dark_Ash</element>
+        <upright>true</upright>
+        <position>(0,1)</position>
+        <emitter>
+          <rate>44</rate>
+          <perLevel>0.25</perLevel>
+          <emitTime>1.7~5.2</emitTime>
+          <shape>circle(5)</shape>
+          <angle>-25~25</angle>
+          <speed>0.4~1.4</speed>
+          <accel>(0,0.8)</accel>
+          <life>1.2~2</life>
+          <size>0.6~1.3</size>
+          <sizeOverLife>0:0 outBack, 0.15:1, 0.6:1, 1:0</sizeOverLife>
+          <rotation>0~360</rotation>
+          <spin>-120~120</spin>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>smoke</name>
+        <element>Dark_Smoke</element>
+        <mode>Lit</mode>
+        <upright>true</upright>
+        <position>(0,1)</position>
+        <emitter>
+          <rate>10</rate>
+          <emitTime>2~4.6</emitTime>
+          <shape>circle(4)</shape>
+          <angle>-30~30</angle>
+          <speed>0.3~0.9</speed>
+          <life>1.4~2.2</life>
+          <size>0.9~1.6</size>
+          <rotation>0~360</rotation>
+          <spin>-30~30</spin>
+          <opacityOverLife>0:0, 0.2:0.6, 0.6:0.45, 1:0</opacityOverLife>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>ambient</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <scale>0:4 outQuad, 1.5:9, 1.6:10 outExpo, 1.8:16, 4.2:13 outQuad, 6:10</scale>
+        <opacity>0:0, 1.5:0.06, 1.6:0.5 outQuad, 2.3:0.12, 4.2:0.1 outQuad, 6:0</opacity>
+        <color>#8a4dff</color>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+       Black Hole: a hole is opened over the field, it feeds, and it shuts. One
+       effect, played at the target. Its bodies are its own, all five: the hole
+       (Dark_Hole), the ground wound into a disc under it (Dark_Disk), the crown of
+       black fire round it (Dark_Crown), the jet it throws (Dark_Jet) and the ring
+       it lets go at the end (Dark_Nova).
+         0.0  the light goes, and what is left of it is drawn up to one point over
+              the target
+         0.8  the ground begins to turn: five arms of darkness wind into a pit
+              under everything, twenty-nine cells across
+         2.2  a point of light over the target, and a line of light across the
+              sky through it. Nothing else moves
+         2.8  it OPENS out of that point (impact frame): a disc of nothing with its
+              light bent round it, twenty cells from side to side, in a crown of
+              black fire that turns. It grows by a fifth while it feeds
+         3.4  it FEEDS, and this is when it strikes (impact frame, held as a
+              negative): a jet of white light in a sheath of black fire goes up off
+              the screen and down onto the target. For three seconds everything
+              runs in to it: streaks from all round, stone lifted off the ground,
+              dust dragged round the pit
+         4.4  and 5.4: it pulses. The jets swell, the crown flares, a ring goes
+              out from where the jet stands (two quick impact frames)
+         6.5  the jets are drawn back in. The hole swells
+         7.2  everything falls into it: the crown, the pit, the hole itself, to a
+              point
+         7.5  a tenth of a second of nothing at all
+         7.6  it LETS GO (impact frames, held as a negative): a ring of white with
+              black fire behind it goes out past the edge of the screen, and
+              another after it; the ground answers; what it took comes back down
+         7.8  ash over the whole field, and the light comes back slowly
+       It is one idea on purpose: the hole. Everything else is what it does.
+       ══════════════════════════════════════════════════════════════════════ -->
+  <ManaOdyssey.Vfx.VfxDef>
+    <defName>MO_Dark_BlackHole</defName>
+    <label>black hole</label>
+    <duration>12</duration>
+    <shake>0.8:0.03:1.4, 2.8:0.14:0.4, 3.4:0.22:0.5, 3.9:0.07:2.6, 4.4:0.13:0.3, 5.4:0.13:0.3, 6.9:0.1:0.6, 7.6:0.28:0.8</shake>
+    <reach>44</reach>
+    <layers>
+      <li>
+        <name>the light going out</name>
+        <element>Shadow_Blob</element>
+        <mode>Lit</mode>
+        <scale>0:10 outQuad, 2:40</scale>
+        <opacity>0:0, 1.6:0.88, 7.7:0.88 outQuad, 10:0</opacity>
+      </li>
+      <li>
+        <name>the light of the place, taken</name>
+        <element>Dark_Mote</element>
+        <mode>Add</mode>
+        <position>(0,7.5)</position>
+        <emitter>
+          <rate>70</rate>
+          <perLevel>0.25</perLevel>
+          <emitTime>0.2~2.7</emitTime>
+          <shape>ring(11)</shape>
+          <radial>true</radial>
+          <angle>170~190</angle>
+          <speed>19.25~22.55</speed>
+          <life>0.42~0.5</life>
+          <size>0.3~0.6</size>
+          <opacityOverLife>0:0, 0.3:1, 1:0.6</opacityOverLife>
+          <colorOverLife>0:#f0dcff, 0.5:#c98aff, 1:#7a3cff</colorOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>violet under everything</name>
+        <element>Glow_Soft</element>
+        <mode>Add</mode>
+        <plane>Ground</plane>
+        <time>0.8~9.4</time>
+        <scale>0.8:4 outQuad, 2.8:34, 7.2:34 inQuad, 7.5:3, 7.6:3 outExpo, 8:38, 9.4:40</scale>
+        <opacity>0.8:0, 2.8:0.12, 7.2:0.12, 7.5:0.04, 7.6:0.4 outQuad, 9.4:0</opacity>
+        <color>#5a2bd0</color>
+      </li>
+      <li>
+        <name>the ground, turning</name>
+        <element>Dark_Disk</element>
+        <plane>Ground</plane>
+        <time>0.8~7.5</time>
+        <scale>0.8:0 outQuad, 2.8:1.2, 6.9:1.2 inQuad, 7.5:0</scale>
+        <glow>0.8:0.3, 3.38:0.4, 3.4:1.5 outQuad, 4:0.6, 4.4:0.6, 4.42:1.3 outQuad, 4.9:0.6, 5.4:0.6, 5.42:1.3 outQuad, 5.9:0.6</glow>
+        <frame>loop(7)</frame>
+      </li>
+      <li>
+        <name>dust dragged round</name>
+        <element>Earth_Dust</element>
+        <mode>Lit</mode>
+        <plane>Ground</plane>
+        <emitter>
+          <rate>30</rate>
+          <emitTime>1.2~7</emitTime>
+          <shape>ring(11)</shape>
+          <radial>true</radial>
+          <angle>115~135</angle>
+          <speed>6~9</speed>
+          <drag>0.5</drag>
+          <life>1.2~1.6</life>
+          <size>1.4~2.4</size>
+          <rotation>0~360</rotation>
+          <opacityOverLife>0:0, 0.2:0.5, 0.7:0.4, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>a line of light</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>2.25~2.9</time>
+        <position>(0,7.5)</position>
+        <scale>2.25:(0,0.3) outExpo, 2.55:(26,0.42), 2.8:(36,0.14), 2.9:(44,0)</scale>
+        <opacity>2.25:0, 2.3:1, 2.8:1, 2.9:0</opacity>
+        <color>#f0dcff</color>
+      </li>
+      <li>
+        <name>a point of light</name>
+        <element>Dark_Glint</element>
+        <mode>Add</mode>
+        <time>2.2~2.86</time>
+        <position>(0,7.5)</position>
+        <scale>2.2:1 outBack, 2.45:9, 2.8:10, 2.86:1</scale>
+        <frame>2.2:0, 2.45:0.5, 2.86:0.5</frame>
+      </li>
+      <li>
+        <name>the point, opening</name>
+        <element>Impact_Rays</element>
+        <mode>Add</mode>
+        <time>2.3~2.8</time>
+        <position>(0,7.5)</position>
+        <scale>2.3:1.575 outExpo, 2.725:4.5</scale>
+        <rotation>45</rotation>
+        <opacity>2.3:1, 2.525:1 outQuad, 2.8:0</opacity>
+        <color>#f0dcff</color>
+        <frame>hold(2)</frame>
+      </li>
+      <li>
+        <name>crown of black fire</name>
+        <element>Dark_Crown</element>
+        <time>2.8~7.5</time>
+        <upright>true</upright>
+        <position>(0,7.5)</position>
+        <scale>2.8:0 overshoot, 3.3:1.3, 4.4:1.37, 4.44:1.54 outQuad, 4.85:1.4, 5.4:1.44, 5.44:1.62 outQuad, 5.85:1.48, 6.5:1.53, 6.9:1.55 inOutSine, 7.2:1.72 inQuad, 7.5:0</scale>
+        <glow>0.25</glow>
+        <frame>loop(9)</frame>
+      </li>
+      <li>
+        <name>hole</name>
+        <element>Dark_Hole</element>
+        <time>2.8~7.5</time>
+        <upright>true</upright>
+        <position>(0,7.5)</position>
+        <scale>2.8:0 overshoot, 3.25:1.25, 6.5:1.5, 6.9:1.5 inOutSine, 7.2:1.66 inQuad, 7.5:0</scale>
+        <glow>0.9</glow>
+        <frame>loop(12)</frame>
+      </li>
+      <li>
+        <name>jet, up</name>
+        <element>Dark_Jet</element>
+        <time>3.4~6.64</time>
+        <upright>true</upright>
+        <position>3.4:(0,9.7), 6.5:(0,10.25)</position>
+        <scale>3.4:(1.6,0) outExpo, 3.52:(1.6,1.5), 4.4:(1.6,1.5), 4.44:(2.3,1.5) outQuad, 4.85:(1.6,1.5), 5.4:(1.6,1.5), 5.44:(2.3,1.5) outQuad, 5.85:(1.6,1.5), 6.5:(1.6,1.5) inQuad, 6.64:(0.8,0)</scale>
+        <glow>0.8</glow>
+        <frame>loop(16)</frame>
+      </li>
+      <li>
+        <name>jet, down onto the target</name>
+        <element>Dark_Jet</element>
+        <time>3.4~6.64</time>
+        <upright>true</upright>
+        <position>3.4:(0,5.3), 6.5:(0,4.75)</position>
+        <scale>3.4:(1.6,0) outExpo, 3.48:(1.6,0.465), 4.4:(1.6,0.465), 4.44:(2.3,0.465) outQuad, 4.85:(1.6,0.465), 5.4:(1.6,0.465), 5.44:(2.3,0.465) outQuad, 5.85:(1.6,0.465), 6.5:(1.6,0.465) inQuad, 6.64:(0.8,0)</scale>
+        <rotation>180</rotation>
+        <glow>0.8</glow>
+        <frame>loop(16)</frame>
+      </li>
+      <li>
+        <name>frame ink</name>
+        <mode>Ink</mode>
+        <time>2.8~2.96</time>
+        <color>2.8:#c455ff hold, 2.86:#0a0414 hold, 2.91:#ff8ff0</color>
+      </li>
+      <li>
+        <name>frame paper</name>
+        <mode>Paper</mode>
+        <time>2.8~2.96</time>
+        <color>2.8:#0a0414 hold, 2.86:#ffffff hold, 2.91:#2a1160</color>
+      </li>
+      <li>
+        <name>frame tone</name>
+        <element>Ink_Halftone</element>
+        <mode>Over</mode>
+        <position>(0,7.5)</position>
+        <time>2.8~2.96</time>
+        <rotation>20</rotation>
+        <color>2.8:#c455ff hold, 2.86:#0a0414 hold, 2.91:#ff8ff0</color>
+        <scale>2.8:3.3 outExpo, 2.96:4.5</scale>
+      </li>
+      <li>
+        <name>frame lines</name>
+        <element>Ink_Wedge</element>
+        <mode>Over</mode>
+        <position>(0,7.5)</position>
+        <color>2.8:#c455ff hold, 2.86:#0a0414 hold, 2.91:#ff8ff0</color>
+        <emitter>
+          <burst>44</burst>
+          <emitTime>2.8~2.805</emitTime>
+          <shape>ring(19)</shape>
+          <radial>true</radial>
+          <angle>177~183</angle>
+          <speed>1~3</speed>
+          <life>0.16~0.16</life>
+          <size>0.208~0.499</size>
+          <align>true</align>
+          <stretch>1.571</stretch>
+        </emitter>
+      </li>
+      <li>
+        <name>frame burst</name>
+        <element>Ink_Wedge</element>
+        <mode>Over</mode>
+        <position>(0,7.5)</position>
+        <color>2.8:#c455ff hold, 2.86:#0a0414 hold, 2.91:#ff8ff0</color>
+        <emitter>
+          <burst>30</burst>
+          <emitTime>2.8~2.805</emitTime>
+          <shape>ring(0.12)</shape>
+          <radial>true</radial>
+          <angle>-4~4</angle>
+          <speed>1~5</speed>
+          <drag>3</drag>
+          <life>0.16~0.16</life>
+          <size>0.277~0.693</size>
+          <align>true</align>
+          <stretch>0.45</stretch>
+        </emitter>
+      </li>
+
+      <li>
+        <name>opening flash</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>2.8~2.96</time>
+        <position>(0,7.5)</position>
+        <scale>2.8:1.75 outExpo, 2.896:7</scale>
+        <opacity>2.8:1 outQuad, 2.96:0</opacity>
+        <color>#f0dcff</color>
+      </li>
+      <li>
+        <name>opening rays</name>
+        <element>Impact_Rays</element>
+        <mode>Add</mode>
+        <time>2.8~2.98</time>
+        <position>(0,7.5)</position>
+        <scale>2.8:2.45 outExpo, 2.953:7</scale>
+        <rotation>12</rotation>
+        <opacity>2.8:1, 2.881:1 outQuad, 2.98:0</opacity>
+        <color>#f0dcff</color>
+        <frame>hold(1)</frame>
+      </li>
+      <li>
+        <name>the ground answering</name>
+        <element>Dark_Ring</element>
+        <plane>Ground</plane>
+        <time>2.84~3.74</time>
+        <scale>3</scale>
+        <rotation>20</rotation>
+      </li>
+      <li>
+        <name>frame ink</name>
+        <mode>Ink</mode>
+        <time>3.4~3.56</time>
+        <color>3.4:#c455ff hold, 3.46:#0a0414 hold, 3.51:#ff8ff0</color>
+      </li>
+      <li>
+        <name>frame paper</name>
+        <mode>Paper</mode>
+        <time>3.4~3.56</time>
+        <color>3.4:#0a0414 hold, 3.46:#ffffff hold, 3.51:#2a1160</color>
+      </li>
+      <li>
+        <name>frame negative</name>
+        <mode>Invert</mode>
+        <time>3.56~3.86</time>
+      </li>
+      <li>
+        <name>frame tone</name>
+        <element>Ink_Halftone</element>
+        <mode>Over</mode>
+        <time>3.4~3.56</time>
+        <rotation>20</rotation>
+        <color>3.4:#c455ff hold, 3.46:#0a0414 hold, 3.51:#ff8ff0</color>
+        <scale>3.4:5.5 outExpo, 3.56:7.5</scale>
+      </li>
+      <li>
+        <name>frame lines</name>
+        <element>Ink_Wedge</element>
+        <mode>Over</mode>
+        <color>3.4:#c455ff hold, 3.46:#0a0414 hold, 3.51:#ff8ff0</color>
+        <emitter>
+          <burst>44</burst>
+          <emitTime>3.4~3.405</emitTime>
+          <shape>ring(29)</shape>
+          <radial>true</radial>
+          <angle>177~183</angle>
+          <speed>1~3</speed>
+          <life>0.16~0.16</life>
+          <size>0.268~0.644</size>
+          <align>true</align>
+          <stretch>1.918</stretch>
+        </emitter>
+      </li>
+      <li>
+        <name>frame burst</name>
+        <element>Ink_Wedge</element>
+        <mode>Over</mode>
+        <color>3.4:#c455ff hold, 3.46:#0a0414 hold, 3.51:#ff8ff0</color>
+        <emitter>
+          <burst>30</burst>
+          <emitTime>3.4~3.405</emitTime>
+          <shape>ring(0.12)</shape>
+          <radial>true</radial>
+          <angle>-4~4</angle>
+          <speed>1~5</speed>
+          <drag>3</drag>
+          <life>0.16~0.16</life>
+          <size>0.358~0.894</size>
+          <align>true</align>
+          <stretch>0.639</stretch>
+        </emitter>
+      </li>
+
+      <li>
+        <name>flash where it lands</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>3.4~3.62</time>
+        <scale>3.4:3 outExpo, 3.532:12</scale>
+        <opacity>3.4:1 outQuad, 3.62:0</opacity>
+        <color>#f0dcff</color>
+      </li>
+      <li>
+        <name>rays where it lands</name>
+        <element>Impact_Rays</element>
+        <mode>Add</mode>
+        <time>3.4~3.6</time>
+        <scale>3.4:3.15 outExpo, 3.57:9</scale>
+        <rotation>40</rotation>
+        <opacity>3.4:1, 3.49:1 outQuad, 3.6:0</opacity>
+        <color>#f0dcff</color>
+        <frame>hold(0)</frame>
+      </li>
+      <li>
+        <name>second rays</name>
+        <element>Impact_Rays</element>
+        <mode>Add</mode>
+        <time>3.47~3.67</time>
+        <scale>3.47:4.2 outExpo, 3.64:12</scale>
+        <rotation>100</rotation>
+        <opacity>3.47:1, 3.56:1 outQuad, 3.67:0</opacity>
+        <color>#f0dcff</color>
+        <frame>hold(3)</frame>
+      </li>
+      <li>
+        <name>ring where it lands</name>
+        <element>Dark_Ring</element>
+        <plane>Ground</plane>
+        <time>3.4~4.4</time>
+        <scale>3.4</scale>
+        <rotation>60</rotation>
+      </li>
+      <li>
+        <name>ring where it lands, further</name>
+        <element>Dark_Ring</element>
+        <plane>Ground</plane>
+        <time>3.5~4.8</time>
+        <scale>5.4</scale>
+        <rotation>170</rotation>
+      </li>
+      <li>
+        <name>ground dust</name>
+        <element>Earth_Dust</element>
+        <mode>Lit</mode>
+        <plane>Ground</plane>
+        <emitter>
+          <burst>18</burst>
+          <emitTime>3.4~3.46</emitTime>
+          <shape>ring(1.2)</shape>
+          <radial>true</radial>
+          <angle>-20~20</angle>
+          <speed>5~10</speed>
+          <drag>2</drag>
+          <life>0.7~1.1</life>
+          <size>1.4~2.2</size>
+          <rotation>0~360</rotation>
+          <opacityOverLife>0:0, 0.2:0.5, 0.7:0.4, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>light where it lands</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>3.4~6.62</time>
+        <scale>3.4:2 outExpo, 3.6:5, 6.5:4.4 inQuad, 6.62:0.5</scale>
+        <opacity>3.4:1, 3.6:0.5, 6.5:0.5, 6.62:0</opacity>
+        <color>#f0dcff</color>
+      </li>
+      <li>
+        <name>black fire torn off where it lands</name>
+        <element>Dark_Wisp</element>
+        <emitter>
+          <rate>26</rate>
+          <perLevel>0.2</perLevel>
+          <emitTime>3.42~6.5</emitTime>
+          <shape>ring(0.5)</shape>
+          <radial>true</radial>
+          <angle>-30~30</angle>
+          <speed>4~9</speed>
+          <drag>2.4</drag>
+          <life>0.4~0.7</life>
+          <size>0.7~1.3</size>
+          <sizeOverLife>0:1, 0.5:1, 1:0</sizeOverLife>
+          <align>true</align>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>stone taken up</name>
+        <element>Rock_Debris</element>
+        <mode>Lit</mode>
+        <upright>true</upright>
+        <position>(0,-0.5)</position>
+        <emitter>
+          <rate>28</rate>
+          <perLevel>0.2</perLevel>
+          <emitTime>3.4~6.9</emitTime>
+          <shape>box(20,3)</shape>
+          <angle>-14~14</angle>
+          <speed>4~8</speed>
+          <accel>(0,7)</accel>
+          <life>0.9~1.2</life>
+          <size>0.7~1.7</size>
+          <sizeOverLife>0:0 outBack, 0.12:1, 0.7:1, 1:0</sizeOverLife>
+          <rotation>0~360</rotation>
+          <spin>-300~300</spin>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>frame ink</name>
+        <mode>Ink</mode>
+        <time>4.4~4.49</time>
+        <color>4.4:#c455ff hold, 4.45:#0a0414</color>
+      </li>
+      <li>
+        <name>frame paper</name>
+        <mode>Paper</mode>
+        <time>4.4~4.49</time>
+        <color>4.4:#0a0414 hold, 4.45:#ffffff</color>
+      </li>
+      <li>
+        <name>frame negative</name>
+        <mode>Invert</mode>
+        <time>4.49~4.55</time>
+      </li>
+      <li>
+        <name>frame tone</name>
+        <element>Ink_Halftone</element>
+        <mode>Over</mode>
+        <time>4.4~4.49</time>
+        <rotation>20</rotation>
+        <color>4.4:#c455ff hold, 4.45:#0a0414</color>
+        <scale>4.4:3.52 outExpo, 4.49:4.8</scale>
+      </li>
+      <li>
+        <name>frame lines</name>
+        <element>Ink_Wedge</element>
+        <mode>Over</mode>
+        <color>4.4:#c455ff hold, 4.45:#0a0414</color>
+        <emitter>
+          <burst>44</burst>
+          <emitTime>4.4~4.405</emitTime>
+          <shape>ring(20)</shape>
+          <radial>true</radial>
+          <angle>177~183</angle>
+          <speed>1~3</speed>
+          <life>0.09~0.09</life>
+          <size>0.215~0.515</size>
+          <align>true</align>
+          <stretch>1.608</stretch>
+        </emitter>
+      </li>
+      <li>
+        <name>frame burst</name>
+        <element>Ink_Wedge</element>
+        <mode>Over</mode>
+        <color>4.4:#c455ff hold, 4.45:#0a0414</color>
+        <emitter>
+          <burst>30</burst>
+          <emitTime>4.4~4.405</emitTime>
+          <shape>ring(0.12)</shape>
+          <radial>true</radial>
+          <angle>-4~4</angle>
+          <speed>1~5</speed>
+          <drag>3</drag>
+          <life>0.09~0.09</life>
+          <size>0.286~0.716</size>
+          <align>true</align>
+          <stretch>0.471</stretch>
+        </emitter>
+      </li>
+
+      <li>
+        <name>pulse 1: ring</name>
+        <element>Dark_Ring</element>
+        <plane>Ground</plane>
+        <time>4.4~5.4</time>
+        <scale>3.8</scale>
+        <rotation>30</rotation>
+      </li>
+      <li>
+        <name>pulse 1: flash</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>4.4~4.58</time>
+        <scale>4.4:2.25 outExpo, 4.508:9</scale>
+        <opacity>4.4:1 outQuad, 4.58:0</opacity>
+        <color>#f0dcff</color>
+      </li>
+      <li>
+        <name>pulse 1: rays</name>
+        <element>Impact_Rays</element>
+        <mode>Add</mode>
+        <time>4.4~4.58</time>
+        <scale>4.4:2.8 outExpo, 4.553:8</scale>
+        <rotation>20</rotation>
+        <opacity>4.4:1, 4.481:1 outQuad, 4.58:0</opacity>
+        <color>#f0dcff</color>
+        <frame>hold(1)</frame>
+      </li>
+      <li>
+        <name>pulse 1: dust</name>
+        <element>Earth_Dust</element>
+        <mode>Lit</mode>
+        <plane>Ground</plane>
+        <emitter>
+          <burst>12</burst>
+          <emitTime>4.4~4.46</emitTime>
+          <shape>ring(1.2)</shape>
+          <radial>true</radial>
+          <angle>-20~20</angle>
+          <speed>5~10</speed>
+          <drag>2</drag>
+          <life>0.7~1.1</life>
+          <size>1.4~2.2</size>
+          <rotation>0~360</rotation>
+          <opacityOverLife>0:0, 0.2:0.5, 0.7:0.4, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>frame ink</name>
+        <mode>Ink</mode>
+        <time>5.4~5.49</time>
+        <color>5.4:#c455ff hold, 5.45:#0a0414</color>
+      </li>
+      <li>
+        <name>frame paper</name>
+        <mode>Paper</mode>
+        <time>5.4~5.49</time>
+        <color>5.4:#0a0414 hold, 5.45:#ffffff</color>
+      </li>
+      <li>
+        <name>frame negative</name>
+        <mode>Invert</mode>
+        <time>5.49~5.55</time>
+      </li>
+      <li>
+        <name>frame tone</name>
+        <element>Ink_Halftone</element>
+        <mode>Over</mode>
+        <time>5.4~5.49</time>
+        <rotation>20</rotation>
+        <color>5.4:#c455ff hold, 5.45:#0a0414</color>
+        <scale>5.4:3.52 outExpo, 5.49:4.8</scale>
+      </li>
+      <li>
+        <name>frame lines</name>
+        <element>Ink_Wedge</element>
+        <mode>Over</mode>
+        <color>5.4:#c455ff hold, 5.45:#0a0414</color>
+        <emitter>
+          <burst>44</burst>
+          <emitTime>5.4~5.405</emitTime>
+          <shape>ring(20)</shape>
+          <radial>true</radial>
+          <angle>177~183</angle>
+          <speed>1~3</speed>
+          <life>0.09~0.09</life>
+          <size>0.215~0.515</size>
+          <align>true</align>
+          <stretch>1.608</stretch>
+        </emitter>
+      </li>
+      <li>
+        <name>frame burst</name>
+        <element>Ink_Wedge</element>
+        <mode>Over</mode>
+        <color>5.4:#c455ff hold, 5.45:#0a0414</color>
+        <emitter>
+          <burst>30</burst>
+          <emitTime>5.4~5.405</emitTime>
+          <shape>ring(0.12)</shape>
+          <radial>true</radial>
+          <angle>-4~4</angle>
+          <speed>1~5</speed>
+          <drag>3</drag>
+          <life>0.09~0.09</life>
+          <size>0.286~0.716</size>
+          <align>true</align>
+          <stretch>0.471</stretch>
+        </emitter>
+      </li>
+
+      <li>
+        <name>pulse 2: ring</name>
+        <element>Dark_Ring</element>
+        <plane>Ground</plane>
+        <time>5.4~6.4</time>
+        <scale>4.6</scale>
+        <rotation>110</rotation>
+      </li>
+      <li>
+        <name>pulse 2: flash</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>5.4~5.58</time>
+        <scale>5.4:2.25 outExpo, 5.508:9</scale>
+        <opacity>5.4:1 outQuad, 5.58:0</opacity>
+        <color>#f0dcff</color>
+      </li>
+      <li>
+        <name>pulse 2: rays</name>
+        <element>Impact_Rays</element>
+        <mode>Add</mode>
+        <time>5.4~5.58</time>
+        <scale>5.4:2.8 outExpo, 5.553:8</scale>
+        <rotation>70</rotation>
+        <opacity>5.4:1, 5.481:1 outQuad, 5.58:0</opacity>
+        <color>#f0dcff</color>
+        <frame>hold(2)</frame>
+      </li>
+      <li>
+        <name>pulse 2: dust</name>
+        <element>Earth_Dust</element>
+        <mode>Lit</mode>
+        <plane>Ground</plane>
+        <emitter>
+          <burst>12</burst>
+          <emitTime>5.4~5.46</emitTime>
+          <shape>ring(1.2)</shape>
+          <radial>true</radial>
+          <angle>-20~20</angle>
+          <speed>5~10</speed>
+          <drag>2</drag>
+          <life>0.7~1.1</life>
+          <size>1.4~2.2</size>
+          <rotation>0~360</rotation>
+          <opacityOverLife>0:0, 0.2:0.5, 0.7:0.4, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>everything, falling in</name>
+        <element>Dark_Streak</element>
+        <position>(0,7.5)</position>
+        <emitter>
+          <rate>44</rate>
+          <perLevel>0.25</perLevel>
+          <emitTime>2.9~6.9</emitTime>
+          <shape>ring(11)</shape>
+          <radial>true</radial>
+          <angle>176~184</angle>
+          <speed>27.5~33</speed>
+          <life>0.3~0.36</life>
+          <size>0.9~1.8</size>
+          <sizeOverLife>0:1, 0.7:1, 1:0</sizeOverLife>
+          <align>true</align>
+        </emitter>
+      </li>
+      <li>
+        <name>licks of black fire, torn off the crown</name>
+        <element>Dark_Wisp</element>
+        <position>(0,7.5)</position>
+        <emitter>
+          <rate>22</rate>
+          <perLevel>0.2</perLevel>
+          <emitTime>3.0~7.1</emitTime>
+          <shape>ring(4.2)</shape>
+          <radial>true</radial>
+          <angle>60~100</angle>
+          <speed>3~6</speed>
+          <drag>1.2</drag>
+          <life>0.5~0.9</life>
+          <size>0.9~1.7</size>
+          <sizeOverLife>0:0 outBack, 0.2:1, 0.5:1, 1:0</sizeOverLife>
+          <align>true</align>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>embers off the crown</name>
+        <element>Dark_Mote</element>
+        <mode>Add</mode>
+        <upright>true</upright>
+        <position>(0,7.5)</position>
+        <emitter>
+          <rate>40</rate>
+          <perLevel>0.25</perLevel>
+          <emitTime>3~7.1</emitTime>
+          <shape>circle(5)</shape>
+          <angle>-22~22</angle>
+          <speed>1.6~3.6</speed>
+          <drag>0.6</drag>
+          <accel>(0,1.2)</accel>
+          <life>0.5~1.0</life>
+          <size>0.3~0.8</size>
+          <opacityOverLife>0:1, 0.25:0.35, 0.45:1, 0.7:0.3, 0.85:0.9, 1:0</opacityOverLife>
+          <colorOverLife>0:#ffd6ff, 0.4:#e07bff, 1:#7a3cff</colorOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>everything, faster</name>
+        <element>Dark_Streak</element>
+        <position>(0,7.5)</position>
+        <emitter>
+          <rate>90</rate>
+          <perLevel>0.25</perLevel>
+          <emitTime>6.6~7.42</emitTime>
+          <shape>ring(12)</shape>
+          <radial>true</radial>
+          <angle>176~184</angle>
+          <speed>30~36</speed>
+          <life>0.3~0.36</life>
+          <size>1~2</size>
+          <sizeOverLife>0:1, 0.7:1, 1:0</sizeOverLife>
+          <align>true</align>
+        </emitter>
+      </li>
+      <li>
+        <name>glints, everywhere</name>
+        <element>Dark_Glint</element>
+        <mode>Add</mode>
+        <upright>true</upright>
+        <position>(0,3)</position>
+        <emitter>
+          <rate>30</rate>
+          <perLevel>0.25</perLevel>
+          <emitTime>3~7.2</emitTime>
+          <shape>circle(11)</shape>
+          <life>0.3~0.6</life>
+          <size>0.6~1.5</size>
+          <frame>fit</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>all of it, in a point</name>
+        <element>Dark_Glint</element>
+        <mode>Add</mode>
+        <time>7.44~7.74</time>
+        <position>(0,7.5)</position>
+        <scale>7.44:2, 7.6:7 outExpo, 7.74:13</scale>
+        <frame>7.44:0.2, 7.6:0.5, 7.74:0.5</frame>
+      </li>
+      <li>
+        <name>frame ink</name>
+        <mode>Ink</mode>
+        <time>7.5~7.79</time>
+        <color>7.5:#050208 hold, 7.6:#0a0414 hold, 7.67:#ff8ff0 hold, 7.73:#2a1160</color>
+      </li>
+      <li>
+        <name>frame paper</name>
+        <mode>Paper</mode>
+        <time>7.5~7.79</time>
+        <color>7.5:#050208 hold, 7.6:#ffffff hold, 7.67:#0a0414 hold, 7.73:#ffffff</color>
+      </li>
+      <li>
+        <name>frame negative</name>
+        <mode>Invert</mode>
+        <time>7.79~8.09</time>
+      </li>
+      <li>
+        <name>frame tone</name>
+        <element>Ink_Halftone</element>
+        <mode>Over</mode>
+        <position>(0,7.5)</position>
+        <time>7.5~7.79</time>
+        <rotation>20</rotation>
+        <color>7.5:#050208 hold, 7.6:#0a0414 hold, 7.67:#ff8ff0 hold, 7.73:#2a1160</color>
+        <scale>7.5:5.5 outExpo, 7.79:7.5</scale>
+      </li>
+      <li>
+        <name>frame lines</name>
+        <element>Ink_Wedge</element>
+        <mode>Over</mode>
+        <position>(0,7.5)</position>
+        <color>7.5:#050208 hold, 7.6:#0a0414 hold, 7.67:#ff8ff0 hold, 7.73:#2a1160</color>
+        <emitter>
+          <burst>44</burst>
+          <emitTime>7.5~7.505</emitTime>
+          <shape>ring(29)</shape>
+          <radial>true</radial>
+          <angle>177~183</angle>
+          <speed>1~3</speed>
+          <life>0.29~0.29</life>
+          <size>0.268~0.644</size>
+          <align>true</align>
+          <stretch>1.918</stretch>
+        </emitter>
+      </li>
+      <li>
+        <name>frame burst</name>
+        <element>Ink_Wedge</element>
+        <mode>Over</mode>
+        <position>(0,7.5)</position>
+        <color>7.5:#050208 hold, 7.6:#0a0414 hold, 7.67:#ff8ff0 hold, 7.73:#2a1160</color>
+        <emitter>
+          <burst>30</burst>
+          <emitTime>7.5~7.505</emitTime>
+          <shape>ring(0.12)</shape>
+          <radial>true</radial>
+          <angle>-4~4</angle>
+          <speed>1~5</speed>
+          <drag>3</drag>
+          <life>0.29~0.29</life>
+          <size>0.358~0.894</size>
+          <align>true</align>
+          <stretch>0.639</stretch>
+        </emitter>
+      </li>
+
+      <li>
+        <name>the nova</name>
+        <element>Dark_Nova</element>
+        <time>7.6~9.3</time>
+        <position>(0,7.5)</position>
+        <scale>7.6:0.1 outQuart, 9.3:2.7</scale>
+        <glow>1</glow>
+      </li>
+      <li>
+        <name>the nova, a second</name>
+        <element>Dark_Nova</element>
+        <time>7.74~9.5</time>
+        <position>(0,7.5)</position>
+        <scale>7.74:0.1 outQuart, 9.5:1.9</scale>
+        <rotation>140</rotation>
+        <glow>0.8</glow>
+      </li>
+      <li>
+        <name>the ground answering the nova</name>
+        <element>Dark_Ring</element>
+        <plane>Ground</plane>
+        <time>7.62~8.82</time>
+        <scale>4.4</scale>
+        <rotation>20</rotation>
+      </li>
+      <li>
+        <name>the ground answering, further</name>
+        <element>Dark_Ring</element>
+        <plane>Ground</plane>
+        <time>7.74~9.24</time>
+        <scale>6.6</scale>
+        <rotation>140</rotation>
+      </li>
+      <li>
+        <name>nova flash</name>
+        <element>Glow_Core</element>
+        <mode>Add</mode>
+        <time>7.6~8</time>
+        <position>(0,7.5)</position>
+        <scale>7.6:6.5 outExpo, 7.84:26</scale>
+        <opacity>7.6:1 outQuad, 8:0</opacity>
+        <color>#f0dcff</color>
+      </li>
+      <li>
+        <name>nova rays</name>
+        <element>Impact_Rays</element>
+        <mode>Add</mode>
+        <time>7.6~7.82</time>
+        <position>(0,7.5)</position>
+        <scale>7.6:3.85 outExpo, 7.787:11</scale>
+        <rotation>12</rotation>
+        <opacity>7.6:1, 7.699:1 outQuad, 7.82:0</opacity>
+        <color>#f0dcff</color>
+        <frame>hold(0)</frame>
+      </li>
+      <li>
+        <name>nova rays, second</name>
+        <element>Impact_Rays</element>
+        <mode>Add</mode>
+        <time>7.67~7.89</time>
+        <position>(0,7.5)</position>
+        <scale>7.67:4.9 outExpo, 7.857:14</scale>
+        <rotation>70</rotation>
+        <opacity>7.67:1, 7.769:1 outQuad, 7.89:0</opacity>
+        <color>#f0dcff</color>
+        <frame>hold(3)</frame>
+      </li>
+      <li>
+        <name>black fire thrown out</name>
+        <element>Dark_Wisp</element>
+        <position>(0,7.5)</position>
+        <emitter>
+          <burst>54</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>7.6~7.65</emitTime>
+          <shape>ring(1)</shape>
+          <radial>true</radial>
+          <angle>-18~18</angle>
+          <speed>9~22</speed>
+          <drag>3</drag>
+          <life>0.45~0.8</life>
+          <size>0.9~1.7</size>
+          <sizeOverLife>0:1, 0.5:1, 1:0</sizeOverLife>
+          <align>true</align>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>what it took, coming back down</name>
+        <element>Rock_Debris</element>
+        <mode>Lit</mode>
+        <upright>true</upright>
+        <emitter>
+          <burst>34</burst>
+          <perLevel>0.25</perLevel>
+          <emitTime>7.62~7.8</emitTime>
+          <shape>circle(9)</shape>
+          <angle>-30~30</angle>
+          <speed>7~13</speed>
+          <accel>(0,-14)</accel>
+          <land>true</land>
+          <life>3~4.2</life>
+          <size>0.4~1.1</size>
+          <rotation>0~360</rotation>
+          <spin>-340~340</spin>
+          <opacityOverLife>0:1, 0.88:1, 1:0</opacityOverLife>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>ground dust</name>
+        <element>Earth_Dust</element>
+        <mode>Lit</mode>
+        <plane>Ground</plane>
+        <emitter>
+          <burst>22</burst>
+          <emitTime>7.62~7.68</emitTime>
+          <shape>ring(1.4)</shape>
+          <radial>true</radial>
+          <angle>-20~20</angle>
+          <speed>6~12</speed>
+          <drag>2</drag>
+          <life>0.7~1.1</life>
+          <size>1.6~2.6</size>
+          <rotation>0~360</rotation>
+          <opacityOverLife>0:0, 0.2:0.5, 0.7:0.4, 1:0</opacityOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>ash, over the whole field</name>
+        <element>Dark_Ash</element>
+        <upright>true</upright>
+        <position>(0,2)</position>
+        <emitter>
+          <rate>80</rate>
+          <perLevel>0.2</perLevel>
+          <emitTime>7.7~10.6</emitTime>
+          <shape>box(26,14)</shape>
+          <angle>-25~25</angle>
+          <speed>0.4~1.4</speed>
+          <accel>(0,0.8)</accel>
+          <life>1.2~2.2</life>
+          <size>0.7~1.5</size>
+          <sizeOverLife>0:0 outBack, 0.15:1, 0.6:1, 1:0</sizeOverLife>
+          <rotation>0~360</rotation>
+          <spin>-120~120</spin>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>embers, over the whole field</name>
+        <element>Dark_Mote</element>
+        <mode>Add</mode>
+        <upright>true</upright>
+        <position>(0,2)</position>
+        <emitter>
+          <rate>70</rate>
+          <perLevel>0.2</perLevel>
+          <emitTime>7.7~10</emitTime>
+          <shape>box(26,14)</shape>
+          <angle>-22~22</angle>
+          <speed>1.6~3.6</speed>
+          <drag>0.6</drag>
+          <accel>(0,1.2)</accel>
+          <life>0.6~1.2</life>
+          <size>0.3~0.8</size>
+          <opacityOverLife>0:1, 0.25:0.35, 0.45:1, 0.7:0.3, 0.85:0.9, 1:0</opacityOverLife>
+          <colorOverLife>0:#ffd6ff, 0.4:#e07bff, 1:#7a3cff</colorOverLife>
+        </emitter>
+      </li>
+      <li>
+        <name>black fire still burning where it stood</name>
+        <element>Dark_Wisp</element>
+        <upright>true</upright>
+        <position>(0,2)</position>
+        <emitter>
+          <rate>26</rate>
+          <perLevel>0.2</perLevel>
+          <emitTime>7.7~9.6</emitTime>
+          <shape>box(24,12)</shape>
+          <angle>-14~14</angle>
+          <speed>1~2.6</speed>
+          <life>0.6~1.0</life>
+          <size>0.8~1.6</size>
+          <sizeOverLife>0:0 outBack, 0.2:1, 0.5:1, 1:0</sizeOverLife>
+          <align>true</align>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>smoke</name>
+        <element>Dark_Smoke</element>
+        <mode>Lit</mode>
+        <upright>true</upright>
+        <position>(0,2)</position>
+        <emitter>
+          <rate>14</rate>
+          <emitTime>7.8~9.6</emitTime>
+          <shape>circle(8)</shape>
+          <angle>-30~30</angle>
+          <speed>0.3~0.9</speed>
+          <life>1.4~2.2</life>
+          <size>1.4~2.6</size>
+          <rotation>0~360</rotation>
+          <spin>-30~30</spin>
+          <opacityOverLife>0:0, 0.2:0.6, 0.6:0.45, 1:0</opacityOverLife>
+          <frame>random</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>glints after</name>
+        <element>Dark_Glint</element>
+        <mode>Add</mode>
+        <upright>true</upright>
+        <position>(0,3)</position>
+        <emitter>
+          <rate>24</rate>
+          <perLevel>0.25</perLevel>
+          <emitTime>7.7~9.8</emitTime>
+          <shape>circle(11)</shape>
+          <life>0.3~0.6</life>
+          <size>0.6~1.5</size>
+          <frame>fit</frame>
+        </emitter>
+      </li>
+      <li>
+        <name>ambient</name>
+        <element>Glow_Ambient</element>
+        <mode>Add</mode>
+        <scale>0:4 outQuad, 2:10, 3.4:14 outExpo, 3.6:22, 6.5:18, 7.5:6, 7.6:14 outExpo, 7.8:28, 10:18</scale>
+        <opacity>0:0, 2:0.03, 2.8:0.3 outQuad, 3.3:0.05, 3.4:0.6 outQuad, 4.2:0.05, 7.2:0.05, 7.5:0, 7.6:0.7 outQuad, 8.4:0.2 outQuad, 10.8:0</opacity>
+        <color>#8a4dff</color>
+      </li>
+    </layers>
+  </ManaOdyssey.Vfx.VfxDef>
+
+</Defs>

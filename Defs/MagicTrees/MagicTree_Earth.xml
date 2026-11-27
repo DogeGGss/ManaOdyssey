@@ -1,0 +1,170 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+  <!-- The EARTH affinity tree, AUTHORED (first written by AManaOdyssey-Dev/UI/gen_tree_earth.py). A node opens
+       when it is linked to a learned node BELOW it; the two lowest (Sand Blast, Stone Bullet) are linked to
+       the core. x, y in pixels of the tree (y down, the core at 0, 336). Every number of every passive is a
+       PLACEHOLDER. Design notes: the head of gen_tree_earth.py. -->
+
+  <ManaOdyssey.MagicTreeDef>
+    <defName>MO_Tree_Earth</defName>
+    <affinity>Earth</affinity>
+    <tierHeight>560</tierHeight>
+    <core>0,336</core>
+    <nav>
+      <li>Bastion</li>
+      <li>Golem</li>
+      <li>Quake</li>
+      <li>Loam</li>
+    </nav>
+    <nodes>
+      <li><id>sandblast</id><spell>MO_Spell_Earth_SandBlast</spell><pos>-240,-98</pos></li>
+      <li><id>bullet</id><spell>MO_Spell_Earth_StoneBullet</spell><pos>240,-98</pos></li>
+      <li><id>excavate</id><spell>MO_Spell_Earth_Excavate</spell><pos>0,-322</pos></li>
+      <li><id>till</id><spell>MO_Spell_Earth_Till</spell><pos>-690,-392</pos></li>
+      <li><id>mendstone</id><spell>MO_Spell_Earth_MendStone</spell><pos>-720,-742</pos></li>
+      <li><id>quagmire</id><spell>MO_Spell_Earth_Quagmire</spell><pos>-390,-700</pos></li>
+      <li><id>boulder</id><spell>MO_Spell_Earth_Boulder</spell><pos>120,-728</pos></li>
+      <li><id>gauntlet</id><spell>MO_Spell_Earth_StoneGauntlet</spell><pos>450,-700</pos></li>
+      <li><id>stoneskin</id><spell>MO_Spell_Earth_Stoneskin</spell><pos>705,-770</pos></li>
+      <li><id>fertile</id><spell>MO_Spell_Earth_FertileGround</spell><pos>-750,-1316</pos></li>
+      <li><id>stonewall</id><spell>MO_Spell_Earth_StoneWall</spell><pos>-360,-1288</pos></li>
+      <li><id>fangs</id><spell>MO_Spell_Earth_StoneFangs</spell><pos>90,-1302</pos></li>
+      <li><id>bulwark</id><spell>MO_Spell_Earth_Bulwark</spell><pos>570,-1302</pos></li>
+      <li><id>shelter</id><spell>MO_Spell_Earth_StoneShelter</spell><pos>-780,-1862</pos></li>
+      <li><id>sandstorm</id><spell>MO_Spell_Earth_Sandstorm</spell><pos>-390,-1848</pos></li>
+      <li><id>spire</id><spell>MO_Spell_Earth_StoneSpire</spell><pos>0,-1848</pos></li>
+      <li><id>golem</id><spell>MO_Spell_Earth_Golem</spell><pos>450,-1862</pos></li>
+      <li><id>earthquake</id><spell>MO_Spell_Earth_Earthquake</spell><pos>-390,-2408</pos></li>
+      <li><id>fissure</id><spell>MO_Spell_Earth_Fissure</spell><pos>0,-2380</pos></li>
+      <li><id>stoneform</id><spell>MO_Spell_Earth_StoneForm</spell><pos>450,-2422</pos></li>
+      <li><id>crushing</id><spell>MO_Spell_Earth_CrushingWeight</spell><pos>-90,-2968</pos></li>
+      <li><id>worldbreaker</id><spell>MO_Spell_Earth_Worldbreaker</spell><pos>0,-3486</pos></li>
+      <li><id>bedrock</id><passive>Notable</passive><label>bedrock</label><path>Bastion</path><pos>-450,-224</pos><effects><li><stat>Ward</stat><value>10</value></li></effects></li>
+      <li><id>weight</id><passive>Notable</passive><label>weight of stone</label><path>Golem</path><pos>465,-252</pos><effects><li><stat>Knockback</stat><value>15</value></li><li><stat>Stun</stat><value>10</value></li></effects></li>
+      <li><id>goodsoil</id><passive>Notable</passive><label>good soil</label><path>Loam</path><pos>-735,-1022</pos><effects><li><stat>Cost</stat><value>-20</value><path>Loam</path></li><li><stat>Duration</stat><value>15</value><path>Loam</path></li></effects></li>
+      <li><id>shifting</id><passive>Notable</passive><label>shifting sands</label><path>Bastion</path><pos>-150,-994</pos><effects><li><stat>Area</stat><value>10</value><path>Bastion</path></li><li><stat>Duration</stat><value>10</value><path>Bastion</path></li></effects></li>
+      <li><id>granite</id><passive>Notable</passive><label>granite</label><path>Golem</path><pos>570,-1008</pos><effects><li><stat>Ward</stat><value>15</value></li><li><stat>Potency</stat><value>8</value><path>Golem</path></li></effects></li>
+      <li><id>hearthstone</id><passive>Notable</passive><label>hearthstone</label><path>Loam</path><pos>-615,-1568</pos><effects><li><stat>Ward</stat><value>15</value></li><li><stat>CastTime</stat><value>-15</value><path>Loam</path></li></effects></li>
+      <li><id>tremor</id><passive>Notable</passive><label>tremor</label><path>Quake</path><pos>0,-1568</pos><effects><li><stat>Potency</stat><value>12</value><path>Quake</path></li><li><stat>Stun</stat><value>15</value></li></effects></li>
+      <li><id>livingrock</id><passive>Notable</passive><label>living rock</label><path>Golem</path><pos>540,-1540</pos><effects><li><stat>Kept</stat><value>1</value></li><li><stat>Duration</stat><value>15</value><path>Golem</path></li></effects></li>
+      <li><id>faultline</id><passive>Notable</passive><label>fault line</label><path>Quake</path><pos>-195,-2660</pos><effects><li><stat>Area</stat><value>15</value><path>Quake</path></li><li><stat>HeldCost</stat><value>-15</value></li></effects></li>
+      <li><id>unbroken</id><passive>Notable</passive><label>unbroken</label><path>Golem</path><pos>390,-2688</pos><effects><li><stat>Ward</stat><value>20</value></li><li><stat>Regen</stat><value>10</value></li></effects></li>
+      <li><id>coreworld</id><passive>Notable</passive><label>core of the world</label><path>Quake</path><pos>-240,-3178</pos><effects><li><stat>Potency</stat><value>10</value></li><li><stat>MaxMana</stat><value>10</value></li></effects></li>
+      <li><id>standfast</id><passive>Notable</passive><label>stand fast</label><path>Golem</path><pos>240,-3178</pos><effects><li><stat>Duration</stat><value>15</value></li><li><stat>Ward</stat><value>10</value></li></effects></li>
+      <li><id>fortress</id><passive>Keystone</passive><label>fortress</label><path>Bastion</path><pos>-585,-2100</pos><effects><li><stat>Ward</stat><value>40</value></li><li><stat>CastTime</stat><value>30</value></li></effects></li>
+      <li><id>seismic</id><passive>Keystone</passive><label>seismic</label><path>Quake</path><pos>-195,-2114</pos><effects><li><stat>Area</stat><value>35</value></li><li><stat>Cooldown</stat><value>30</value></li></effects></li>
+      <li><id>mountain</id><passive>Keystone</passive><label>heart of the mountain</label><path>Golem</path><pos>225,-2100</pos><effects><li><stat>Potency</stat><value>30</value></li><li><stat>Range</stat><value>-30</value></li></effects></li>
+      <li><id>p_till_mendstone_1</id><passive>Small</passive><path>Loam</path><pos>-708,-604</pos><effects><li><stat>Duration</stat><value>10</value><path>Loam</path></li></effects></li>
+      <li><id>p_bedrock_quagmire_1</id><passive>Small</passive><path>Bastion</path><pos>-420,-462</pos><effects><li><stat>Ward</stat><value>8</value></li></effects></li>
+      <li><id>p_excavate_boulder_1</id><passive>Small</passive><path>Quake</path><pos>43,-468</pos><effects><li><stat>Potency</stat><value>4</value><path>Quake</path></li></effects></li>
+      <li><id>p_bullet_boulder_1</id><passive>Small</passive><path>Quake</path><pos>180,-413</pos><effects><li><stat>Knockback</stat><value>8</value></li></effects></li>
+      <li><id>p_weight_gauntlet_1</id><passive>Small</passive><path>Golem</path><pos>458,-460</pos><effects><li><stat>Ward</stat><value>6</value></li></effects></li>
+      <li><id>p_weight_stoneskin_1</id><passive>Small</passive><path>Golem</path><pos>560,-457</pos><effects><li><stat>Potency</stat><value>4</value><path>Golem</path></li></effects></li>
+      <li><id>p_goodsoil_fertile_1</id><passive>Small</passive><path>Loam</path><pos>-742,-1169</pos><effects><li><stat>Cost</stat><value>-8</value><path>Loam</path></li></effects></li>
+      <li><id>p_shifting_stonewall_1</id><passive>Small</passive><path>Bastion</path><pos>-270,-1162</pos><effects><li><stat>Duration</stat><value>8</value><path>Bastion</path></li></effects></li>
+      <li><id>p_mendstone_stonewall_1</id><passive>Small</passive><path>Loam</path><pos>-540,-1015</pos><effects><li><stat>Ward</stat><value>6</value></li></effects></li>
+      <li><id>p_shifting_fangs_1</id><passive>Small</passive><path>Quake</path><pos>-22,-1159</pos><effects><li><stat>Stun</stat><value>6</value></li></effects></li>
+      <li><id>p_boulder_fangs_1</id><passive>Small</passive><path>Quake</path><pos>105,-1015</pos><effects><li><stat>Potency</stat><value>4</value><path>Quake</path></li></effects></li>
+      <li><id>p_granite_bulwark_1</id><passive>Small</passive><path>Golem</path><pos>570,-1155</pos><effects><li><stat>Cooldown</stat><value>-6</value><path>Golem</path></li></effects></li>
+      <li><id>p_fertile_hearthstone_1</id><passive>Small</passive><path>Loam</path><pos>-682,-1442</pos><effects><li><stat>Duration</stat><value>10</value><path>Loam</path></li></effects></li>
+      <li><id>p_hearthstone_shelter_1</id><passive>Small</passive><path>Loam</path><pos>-703,-1725</pos><effects><li><stat>Cost</stat><value>-8</value><path>Loam</path></li></effects></li>
+      <li><id>p_stonewall_sandstorm_1</id><passive>Small</passive><path>Bastion</path><pos>-370,-1475</pos><effects><li><stat>Area</stat><value>5</value><path>Bastion</path></li></effects></li>
+      <li><id>p_stonewall_sandstorm_2</id><passive>Small</passive><path>Bastion</path><pos>-383,-1720</pos><effects><li><stat>Ward</stat><value>8</value></li></effects></li>
+      <li><id>p_tremor_sandstorm_1</id><passive>Small</passive><path>Quake</path><pos>-209,-1718</pos><effects><li><stat>Knockback</stat><value>8</value></li></effects></li>
+      <li><id>p_livingrock_golem_1</id><passive>Small</passive><path>Golem</path><pos>489,-1724</pos><effects><li><stat>Ward</stat><value>6</value></li></effects></li>
+      <li><id>p_sandstorm_earthquake_1</id><passive>Small</passive><path>Bastion</path><pos>-390,-2128</pos><effects><li><stat>Duration</stat><value>8</value><path>Bastion</path></li></effects></li>
+      <li><id>p_spire_fissure_1</id><passive>Small</passive><path>Quake</path><pos>0,-2114</pos><effects><li><stat>Stun</stat><value>6</value></li></effects></li>
+      <li><id>p_golem_stoneform_1</id><passive>Small</passive><path>Golem</path><pos>450,-2142</pos><effects><li><stat>Potency</stat><value>4</value><path>Golem</path></li></effects></li>
+      <li><id>p_earthquake_faultline_1</id><passive>Small</passive><path>Bastion</path><pos>-292,-2534</pos><effects><li><stat>Area</stat><value>5</value><path>Bastion</path></li></effects></li>
+      <li><id>p_faultline_crushing_1</id><passive>Small</passive><path>Quake</path><pos>-135,-2836</pos><effects><li><stat>Potency</stat><value>4</value><path>Quake</path></li></effects></li>
+      <li><id>p_unbroken_standfast_1</id><passive>Small</passive><path>Golem</path><pos>315,-2933</pos><effects><li><stat>Cooldown</stat><value>-6</value><path>Golem</path></li></effects></li>
+      <li><id>p_fissure_standfast_1</id><passive>Small</passive><path>Quake</path><pos>80,-2646</pos><effects><li><stat>Knockback</stat><value>8</value></li></effects></li>
+      <li><id>p_fissure_standfast_2</id><passive>Small</passive><path>Quake</path><pos>160,-2912</pos><effects><li><stat>Stun</stat><value>6</value></li></effects></li>
+      <li><id>clayhound</id><spell>MO_Spell_Earth_ClayHound</spell><pos>-135,-756</pos></li>
+      <li><id>atlastortoise</id><spell>MO_Spell_Earth_AtlasTortoise</spell><pos>480,-3486</pos></li>
+    </nodes>
+    <links>
+      <li>core sandblast</li>
+      <li>core bullet</li>
+      <li>sandblast excavate</li>
+      <li>bullet excavate</li>
+      <li>sandblast bedrock</li>
+      <li>bedrock till</li>
+      <li>bullet weight</li>
+      <li>till p_till_mendstone_1</li>
+      <li>p_till_mendstone_1 mendstone</li>
+      <li>bedrock p_bedrock_quagmire_1</li>
+      <li>p_bedrock_quagmire_1 quagmire</li>
+      <li>excavate p_excavate_boulder_1</li>
+      <li>p_excavate_boulder_1 boulder</li>
+      <li>bullet p_bullet_boulder_1</li>
+      <li>p_bullet_boulder_1 boulder</li>
+      <li>weight p_weight_gauntlet_1</li>
+      <li>p_weight_gauntlet_1 gauntlet</li>
+      <li>weight p_weight_stoneskin_1</li>
+      <li>p_weight_stoneskin_1 stoneskin</li>
+      <li>mendstone goodsoil</li>
+      <li>quagmire shifting</li>
+      <li>boulder shifting</li>
+      <li>gauntlet granite</li>
+      <li>stoneskin granite</li>
+      <li>goodsoil p_goodsoil_fertile_1</li>
+      <li>p_goodsoil_fertile_1 fertile</li>
+      <li>shifting p_shifting_stonewall_1</li>
+      <li>p_shifting_stonewall_1 stonewall</li>
+      <li>mendstone p_mendstone_stonewall_1</li>
+      <li>p_mendstone_stonewall_1 stonewall</li>
+      <li>shifting p_shifting_fangs_1</li>
+      <li>p_shifting_fangs_1 fangs</li>
+      <li>boulder p_boulder_fangs_1</li>
+      <li>p_boulder_fangs_1 fangs</li>
+      <li>granite p_granite_bulwark_1</li>
+      <li>p_granite_bulwark_1 bulwark</li>
+      <li>fertile p_fertile_hearthstone_1</li>
+      <li>p_fertile_hearthstone_1 hearthstone</li>
+      <li>stonewall hearthstone</li>
+      <li>fangs tremor</li>
+      <li>bulwark livingrock</li>
+      <li>hearthstone p_hearthstone_shelter_1</li>
+      <li>p_hearthstone_shelter_1 shelter</li>
+      <li>stonewall p_stonewall_sandstorm_1</li>
+      <li>p_stonewall_sandstorm_1 p_stonewall_sandstorm_2</li>
+      <li>p_stonewall_sandstorm_2 sandstorm</li>
+      <li>tremor p_tremor_sandstorm_1</li>
+      <li>p_tremor_sandstorm_1 sandstorm</li>
+      <li>tremor spire</li>
+      <li>livingrock p_livingrock_golem_1</li>
+      <li>p_livingrock_golem_1 golem</li>
+      <li>shelter fortress</li>
+      <li>sandstorm fortress</li>
+      <li>sandstorm seismic</li>
+      <li>spire seismic</li>
+      <li>spire mountain</li>
+      <li>golem mountain</li>
+      <li>sandstorm p_sandstorm_earthquake_1</li>
+      <li>p_sandstorm_earthquake_1 earthquake</li>
+      <li>spire p_spire_fissure_1</li>
+      <li>p_spire_fissure_1 fissure</li>
+      <li>golem p_golem_stoneform_1</li>
+      <li>p_golem_stoneform_1 stoneform</li>
+      <li>earthquake p_earthquake_faultline_1</li>
+      <li>p_earthquake_faultline_1 faultline</li>
+      <li>fissure faultline</li>
+      <li>stoneform unbroken</li>
+      <li>faultline p_faultline_crushing_1</li>
+      <li>p_faultline_crushing_1 crushing</li>
+      <li>crushing coreworld</li>
+      <li>unbroken p_unbroken_standfast_1</li>
+      <li>p_unbroken_standfast_1 standfast</li>
+      <li>fissure p_fissure_standfast_1</li>
+      <li>p_fissure_standfast_1 p_fissure_standfast_2</li>
+      <li>p_fissure_standfast_2 standfast</li>
+      <li>coreworld worldbreaker</li>
+      <li>standfast worldbreaker</li>
+      <li>sandblast clayhound</li>
+      <li>crushing atlastortoise</li>
+    </links>
+  </ManaOdyssey.MagicTreeDef>
+
+</Defs>
