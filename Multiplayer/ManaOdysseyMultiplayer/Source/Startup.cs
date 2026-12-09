@@ -51,6 +51,7 @@ public static class Startup
 
         VfxMirror.Install();
         HoldSync.Install();
+        ShadowKeep.Install();
     }
 
     [MethodImpl(MethodImplOptions.NoInlining)]

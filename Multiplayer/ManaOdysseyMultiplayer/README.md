@@ -22,6 +22,7 @@ Check the log on loading a game: each `[ManaOdysseyMultiplayer]` line should say
 | Players see no spells | Effects are started from ticks and never saved; only the host ticks | The host sends every effect it starts in a tick, and every later handle call, batched per tick |
 | Players can't stop or steer a held spell | The running spell (`CompManaCast.current`) is not saved | The host sends who holds what; players get the Stop button and steering, sent back as orders |
 | Learning, attunement and toggles from a player are lost | They change the pawn on the player's game only | Sent to the host as sync methods |
+| Shadow Keep: a player can store soldiers but not summon or dismiss them | The window's buttons call DeathMagic.Summon/Dismiss on the player's copy of the world only | Sent to the host; soldiers in the keep (on no map) are found there by ThingID |
 | Treasure chests (Isekai Dungeons) open on the host's screen only | The reel window is opened from the job's last toil, which runs in the host's tick | The host rolls as before and sends the reel to the players who control the opener; any of them takes it, the host gives the prize and the reel closes everywhere |
 
 Not covered: the Spellforge.
